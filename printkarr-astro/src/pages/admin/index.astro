@@ -10,6 +10,7 @@ import {
   type Pack,
 } from '../../lib/db';
 import { formatINR } from '../../lib/compliance';
+import { getShopEntitlements, listShopLeads, listShops, type Shop, type ShopLead } from '../../lib/shops';
 
 export const prerender = false;
 
@@ -42,6 +43,8 @@ let coupons: Coupon[] = [];
 let packs: Pack[] = [];
 let users: AdminUserRow[] = [];
 let enquiries: AdminEnquiryRow[] = [];
+let partnerShops: Shop[] = [];
+let shopLeads: ShopLead[] = [];
 let consentCount = 0;
 let pricing = { bw: 3, color: 6, student_bw: 2.0, student_color: 4.5 };
 let settings = {
@@ -59,7 +62,7 @@ let dbConnected = false;
 if (env?.DB) {
   try {
     dbConnected = true;
-    const [orderRes, couponRes, packRes, userRes, enqRes, consentRes, livePricing, liveSettings] = await Promise.all([
+    const [orderRes, couponRes, packRes, userRes, enqRes, consentRes, livePricing, liveSettings, loadedShops, loadedLeads] = await Promise.all([
       env.DB.prepare('SELECT * FROM orders WHERE is_deleted = 0 ORDER BY created_at DESC LIMIT 60').all(),
       env.DB.prepare('SELECT * FROM coupons ORDER BY created_at DESC LIMIT 60').all(),
       env.DB.prepare('SELECT * FROM packs ORDER BY created_at DESC LIMIT 40').all(),
@@ -74,6 +77,8 @@ if (env?.DB) {
       env.DB.prepare('SELECT COUNT(*) as c FROM consent_audit_log').first(),
       getPricing(env),
       getSettings(env),
+      listShops(env).catch(() => []),
+      listShopLeads(env).catch(() => []),
     ]);
     orders = (orderRes.results || []) as Order[];
     coupons = ((couponRes.results || []) as any[]).map((c) => ({ ...c, active: Boolean(c.active) }));
@@ -83,6 +88,8 @@ if (env?.DB) {
     consentCount = Number((consentRes as any)?.c || 0);
     pricing = livePricing;
     settings = liveSettings;
+    partnerShops = loadedShops;
+    shopLeads = loadedLeads;
   } catch (err) {
     console.error('Admin dashboard load error:', err);
     dbConnected = false;
@@ -197,6 +204,7 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
       <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-tray border border-line mb-6" role="tablist" aria-label="Admin sections">
         {[
           { id: 'orders', label: `Orders (${orders.length})` },
+          { id: 'shops', label: `Shops & Leads (${partnerShops.length} / ${shopLeads.length})` },
           { id: 'pricing', label: 'Pricing & Settings' },
           { id: 'coupons', label: `Coupons (${coupons.length})` },
           { id: 'packs', label: `Print Packs (${packs.length})` },
@@ -780,6 +788,106 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
         </div>
       </section>
 
+      <!-- ==================== TAB 7: PARTNER SHOPS & LEADS ==================== -->
+      <section data-admin-panel="shops" class="hidden space-y-5">
+        <div class="pk-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-ink">Interested Shop Leads (Callback &amp; Funnel)</h2>
+              <p class="text-xs text-ink-muted">Submitted from homepage, popup, /for-shops, and self-onboarding. Tap Call or WhatsApp to close them!</p>
+            </div>
+            <span class="pk-num text-xs text-ink-muted">{shopLeads.length} total leads</span>
+          </div>
+
+          {shopLeads.length === 0 ? (
+            <p class="text-xs text-ink-muted py-4 text-center">No shop leads yet.</p>
+          ) : (
+            <div class="space-y-2.5">
+              {shopLeads.map((lead) => {
+                const digits = String(lead.phone || '').replace(/\D/g, '');
+                const waNum = digits.length === 10 ? `91${digits}` : digits;
+                const waMsg = `Hi ${lead.owner_name}, I'm from PrintKarr! Saw your request for ${lead.shop_name}. Ready to activate your 15-day FREE QR-to-AutoPrint trial?`;
+                return (
+                  <div class="rounded-2xl bg-paper border border-line p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1 min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="pk-pill text-[10px] uppercase">{lead.status}</span>
+                        <span class="text-[11px] font-mono text-ink-muted">{lead.source}</span>
+                        <strong class="text-sm text-ink">{lead.shop_name}</strong>
+                        <span class="text-xs text-ink-2">({lead.owner_name} · {lead.city})</span>
+                      </div>
+                      <p class="text-xs pk-num text-ink-2">
+                        {lead.phone} {lead.daily_volume ? `· ${lead.daily_volume}` : ''} {lead.notes ? `· ${lead.notes}` : ''}
+                      </p>
+                      <span class="block text-[10px] pk-num text-ink-subtle">{lead.created_at}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      <a href={`tel:${lead.phone}`} class="px-3 py-1.5 rounded-lg bg-ink text-paper text-xs font-semibold">Call</a>
+                      <a
+                        href={`https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`}
+                        target="_blank"
+                        rel="noopener"
+                        class="px-3 py-1.5 rounded-lg bg-mint text-mint-ink text-xs font-semibold"
+                      >
+                        WhatsApp
+                      </a>
+                      <button type="button" data-lead-status="contacted" data-lead-id={lead.id} class="px-2.5 py-1.5 rounded-lg border border-line text-xs font-semibold text-ink">
+                        Mark Contacted
+                      </button>
+                      <button type="button" data-lead-status="onboarded" data-lead-id={lead.id} class="px-2.5 py-1.5 rounded-lg bg-primary-light text-primary text-xs font-semibold">
+                        Onboarded
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div class="pk-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-ink">Onboarded Partner Shops &amp; Subscriptions</h2>
+              <p class="text-xs text-ink-muted">Manage 15-day trials and manually activate Basic (₹199), Premium (₹399), or Advanced (₹699) plans.</p>
+            </div>
+            <a href="/for-shops#register" target="_blank" class="btn-primary py-1.5 px-3 text-xs">+ Onboard Shop ↗</a>
+          </div>
+
+          {partnerShops.length === 0 ? (
+            <p class="text-xs text-ink-muted py-4 text-center">No partner shops yet.</p>
+          ) : (
+            <div class="space-y-2.5">
+              {partnerShops.map((s) => {
+                const e = getShopEntitlements(s);
+                return (
+                  <div class="rounded-2xl bg-paper border border-line p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <strong class="text-sm text-ink">{s.name}</strong>
+                        <a href={`/s/${s.slug}`} target="_blank" class="text-xs font-mono text-accent underline">/s/{s.slug}</a>
+                        <span class:list={['px-2 py-0.5 rounded-full text-[10px] font-bold uppercase', e.expired ? 'bg-error-light text-error' : e.isTrial ? 'bg-butter text-butter-ink' : 'bg-mint text-mint-ink']}>
+                          {e.expired ? 'EXPIRED' : e.isTrial ? `TRIAL · ${e.daysLeft}d left` : `${e.currentPlan} · ${e.daysLeft}d left`}
+                        </span>
+                      </div>
+                      <p class="text-xs text-ink-2">
+                        {s.owner_name} · <span class="pk-num">{s.phone}</span> · {s.area} · B&amp;W ₹{s.bw_price} / Color ₹{s.color_price}
+                      </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      <button type="button" data-shop-action="extend_trial" data-shop-id={s.id} class="px-2.5 py-1.5 rounded-lg border border-line text-xs font-semibold text-ink">+15d Trial</button>
+                      <button type="button" data-shop-action="set_plan" data-shop-plan="basic" data-shop-id={s.id} class="px-2.5 py-1.5 rounded-lg bg-tray text-ink text-xs font-semibold">Basic 30d</button>
+                      <button type="button" data-shop-action="set_plan" data-shop-plan="premium" data-shop-id={s.id} class="px-2.5 py-1.5 rounded-lg bg-accent text-on-accent text-xs font-semibold">Premium 30d</button>
+                      <button type="button" data-shop-action="set_plan" data-shop-plan="advanced" data-shop-id={s.id} class="px-2.5 py-1.5 rounded-lg bg-ink text-paper text-xs font-semibold">Advanced 30d</button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
       <!-- ==================== TAB 6: ENQUIRIES ==================== -->
       <section data-admin-panel="enquiries" class="hidden space-y-5">
         <div class="pk-card p-5 sm:p-6">
@@ -991,6 +1099,42 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
           }
         });
       }
+    });
+
+    // Admin shop leads & subscription plan actions
+    document.querySelectorAll('[data-lead-status]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const leadId = btn.getAttribute('data-lead-id');
+        const status = btn.getAttribute('data-lead-status');
+        btn.disabled = true;
+        try {
+          const r = await fetch('/api/admin/shops', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'update_lead', leadId, status }),
+          });
+          if (r.ok) location.reload();
+          else btn.disabled = false;
+        } catch { btn.disabled = false; }
+      });
+    });
+
+    document.querySelectorAll('[data-shop-action]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const shopId = btn.getAttribute('data-shop-id');
+        const action = btn.getAttribute('data-shop-action');
+        const plan = btn.getAttribute('data-shop-plan');
+        btn.disabled = true;
+        try {
+          const r = await fetch('/api/admin/shops', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, shopId, plan, days: action === 'extend_trial' ? 15 : 30 }),
+          });
+          if (r.ok) location.reload();
+          else btn.disabled = false;
+        } catch { btn.disabled = false; }
+      });
     });
   })();
 </script>

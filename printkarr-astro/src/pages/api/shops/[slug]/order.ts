@@ -14,6 +14,7 @@ import {
   calculateShopQuote,
   deductShopPassCredits,
   getShopBySlug,
+  getShopEntitlements,
   getShopPassByPhone,
   nextShopTokenNumber,
 } from '../../../../lib/shops';
@@ -57,6 +58,10 @@ export const POST: APIRoute = async ({ params, request }) => {
   if (!shop || !shop.active) {
     return json({ error: 'This print shop is currently closed or not found.' }, 404);
   }
+  const ent = getShopEntitlements(shop);
+  if (!ent.isActive) {
+    return json({ error: 'This shop counter subscription has expired. Please check with the shop owner.' }, 402);
+  }
 
   try {
     const form = await request.formData();
@@ -73,7 +78,7 @@ export const POST: APIRoute = async ({ params, request }) => {
 
     const rawMode = String(form.get('job_mode') || 'document');
     const jobMode: 'document' | 'id_card' | 'passport' =
-      rawMode === 'id_card' || rawMode === 'passport' ? rawMode : 'document';
+      (rawMode === 'id_card' || rawMode === 'passport') && ent.canPhotoStudio ? rawMode : 'document';
 
     const copies = Math.min(200, Math.max(1, Math.floor(Number(form.get('copies')) || 1)));
     const passportCount = Math.min(20, Math.max(1, Math.floor(Number(form.get('passport_count')) || 8)));
@@ -82,12 +87,14 @@ export const POST: APIRoute = async ({ params, request }) => {
       jobMode === 'document' && Object.prototype.hasOwnProperty.call(SHOP_BINDING_FEES, rawBinding)
         ? rawBinding
         : 'none';
-    const selectedAddonIds = form
-      .getAll('addons')
-      .map((v) => String(v || '').trim())
-      .filter(Boolean);
+    const selectedAddonIds = ent.canUpsells
+      ? form
+          .getAll('addons')
+          .map((v) => String(v || '').trim())
+          .filter(Boolean)
+      : [];
     const notes = String(form.get('notes') || '').trim().slice(0, 200);
-    const pageRangeRaw = String(form.get('page_range') || '').trim().slice(0, 60);
+    const pageRangeRaw = ent.canMultiFileAndRange ? String(form.get('page_range') || '').trim().slice(0, 60) : '';
     const requestedPayment = String(form.get('payment_mode') || 'counter');
 
     let finalBytes: Uint8Array;
@@ -202,11 +209,14 @@ export const POST: APIRoute = async ({ params, request }) => {
     const orderId = `PK-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const effPages = pages * copies;
     let finalTotal = quote.total;
-    let paymentMethod = requestedPayment === 'upi' && shop.upi_id ? 'shop_upi' : 'counter_cash';
+    let paymentMethod = requestedPayment === 'upi' && shop.upi_id && ent.canDirectUpi ? 'shop_upi' : 'counter_cash';
     let paymentStatus: 'pending' | 'paid' = 'pending';
 
-    // Handle Shop Prepaid Print Pass redemption (atomic credit deduction)
+    // Handle Shop Prepaid Print Pass redemption (Advanced tier / Trial)
     if (requestedPayment === 'pass') {
+      if (!ent.canPrintPasses) {
+        return json({ error: 'Print Passes are not enabled on this shop plan.' }, 403);
+      }
       if (jobMode !== 'document') {
         return json({ error: 'Print Pass credits apply to standard document prints. Use Counter or UPI for ID/Passport sheets.' }, 400);
       }
@@ -278,7 +288,7 @@ export const POST: APIRoute = async ({ params, request }) => {
     }
 
     const tokenNumber = await nextShopTokenNumber(env, shop.id);
-    const initialStatus = shop.auto_print ? 'PRINT_QUEUE' : 'CONFIRMED';
+    const initialStatus = shop.auto_print && ent.canAutoPrint ? 'PRINT_QUEUE' : 'CONFIRMED';
 
     await createOrder(env, {
       id: orderId,

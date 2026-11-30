@@ -4,6 +4,7 @@ import type { DbEnv, Order } from '../../../lib/db';
 import {
   buildAgentOrderPayload,
   getShopByAgentToken,
+  getShopEntitlements,
   touchShopAgentHeartbeat,
 } from '../../../lib/shops';
 
@@ -28,6 +29,14 @@ export const GET: APIRoute = async ({ request }) => {
 
   const printerName = request.headers.get('x-printer-name')?.trim() || null;
   await touchShopAgentHeartbeat(env, shop.id, printerName);
+
+  const ent = getShopEntitlements(shop);
+  if (!ent.isActive) {
+    return json({ order: null, paused: true, reason: 'Shop 15-day trial or subscription expired. Renew in /partner to resume auto-print.' });
+  }
+  if (!ent.canAutoPrint) {
+    return json({ order: null, paused: true, reason: 'PC Auto-Print Agent requires Premium or Advanced plan. Upgrade in /partner.' });
+  }
 
   // Enforce strict serial printing per shop: never start a second job while one is active or unverified.
   const activeJob = await env.DB.prepare(

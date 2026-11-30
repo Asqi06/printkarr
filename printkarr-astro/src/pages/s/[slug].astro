@@ -3,16 +3,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import type { DbEnv } from '../../lib/db';
 import { formatINR } from '../../lib/compliance';
-import { SHOP_BINDING_FEES, getShopBySlug, isAgentOnline } from '../../lib/shops';
+import { SHOP_BINDING_FEES, getShopBySlug, getShopEntitlements, isAgentOnline } from '../../lib/shops';
 
 export const prerender = false;
 
 const slug = Astro.params.slug || '';
 const env = cfEnv as unknown as DbEnv;
 const shop = env?.DB ? await getShopBySlug(env, slug) : null;
+const ent = shop ? getShopEntitlements(shop) : null;
 const agentOnline = shop ? isAgentOnline(shop.agent_last_seen_at) : false;
 const activeOrderParam = Astro.url.searchParams.get('order')?.trim() || '';
-const enabledAddons = shop ? shop.addons.filter((a) => a.enabled) : [];
+const enabledAddons = shop && ent?.canUpsells ? shop.addons.filter((a) => a.enabled) : [];
+const canAcceptOrders = Boolean(shop && shop.active && ent?.isActive);
 
 if (!shop) {
   Astro.response.status = 404;
@@ -66,9 +68,11 @@ if (!shop) {
             </div>
           </header>
 
-          {!shop.active ? (
+          {!canAcceptOrders ? (
             <section class="rounded-2xl bg-warning-light border border-warning/30 p-6 text-center">
-              <h2 class="text-lg font-bold text-ink">Counter temporarily paused</h2>
+              <h2 class="text-lg font-bold text-ink">
+                {ent?.expired ? 'Counter QR temporarily paused' : 'Counter temporarily paused'}
+              </h2>
               <p class="text-sm text-ink-2 mt-1">Please check with {shop.owner_name} at the counter.</p>
             </section>
           ) : (
@@ -154,29 +158,31 @@ if (!shop) {
                 <input type="hidden" name="job_mode" id="job-mode-input" value="document" />
 
                 <!-- Mode Selector: Document / ID Card / Passport Photos -->
-                <div class="grid grid-cols-3 gap-2" role="tablist" aria-label="Print mode">
-                  <button
-                    type="button"
-                    data-mode="document"
-                    class="mode-btn rounded-xl bg-primary text-on-primary px-2.5 py-2.5 text-xs font-bold text-center transition"
-                  >
-                    📄 PDF / Files
-                  </button>
-                  <button
-                    type="button"
-                    data-mode="id_card"
-                    class="mode-btn rounded-xl bg-paper border border-line-strong text-ink px-2.5 py-2.5 text-xs font-semibold text-center transition"
-                  >
-                    🪪 ID Card ({formatINR(shop.id_card_price)})
-                  </button>
-                  <button
-                    type="button"
-                    data-mode="passport"
-                    class="mode-btn rounded-xl bg-paper border border-line-strong text-ink px-2.5 py-2.5 text-xs font-semibold text-center transition"
-                  >
-                    📸 Passport Photos
-                  </button>
-                </div>
+                {ent?.canPhotoStudio && (
+                  <div class="grid grid-cols-3 gap-2" role="tablist" aria-label="Print mode">
+                    <button
+                      type="button"
+                      data-mode="document"
+                      class="mode-btn rounded-xl bg-primary text-on-primary px-2.5 py-2.5 text-xs font-bold text-center transition"
+                    >
+                      📄 PDF / Files
+                    </button>
+                    <button
+                      type="button"
+                      data-mode="id_card"
+                      class="mode-btn rounded-xl bg-paper border border-line-strong text-ink px-2.5 py-2.5 text-xs font-semibold text-center transition"
+                    >
+                      🪪 ID Card ({formatINR(shop.id_card_price)})
+                    </button>
+                    <button
+                      type="button"
+                      data-mode="passport"
+                      class="mode-btn rounded-xl bg-paper border border-line-strong text-ink px-2.5 py-2.5 text-xs font-semibold text-center transition"
+                    >
+                      📸 Passport Photos
+                    </button>
+                  </div>
+                )}
 
                 <!-- MODE A: Document / Multi-File Upload -->
                 <div id="mode-document-box" class="space-y-3">
@@ -440,7 +446,7 @@ if (!shop) {
     </div>
   </main>
 
-  {shop && shop.active && (
+  {canAcceptOrders && (
     <script
       is:inline
       define:vars={{

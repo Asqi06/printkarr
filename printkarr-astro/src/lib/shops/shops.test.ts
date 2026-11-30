@@ -5,6 +5,7 @@ import {
   calculateShopQuote,
   createPartnerSessionToken,
   getPartnerFromRequest,
+  getShopEntitlements,
   isAgentOnline,
   isValidShopSlug,
   normalizeShopSlug,
@@ -275,5 +276,43 @@ describe('multi-shop SaaS helpers', () => {
     expect(bwDoc.pages).toBe(4);
     expect(await countPdfPages(colorDoc.bytes)).toBe(2);
     expect(await countPdfPages(bwDoc.bytes)).toBe(4);
+  });
+
+  it('enforces 15-day full trial, expiry lock, and Basic / Premium / Advanced tiers', () => {
+    const now = Date.parse('2026-12-01T00:00:00Z');
+    const in10Days = new Date(now + 10 * 86_400_000).toISOString();
+    const yesterday = new Date(now - 86_400_000).toISOString();
+
+    const activeTrial = getShopEntitlements({ plan: 'trial', trial_ends_at: in10Days, subscription_ends_at: null }, now);
+    expect(activeTrial.isActive).toBe(true);
+    expect(activeTrial.isTrial).toBe(true);
+    expect(activeTrial.daysLeft).toBe(10);
+    expect(activeTrial.canAutoPrint).toBe(true);
+    expect(activeTrial.canPrintPasses).toBe(true);
+
+    const expiredTrial = getShopEntitlements({ plan: 'trial', trial_ends_at: yesterday, subscription_ends_at: null }, now);
+    expect(expiredTrial.isActive).toBe(false);
+    expect(expiredTrial.expired).toBe(true);
+    expect(expiredTrial.canAutoPrint).toBe(false);
+
+    const basic = getShopEntitlements({ plan: 'basic', trial_ends_at: yesterday, subscription_ends_at: in10Days }, now);
+    expect(basic.isActive).toBe(true);
+    expect(basic.canAutoPrint).toBe(false);
+    expect(basic.canUpsells).toBe(false);
+    expect(basic.canPrintPasses).toBe(false);
+
+    const premium = getShopEntitlements({ plan: 'premium', trial_ends_at: yesterday, subscription_ends_at: in10Days }, now);
+    expect(premium.isActive).toBe(true);
+    expect(premium.canAutoPrint).toBe(true);
+    expect(premium.canUpsells).toBe(true);
+    expect(premium.canHisaab).toBe(true);
+    expect(premium.canPrintPasses).toBe(false);
+
+    const advanced = getShopEntitlements({ plan: 'advanced', trial_ends_at: yesterday, subscription_ends_at: in10Days }, now);
+    expect(advanced.isActive).toBe(true);
+    expect(advanced.canAutoPrint).toBe(true);
+    expect(advanced.canPhotoStudio).toBe(true);
+    expect(advanced.canPrintPasses).toBe(true);
+    expect(advanced.canCsvExport).toBe(true);
   });
 });

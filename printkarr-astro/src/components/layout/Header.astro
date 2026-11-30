@@ -13,10 +13,10 @@ const sessionUser = await getUserFromRequest(Astro.request, cfEnv);
 const navLinks = [
   { href: '/printing-prices', label: 'Prices' },
   { href: '/how-it-works', label: 'How it works' },
+  { href: '/for-shops', label: 'For Print Shops' },
   { href: '/printing-in-vapi', label: 'Vapi' },
   { href: '/printing-in-daman', label: 'Daman' },
   { href: '/admit-card-printing', label: 'Admit cards' },
-  { href: '/custom-printing-vapi', label: 'Custom prints' },
 ];
 
 const isActive = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(href));

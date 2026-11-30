@@ -2,16 +2,18 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import type { DbEnv } from '../../lib/db';
-import { getPartnerFromRequest, getShopById, isAgentOnline } from '../../lib/shops';
+import { SHOP_PLANS, getPartnerFromRequest, getShopById, getShopEntitlements, isAgentOnline } from '../../lib/shops';
 
 export const prerender = false;
 
 const env = cfEnv as unknown as DbEnv & { SESSION_SECRET?: string };
 const session = await getPartnerFromRequest(Astro.request, env);
 const shop = session && env?.DB ? await getShopById(env, session.shopId) : null;
+const ent = shop ? getShopEntitlements(shop) : null;
 const agentOnline = shop ? isAgentOnline(shop.agent_last_seen_at) : false;
 const siteOrigin = (import.meta.env.PUBLIC_SITE_URL || Astro.url.origin).replace(/\/$/, '');
 const shopQrUrl = shop ? `${siteOrigin}/s/${shop.slug}` : '';
+const planList = Object.values(SHOP_PLANS);
 ---
 
 <BaseLayout
@@ -67,6 +69,13 @@ const shopQrUrl = shop ? `${siteOrigin}/s/${shop.slug}` : '';
               Open Live Counter →
             </button>
           </form>
+
+          <div class="mt-5 pt-4 border-t border-line text-center text-xs text-ink-2">
+            Don't have a shop counter yet?{' '}
+            <a href="/for-shops#register" class="font-bold text-accent hover:underline">
+              Start 15-Day Free Trial →
+            </a>
+          </div>
         </section>
       ) : (
         <div class="space-y-4">
@@ -127,10 +136,38 @@ const shopQrUrl = shop ? `${siteOrigin}/s/${shop.slug}` : '';
                 <div id="kpi-queue" class="text-xl font-bold font-mono text-ink">—</div>
               </div>
             </div>
+            <!-- Trial / Subscription Status Strip -->
+            {ent && (
+              <div
+                class:list={[
+                  'mt-4 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs',
+                  ent.expired
+                    ? 'bg-error-light border border-error/30 text-error'
+                    : ent.isTrial
+                      ? 'bg-butter/80 border border-butter text-butter-ink'
+                      : 'bg-mint/70 border border-mint-ink/20 text-mint-ink',
+                ]}
+              >
+                <span class="font-semibold">
+                  {ent.expired
+                    ? '⚠ Your 15-day free pilot / subscription has expired. Pick a monthly plan to resume orders.'
+                    : ent.isTrial
+                      ? `🎁 15-Day Free Trial · ${ent.daysLeft} ${ent.daysLeft === 1 ? 'day' : 'days'} left (All features unlocked)`
+                      : `✓ ${SHOP_PLANS[ent.currentPlan as keyof typeof SHOP_PLANS]?.name || 'Active'} Plan · ${ent.daysLeft} days remaining`}
+                </span>
+                <button
+                  type="button"
+                  id="open-plan-tab-btn"
+                  class="rounded-lg bg-ink text-paper px-3 py-1 text-[11px] font-bold hover:opacity-90"
+                >
+                  {ent.expired ? 'Renew Now →' : ent.isTrial ? 'View Plans' : 'Manage Plan'}
+                </button>
+              </div>
+            )}
           </header>
 
           <!-- Navigation Tabs -->
-          <nav class="grid grid-cols-5 gap-1.5" aria-label="Partner sections">
+          <nav class="grid grid-cols-6 gap-1.5" aria-label="Partner sections">
             <button type="button" data-tab="orders" class="tab-btn rounded-xl bg-primary text-on-primary py-2.5 text-[11px] sm:text-xs font-bold">
               Orders
             </button>
@@ -141,10 +178,13 @@ const shopQrUrl = shop ? `${siteOrigin}/s/${shop.slug}` : '';
               Passes
             </button>
             <button type="button" data-tab="qr" class="tab-btn rounded-xl bg-sheet border border-line py-2.5 text-[11px] sm:text-xs font-semibold text-ink">
-              QR Code
+              QR
             </button>
             <button type="button" data-tab="setup" class="tab-btn rounded-xl bg-sheet border border-line py-2.5 text-[11px] sm:text-xs font-semibold text-ink">
               Rates &amp; PC
+            </button>
+            <button type="button" data-tab="plan" class="tab-btn rounded-xl bg-sheet border border-line py-2.5 text-[11px] sm:text-xs font-semibold text-accent">
+              Plan ★
             </button>
           </nav>
 
@@ -423,10 +463,73 @@ npm run agent`}</pre>
               </button>
             </div>
           </section>
+
+          <!-- TAB 6: Monthly Subscription Plans (Basic / Premium / Advanced) -->
+          <section id="tab-plan" class="hidden space-y-4">
+            <div class="rounded-2xl bg-sheet border border-line p-5 shadow-[var(--shadow-sheet)]">
+              <p class="text-xs font-mono uppercase tracking-wider text-ink-muted">Monthly Shop Subscriptions</p>
+              <h2 class="text-lg font-bold text-ink mt-0.5">Choose the right plan for your counter</h2>
+              <p class="text-xs text-ink-2 mt-1">
+                First 15 days are 100% free with every feature unlocked. Subscribe anytime via UPI / Card to keep your shop running smoothly.
+              </p>
+              <p id="sub-status-msg" class="text-xs font-semibold mt-2 min-h-[1rem]"></p>
+
+              <div class="grid md:grid-cols-3 gap-3.5 mt-4">
+                {planList.map((plan) => (
+                  <div
+                    class:list={[
+                      'rounded-2xl border p-4 flex flex-col justify-between gap-4',
+                      plan.recommended ? 'border-2 border-accent bg-accent-light/20' : 'border-line bg-paper',
+                    ]}
+                  >
+                    <div>
+                      <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-base font-bold text-ink">{plan.name}</h3>
+                        {plan.recommended && (
+                          <span class="rounded-full bg-accent text-on-accent px-2 py-0.5 text-[10px] font-bold">
+                            POPULAR
+                          </span>
+                        )}
+                      </div>
+                      <p class="text-[11px] text-ink-muted mt-0.5">{plan.tagline}</p>
+                      <p class="mt-3 font-mono text-2xl font-bold text-ink">
+                        ₹{plan.monthlyPrice}<span class="text-xs font-sans font-normal text-ink-muted"> / month</span>
+                      </p>
+                      <ul class="mt-3 space-y-1.5 text-xs text-ink-2">
+                        {plan.features.map((f) => (
+                          <li class="flex items-start gap-1.5">
+                            <span class="text-success font-bold">✓</span>
+                            <span>{f}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      data-subscribe-plan={plan.id}
+                      class:list={[
+                        'w-full rounded-xl py-2.5 text-xs font-bold transition',
+                        plan.recommended
+                          ? 'bg-accent hover:bg-accent-hover text-on-accent'
+                          : 'bg-primary hover:bg-primary-hover text-on-primary',
+                      ]}
+                    >
+                      {ent?.currentPlan === plan.id && !ent.expired
+                        ? `Extend ${plan.name} (+30 days)`
+                        : `Activate ${plan.name} · ₹${plan.monthlyPrice}`}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
         </div>
       )}
     </div>
   </main>
+
+  {shop && <script is:inline src="https://checkout.razorpay.com/v1/checkout.js"></script>}
 
   {!shop ? (
     <script is:inline>
@@ -502,19 +605,77 @@ npm run agent`}</pre>
         });
 
         // Tabs
-        const TABS = ['orders', 'hisaab', 'passes', 'qr', 'setup'];
+        const TABS = ['orders', 'hisaab', 'passes', 'qr', 'setup', 'plan'];
+        function switchTab(target) {
+          TABS.forEach((id) => {
+            document.getElementById(`tab-${id}`)?.classList.toggle('hidden', id !== target);
+          });
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            const active = b.getAttribute('data-tab') === target;
+            b.className = active
+              ? 'tab-btn rounded-xl bg-primary text-on-primary py-2.5 text-[11px] sm:text-xs font-bold'
+              : 'tab-btn rounded-xl bg-sheet border border-line py-2.5 text-[11px] sm:text-xs font-semibold text-ink';
+          });
+        }
         document.querySelectorAll('.tab-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const target = btn.getAttribute('data-tab');
-            TABS.forEach((id) => {
-              document.getElementById(`tab-${id}`)?.classList.toggle('hidden', id !== target);
-            });
-            document.querySelectorAll('.tab-btn').forEach((b) => {
-              const active = b.getAttribute('data-tab') === target;
-              b.className = active
-                ? 'tab-btn rounded-xl bg-primary text-on-primary py-2.5 text-[11px] sm:text-xs font-bold'
-                : 'tab-btn rounded-xl bg-sheet border border-line py-2.5 text-[11px] sm:text-xs font-semibold text-ink';
-            });
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+        document.getElementById('open-plan-tab-btn')?.addEventListener('click', () => switchTab('plan'));
+
+        // Razorpay Monthly Plan Upgrade
+        document.querySelectorAll('[data-subscribe-plan]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const plan = btn.getAttribute('data-subscribe-plan');
+            const msgEl = document.getElementById('sub-status-msg');
+            btn.disabled = true;
+            if (msgEl) { msgEl.className = 'text-xs font-semibold text-ink-2 mt-2'; msgEl.textContent = 'Opening Razorpay checkout…'; }
+            try {
+              const res = await fetch('/api/partner/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plan }),
+              });
+              const data = await res.json();
+              if (!res.ok || !data.ok) throw new Error(data.error || 'Could not start checkout.');
+              if (!window.Razorpay) throw new Error('Razorpay checkout script failed to load.');
+
+              const rzp = new window.Razorpay({
+                key: data.keyId,
+                amount: data.amountPaise,
+                currency: 'INR',
+                name: 'PrintKarr Partner',
+                description: `${data.planName} Monthly Plan (30 days)`,
+                order_id: data.razorpayOrderId,
+                prefill: data.customer || {},
+                theme: { color: '#14261A' },
+                handler: async (resp) => {
+                  const vRes = await fetch('/api/partner/subscribe', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      action: 'verify',
+                      paymentRowId: data.paymentRowId,
+                      razorpay_order_id: resp.razorpay_order_id,
+                      razorpay_payment_id: resp.razorpay_payment_id,
+                      razorpay_signature: resp.razorpay_signature,
+                    }),
+                  });
+                  const vData = await vRes.json();
+                  if (vRes.ok && vData.ok) {
+                    if (msgEl) { msgEl.className = 'text-xs font-bold text-success mt-2'; msgEl.textContent = vData.message; }
+                    setTimeout(() => window.location.reload(), 900);
+                  } else if (msgEl) {
+                    msgEl.className = 'text-xs font-bold text-error mt-2';
+                    msgEl.textContent = vData.error || 'Payment verification failed.';
+                  }
+                },
+              });
+              rzp.open();
+            } catch (err) {
+              if (msgEl) { msgEl.className = 'text-xs font-bold text-error mt-2'; msgEl.textContent = err.message || 'Checkout error.'; }
+            } finally {
+              btn.disabled = false;
+            }
           });
         });
 

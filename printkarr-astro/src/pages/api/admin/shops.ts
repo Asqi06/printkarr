@@ -1,7 +1,14 @@
 import type { APIRoute } from 'astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import type { DbEnv } from '../../../lib/db';
-import { createShop, listShops, rotateShopAgentToken } from '../../../lib/shops';
+import {
+  activateShopPlan,
+  createShop,
+  listShopLeads,
+  listShops,
+  rotateShopAgentToken,
+  type PaidShopPlanKey,
+} from '../../../lib/shops';
 
 export const prerender = false;
 
@@ -14,8 +21,8 @@ export const GET: APIRoute = async ({ locals }) => {
   const env = cfEnv as unknown as DbEnv;
   if (!env?.DB) return json({ error: 'Database unavailable' }, 503);
 
-  const shops = await listShops(env);
-  return json({ ok: true, shops });
+  const [shops, leads] = await Promise.all([listShops(env), listShopLeads(env)]);
+  return json({ ok: true, shops, leads });
 };
 
 export const POST: APIRoute = async ({ request, locals, url }) => {
@@ -33,6 +40,34 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
   if (body.action === 'rotate_token' && typeof body.shopId === 'string') {
     const agentToken = await rotateShopAgentToken(env, body.shopId.trim());
     return json({ ok: true, shopId: body.shopId.trim(), agentToken });
+  }
+
+  if (body.action === 'set_plan' && typeof body.shopId === 'string') {
+    const plan = String(body.plan || '').trim() as PaidShopPlanKey;
+    const days = Math.max(1, Math.min(365, Math.floor(Number(body.days) || 30)));
+    if (!['basic', 'premium', 'advanced'].includes(plan)) {
+      return json({ error: 'Invalid plan (basic, premium, advanced).' }, 400);
+    }
+    const res = await activateShopPlan(env, body.shopId.trim(), plan, days);
+    return json({ ok: true, shopId: body.shopId.trim(), plan, ...res });
+  }
+
+  if (body.action === 'extend_trial' && typeof body.shopId === 'string') {
+    const days = Math.max(1, Math.min(90, Math.floor(Number(body.days) || 15)));
+    const trialEndsAt = new Date(Date.now() + days * 86_400_000).toISOString();
+    await env.DB.prepare(`UPDATE shops SET plan = 'trial', trial_ends_at = ?, active = 1, updated_at = ? WHERE id = ?`)
+      .bind(trialEndsAt, new Date().toISOString(), body.shopId.trim())
+      .run();
+    return json({ ok: true, shopId: body.shopId.trim(), trialEndsAt });
+  }
+
+  if (body.action === 'update_lead' && typeof body.leadId === 'string') {
+    const status = String(body.status || '').trim();
+    if (!['new', 'contacted', 'onboarded', 'closed'].includes(status)) {
+      return json({ error: 'Invalid lead status.' }, 400);
+    }
+    await env.DB.prepare('UPDATE shop_leads SET status = ? WHERE id = ?').bind(status, body.leadId.trim()).run();
+    return json({ ok: true, leadId: body.leadId.trim(), status });
   }
 
   const required = ['slug', 'name', 'owner_name', 'phone', 'address', 'login_pin'] as const;

@@ -141,6 +141,9 @@ CREATE TABLE IF NOT EXISTS shops (
   allow_pay_at_counter INTEGER NOT NULL DEFAULT 1,
   auto_print INTEGER NOT NULL DEFAULT 1,
   active INTEGER NOT NULL DEFAULT 1,
+  plan TEXT NOT NULL DEFAULT 'trial',
+  trial_ends_at TEXT,
+  subscription_ends_at TEXT,
   pin_hash TEXT NOT NULL,
   agent_token_hash TEXT UNIQUE NOT NULL,
   agent_last_seen_at TEXT,
@@ -151,6 +154,39 @@ CREATE TABLE IF NOT EXISTS shops (
 
 CREATE INDEX IF NOT EXISTS idx_shops_slug ON shops(slug);
 CREATE INDEX IF NOT EXISTS idx_shops_agent_token ON shops(agent_token_hash);
+
+-- Interested Shop Owner Leads (Homepage / Popup / Self-Onboard Funnel)
+CREATE TABLE IF NOT EXISTS shop_leads (
+  id TEXT PRIMARY KEY,
+  owner_name TEXT NOT NULL,
+  shop_name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  city TEXT NOT NULL DEFAULT 'Vapi',
+  daily_volume TEXT,
+  source TEXT NOT NULL DEFAULT 'homepage',
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'onboarded', 'closed')),
+  shop_id TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_shop_leads_created ON shop_leads(created_at);
+CREATE INDEX IF NOT EXISTS idx_shop_leads_status ON shop_leads(status);
+
+CREATE TABLE IF NOT EXISTS shop_subscription_payments (
+  id TEXT PRIMARY KEY,
+  shop_id TEXT NOT NULL REFERENCES shops(id) ON DELETE CASCADE,
+  plan TEXT NOT NULL CHECK (plan IN ('basic', 'premium', 'advanced')),
+  amount REAL NOT NULL,
+  razorpay_order_id TEXT,
+  razorpay_payment_id TEXT,
+  status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'failed')),
+  period_starts_at TEXT,
+  period_ends_at TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_shop_sub_payments_shop ON shop_subscription_payments(shop_id, created_at);
 
 -- Shop-Branded Prepaid Print Passes (Zero Udhaari)
 CREATE TABLE IF NOT EXISTS shop_passes (

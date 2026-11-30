@@ -3,9 +3,11 @@ import { env as cfEnv } from 'cloudflare:workers';
 import { updateOrder, type DbEnv, type Order } from '../../../lib/db';
 import { todayInIST, validateIndianPhone } from '../../../lib/compliance';
 import {
+  SHOP_PLANS,
   deleteOrderFile,
   getPartnerFromRequest,
   getShopById,
+  getShopEntitlements,
   isAgentOnline,
   listShopPasses,
   parseShopAddons,
@@ -127,9 +129,13 @@ export const GET: APIRoute = async ({ request }) => {
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
     .slice(0, 60);
 
+  const entitlements = getShopEntitlements(shop);
+
   return json({
     ok: true,
     shop,
+    entitlements,
+    plans: Object.values(SHOP_PLANS),
     agentOnline: isAgentOnline(shop.agent_last_seen_at),
     pausedOrderId: unverifiedOrder?.id || null,
     pausedReason: unverifiedOrder
@@ -221,6 +227,11 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   if (action === 'topup_pass') {
+    const currentShop = await getShopById(env, session.shopId);
+    const ent = currentShop ? getShopEntitlements(currentShop) : null;
+    if (!ent?.canPrintPasses) {
+      return json({ error: 'Prepaid Print Passes require the Advanced plan (or active 15-day trial).' }, 403);
+    }
     const phoneCheck = validateIndianPhone(String(body.phone || ''));
     const customerName = String(body.customerName || '').trim().slice(0, 80);
     const bwCredits = Math.max(0, Math.min(10000, Math.floor(Number(body.bwCredits) || 0)));

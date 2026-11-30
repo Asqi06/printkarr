@@ -41,6 +41,172 @@ export function parseShopAddons(raw?: string | null): ShopAddon[] {
   }
 }
 
+export type ShopPlanKey = 'trial' | 'basic' | 'premium' | 'advanced';
+export type PaidShopPlanKey = 'basic' | 'premium' | 'advanced';
+
+export interface ShopPlanDefinition {
+  id: PaidShopPlanKey;
+  name: string;
+  tagline: string;
+  monthlyPrice: number;
+  recommended?: boolean;
+  features: string[];
+}
+
+export const TRIAL_DAYS = 15;
+
+export const SHOP_PLANS: Record<PaidShopPlanKey, ShopPlanDefinition> = {
+  basic: {
+    id: 'basic',
+    name: 'Basic',
+    tagline: 'Minimal counter QR & token queue',
+    monthlyPrice: 199,
+    features: [
+      'Personal Counter QR Page (/s/your-shop)',
+      'Customer PDF & Photo Upload (No WhatsApp)',
+      'Instant Counter Token & Live Status',
+      'Partner Mobile Dashboard + Order Ring',
+      'Manual 1-Click Open & Print Fallback',
+    ],
+  },
+  premium: {
+    id: 'premium',
+    name: 'Premium',
+    tagline: 'Most popular — full counter automation & upsells',
+    monthlyPrice: 399,
+    recommended: true,
+    features: [
+      'Everything in Basic',
+      'Windows PC Auto-Print Agent (Zero Ctrl+P)',
+      'Multi-File Merge & Custom Page Ranges',
+      '1-Tap Counter Upsells & Urgent Priority Queue',
+      'Daily Cash/UPI Hisaab & WhatsApp Ready Ping',
+    ],
+  },
+  advanced: {
+    id: 'advanced',
+    name: 'Advanced',
+    tagline: 'All features unlocked for high-volume shops',
+    monthlyPrice: 699,
+    features: [
+      'Everything in Premium',
+      'Auto ID Card Front+Back & Passport Photo Studio',
+      'Shop-Branded Prepaid Print Passes (Advance Cash)',
+      'Custom Add-on Pricing & CSV Anti-Theft Export',
+      'Direct Shop UPI Deep-Link & Priority Support',
+    ],
+  },
+};
+
+export interface ShopEntitlements {
+  isActive: boolean;
+  isTrial: boolean;
+  expired: boolean;
+  currentPlan: ShopPlanKey;
+  effectiveTier: PaidShopPlanKey | 'expired';
+  daysLeft: number;
+  activeUntil: string | null;
+  canAutoPrint: boolean;
+  canMultiFileAndRange: boolean;
+  canUpsells: boolean;
+  canHisaab: boolean;
+  canCsvExport: boolean;
+  canPhotoStudio: boolean;
+  canPrintPasses: boolean;
+  canDirectUpi: boolean;
+}
+
+export function getShopEntitlements(
+  shop: Pick<Shop, 'plan' | 'trial_ends_at' | 'subscription_ends_at'>,
+  nowMs = Date.now()
+): ShopEntitlements {
+  const plan: ShopPlanKey =
+    shop.plan === 'basic' || shop.plan === 'premium' || shop.plan === 'advanced' ? shop.plan : 'trial';
+
+  const subEndMs = shop.subscription_ends_at ? Date.parse(shop.subscription_ends_at) : NaN;
+  const trialEndMs = shop.trial_ends_at ? Date.parse(shop.trial_ends_at) : NaN;
+
+  const hasActivePaid = plan !== 'trial' && Number.isFinite(subEndMs) && subEndMs > nowMs;
+  const hasActiveTrial = !hasActivePaid && Number.isFinite(trialEndMs) && trialEndMs > nowMs;
+
+  if (hasActivePaid) {
+    const daysLeft = Math.max(1, Math.ceil((subEndMs - nowMs) / 86_400_000));
+    const isPrem = plan === 'premium' || plan === 'advanced';
+    const isAdv = plan === 'advanced';
+    return {
+      isActive: true,
+      isTrial: false,
+      expired: false,
+      currentPlan: plan,
+      effectiveTier: plan,
+      daysLeft,
+      activeUntil: shop.subscription_ends_at || null,
+      canAutoPrint: isPrem,
+      canMultiFileAndRange: isPrem,
+      canUpsells: isPrem,
+      canHisaab: isPrem,
+      canCsvExport: isAdv,
+      canPhotoStudio: isAdv,
+      canPrintPasses: isAdv,
+      canDirectUpi: isAdv,
+    };
+  }
+
+  if (hasActiveTrial) {
+    const daysLeft = Math.max(1, Math.ceil((trialEndMs - nowMs) / 86_400_000));
+    // 15-day pilot trial unlocks every feature so shop owners experience full value first
+    return {
+      isActive: true,
+      isTrial: true,
+      expired: false,
+      currentPlan: 'trial',
+      effectiveTier: 'advanced',
+      daysLeft,
+      activeUntil: shop.trial_ends_at || null,
+      canAutoPrint: true,
+      canMultiFileAndRange: true,
+      canUpsells: true,
+      canHisaab: true,
+      canCsvExport: true,
+      canPhotoStudio: true,
+      canPrintPasses: true,
+      canDirectUpi: true,
+    };
+  }
+
+  return {
+    isActive: false,
+    isTrial: false,
+    expired: true,
+    currentPlan: plan,
+    effectiveTier: 'expired',
+    daysLeft: 0,
+    activeUntil: shop.subscription_ends_at || shop.trial_ends_at || null,
+    canAutoPrint: false,
+    canMultiFileAndRange: false,
+    canUpsells: false,
+    canHisaab: false,
+    canCsvExport: false,
+    canPhotoStudio: false,
+    canPrintPasses: false,
+    canDirectUpi: false,
+  };
+}
+
+export interface ShopLead {
+  id: string;
+  owner_name: string;
+  shop_name: string;
+  phone: string;
+  city: string;
+  daily_volume?: string | null;
+  source: string;
+  status: 'new' | 'contacted' | 'onboarded' | 'closed';
+  shop_id?: string | null;
+  notes?: string | null;
+  created_at: string;
+}
+
 export interface Shop {
   id: string;
   slug: string;
@@ -60,6 +226,9 @@ export interface Shop {
   allow_pay_at_counter: boolean;
   auto_print: boolean;
   active: boolean;
+  plan: ShopPlanKey;
+  trial_ends_at?: string | null;
+  subscription_ends_at?: string | null;
   agent_last_seen_at?: string | null;
   agent_printer_name?: string | null;
   created_at: string;
@@ -221,6 +390,9 @@ function hydrateShop(row: any): ShopWithSecrets | null {
     allow_pay_at_counter: Boolean(row.allow_pay_at_counter),
     auto_print: Boolean(row.auto_print),
     active: Boolean(row.active),
+    plan: (row.plan === 'basic' || row.plan === 'premium' || row.plan === 'advanced' ? row.plan : 'trial') as ShopPlanKey,
+    trial_ends_at: row.trial_ends_at ?? null,
+    subscription_ends_at: row.subscription_ends_at ?? null,
     pin_hash: String(row.pin_hash || ''),
     agent_token_hash: String(row.agent_token_hash || ''),
     agent_last_seen_at: row.agent_last_seen_at ?? null,
@@ -313,7 +485,9 @@ export async function createShop(
   }
 
   const id = `SHP-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-  const now = new Date().toISOString();
+  const nowDate = new Date();
+  const now = nowDate.toISOString();
+  const trialEndsAt = new Date(nowDate.getTime() + TRIAL_DAYS * 86_400_000).toISOString();
   const pinHash = await hashPassword(loginPin);
   const agentToken = generateSecretToken('pka');
   const agentTokenHash = await sha256Hex(agentToken);
@@ -326,8 +500,8 @@ export async function createShop(
     `INSERT INTO shops (
       id, slug, name, owner_name, phone, address, area, pin, upi_id,
       bw_price, color_price, duplex_discount, allow_pay_at_counter,
-      auto_print, active, pin_hash, agent_token_hash, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)`
+      auto_print, active, plan, trial_ends_at, pin_hash, agent_token_hash, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'trial', ?, ?, ?, ?, ?)`
   )
     .bind(
       id,
@@ -344,6 +518,7 @@ export async function createShop(
       duplexDiscount,
       input.allow_pay_at_counter === false ? 0 : 1,
       input.auto_print === false ? 0 : 1,
+      trialEndsAt,
       pinHash,
       agentTokenHash,
       now,
@@ -651,6 +826,83 @@ export function isAgentOnline(lastSeenAt?: string | null, nowMs = Date.now()): b
   const parsed = Date.parse(lastSeenAt);
   if (!Number.isFinite(parsed)) return false;
   return nowMs - parsed < 20_000; // Agent polls every ~1.2s; 20s window tolerates brief hiccups
+}
+
+export async function activateShopPlan(
+  env: DbEnv,
+  shopId: string,
+  plan: PaidShopPlanKey,
+  days = 30
+): Promise<{ periodStartsAt: string; periodEndsAt: string }> {
+  const existing = await getShopById(env, shopId);
+  const nowMs = Date.now();
+  const currentSubEnd = existing?.subscription_ends_at ? Date.parse(existing.subscription_ends_at) : NaN;
+  const startMs = Number.isFinite(currentSubEnd) && currentSubEnd > nowMs && existing?.plan === plan ? currentSubEnd : nowMs;
+  const periodStartsAt = new Date(startMs).toISOString();
+  const periodEndsAt = new Date(startMs + Math.max(1, days) * 86_400_000).toISOString();
+
+  await env.DB.prepare(
+    `UPDATE shops SET plan = ?, subscription_ends_at = ?, active = 1, updated_at = ? WHERE id = ?`
+  )
+    .bind(plan, periodEndsAt, new Date(nowMs).toISOString(), shopId)
+    .run();
+
+  return { periodStartsAt, periodEndsAt };
+}
+
+export async function createShopLead(
+  env: DbEnv,
+  input: {
+    owner_name: string;
+    shop_name: string;
+    phone: string;
+    city?: string;
+    daily_volume?: string;
+    source?: string;
+    status?: 'new' | 'contacted' | 'onboarded' | 'closed';
+    shop_id?: string | null;
+    notes?: string | null;
+  }
+): Promise<ShopLead> {
+  const id = `SLD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+  const now = new Date().toISOString();
+  await env.DB.prepare(
+    `INSERT INTO shop_leads (id, owner_name, shop_name, phone, city, daily_volume, source, status, shop_id, notes, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      id,
+      input.owner_name.trim().slice(0, 80),
+      input.shop_name.trim().slice(0, 100),
+      input.phone.trim().slice(0, 20),
+      (input.city || 'Vapi').trim().slice(0, 80),
+      input.daily_volume?.trim().slice(0, 60) || null,
+      (input.source || 'homepage').trim().slice(0, 32),
+      input.status || 'new',
+      input.shop_id || null,
+      input.notes?.trim().slice(0, 300) || null,
+      now
+    )
+    .run();
+
+  return {
+    id,
+    owner_name: input.owner_name.trim().slice(0, 80),
+    shop_name: input.shop_name.trim().slice(0, 100),
+    phone: input.phone.trim().slice(0, 20),
+    city: (input.city || 'Vapi').trim().slice(0, 80),
+    daily_volume: input.daily_volume || null,
+    source: input.source || 'homepage',
+    status: input.status || 'new',
+    shop_id: input.shop_id || null,
+    notes: input.notes || null,
+    created_at: now,
+  };
+}
+
+export async function listShopLeads(env: DbEnv, limit = 100): Promise<ShopLead[]> {
+  const res = await env.DB.prepare('SELECT * FROM shop_leads ORDER BY created_at DESC LIMIT ?').bind(limit).all();
+  return (res.results || []) as unknown as ShopLead[];
 }
 
 // Immediately wipes customer's uploaded PDF/image from Cloudflare R2 after printing or completion.
