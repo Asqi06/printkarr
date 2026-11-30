@@ -6,7 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 ADMIN_EMAIL = "printkarr1357@gmail.com"
 GOOGLE_CLIENT_ID = "221386855862-068n9l7mms7aeghobkci40j1viuej08f.apps.googleusercontent.com"
 PUBLIC_SITE_URL = "https://printkarr.in"
-RAZORPAY_KEY_ID = "rzp_live_SJhxGCFiYiIWbA"
+RAZORPAY_KEY_ID = "rzp_live_U4mMOKBsfdkGjy"
 
 [[d1_databases]]
 binding = "DB"

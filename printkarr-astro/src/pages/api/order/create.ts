@@ -85,7 +85,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const rzOrderId = str(body.razorpay_order_id, 80);
     const rzPaymentId = str(body.razorpay_payment_id, 80);
     const rzSignature = str(body.razorpay_signature, 160);
-    const keySecret = runtime.RAZORPAY_KEY_SECRET || import.meta.env.RAZORPAY_KEY_SECRET;
+    const keySecret = String(runtime.RAZORPAY_KEY_SECRET || import.meta.env.RAZORPAY_KEY_SECRET || '').trim();
 
     if (!orderId || !rzOrderId || !rzPaymentId || !rzSignature || !keySecret) {
       return json({ error: 'Incomplete payment verification data.' }, 400);
@@ -343,8 +343,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     // Razorpay online payment flow
-    const keyId = runtime.RAZORPAY_KEY_ID || import.meta.env.RAZORPAY_KEY_ID;
-    const keySecret = runtime.RAZORPAY_KEY_SECRET || import.meta.env.RAZORPAY_KEY_SECRET;
+    const keyId = String(runtime.RAZORPAY_KEY_ID || import.meta.env.RAZORPAY_KEY_ID || '').trim();
+    const keySecret = String(runtime.RAZORPAY_KEY_SECRET || import.meta.env.RAZORPAY_KEY_SECRET || '').trim();
     if (!keyId || !keySecret) {
       return json({ error: 'Online UPI/Card payment is not enabled yet. Please choose Pay on Delivery / Desk Pickup.' }, 400);
     }
