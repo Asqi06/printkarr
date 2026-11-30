@@ -15,8 +15,11 @@ import {
   buildPassportSheetPdf,
   countPdfPages,
   extractPdfPageRange,
+  formatPageList,
   mergeFilesToPdf,
   parsePageRange,
+  resolveMixedPagePlan,
+  splitPdfByPages,
 } from '../pdf';
 import type { Order } from '../db';
 
@@ -232,5 +235,45 @@ describe('multi-shop SaaS helpers', () => {
     const passportPdf = await buildPassportSheetPdf({ bytes: tinyPng, mime: 'image/png' }, 20);
     expect(passportPdf.pages).toBe(1);
     expect(await countPdfPages(passportPdf.bytes)).toBe(1);
+  });
+
+  it('plans and splits mixed Colour + B&W PDFs without overlap', async () => {
+    expect(formatPageList([1, 2, 3, 5, 7, 8])).toBe('1-3, 5, 7-8');
+
+    const plan = resolveMixedPagePlan({
+      totalPages: 6,
+      printType: 'mixed',
+      colorRange: '1, 6',
+      bwRange: '2-5',
+    });
+    expect(plan.effectivePrintType).toBe('mixed');
+    expect(plan.colorPages).toEqual([1, 6]);
+    expect(plan.bwPages).toEqual([2, 3, 4, 5]);
+    expect(plan.isSubset).toBe(false);
+
+    // Auto-complement when only colorRange is given
+    const autoComplement = resolveMixedPagePlan({
+      totalPages: 5,
+      printType: 'mixed',
+      colorRange: '1, 4',
+    });
+    expect(autoComplement.colorPages).toEqual([1, 4]);
+    expect(autoComplement.bwPages).toEqual([2, 3, 5]);
+
+    // Rejects overlapping Colour & B&W pages
+    expect(() =>
+      resolveMixedPagePlan({ totalPages: 5, printType: 'mixed', colorRange: '1-3', bwRange: '3-5' })
+    ).toThrow(/cannot be in both/i);
+
+    // Real PDF split into 2 separate documents
+    const src = await PDFDocument.create();
+    for (let i = 0; i < 6; i++) src.addPage();
+    const srcBytes = await src.save();
+    const colorDoc = await splitPdfByPages(srcBytes, plan.colorPages);
+    const bwDoc = await splitPdfByPages(srcBytes, plan.bwPages);
+    expect(colorDoc.pages).toBe(2);
+    expect(bwDoc.pages).toBe(4);
+    expect(await countPdfPages(colorDoc.bytes)).toBe(2);
+    expect(await countPdfPages(bwDoc.bytes)).toBe(4);
   });
 });

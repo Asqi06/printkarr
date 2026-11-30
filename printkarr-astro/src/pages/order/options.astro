@@ -96,6 +96,7 @@ if (sessionUser && runtime.DB) {
           id="options-form"
           class="grid lg:grid-cols-12 gap-6 items-start"
           data-draft-id={draft.id}
+          data-file-type={draft.file_type}
           data-pages={draft.pages}
           data-bw-rate={pricing.bw || 3}
           data-color-rate={pricing.color || 6}
@@ -112,28 +113,133 @@ if (sessionUser && runtime.DB) {
           <!-- Left column: Print & Delivery configuration -->
           <div class="lg:col-span-7 space-y-5">
             <!-- Print Options Card -->
-            <div class="pk-card p-6 space-y-4">
+            <div class="pk-card p-6 space-y-5">
               <h1 class="text-lg font-bold text-ink">1. Print specifications</h1>
 
-              <div class="grid sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label class="block text-xs font-medium text-ink mb-1.5">Ink type</label>
-                  <div class="grid grid-cols-2 gap-2">
+              <!-- Ink Type (supports Mixed Colour + B&W Split for multi-page PDFs) -->
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">Ink type</label>
+                <div class:list={['grid gap-2', draft.file_type === 'pdf' && draft.pages > 1 ? 'grid-cols-3' : 'grid-cols-2']}>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="print_type" value="bw" checked class="sr-only peer" />
+                    <span class="block text-center py-2.5 px-2.5 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                      B&amp;W (₹{pricing.bw || 3}/pg)
+                    </span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="print_type" value="color" class="sr-only peer" />
+                    <span class="block text-center py-2.5 px-2.5 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                      Colour (₹{pricing.color || 6}/pg)
+                    </span>
+                  </label>
+                  {draft.file_type === 'pdf' && draft.pages > 1 && (
                     <label class="cursor-pointer">
-                      <input type="radio" name="print_type" value="bw" checked class="sr-only peer" />
-                      <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
-                        B&amp;W (₹{pricing.bw || 3}/side)
+                      <input type="radio" name="print_type" value="mixed" class="sr-only peer" />
+                      <span class="block text-center py-2.5 px-2.5 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-accent peer-checked:text-on-accent peer-checked:border-accent transition-colors">
+                        Colour + B&amp;W Split
                       </span>
                     </label>
-                    <label class="cursor-pointer">
-                      <input type="radio" name="print_type" value="color" class="sr-only peer" />
-                      <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
-                        Colour (₹{pricing.color || 6}/side)
-                      </span>
-                    </label>
+                  )}
+                </div>
+              </div>
+
+              <!-- Custom Page Selection (for single-mode B&W / Colour multi-page PDFs) -->
+              {draft.file_type === 'pdf' && draft.pages > 1 && (
+                <div id="custom-range-box" class="rounded-2xl bg-tray/55 border border-line p-4 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-ink">Pages to print ({draft.pages} total)</span>
+                    <div class="flex items-center gap-3 text-xs">
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-ink">
+                        <input type="radio" name="page_scope" value="all" checked class="accent-ink" />
+                        All pages
+                      </label>
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-ink">
+                        <input type="radio" name="page_scope" value="custom" class="accent-ink" />
+                        Custom pages
+                      </label>
+                    </div>
+                  </div>
+                  <div id="custom-range-input-wrap" class="hidden space-y-1.5">
+                    <input
+                      id="opt-page-range"
+                      name="page_range"
+                      type="text"
+                      placeholder={`e.g. 1-2, ${draft.pages}`}
+                      class="pk-input pk-num text-sm py-2"
+                    />
+                    <p id="page-range-msg" class="text-[11px] text-ink-muted">
+                      Enter page numbers or ranges between 1 and {draft.pages} (e.g. 1-3, 5). Only selected pages are billed &amp; printed.
+                    </p>
                   </div>
                 </div>
+              )}
 
+              <!-- Mixed Colour + B&W Split Selector -->
+              {draft.file_type === 'pdf' && draft.pages > 1 && (
+                <div id="mixed-split-box" class="hidden rounded-2xl bg-tray/60 border border-accent/35 p-4 space-y-3.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p class="text-xs font-bold text-ink">Split into 2 separate documents (Colour + B&amp;W)</p>
+                      <p class="text-[11px] text-ink-muted">Only Colour pages are billed at ₹{pricing.color || 6}; B&amp;W pages stay ₹{pricing.bw || 3}.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" id="preset-cover-color" class="rounded-full border border-line-strong bg-paper hover:bg-tray px-2.5 py-1 text-[11px] font-semibold text-ink">
+                        Page 1 Colour
+                      </button>
+                      <button type="button" id="preset-first-last" class="rounded-full border border-line-strong bg-paper hover:bg-tray px-2.5 py-1 text-[11px] font-semibold text-ink">
+                        First &amp; Last Colour
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="opt-color-pages" class="block text-xs font-semibold text-accent mb-1">
+                        Colour pages (Doc 1)
+                      </label>
+                      <input
+                        id="opt-color-pages"
+                        name="color_pages"
+                        type="text"
+                        value="1"
+                        placeholder="e.g. 1, 4-5"
+                        class="pk-input pk-num text-sm py-2"
+                      />
+                    </div>
+                    <div>
+                      <label for="opt-bw-pages" class="block text-xs font-semibold text-ink mb-1">
+                        B&amp;W pages (Doc 2)
+                      </label>
+                      <input
+                        id="opt-bw-pages"
+                        name="bw_pages"
+                        type="text"
+                        value={draft.pages > 2 ? `2-${draft.pages}` : '2'}
+                        placeholder={`e.g. 2-${draft.pages}`}
+                        class="pk-input pk-num text-sm py-2"
+                      />
+                    </div>
+                  </div>
+
+                  {draft.pages <= 60 && (
+                    <div class="space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted">
+                        <span>Tap any page to switch: <strong>Colour → B&amp;W → Skip</strong></span>
+                        <span class="flex items-center gap-2.5">
+                          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-accent inline-block"></span>Colour</span>
+                          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-ink inline-block"></span>B&amp;W</span>
+                          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm border border-dashed border-line-strong inline-block"></span>Skip</span>
+                        </span>
+                      </div>
+                      <div id="page-chips-grid" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                  )}
+
+                  <p id="mixed-error-msg" class="text-[11px] font-medium text-error hidden"></p>
+                </div>
+              )}
+
+              <div class="grid sm:grid-cols-2 gap-3.5">
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1.5">Printing sides</label>
                   <div class="grid grid-cols-2 gap-2">
@@ -176,7 +282,7 @@ if (sessionUser && runtime.DB) {
                   </select>
                 </div>
 
-                <div>
+                <div class="sm:col-span-2">
                   <label for="opt-orientation" class="block text-xs font-medium text-ink mb-1.5">Orientation</label>
                   <select id="opt-orientation" name="orientation" class="pk-input">
                     <option value="portrait" selected>Portrait</option>
@@ -187,7 +293,93 @@ if (sessionUser && runtime.DB) {
 
               <div>
                 <label for="opt-notes" class="block text-xs font-medium text-ink mb-1.5">Special print instructions (optional)</label>
-                <input id="opt-notes" name="notes" maxlength="300" placeholder="e.g. Print cover in colour, double staple on left…" class="pk-input text-sm" />
+                <input id="opt-notes" name="notes" maxlength="300" placeholder="e.g. Double staple on left, pack separately…" class="pk-input text-sm" />
+              </div>
+            </div>
+
+            <!-- Live Document / Split Preview Card -->
+            <div class="pk-card p-5 sm:p-6 space-y-3.5" id="preview-card">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-bold text-ink">Live print preview</h2>
+                  <p id="preview-subtitle" class="text-xs text-ink-muted">
+                    Exact pages that will be sent to the printer.
+                  </p>
+                </div>
+                <span id="preview-badge" class="rounded-full bg-tray px-2.5 py-1 text-[11px] font-mono font-semibold text-ink">
+                  1 Document
+                </span>
+              </div>
+
+              <!-- Single Document Preview -->
+              <div id="preview-single-wrap" class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span id="preview-single-label" class="font-semibold text-ink">Full document ({draft.pages}p)</span>
+                  <a
+                    id="preview-single-open"
+                    href={`/api/order/preview?draft=${encodeURIComponent(draft.id)}`}
+                    target="_blank"
+                    rel="noopener"
+                    class="text-accent font-semibold hover:underline"
+                  >
+                    Open full preview ↗
+                  </a>
+                </div>
+                <div class="rounded-xl overflow-hidden border border-line bg-tray/50">
+                  {draft.file_type === 'pdf' ? (
+                    <iframe
+                      id="preview-single-frame"
+                      src={`/api/order/preview?draft=${encodeURIComponent(draft.id)}#toolbar=0&navpanes=0`}
+                      title="Selected pages PDF preview"
+                      class="w-full h-72 sm:h-80 bg-white transition"
+                      style="filter: grayscale(100%);"
+                    />
+                  ) : (
+                    <img
+                      id="preview-single-img"
+                      src={`/api/order/preview?draft=${encodeURIComponent(draft.id)}`}
+                      alt="Uploaded print preview"
+                      class="w-full max-h-80 object-contain bg-white transition"
+                      style="filter: grayscale(100%);"
+                    />
+                  )}
+                </div>
+              </div>
+
+              <!-- Split 2-Document Preview (Visible in Mixed Colour + B&W Mode) -->
+              <div id="preview-split-wrap" class="hidden grid sm:grid-cols-2 gap-3.5">
+                <div class="rounded-xl border border-accent/40 bg-paper p-3 space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-accent" id="preview-color-label">Doc 1 · Colour</span>
+                    <a id="preview-color-open" href="#" target="_blank" rel="noopener" class="font-semibold text-accent hover:underline">
+                      Open PDF ↗
+                    </a>
+                  </div>
+                  <div class="rounded-lg overflow-hidden border border-line bg-white">
+                    <iframe
+                      id="preview-color-frame"
+                      title="Split Colour document preview"
+                      class="w-full h-64 bg-white"
+                    />
+                  </div>
+                </div>
+
+                <div class="rounded-xl border border-line-strong bg-paper p-3 space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-ink" id="preview-bw-label">Doc 2 · B&amp;W</span>
+                    <a id="preview-bw-open" href="#" target="_blank" rel="noopener" class="font-semibold text-ink hover:underline">
+                      Open PDF ↗
+                    </a>
+                  </div>
+                  <div class="rounded-lg overflow-hidden border border-line bg-white">
+                    <iframe
+                      id="preview-bw-frame"
+                      title="Split B&W document preview"
+                      class="w-full h-64 bg-white"
+                      style="filter: grayscale(100%);"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -425,6 +617,7 @@ if (sessionUser && runtime.DB) {
     if (!form) return;
 
     const draftId = form.getAttribute('data-draft-id');
+    const fileType = form.getAttribute('data-file-type') || 'pdf';
     const pages = Number(form.getAttribute('data-pages') || '1');
     const isStudent = form.getAttribute('data-student') === '1';
     const baseBw = Number(form.getAttribute('data-bw-rate') || '3');
@@ -432,6 +625,245 @@ if (sessionUser && runtime.DB) {
     const studentBw = Number(form.getAttribute('data-student-bw') || '2');
     const studentColor = Number(form.getAttribute('data-student-color') || '4.5');
     const walletBalance = Number(form.getAttribute('data-wallet-balance') || '0');
+
+    const customRangeBox = document.getElementById('custom-range-box');
+    const customRangeWrap = document.getElementById('custom-range-input-wrap');
+    const pageRangeInput = document.getElementById('opt-page-range');
+    const pageRangeMsg = document.getElementById('page-range-msg');
+    const mixedSplitBox = document.getElementById('mixed-split-box');
+    const colorPagesInput = document.getElementById('opt-color-pages');
+    const bwPagesInput = document.getElementById('opt-bw-pages');
+    const mixedErrorMsg = document.getElementById('mixed-error-msg');
+    const pageChipsGrid = document.getElementById('page-chips-grid');
+
+    const previewBadge = document.getElementById('preview-badge');
+    const previewSubtitle = document.getElementById('preview-subtitle');
+    const previewSingleWrap = document.getElementById('preview-single-wrap');
+    const previewSingleLabel = document.getElementById('preview-single-label');
+    const previewSingleOpen = document.getElementById('preview-single-open');
+    const previewSingleFrame = document.getElementById('preview-single-frame');
+    const previewSingleImg = document.getElementById('preview-single-img');
+    const previewSplitWrap = document.getElementById('preview-split-wrap');
+    const previewColorLabel = document.getElementById('preview-color-label');
+    const previewColorOpen = document.getElementById('preview-color-open');
+    const previewColorFrame = document.getElementById('preview-color-frame');
+    const previewBwLabel = document.getElementById('preview-bw-label');
+    const previewBwOpen = document.getElementById('preview-bw-open');
+    const previewBwFrame = document.getElementById('preview-bw-frame');
+
+    let previewTimer = null;
+    let lastPreviewKey = '';
+
+    function parseRangeClient(raw, maxP) {
+      const clean = String(raw || '').replace(/\s+/g, '');
+      if (!clean) return [];
+      if (!/^\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*$/.test(clean)) return null;
+      const set = new Set();
+      for (const part of clean.split(',')) {
+        const [a, b] = part.split('-').map(Number);
+        const lo = Math.min(a, b || a);
+        const hi = Math.max(a, b || a);
+        if (lo < 1 || hi > maxP) return null;
+        for (let p = lo; p <= hi; p++) set.add(p);
+      }
+      return [...set].sort((x, y) => x - y);
+    }
+
+    function formatRangeClient(list) {
+      if (!list.length) return '';
+      const sorted = [...new Set(list)].sort((a, b) => a - b);
+      const out = [];
+      let s = sorted[0], prev = sorted[0];
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] === prev + 1) prev = sorted[i];
+        else { out.push(s === prev ? String(s) : `${s}-${prev}`); s = prev = sorted[i]; }
+      }
+      out.push(s === prev ? String(s) : `${s}-${prev}`);
+      return out.join(', ');
+    }
+
+    function computePageSelection() {
+      const printType = form.querySelector('input[name="print_type"]:checked')?.value || 'bw';
+      const allPages = Array.from({ length: pages }, (_, i) => i + 1);
+
+      if (fileType !== 'pdf' || pages <= 1) {
+        return {
+          valid: true,
+          error: '',
+          printType: printType === 'color' ? 'color' : 'bw',
+          colorPages: printType === 'color' ? [1] : [],
+          bwPages: printType === 'color' ? [] : [1],
+          selectedPages: [1],
+        };
+      }
+
+      if (printType === 'mixed') {
+        const cRaw = colorPagesInput?.value.trim() || '';
+        const bRaw = bwPagesInput?.value.trim() || '';
+        const cList = cRaw ? parseRangeClient(cRaw, pages) : [];
+        const bList = bRaw ? parseRangeClient(bRaw, pages) : [];
+        if (cList === null) return { valid: false, error: `Invalid Colour page range (use 1–${pages}, e.g. 1, 4-5).`, printType, colorPages: [], bwPages: [], selectedPages: [] };
+        if (bList === null) return { valid: false, error: `Invalid B&W page range (use 1–${pages}, e.g. 2-${pages}).`, printType, colorPages: [], bwPages: [], selectedPages: [] };
+
+        let finalColor = cList;
+        let finalBw = bList;
+        if (cRaw && !bRaw) {
+          const cSet = new Set(cList);
+          finalBw = allPages.filter((p) => !cSet.has(p));
+        } else if (!cRaw && bRaw) {
+          const bSet = new Set(bList);
+          finalColor = allPages.filter((p) => !bSet.has(p));
+        }
+        const cSet = new Set(finalColor);
+        const overlap = finalBw.filter((p) => cSet.has(p));
+        if (overlap.length) {
+          return { valid: false, error: `Page(s) ${formatRangeClient(overlap)} cannot be in both Colour and B&W.`, printType, colorPages: finalColor, bwPages: finalBw, selectedPages: [] };
+        }
+        const selected = [...finalColor, ...finalBw].sort((a, b) => a - b);
+        if (!selected.length) {
+          return { valid: false, error: 'Select at least one page to print.', printType, colorPages: [], bwPages: [], selectedPages: [] };
+        }
+        return { valid: true, error: '', printType: 'mixed', colorPages: finalColor, bwPages: finalBw, selectedPages: selected };
+      }
+
+      const scope = form.querySelector('input[name="page_scope"]:checked')?.value || 'all';
+      if (scope === 'custom') {
+        const raw = pageRangeInput?.value.trim() || '';
+        if (!raw) {
+          return { valid: true, error: '', printType, colorPages: printType === 'color' ? allPages : [], bwPages: printType === 'bw' ? allPages : [], selectedPages: allPages };
+        }
+        const parsed = parseRangeClient(raw, pages);
+        if (parsed === null || !parsed.length) {
+          return { valid: false, error: `Enter valid page numbers between 1 and ${pages} (e.g. 1-3, 5).`, printType, colorPages: [], bwPages: [], selectedPages: [] };
+        }
+        return {
+          valid: true,
+          error: '',
+          printType,
+          colorPages: printType === 'color' ? parsed : [],
+          bwPages: printType === 'bw' ? parsed : [],
+          selectedPages: parsed,
+        };
+      }
+
+      return {
+        valid: true,
+        error: '',
+        printType,
+        colorPages: printType === 'color' ? allPages : [],
+        bwPages: printType === 'bw' ? allPages : [],
+        selectedPages: allPages,
+      };
+    }
+
+    function renderPageChips(sel) {
+      if (!pageChipsGrid || pages > 60) return;
+      const cSet = new Set(sel.colorPages);
+      const bSet = new Set(sel.bwPages);
+      pageChipsGrid.textContent = '';
+      for (let p = 1; p <= pages; p++) {
+        const state = cSet.has(p) ? 'color' : bSet.has(p) ? 'bw' : 'skip';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `P${p}`;
+        btn.title = `Page ${p}: ${state === 'color' ? 'Colour' : state === 'bw' ? 'B&W' : 'Skipped'} (click to switch)`;
+        btn.className =
+          state === 'color'
+            ? 'pk-num px-2.5 py-1 rounded-lg text-xs font-bold bg-accent text-on-accent border border-accent transition'
+            : state === 'bw'
+              ? 'pk-num px-2.5 py-1 rounded-lg text-xs font-bold bg-ink text-paper border border-ink transition'
+              : 'pk-num px-2.5 py-1 rounded-lg text-xs font-medium bg-paper text-ink-muted border border-dashed border-line-strong opacity-60 transition';
+        btn.addEventListener('click', () => {
+          const nextC = new Set(sel.colorPages);
+          const nextB = new Set(sel.bwPages);
+          if (state === 'color') {
+            nextC.delete(p);
+            nextB.add(p);
+          } else if (state === 'bw') {
+            nextB.delete(p);
+          } else {
+            nextC.add(p);
+          }
+          if (colorPagesInput) colorPagesInput.value = formatRangeClient([...nextC]);
+          if (bwPagesInput) bwPagesInput.value = formatRangeClient([...nextB]);
+          recalculate();
+        });
+        pageChipsGrid.appendChild(btn);
+      }
+    }
+
+    function updatePreviews(sel) {
+      if (!sel.valid) return;
+      const isSplit = sel.printType === 'mixed' && sel.colorPages.length > 0 && sel.bwPages.length > 0;
+      previewSingleWrap?.classList.toggle('hidden', isSplit);
+      previewSplitWrap?.classList.toggle('hidden', !isSplit);
+
+      if (isSplit) {
+        const cRange = formatRangeClient(sel.colorPages);
+        const bRange = formatRangeClient(sel.bwPages);
+        const cUrl = `/api/order/preview?draft=${encodeURIComponent(draftId)}&part=color&range=${encodeURIComponent(cRange)}`;
+        const bUrl = `/api/order/preview?draft=${encodeURIComponent(draftId)}&part=bw&range=${encodeURIComponent(bRange)}`;
+        if (previewBadge) previewBadge.textContent = '2 Split Documents';
+        if (previewSubtitle) previewSubtitle.textContent = `Automatically split into Colour (${sel.colorPages.length}p) + B&W (${sel.bwPages.length}p).`;
+        if (previewColorLabel) previewColorLabel.textContent = `Doc 1 · Colour (${sel.colorPages.length}p · p.${cRange})`;
+        if (previewBwLabel) previewBwLabel.textContent = `Doc 2 · B&W (${sel.bwPages.length}p · p.${bRange})`;
+        if (previewColorOpen) previewColorOpen.setAttribute('href', cUrl);
+        if (previewBwOpen) previewBwOpen.setAttribute('href', bUrl);
+
+        const key = `split:${cRange}|${bRange}`;
+        if (key !== lastPreviewKey) {
+          lastPreviewKey = key;
+          clearTimeout(previewTimer);
+          previewTimer = setTimeout(() => {
+            if (previewColorFrame) previewColorFrame.src = `${cUrl}#toolbar=0&navpanes=0`;
+            if (previewBwFrame) previewBwFrame.src = `${bUrl}#toolbar=0&navpanes=0`;
+          }, 300);
+        }
+        return;
+      }
+
+      const isBw = sel.bwPages.length > 0 && sel.colorPages.length === 0;
+      const rangeStr = formatRangeClient(sel.selectedPages);
+      const isSubset = sel.selectedPages.length < pages;
+      const singleUrl = isSubset && fileType === 'pdf'
+        ? `/api/order/preview?draft=${encodeURIComponent(draftId)}&part=${isBw ? 'bw' : 'color'}&range=${encodeURIComponent(rangeStr)}`
+        : `/api/order/preview?draft=${encodeURIComponent(draftId)}`;
+
+      if (previewBadge) previewBadge.textContent = isBw ? '1 Document · B&W' : '1 Document · Colour';
+      if (previewSubtitle) {
+        previewSubtitle.textContent = isSubset
+          ? `Showing ${sel.selectedPages.length} selected pages (p.${rangeStr}) out of ${pages}.`
+          : `Showing all ${pages} ${pages === 1 ? 'page' : 'pages'} in ${isBw ? 'Black & White' : 'Full Colour'}.`;
+      }
+      if (previewSingleLabel) {
+        previewSingleLabel.textContent = isSubset
+          ? `Selected pages (p.${rangeStr} · ${sel.selectedPages.length}p)`
+          : `Full document (${pages}p)`;
+      }
+      if (previewSingleOpen) previewSingleOpen.setAttribute('href', singleUrl);
+      if (previewSingleFrame) previewSingleFrame.style.filter = isBw ? 'grayscale(100%)' : 'none';
+      if (previewSingleImg) previewSingleImg.style.filter = isBw ? 'grayscale(100%)' : 'none';
+
+      const key = `single:${singleUrl}`;
+      if (key !== lastPreviewKey && fileType === 'pdf' && previewSingleFrame) {
+        lastPreviewKey = key;
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(() => {
+          previewSingleFrame.src = `${singleUrl}#toolbar=0&navpanes=0`;
+        }, 300);
+      }
+    }
+
+    document.getElementById('preset-cover-color')?.addEventListener('click', () => {
+      if (colorPagesInput) colorPagesInput.value = '1';
+      if (bwPagesInput) bwPagesInput.value = pages > 2 ? `2-${pages}` : '2';
+      recalculate();
+    });
+    document.getElementById('preset-first-last')?.addEventListener('click', () => {
+      if (colorPagesInput) colorPagesInput.value = pages > 1 ? `1, ${pages}` : '1';
+      if (bwPagesInput) bwPagesInput.value = pages > 2 ? (pages === 3 ? '2' : `2-${pages - 1}`) : '';
+      recalculate();
+    });
 
     // Chala Hub Coordinates
     const CHALA_HUB = { lat: 20.3872, lng: 72.8885 };
@@ -567,11 +999,30 @@ if (sessionUser && runtime.DB) {
 
     function recalculate() {
       const printType = form.querySelector('input[name="print_type"]:checked')?.value || 'bw';
+      const pageScope = form.querySelector('input[name="page_scope"]:checked')?.value || 'all';
       const copies = Math.min(500, Math.max(1, Math.floor(Number(form.copies.value) || 1)));
       const paper = form.paper_gsm.value;
       const binding = form.binding.value;
       const mode = form.querySelector('input[name="delivery_mode"]:checked')?.value || 'address';
       const pay = form.querySelector('input[name="payment_method"]:checked')?.value || 'cod';
+
+      customRangeBox?.classList.toggle('hidden', printType === 'mixed');
+      customRangeWrap?.classList.toggle('hidden', pageScope !== 'custom');
+      mixedSplitBox?.classList.toggle('hidden', printType !== 'mixed');
+
+      const sel = computePageSelection();
+      if (printType === 'mixed') {
+        renderPageChips(sel);
+        if (mixedErrorMsg) {
+          mixedErrorMsg.textContent = sel.valid ? '' : sel.error;
+          mixedErrorMsg.classList.toggle('hidden', sel.valid);
+        }
+      } else if (pageRangeMsg && pageScope === 'custom') {
+        pageRangeMsg.textContent = sel.valid
+          ? `Printing ${sel.selectedPages.length} of ${pages} pages (p.${formatRangeClient(sel.selectedPages)}).`
+          : sel.error;
+        pageRangeMsg.className = sel.valid ? 'text-[11px] text-success mt-1' : 'text-[11px] text-error mt-1';
+      }
 
       const isPickup = mode === 'pickup';
       addrWrap?.classList.toggle('hidden', isPickup);
@@ -584,16 +1035,24 @@ if (sessionUser && runtime.DB) {
       codWrap?.classList.toggle('hidden', !isCod);
       if (codCheck) codCheck.required = isCod;
 
-      const totalSides = pages * copies;
+      const bwCount = sel.valid ? sel.bwPages.length : 0;
+      const colorCount = sel.valid ? sel.colorPages.length : 0;
+      const activePages = sel.valid ? sel.selectedPages.length : 0;
+      const bwSides = bwCount * copies;
+      const colorSides = colorCount * copies;
+      const totalSides = bwSides + colorSides;
+
       const tier = TIERS.find((t) => totalSides >= t.min && totalSides <= t.max) || TIERS[TIERS.length - 1];
-      let rate = printType === 'color' ? tier.color : tier.bw;
+      let bwRate = tier.bw;
+      let colorRate = tier.color;
       if (isStudent) {
-        rate = Math.min(rate, printType === 'color' ? studentColor : studentBw);
+        bwRate = Math.min(bwRate, studentBw);
+        colorRate = Math.min(colorRate, studentColor);
       }
 
-      const regularRate = printType === 'color' ? baseColor : baseBw;
-      const printCost = totalSides * rate;
-      const bulkSaved = Math.max(0, totalSides * (regularRate - rate));
+      const printCost = bwSides * bwRate + colorSides * colorRate;
+      const regularCost = bwSides * baseBw + colorSides * baseColor;
+      const bulkSaved = Math.max(0, regularCost - printCost);
       const paperCost = paper === '100gsm' ? totalSides * 0.5 : 0;
       const bindCost = (BIND_FEES[binding] || 0) * copies;
       const subtotal = printCost + paperCost + bindCost;
@@ -616,25 +1075,23 @@ if (sessionUser && runtime.DB) {
       const isSurge = checkSurgeIST();
 
       if (!isPickup) {
-        // Base ₹20 up to 2 km + ₹6/km beyond 2 km
         const extraKm = Math.max(0, deliveryKm - 2.0);
         baseDeliveryFee = 20 + Math.round(extraKm * 6);
-        if (mode === 'express') {
-          expressFee = 25;
-        }
-        if (isLateNight) {
-          lateNightFee = 30;
-        }
-        if (isSurge) {
-          surgeFee = 15;
-        }
+        if (mode === 'express') expressFee = 25;
+        if (isLateNight) lateNightFee = 30;
+        if (isSurge) surgeFee = 15;
       }
 
       const deliveryTotal = baseDeliveryFee + expressFee;
       const total = subtotal + deliveryTotal + lateNightFee + surgeFee;
 
       // Update UI elements
-      document.getElementById('sum-pages-label').textContent = `Print (${pages}p × ${copies} ${copies === 1 ? 'copy' : 'copies'})`;
+      const pagesLabelEl = document.getElementById('sum-pages-label');
+      if (sel.valid && colorCount > 0 && bwCount > 0) {
+        pagesLabelEl.textContent = `Split (${colorCount}p Colour + ${bwCount}p B&W × ${copies})`;
+      } else {
+        pagesLabelEl.textContent = `Print (${activePages}p × ${copies} ${copies === 1 ? 'copy' : 'copies'})`;
+      }
       document.getElementById('sum-print').textContent = inr(printCost);
       document.getElementById('sum-paper-row').classList.toggle('hidden', paperCost <= 0);
       document.getElementById('sum-paper').textContent = inr(paperCost);
@@ -643,7 +1100,6 @@ if (sessionUser && runtime.DB) {
       document.getElementById('sum-bulk-row').classList.toggle('hidden', bulkSaved <= 0);
       document.getElementById('sum-bulk').textContent = '-' + inr(bulkSaved);
 
-      // Delivery label with distance
       const delLabel = document.getElementById('sum-delivery-label');
       if (isPickup) {
         delLabel.textContent = 'Pickup (Chala Hub)';
@@ -653,19 +1109,25 @@ if (sessionUser && runtime.DB) {
         document.getElementById('sum-delivery').textContent = inr(deliveryTotal);
       }
 
-      // Late night row & badge
       const lateNightRow = document.getElementById('sum-late-night-row');
       const lateNightBadge = document.getElementById('late-night-badge');
       if (lateNightRow) lateNightRow.classList.toggle('hidden', isPickup || lateNightFee <= 0);
       if (lateNightBadge) lateNightBadge.classList.toggle('hidden', isPickup || !isLateNight);
 
-      // Surge row & badge
       const surgeRow = document.getElementById('sum-surge-row');
       const surgeBadge = document.getElementById('surge-badge');
       if (surgeRow) surgeRow.classList.toggle('hidden', isPickup || surgeFee <= 0);
       if (surgeBadge) surgeBadge.classList.toggle('hidden', isPickup || !isSurge);
 
       document.getElementById('sum-total').textContent = inr(total);
+      updatePreviews(sel);
+
+      if (!sel.valid) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Fix page selection';
+        errEl.textContent = sel.error;
+        return;
+      }
 
       if (isWallet) {
         if (walletBalance < total) {
@@ -693,9 +1155,18 @@ if (sessionUser && runtime.DB) {
       errEl.textContent = '';
 
       const fd = new FormData(form);
+      const sel = computePageSelection();
+      if (!sel.valid) {
+        errEl.textContent = sel.error || 'Please fix your page selection.';
+        return;
+      }
+      const pageScope = fd.get('page_scope') || 'all';
       const payload = {
         draftId,
         print_type: fd.get('print_type'),
+        page_range: fd.get('print_type') !== 'mixed' && pageScope === 'custom' ? (fd.get('page_range') || '') : '',
+        color_pages: fd.get('print_type') === 'mixed' ? formatRangeClient(sel.colorPages) : '',
+        bw_pages: fd.get('print_type') === 'mixed' ? formatRangeClient(sel.bwPages) : '',
         sides: fd.get('sides'),
         copies: Number(fd.get('copies') || 1),
         paper_gsm: fd.get('paper_gsm'),

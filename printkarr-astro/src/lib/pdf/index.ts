@@ -73,6 +73,121 @@ export async function extractPdfPageRange(
   return { bytes: new Uint8Array(saved), pages: wanted.length };
 }
 
+export function formatPageList(pages: number[]): string {
+  if (!pages.length) return '';
+  const sorted = [...new Set(pages)].sort((a, b) => a - b);
+  const parts: string[] = [];
+  let start = sorted[0];
+  let prev = sorted[0];
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] === prev + 1) {
+      prev = sorted[i];
+    } else {
+      parts.push(start === prev ? `${start}` : `${start}-${prev}`);
+      start = sorted[i];
+      prev = sorted[i];
+    }
+  }
+  parts.push(start === prev ? `${start}` : `${start}-${prev}`);
+  return parts.join(', ');
+}
+
+export interface PageSplitPlan {
+  selectedPages: number[];
+  colorPages: number[];
+  bwPages: number[];
+  effectivePrintType: 'bw' | 'color' | 'mixed';
+  isSubset: boolean;
+}
+
+// Authoritative planner for custom page ranges & Mixed (Colour + B&W) document splitting.
+export function resolveMixedPagePlan(input: {
+  totalPages: number;
+  printType: 'bw' | 'color' | 'mixed';
+  pageRange?: string;
+  colorRange?: string;
+  bwRange?: string;
+}): PageSplitPlan {
+  const total = Math.max(1, Math.floor(Number(input.totalPages) || 1));
+  const selectedPages = input.pageRange?.trim()
+    ? parsePageRange(input.pageRange, total)
+    : Array.from({ length: total }, (_, i) => i + 1);
+
+  const isSubset = selectedPages.length !== total;
+
+  if (input.printType === 'bw') {
+    return { selectedPages, colorPages: [], bwPages: selectedPages, effectivePrintType: 'bw', isSubset };
+  }
+  if (input.printType === 'color') {
+    return { selectedPages, colorPages: selectedPages, bwPages: [], effectivePrintType: 'color', isSubset };
+  }
+
+  // Mixed (Colour + B&W)
+  const selectedSet = new Set(selectedPages);
+  const hasColor = Boolean(input.colorRange?.trim());
+  const hasBw = Boolean(input.bwRange?.trim());
+
+  let colorPages: number[] = [];
+  let bwPages: number[] = [];
+
+  if (hasColor && hasBw) {
+    colorPages = parsePageRange(input.colorRange!, total).filter((p) => selectedSet.has(p));
+    bwPages = parsePageRange(input.bwRange!, total).filter((p) => selectedSet.has(p));
+    const colorSet = new Set(colorPages);
+    const overlap = bwPages.filter((p) => colorSet.has(p));
+    if (overlap.length > 0) {
+      throw new Error(`Pages ${formatPageList(overlap)} cannot be in both Colour and B&W sets.`);
+    }
+  } else if (hasColor) {
+    colorPages = parsePageRange(input.colorRange!, total).filter((p) => selectedSet.has(p));
+    const colorSet = new Set(colorPages);
+    bwPages = selectedPages.filter((p) => !colorSet.has(p));
+  } else if (hasBw) {
+    bwPages = parsePageRange(input.bwRange!, total).filter((p) => selectedSet.has(p));
+    const bwSet = new Set(bwPages);
+    colorPages = selectedPages.filter((p) => !bwSet.has(p));
+  } else {
+    throw new Error('Select at least one Colour page or B&W page range for Mixed printing.');
+  }
+
+  const combined = [...colorPages, ...bwPages].sort((a, b) => a - b);
+  if (!combined.length) {
+    throw new Error('Select at least one page to print.');
+  }
+
+  const effectivePrintType: 'bw' | 'color' | 'mixed' =
+    colorPages.length > 0 && bwPages.length > 0 ? 'mixed' : colorPages.length > 0 ? 'color' : 'bw';
+
+  return {
+    selectedPages: combined,
+    colorPages,
+    bwPages,
+    effectivePrintType,
+    isSubset: combined.length !== total,
+  };
+}
+
+export async function splitPdfByPages(
+  bytes: Uint8Array,
+  pageNumbers: number[]
+): Promise<{ bytes: Uint8Array; pages: number }> {
+  if (!pageNumbers.length) throw new Error('Cannot build an empty PDF split.');
+  const src = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
+  const total = src.getPageCount();
+  const valid = [...new Set(pageNumbers)]
+    .filter((p) => Number.isInteger(p) && p >= 1 && p <= total)
+    .sort((a, b) => a - b);
+  if (!valid.length) throw new Error('Selected pages are out of bounds for this PDF.');
+  const out = await PDFDocument.create();
+  const copied = await out.copyPages(
+    src,
+    valid.map((p) => p - 1)
+  );
+  for (const page of copied) out.addPage(page);
+  const saved = await out.save({ useObjectStreams: false });
+  return { bytes: new Uint8Array(saved), pages: valid.length };
+}
+
 async function embedImageAuto(pdf: PDFDocument, bytes: Uint8Array, mime: string) {
   return mime === 'image/png' ? pdf.embedPng(bytes) : pdf.embedJpg(bytes);
 }

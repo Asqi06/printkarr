@@ -5,6 +5,7 @@ import { calculateGstBreakdown, formatINR, SELLER_INFO } from '../../lib/complia
 export const prerender = false;
 
 const orderId = Astro.url.searchParams.get('order')?.trim() || 'PK-CONFIRMED';
+const splitOrderId = Astro.url.searchParams.get('splitOrder')?.trim() || '';
 const totalParam = Number(Astro.url.searchParams.get('total') || '148');
 const safeTotal = Number.isFinite(totalParam) && totalParam > 0 ? totalParam : 148;
 const stateCode = Astro.url.searchParams.get('state') || SELLER_INFO.stateCode;
@@ -35,14 +36,27 @@ const gst = calculateGstBreakdown(safeTotal, stateCode);
           </div>
         </div>
 
-        <div class="rounded-2xl bg-tray border border-line p-4 mb-6 flex items-center justify-between gap-3">
-          <div>
-            <span class="text-xs text-ink-muted block">Confirmation ID</span>
-            <strong class="pk-num text-lg text-ink">{orderId}</strong>
+        <div class="rounded-2xl bg-tray border border-line p-4 mb-6 space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <span class="text-xs text-ink-muted block">{splitOrderId ? 'Split Document 1 (Colour Set)' : 'Confirmation ID'}</span>
+              <strong class="pk-num text-lg text-ink">{orderId}</strong>
+            </div>
+            <a href={`/track?order=${encodeURIComponent(orderId)}`} class="btn-secondary px-4 py-2 text-xs">
+              Track status
+            </a>
           </div>
-          <a href={`/track?order=${encodeURIComponent(orderId)}`} class="btn-secondary px-4 py-2 text-xs">
-            Track status
-          </a>
+          {splitOrderId && (
+            <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-line">
+              <div>
+                <span class="text-xs text-ink-muted block">Split Document 2 (B&amp;W Set)</span>
+                <strong class="pk-num text-lg text-ink">{splitOrderId}</strong>
+              </div>
+              <a href={`/track?order=${encodeURIComponent(splitOrderId)}`} class="btn-secondary px-4 py-2 text-xs">
+                Track B&amp;W
+              </a>
+            </div>
+          )}
         </div>
 
         <!-- GST Tax Invoice Breakdown -->

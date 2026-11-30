@@ -17,6 +17,7 @@ import {
   CHALA_HUB,
 } from '../../../lib/pricing';
 import { POLICY_VERSION, fromPaise, toPaise, todayInIST } from '../../../lib/compliance';
+import { formatPageList, resolveMixedPagePlan, splitPdfByPages } from '../../../lib/pdf';
 
 export const prerender = false;
 
@@ -67,7 +68,7 @@ async function verifyRazorpaySignature(
 }
 
 export const POST: APIRoute = async ({ request, cookies }) => {
-  const runtime = cfEnv as unknown as DbEnv & Record<string, string | undefined>;
+  const runtime = cfEnv as unknown as DbEnv & { UPLOADS?: R2Bucket } & Record<string, string | undefined>;
   if (!runtime?.DB) {
     return json({ error: 'Database unavailable' }, 503);
   }
@@ -97,18 +98,41 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return json({ error: 'Payment signature verification failed.' }, 400);
     }
 
-    await updateOrder(runtime, orderId, {
-      status: 'CONFIRMED',
-      payment_status: 'paid',
-      payment_method: 'razorpay',
-    });
+    const row = await runtime.DB.prepare('SELECT id, purchase_id, total, gstin FROM orders WHERE id = ?').bind(orderId).first<any>();
+    const nowVerify = new Date().toISOString();
+    let splitOrderParam = '';
+    let invoiceTotal = Number(row?.total || 0);
 
-    const row = await runtime.DB.prepare('SELECT total, gstin FROM orders WHERE id = ?').bind(orderId).first<any>();
-    const total = Number(row?.total || 0);
+    if (row?.purchase_id) {
+      await runtime.DB.prepare(
+        `UPDATE orders SET status = 'CONFIRMED', payment_status = 'paid', payment_method = 'razorpay', updated_at = ? WHERE purchase_id = ?`
+      )
+        .bind(nowVerify, row.purchase_id)
+        .run();
+      await runtime.DB.prepare(
+        `UPDATE purchases SET status = 'CONFIRMED', payment_status = 'paid', payment_method = 'razorpay', updated_at = ? WHERE id = ?`
+      )
+        .bind(nowVerify, row.purchase_id)
+        .run();
+      const siblings = await runtime.DB.prepare('SELECT id, total FROM orders WHERE purchase_id = ? ORDER BY created_at ASC')
+        .bind(row.purchase_id)
+        .all();
+      const sibRows = (siblings.results || []) as Array<{ id: string; total: number }>;
+      invoiceTotal = sibRows.reduce((s, o) => s + Number(o.total || 0), 0);
+      const other = sibRows.find((o) => o.id !== orderId);
+      if (other) splitOrderParam = `&splitOrder=${encodeURIComponent(other.id)}`;
+    } else {
+      await updateOrder(runtime, orderId, {
+        status: 'CONFIRMED',
+        payment_status: 'paid',
+        payment_method: 'razorpay',
+      });
+    }
+
     const gstinParam = row?.gstin ? `&gstin=${encodeURIComponent(row.gstin)}` : '';
     return json({
       ok: true,
-      redirectUrl: `/order/success?order=${encodeURIComponent(orderId)}&total=${encodeURIComponent(total.toFixed(2))}${gstinParam}`,
+      redirectUrl: `/order/success?order=${encodeURIComponent(orderId)}${splitOrderParam}&total=${encodeURIComponent(invoiceTotal.toFixed(2))}${gstinParam}`,
     });
   }
 
@@ -128,8 +152,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return json({ error: 'Upload session expired. Please upload your file again.' }, 403);
     }
 
-    // Validate print options
-    const printType = body.print_type === 'color' ? 'color' : 'bw';
+    // Validate print options (supports custom page range & Mixed Colour + B&W split)
+    const rawPrintType: 'bw' | 'color' | 'mixed' =
+      body.print_type === 'mixed' ? 'mixed' : body.print_type === 'color' ? 'color' : 'bw';
     const sides = body.sides === 'double' ? 'double' : 'single';
     const paperGsm = body.paper_gsm === '100gsm' ? '100gsm' : '75gsm';
     const orientation = body.orientation === 'landscape' ? 'landscape' : 'portrait';
@@ -138,6 +163,28 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       : 'none';
     const copies = Math.min(500, Math.max(1, Math.floor(Number(body.copies) || 1)));
     const notes = str(body.notes, 300);
+
+    const pageRange = draft.file_type === 'pdf' ? str(body.page_range, 120) : '';
+    const colorRange = draft.file_type === 'pdf' ? str(body.color_pages, 120) : '';
+    const bwRange = draft.file_type === 'pdf' ? str(body.bw_pages, 120) : '';
+
+    let plan;
+    try {
+      plan = resolveMixedPagePlan({
+        totalPages: draft.pages,
+        printType: draft.file_type === 'pdf' ? rawPrintType : rawPrintType === 'color' ? 'color' : 'bw',
+        pageRange,
+        colorRange,
+        bwRange,
+      });
+    } catch (e: any) {
+      return json({ error: e?.message || 'Invalid page selection.' }, 400);
+    }
+
+    const printType = plan.effectivePrintType;
+    const selectedPageCount = plan.selectedPages.length;
+    const bwPageCount = plan.bwPages.length;
+    const colorPageCount = plan.colorPages.length;
 
     // Validate delivery contact details
     const name = str(body.name, 80);
@@ -161,11 +208,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     // Server-side authoritative pricing calculation
     const pricing = await getPricing(runtime);
-    const bwPages = printType === 'bw' ? draft.pages : 0;
-    const colorPages = printType === 'color' ? draft.pages : 0;
-    const quote = calculatePrintPrice(bwPages, colorPages, copies, pricing, Boolean(sessionUser?.student));
+    const quote = calculatePrintPrice(bwPageCount, colorPageCount, copies, pricing, Boolean(sessionUser?.student));
 
-    const paperAddPaise = paperGsm === '100gsm' ? Math.round(draft.pages * copies * 50) : 0; // +₹0.50/side for 100 GSM
+    const paperAddPaise = paperGsm === '100gsm' ? Math.round(selectedPageCount * copies * 50) : 0; // +₹0.50/side for 100 GSM
     const bindingFeePaise = toPaise(BINDING_FEE_PER_COPY[binding]) * copies;
     const subtotalPaise = toPaise(quote.subtotal) + paperAddPaise + bindingFeePaise;
 
@@ -253,53 +298,233 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const orderId = `PK-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const gstin = draft.form?.gstin || undefined;
     const companyName = draft.form?.company_name || undefined;
+    const orderStatus = paymentMethod === 'razorpay' ? 'PAYMENT_PENDING' : 'CONFIRMED';
+    const orderPaymentStatus = paymentMethod === 'wallet' ? 'paid' : 'pending';
+    const zoneLabel = deliveryMode === 'pickup' ? 'Vapi Desk Pickup' : deliveryZone === 'daman' ? 'Daman' : 'Vapi';
 
-    await createOrder(runtime, {
-      id: orderId,
-      customer_id: customerId,
-      draft_id: draft.id,
-      document: draft.document,
-      file_ext: draft.file_ext,
-      stored_filename: draft.stored,
-      pages: draft.pages,
-      eff_pages: draft.pages * copies,
-      bw_pages: bwPages * copies,
-      color_pages: colorPages * copies,
-      copies,
-      print_type: printType,
-      sides,
-      paper_gsm: paperGsm,
-      orientation,
-      binding: binding as any,
-      notes: notes || undefined,
-      address_id: addressId,
-      delivery_zone: deliveryMode === 'pickup' ? 'Vapi Desk Pickup' : deliveryZone === 'daman' ? 'Daman' : 'Vapi',
-      delivery_mode: deliveryMode as any,
-      delivery_fee: fromPaise(deliveryFeePaise),
-      subtotal: fromPaise(subtotalPaise),
-      bulk_discount: quote.bulkDiscount,
-      first_print_discount: 0,
-      pack_discount: 0,
-      coupon_discount: fromPaise(couponDiscountPaise),
-      referral_discount: 0,
-      processing_fee: 0,
-      late_night_fee: fromPaise(lateNightFeePaise),
-      surge_fee: fromPaise(surgeFeePaise),
-      total,
-      status: paymentMethod === 'razorpay' ? 'PAYMENT_PENDING' : 'CONFIRMED',
-      payment_status: paymentMethod === 'wallet' ? 'paid' : 'pending',
-      payment_method: paymentMethod,
-      pack_restored: false,
-      print_awaiting_verification: false,
-      print_agent_active: false,
-      print_stop_requested: false,
-    });
+    let splitOrderId: string | undefined;
 
-    if (gstin || companyName || paymentMethod === 'cod') {
+    if (draft.file_type === 'pdf' && printType === 'mixed' && colorPageCount > 0 && bwPageCount > 0) {
+      if (!runtime.UPLOADS) {
+        return json({ error: 'File storage unavailable for splitting PDF.' }, 503);
+      }
+      const srcObj = await runtime.UPLOADS.get(draft.stored);
+      if (!srcObj) {
+        return json({ error: 'Uploaded PDF expired. Please upload your file again.' }, 404);
+      }
+      const srcBytes = new Uint8Array(await srcObj.arrayBuffer());
+      const [colorSplit, bwSplit] = await Promise.all([
+        splitPdfByPages(srcBytes, plan.colorPages),
+        splitPdfByPages(srcBytes, plan.bwPages),
+      ]);
+
+      const colorStored = `${crypto.randomUUID()}-color.pdf`;
+      const bwStored = `${crypto.randomUUID()}-bw.pdf`;
+      await Promise.all([
+        runtime.UPLOADS.put(colorStored, colorSplit.bytes, {
+          httpMetadata: { contentType: 'application/pdf' },
+          customMetadata: { splitPart: 'color', sourceDraft: draft.id, pages: formatPageList(plan.colorPages) },
+        }),
+        runtime.UPLOADS.put(bwStored, bwSplit.bytes, {
+          httpMetadata: { contentType: 'application/pdf' },
+          customMetadata: { splitPart: 'bw', sourceDraft: draft.id, pages: formatPageList(plan.bwPages) },
+        }),
+      ]);
+
+      const purchaseId = `PUR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
       await runtime.DB.prepare(
-        'UPDATE orders SET gstin = ?, company_name = ?, cod_confirmed = ? WHERE id = ?'
-      ).bind(gstin || null, companyName || null, paymentMethod === 'cod' ? 1 : 0, orderId).run();
+        `INSERT INTO purchases (id, customer_id, status, payment_status, payment_method, subtotal, bulk_discount, delivery_fee, total, address_id, delivery_slot, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(
+          purchaseId,
+          customerId,
+          orderStatus === 'CONFIRMED' ? 'CONFIRMED' : 'CREATED',
+          orderPaymentStatus,
+          paymentMethod,
+          fromPaise(subtotalPaise),
+          quote.bulkDiscount,
+          fromPaise(deliveryFeePaise),
+          total,
+          addressId,
+          deliveryMode,
+          now,
+          now
+        )
+        .run();
+
+      const colorPaperPaise = paperGsm === '100gsm' ? Math.round(colorPageCount * copies * 50) : 0;
+      const bwPaperPaise = paperAddPaise - colorPaperPaise;
+      const bwOrderSubtotalPaise = toPaise(quote.bwCost) + bwPaperPaise;
+      const colorOrderTotalPaise = Math.max(0, totalPaise - bwOrderSubtotalPaise);
+
+      const baseDoc = draft.document.replace(/\.pdf$/i, '').slice(0, 72);
+      const colorRangeLabel = formatPageList(plan.colorPages);
+      const bwRangeLabel = formatPageList(plan.bwPages);
+      splitOrderId = `${orderId}-BW`;
+
+      await createOrder(runtime, {
+        id: orderId,
+        customer_id: customerId,
+        draft_id: draft.id,
+        purchase_id: purchaseId,
+        document: `${baseDoc} [Colour p.${colorRangeLabel}].pdf`.slice(0, 120),
+        file_ext: 'pdf',
+        stored_filename: colorStored,
+        pages: colorPageCount,
+        eff_pages: colorPageCount * copies,
+        bw_pages: 0,
+        color_pages: colorPageCount * copies,
+        copies,
+        print_type: 'color',
+        sides,
+        paper_gsm: paperGsm,
+        orientation,
+        binding: binding as any,
+        notes: [notes, `Split Colour set (p.${colorRangeLabel}) paired with ${splitOrderId}`].filter(Boolean).join(' · ').slice(0, 300),
+        address_id: addressId,
+        delivery_zone: zoneLabel,
+        delivery_mode: deliveryMode as any,
+        delivery_fee: fromPaise(deliveryFeePaise),
+        subtotal: fromPaise(toPaise(quote.colorCost) + colorPaperPaise + bindingFeePaise),
+        bulk_discount: quote.bulkDiscount,
+        first_print_discount: 0,
+        pack_discount: 0,
+        coupon_discount: fromPaise(couponDiscountPaise),
+        referral_discount: 0,
+        processing_fee: 0,
+        late_night_fee: fromPaise(lateNightFeePaise),
+        surge_fee: fromPaise(surgeFeePaise),
+        total: fromPaise(colorOrderTotalPaise),
+        status: orderStatus,
+        payment_status: orderPaymentStatus,
+        payment_method: paymentMethod,
+        pack_restored: false,
+        print_awaiting_verification: false,
+        print_agent_active: false,
+        print_stop_requested: false,
+      });
+
+      await createOrder(runtime, {
+        id: splitOrderId,
+        customer_id: customerId,
+        draft_id: draft.id,
+        purchase_id: purchaseId,
+        document: `${baseDoc} [B&W p.${bwRangeLabel}].pdf`.slice(0, 120),
+        file_ext: 'pdf',
+        stored_filename: bwStored,
+        pages: bwPageCount,
+        eff_pages: bwPageCount * copies,
+        bw_pages: bwPageCount * copies,
+        color_pages: 0,
+        copies,
+        print_type: 'bw',
+        sides,
+        paper_gsm: paperGsm,
+        orientation,
+        binding: 'none',
+        notes: [notes, `Split B&W set (p.${bwRangeLabel}) paired with ${orderId}`].filter(Boolean).join(' · ').slice(0, 300),
+        address_id: addressId,
+        delivery_zone: zoneLabel,
+        delivery_mode: deliveryMode as any,
+        delivery_fee: 0,
+        subtotal: fromPaise(bwOrderSubtotalPaise),
+        bulk_discount: 0,
+        first_print_discount: 0,
+        pack_discount: 0,
+        coupon_discount: 0,
+        referral_discount: 0,
+        processing_fee: 0,
+        late_night_fee: 0,
+        surge_fee: 0,
+        total: fromPaise(bwOrderSubtotalPaise),
+        status: orderStatus,
+        payment_status: orderPaymentStatus,
+        payment_method: paymentMethod,
+        pack_restored: false,
+        print_awaiting_verification: false,
+        print_agent_active: false,
+        print_stop_requested: false,
+      });
+
+      if (gstin || companyName || paymentMethod === 'cod') {
+        await runtime.DB.prepare(
+          'UPDATE orders SET gstin = ?, company_name = ?, cod_confirmed = ? WHERE purchase_id = ?'
+        ).bind(gstin || null, companyName || null, paymentMethod === 'cod' ? 1 : 0, purchaseId).run();
+      }
+    } else {
+      let finalStored = draft.stored;
+      let finalDocument = draft.document;
+      const rangeLabel = plan.isSubset ? formatPageList(plan.selectedPages) : '';
+
+      if (draft.file_type === 'pdf' && plan.isSubset) {
+        if (!runtime.UPLOADS) {
+          return json({ error: 'File storage unavailable for slicing selected pages.' }, 503);
+        }
+        const srcObj = await runtime.UPLOADS.get(draft.stored);
+        if (!srcObj) {
+          return json({ error: 'Uploaded PDF expired. Please upload your file again.' }, 404);
+        }
+        const srcBytes = new Uint8Array(await srcObj.arrayBuffer());
+        const sliced = await splitPdfByPages(srcBytes, plan.selectedPages);
+        finalStored = `${crypto.randomUUID()}-pages.pdf`;
+        await runtime.UPLOADS.put(finalStored, sliced.bytes, {
+          httpMetadata: { contentType: 'application/pdf' },
+          customMetadata: { sourceDraft: draft.id, pages: rangeLabel },
+        });
+        const baseDoc = draft.document.replace(/\.pdf$/i, '').slice(0, 82);
+        finalDocument = `${baseDoc} [p.${rangeLabel}].pdf`.slice(0, 120);
+      }
+
+      await createOrder(runtime, {
+        id: orderId,
+        customer_id: customerId,
+        draft_id: draft.id,
+        document: finalDocument,
+        file_ext: draft.file_ext,
+        stored_filename: finalStored,
+        pages: selectedPageCount,
+        eff_pages: selectedPageCount * copies,
+        bw_pages: bwPageCount * copies,
+        color_pages: colorPageCount * copies,
+        copies,
+        print_type: printType === 'color' ? 'color' : 'bw',
+        sides,
+        paper_gsm: paperGsm,
+        orientation,
+        binding: binding as any,
+        notes: [notes, rangeLabel ? `Selected pages: ${rangeLabel}` : ''].filter(Boolean).join(' · ').slice(0, 300) || undefined,
+        address_id: addressId,
+        delivery_zone: zoneLabel,
+        delivery_mode: deliveryMode as any,
+        delivery_fee: fromPaise(deliveryFeePaise),
+        subtotal: fromPaise(subtotalPaise),
+        bulk_discount: quote.bulkDiscount,
+        first_print_discount: 0,
+        pack_discount: 0,
+        coupon_discount: fromPaise(couponDiscountPaise),
+        referral_discount: 0,
+        processing_fee: 0,
+        late_night_fee: fromPaise(lateNightFeePaise),
+        surge_fee: fromPaise(surgeFeePaise),
+        total,
+        status: orderStatus,
+        payment_status: orderPaymentStatus,
+        payment_method: paymentMethod,
+        pack_restored: false,
+        print_awaiting_verification: false,
+        print_agent_active: false,
+        print_stop_requested: false,
+      });
+
+      if (gstin || companyName || paymentMethod === 'cod') {
+        await runtime.DB.prepare(
+          'UPDATE orders SET gstin = ?, company_name = ?, cod_confirmed = ? WHERE id = ?'
+        ).bind(gstin || null, companyName || null, paymentMethod === 'cod' ? 1 : 0, orderId).run();
+      }
     }
+
+    const splitParam = splitOrderId ? `&splitOrder=${encodeURIComponent(splitOrderId)}` : '';
 
     if (paymentMethod === 'wallet') {
       const newBalance = Math.round((currentWalletBalance - total) * 100) / 100;
@@ -317,7 +542,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         ok: true,
         mode: 'wallet',
         orderId,
-        redirectUrl: `/order/success?order=${encodeURIComponent(orderId)}&total=${encodeURIComponent(total.toFixed(2))}${gstinParam}`,
+        splitOrderId,
+        redirectUrl: `/order/success?order=${encodeURIComponent(orderId)}${splitParam}&total=${encodeURIComponent(total.toFixed(2))}${gstinParam}`,
       });
     }
 
@@ -330,7 +556,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         accepted: true,
         ip_address: request.headers.get('CF-Connecting-IP') || null,
         user_agent: request.headers.get('User-Agent') || null,
-        metadata: { orderId, total },
+        metadata: { orderId, splitOrderId, total },
       });
 
       const gstinParam = gstin ? `&gstin=${encodeURIComponent(gstin)}` : '';
@@ -338,7 +564,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         ok: true,
         mode: 'cod',
         orderId,
-        redirectUrl: `/order/success?order=${encodeURIComponent(orderId)}&total=${encodeURIComponent(total.toFixed(2))}${gstinParam}`,
+        splitOrderId,
+        redirectUrl: `/order/success?order=${encodeURIComponent(orderId)}${splitParam}&total=${encodeURIComponent(total.toFixed(2))}${gstinParam}`,
       });
     }
 
