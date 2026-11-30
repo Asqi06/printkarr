@@ -166,9 +166,34 @@ describe('multi-shop SaaS helpers', () => {
       sides: 'single',
       binding: 'none',
       jobMode: 'passport',
+      passportCount: 8,
       shop,
     });
     expect(passQuote.total).toBe(40);
+
+    const passQuote4 = calculateShopQuote({
+      pages: 1,
+      copies: 1,
+      printType: 'color',
+      sides: 'single',
+      binding: 'none',
+      jobMode: 'passport',
+      passportCount: 4,
+      shop,
+    });
+    expect(passQuote4.total).toBe(20);
+
+    const passQuote20 = calculateShopQuote({
+      pages: 1,
+      copies: 1,
+      printType: 'color',
+      sides: 'single',
+      binding: 'none',
+      jobMode: 'passport',
+      passportCount: 20,
+      shop,
+    });
+    expect(passQuote20.total).toBe(100);
   });
 
   it('extracts PDF page ranges, merges multi-file uploads, and builds ID/Passport PDFs', async () => {
@@ -204,7 +229,7 @@ describe('multi-shop SaaS helpers', () => {
     expect(idPdf.pages).toBe(1);
     expect(await countPdfPages(idPdf.bytes)).toBe(1);
 
-    const passportPdf = await buildPassportSheetPdf({ bytes: tinyPng, mime: 'image/png' }, 8);
+    const passportPdf = await buildPassportSheetPdf({ bytes: tinyPng, mime: 'image/png' }, 20);
     expect(passportPdf.pages).toBe(1);
     expect(await countPdfPages(passportPdf.bytes)).toBe(1);
   });

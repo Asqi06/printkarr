@@ -151,7 +151,7 @@ export async function buildIdCardPdf(
   return { bytes: new Uint8Array(saved), pages: 1 };
 }
 
-// Tiles 8 Indian Passport Photos (35mm x 45mm = 99.2pt x 127.6pt) on a single A4 sheet with thin cut borders.
+// Tiles 1..20 Indian Passport Photos (35mm x 45mm = 99.2pt x 127.6pt) on a single A4 sheet with thin cut borders.
 export async function buildPassportSheetPdf(
   photo: { bytes: Uint8Array; mime: string },
   count = 8
@@ -163,12 +163,12 @@ export async function buildPassportSheetPdf(
   const photoW = 99.2; // 35mm
   const photoH = 127.6; // 45mm
   const cols = 4;
-  const total = Math.max(1, Math.min(16, Math.floor(count)));
+  const total = Math.max(1, Math.min(20, Math.floor(Number(count) || 8)));
   const gapX = 18;
-  const gapY = 20;
+  const gapY = 16;
   const gridW = cols * photoW + (cols - 1) * gapX;
   const startX = (A4_W - gridW) / 2;
-  const topY = A4_H - 54 - photoH;
+  const topY = A4_H - 42 - photoH;
 
   // Cover-fit aspect ratio inside the passport frame (center crop via clip or clean fit without distortion)
   const scale = Math.min(photoW / img.width, photoH / img.height);

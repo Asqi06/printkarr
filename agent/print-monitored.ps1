@@ -49,7 +49,8 @@ try {
         if ($process.HasExited -and $process.ExitCode -ne 0) { throw "Sumatra exited with code $($process.ExitCode)." }
         if ($process.HasExited -and !@($jobs | Where-Object $pending).Count) {
             if (!$emptySince) { $emptySince = Get-Date }
-            if (((Get-Date) - $emptySince).TotalSeconds -ge 3) { break }
+            $settleSeconds = if ($owned.Count -gt 0) { 1 } else { 2 }
+            if (((Get-Date) - $emptySince).TotalSeconds -ge $settleSeconds) { break }
         } else { $emptySince = $null }
         if ((Get-Date) -gt $deadline) { throw 'Print monitoring timed out; inspect output before retrying.' }
         Start-Sleep -Milliseconds 250

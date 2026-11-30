@@ -25,7 +25,7 @@ const TOKEN = process.env.AGENT_TOKEN || '';
 const PRINTER = process.env.PRINTER_NAME || 'Epson L3250';
 const SUMATRA = process.env.SUMATRA_PDF || 'SumatraPDF.exe';
 const DRY = process.env.DRY_RUN === '1';
-const POLL = Math.max(2000, Number(process.env.POLL_MS) || 2000);
+const POLL = Math.max(800, Number(process.env.POLL_MS) || 1200);
 const RUN_ONCE = process.env.RUN_ONCE === '1';
 const TMP = path.join(os.tmpdir(), 'printkarr-agent');
 const MONITOR = fileURLToPath(new URL('./print-monitored.ps1', import.meta.url));
@@ -94,6 +94,7 @@ async function printFile(file, order, tag, appData) {
 
 async function processJob(order) {
   if (!/^PK-[A-Z0-9-]{3,}$/.test(String(order.id))) throw new Error('Invalid order ID from server');
+  const jobStartedAt = Date.now();
   const workDir = path.join(TMP, order.id);
   const appData = path.join(workDir, 'sumatra');
   try { await api(`/api/agent/${order.id}/started`, { method: 'POST', body: JSON.stringify({splitMixed:order.splitMixed === true}) }); }
@@ -122,7 +123,11 @@ async function processJob(order) {
       }
     }
     if (order.sides === 'double' && /L3250/i.test(PRINTER)) throw new Error('L3250 requires manual duplex; print this order manually and confirm output');
-    if (!DRY) {
+    const skipCover = order.skipCover === true || process.env.SKIP_COVER === '1';
+    // Fast path for counter pickup: server already verified PDF structure & page count with pdf-lib,
+    // so skip redundant Sumatra -bench double-render unless STRICT_BENCH=1 or splitMixed.
+    const needsBench = !DRY && (!skipCover || order.splitMixed === true || process.env.STRICT_BENCH === '1');
+    if (needsBench) {
       const log = await run(SUMATRA, ['-appdata', appData, '-bench', srcPdf], Math.max(180000, Number(order.filePages || order.pages) * 10000), true);
       order.filePages = checkRenderedPages(log, order.filePages || (order.pageRange ? null : order.pages));
       if (order.splitMixed) {
@@ -133,7 +138,6 @@ async function processJob(order) {
       } else { jobs[0].filePages=order.filePages; printSettings(jobs[0],process.env.PRINT_SETTINGS); }
       console.log(`job ${order.id}: all source pages rendered before printing`);
     }
-    const skipCover = order.skipCover === true || process.env.SKIP_COVER === '1';
     if (!skipCover) {
       const cover = await buildOrderCover(order);
       const coverPdf = path.join(workDir, `${order.id}-cover.pdf`);
@@ -146,18 +150,20 @@ async function processJob(order) {
       await printFile(coverPdf, { ...order, sides: 'single', printType: 'color', pageRange: null, copies: 1 }, 'cover', appData);
       completedParts.push('cover');
     } else {
-      console.log(`job ${order.id}: counter pickup — skipping cover sheet to save paper`);
+      console.log(`job ${order.id}: counter fast-print (no cover, ${Date.now() - jobStartedAt}ms prep)`);
     }
     const report = {queueDrained:true,observedJobs:0};
     for (const job of jobs) {
-      if((await api(`/api/agent/${order.id}/progress`,{method:'POST',body:JSON.stringify({phase:job.tag,completedParts})})).stopRequested)throw new Error('Print stopped from admin before next set');
+      if (!skipCover || jobs.length > 1) {
+        if((await api(`/api/agent/${order.id}/progress`,{method:'POST',body:JSON.stringify({phase:job.tag,completedParts})})).stopRequested)throw new Error('Print stopped from admin before next set');
+      }
       const partReport = await printFile(files.get(job.tag),job,job.tag,appData);
       report.queueDrained = report.queueDrained && partReport.queueDrained === true;
       report.observedJobs += partReport.observedJobs || 0;
       completedParts.push(job.tag);
     }
     const doneRes = await api(`/api/agent/${order.id}/done`, { method: 'POST', body: JSON.stringify({ splitMixed:order.splitMixed === true, completedParts:completedParts.filter(p=>p!=='cover'), queueDrained: report.queueDrained === true, observedJobs: report.observedJobs || 0 }) });
-    console.log(`job ${order.id}: ${doneRes?.verificationRequired ? 'OUTPUT CHECK REQUIRED — confirm all pages in admin before the queue continues' : 'READY'}`);
+    console.log(`job ${order.id}: ${doneRes?.verificationRequired ? 'OUTPUT CHECK REQUIRED — confirm all pages in admin before the queue continues' : `READY in ${Date.now() - jobStartedAt}ms`}`);
   } catch (e) {
     console.log(`job ${order.id}: FAILED — ${e.message}`);
     stopping = true; // A printer fault must not consume the next customer's paper.

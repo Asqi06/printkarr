@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { updateOrder, type DbEnv } from '../../../../lib/db';
-import { getShopBySlug } from '../../../../lib/shops';
+import { deleteOrderFile, getShopBySlug } from '../../../../lib/shops';
 
 export const prerender = false;
 
@@ -64,7 +64,7 @@ export const GET: APIRoute = async ({ params, url }) => {
 };
 
 export const POST: APIRoute = async ({ params, request }) => {
-  const env = cfEnv as unknown as DbEnv;
+  const env = cfEnv as unknown as DbEnv & { UPLOADS?: R2Bucket };
   if (!env?.DB) {
     return new Response(JSON.stringify({ error: 'Database unavailable' }), { status: 503, headers: JSON_HEADERS });
   }
@@ -87,16 +87,17 @@ export const POST: APIRoute = async ({ params, request }) => {
   }
 
   const row = await env.DB.prepare(
-    `SELECT id, status, payment_status FROM orders WHERE id = ? AND shop_id = ? AND is_deleted = 0 LIMIT 1`
+    `SELECT id, status, payment_status, stored_filename FROM orders WHERE id = ? AND shop_id = ? AND is_deleted = 0 LIMIT 1`
   )
     .bind(orderId, shop.id)
-    .first<{ id: string; status: string; payment_status: string }>();
+    .first<{ id: string; status: string; payment_status: string; stored_filename: string }>();
 
   if (!row) {
     return new Response(JSON.stringify({ error: 'Order not found' }), { status: 404, headers: JSON_HEADERS });
   }
 
   if (row.status === 'DELIVERED') {
+    await deleteOrderFile(env, row.stored_filename);
     return new Response(JSON.stringify({ ok: true, status: 'DELIVERED', paymentStatus: row.payment_status }), {
       status: 200,
       headers: JSON_HEADERS,
@@ -112,6 +113,7 @@ export const POST: APIRoute = async ({ params, request }) => {
     status: 'DELIVERED',
     print_awaiting_verification: false,
   });
+  await deleteOrderFile(env, row.stored_filename);
 
   return new Response(
     JSON.stringify({ ok: true, orderId: row.id, status: 'DELIVERED', paymentStatus: row.payment_status }),

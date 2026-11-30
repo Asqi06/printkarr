@@ -76,6 +76,7 @@ export const POST: APIRoute = async ({ params, request }) => {
       rawMode === 'id_card' || rawMode === 'passport' ? rawMode : 'document';
 
     const copies = Math.min(200, Math.max(1, Math.floor(Number(form.get('copies')) || 1)));
+    const passportCount = Math.min(20, Math.max(1, Math.floor(Number(form.get('passport_count')) || 8)));
     const rawBinding = String(form.get('binding') || 'none');
     const binding =
       jobMode === 'document' && Object.prototype.hasOwnProperty.call(SHOP_BINDING_FEES, rawBinding)
@@ -117,18 +118,18 @@ export const POST: APIRoute = async ({ params, request }) => {
     } else if (jobMode === 'passport') {
       const photoFile = form.get('passport_photo') as File | null;
       if (!photoFile || photoFile.size === 0) {
-        return json({ error: 'Please upload a photo for the 8-passport sheet.' }, 400);
+        return json({ error: 'Please upload a photo for the passport photo sheet.' }, 400);
       }
       if (photoFile.size > MAX_TOTAL_BYTES) {
         return json({ error: 'Photo exceeds 20 MB limit.' }, 400);
       }
       const photo = await readAndVerifyFile(photoFile, ALLOWED_IMG_TYPES);
-      const built = await buildPassportSheetPdf(photo, 8);
+      const built = await buildPassportSheetPdf(photo, passportCount);
       finalBytes = built.bytes;
       pages = built.pages;
       printType = 'color';
       sides = 'single';
-      finalDocName = 'Passport-Photos-8x.pdf';
+      finalDocName = `Passport-Photos-${passportCount}x.pdf`;
     } else {
       const docEntries = form.getAll('doc').filter((f): f is File => f instanceof File && f.size > 0);
       if (!docEntries.length) {
@@ -193,6 +194,7 @@ export const POST: APIRoute = async ({ params, request }) => {
       sides,
       binding,
       jobMode,
+      passportCount,
       selectedAddonIds,
       shop,
     });

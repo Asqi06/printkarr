@@ -29,7 +29,7 @@ export const GET: APIRoute = async ({ params, request }) => {
 
   const obj = await env.UPLOADS.get(order.stored_filename);
   if (!obj) {
-    return new Response('File expired or missing', { status: 404 });
+    return new Response('File was auto-deleted after printing for customer privacy.', { status: 410 });
   }
 
   const safeName = (order.document || `${order.id}.${order.file_ext}`).replace(/[^\w.-]+/g, '_');

@@ -3,6 +3,7 @@ import { env as cfEnv } from 'cloudflare:workers';
 import { updateOrder, type DbEnv, type Order } from '../../../lib/db';
 import { todayInIST, validateIndianPhone } from '../../../lib/compliance';
 import {
+  deleteOrderFile,
   getPartnerFromRequest,
   getShopById,
   isAgentOnline,
@@ -176,7 +177,7 @@ export const GET: APIRoute = async ({ request }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  const env = cfEnv as unknown as DbEnv & { SESSION_SECRET?: string };
+  const env = cfEnv as unknown as DbEnv & { SESSION_SECRET?: string; UPLOADS?: R2Bucket };
   if (!env?.DB) return json({ error: 'Database unavailable' }, 503);
 
   const session = await getPartnerFromRequest(request, env);
@@ -289,6 +290,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (action === 'mark_collected') {
     await updateOrder(env, order.id, { status: 'DELIVERED', payment_status: 'paid', print_awaiting_verification: false });
+    await deleteOrderFile(env, order.stored_filename);
     return json({ ok: true, orderId: order.id, status: 'DELIVERED', paymentStatus: 'paid' });
   }
 
@@ -299,6 +301,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (action === 'cancel') {
     await updateOrder(env, order.id, { status: 'CANCELLED', print_stop_requested: true, print_awaiting_verification: false });
+    await deleteOrderFile(env, order.stored_filename);
     return json({ ok: true, orderId: order.id, status: 'CANCELLED' });
   }
 

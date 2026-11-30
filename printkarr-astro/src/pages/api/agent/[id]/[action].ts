@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import type { DbEnv, Order } from '../../../../lib/db';
-import { getShopByAgentToken, touchShopAgentHeartbeat } from '../../../../lib/shops';
+import { deleteOrderFile, getShopByAgentToken, touchShopAgentHeartbeat } from '../../../../lib/shops';
 
 export const prerender = false;
 
@@ -37,7 +37,7 @@ export const GET: APIRoute = async ({ params, request }) => {
 };
 
 export const POST: APIRoute = async ({ params, request }) => {
-  const env = cfEnv as unknown as DbEnv;
+  const env = cfEnv as unknown as DbEnv & { UPLOADS?: R2Bucket };
   if (!env?.DB) return json({ error: 'Database unavailable' }, 503);
 
   const shop = await getShopByAgentToken(env, extractBearer(request));
@@ -80,10 +80,10 @@ export const POST: APIRoute = async ({ params, request }) => {
   }
 
   const order = await env.DB.prepare(
-    'SELECT id, status, print_stop_requested FROM orders WHERE id = ? AND shop_id = ? AND is_deleted = 0 LIMIT 1'
+    'SELECT id, status, stored_filename, print_stop_requested FROM orders WHERE id = ? AND shop_id = ? AND is_deleted = 0 LIMIT 1'
   )
     .bind(orderId, shop.id)
-    .first<Pick<Order, 'id' | 'status' | 'print_stop_requested'>>();
+    .first<Pick<Order, 'id' | 'status' | 'stored_filename' | 'print_stop_requested'>>();
 
   if (!order) return json({ error: 'Order not found for this shop' }, 404);
 
@@ -111,7 +111,9 @@ export const POST: APIRoute = async ({ params, request }) => {
     )
       .bind(drained ? 0 : 1, now, now, orderId, shop.id)
       .run();
-    return json({ ok: true, status: 'PRINTED', verificationRequired: !drained });
+    // Immediately wipe customer's private file from R2 once the printer queue drained cleanly.
+    const fileDeleted = drained ? await deleteOrderFile(env, order.stored_filename) : false;
+    return json({ ok: true, status: 'PRINTED', verificationRequired: !drained, fileDeleted });
   }
 
   if (action === 'failed') {

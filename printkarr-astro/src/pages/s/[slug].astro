@@ -174,7 +174,7 @@ if (!shop) {
                     data-mode="passport"
                     class="mode-btn rounded-xl bg-paper border border-line-strong text-ink px-2.5 py-2.5 text-xs font-semibold text-center transition"
                   >
-                    📸 8 Passport ({formatINR(shop.passport_sheet_price)})
+                    📸 Passport Photos
                   </button>
                 </div>
 
@@ -231,11 +231,24 @@ if (!shop) {
                   </div>
                 </div>
 
-                <!-- MODE C: Auto 8 Passport Photo Sheet -->
+                <!-- MODE C: Flexible Passport Photo Sheet (4..20 photos on A4) -->
                 <div id="mode-passport-box" class="hidden space-y-3">
                   <p class="text-xs text-ink-2 bg-tray/70 rounded-xl px-3.5 py-2.5">
-                    Upload 1 clear face photo — automatically tiled into <strong>8 standard 35×45mm color passport photos</strong> with cut guides.
+                    Upload 1 clear face photo — automatically arranged into <strong>standard 35×45mm color passport photos</strong> with cut guides.
                   </p>
+                  <div>
+                    <p class="text-xs font-semibold text-ink-2 mb-1.5">How many passport photos?</p>
+                    <div class="grid grid-cols-6 gap-1.5" role="radiogroup" aria-label="Passport photo count">
+                      {[4, 6, 8, 12, 16, 20].map((cnt) => (
+                        <label class="cursor-pointer">
+                          <input type="radio" name="passport_count" value={cnt} checked={cnt === 8} class="peer sr-only" />
+                          <div class="rounded-xl border border-line-strong bg-paper py-2 text-center font-mono text-xs font-bold text-ink peer-checked:border-primary peer-checked:bg-primary-light transition">
+                            {cnt}
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                   <label class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-strong bg-paper hover:bg-tray/70 px-4 py-6 text-center cursor-pointer">
                     <input id="passport-input" name="passport_photo" type="file" accept="image/jpeg,image/png" class="sr-only" />
                     <span id="passport-label" class="text-sm font-semibold text-ink">Tap to choose Portrait Photo</span>
@@ -578,14 +591,16 @@ if (!shop) {
           }
 
           if (jobMode === 'passport') {
+            const pCount = parseInt(form.querySelector('input[name="passport_count"]:checked')?.value || '8', 10) || 8;
+            const sheetPrice = Math.max(10, Math.round((passportPrice / 8) * pCount));
             const hasPhoto = Boolean(passportInput?.files?.[0]);
             if (!hasPhoto) {
-              quoteBreakdown.textContent = 'Upload portrait photo (8 photos/sheet)';
-              quoteTotal.textContent = formatRupees(passportPrice + addonsTotal);
+              quoteBreakdown.textContent = `Upload portrait photo (${pCount} photos · ${formatRupees(sheetPrice)}/sheet)`;
+              quoteTotal.textContent = formatRupees(sheetPrice * copies + addonsTotal);
               return;
             }
-            const total = passportPrice * copies + addonsTotal;
-            quoteBreakdown.textContent = `8 Passport Sheet × ${copies}${addonsTotal ? ` + ₹${addonsTotal} extras` : ''}`;
+            const total = sheetPrice * copies + addonsTotal;
+            quoteBreakdown.textContent = `${pCount} Passport Photos × ${copies}${addonsTotal ? ` + ₹${addonsTotal} extras` : ''}`;
             quoteTotal.textContent = formatRupees(total);
             return;
           }

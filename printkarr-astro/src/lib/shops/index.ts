@@ -439,6 +439,7 @@ export function calculateShopQuote(input: {
   sides: 'single' | 'double';
   binding: string;
   jobMode?: 'document' | 'id_card' | 'passport';
+  passportCount?: number;
   selectedAddonIds?: string[];
   shop: Pick<Shop, 'bw_price' | 'color_price' | 'duplex_discount'> &
     Partial<Pick<Shop, 'id_card_price' | 'passport_sheet_price' | 'addons'>>;
@@ -454,7 +455,10 @@ export function calculateShopQuote(input: {
     effectiveRatePaise = toPaise(Math.max(1, Number(input.shop.id_card_price ?? 15)));
     printSubtotalPaise = copies * effectiveRatePaise;
   } else if (jobMode === 'passport') {
-    effectiveRatePaise = toPaise(Math.max(1, Number(input.shop.passport_sheet_price ?? 40)));
+    const baseEight = Math.max(8, Number(input.shop.passport_sheet_price ?? 40));
+    const count = Math.max(1, Math.min(20, Math.floor(Number(input.passportCount) || 8)));
+    const sheetPrice = Math.max(10, Math.round((baseEight / 8) * count));
+    effectiveRatePaise = toPaise(sheetPrice);
     printSubtotalPaise = copies * effectiveRatePaise;
   } else {
     const baseRate = input.printType === 'color' ? Number(input.shop.color_price) : Number(input.shop.bw_price);
@@ -646,7 +650,22 @@ export function isAgentOnline(lastSeenAt?: string | null, nowMs = Date.now()): b
   if (!lastSeenAt) return false;
   const parsed = Date.parse(lastSeenAt);
   if (!Number.isFinite(parsed)) return false;
-  return nowMs - parsed < 20_000; // Agent polls every 2s; 20s window tolerates brief hiccups
+  return nowMs - parsed < 20_000; // Agent polls every ~1.2s; 20s window tolerates brief hiccups
+}
+
+// Immediately wipes customer's uploaded PDF/image from Cloudflare R2 after printing or completion.
+export async function deleteOrderFile(
+  env: { UPLOADS?: R2Bucket },
+  storedFilename?: string | null
+): Promise<boolean> {
+  if (!env?.UPLOADS || !storedFilename) return false;
+  try {
+    await env.UPLOADS.delete(storedFilename);
+    return true;
+  } catch (err) {
+    console.error('R2 auto-delete failed:', storedFilename, err);
+    return false;
+  }
 }
 
 // Maps a D1 order row into the exact camelCase shape expected by agent/print-agent.mjs & agent/cover.js.
