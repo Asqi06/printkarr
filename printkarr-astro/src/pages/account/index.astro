@@ -1,0 +1,160 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { POLICY_VERSION } from '../../lib/compliance';
+
+export const prerender = false;
+---
+
+<MarketingLayout
+  title="Account & Privacy Dashboard"
+  description="Manage your PrintKarr order history, GST invoices, saved addresses, marketing preferences, and DPDP data erasure requests."
+  canonical="/account"
+  noIndex={true}
+  noFollow={true}
+>
+  <section class="pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <div class="container">
+      <div class="max-w-4xl mx-auto">
+        <header class="mb-10 pk-enter">
+          <span class="pk-pill mb-4">Account &amp; DPDP Act 2023 controls</span>
+          <h1 class="text-3xl sm:text-4xl font-bold text-ink mb-2.5">Account, orders &amp; privacy</h1>
+          <p class="text-base text-ink-2">
+            View orders, download GST invoices, check serviceable Indian PIN codes, or manage your consent and data erasure rights.
+          </p>
+        </header>
+
+        <div class="grid md:grid-cols-2 gap-5 mb-8">
+          <!-- Order History & GST Invoices -->
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">Orders &amp; GST invoices</h2>
+            <p class="text-sm text-ink-2 leading-relaxed mb-5">
+              Sign in with Google to view past orders and download GST invoices, or track a guest order right away with your order ID.
+            </p>
+            <div class="flex flex-wrap gap-2.5">
+              <a href="/api/auth/google" class="btn-primary text-sm px-4 py-2.5">Sign in with Google</a>
+              <a href="/track" class="btn-secondary text-sm px-4 py-2.5">Track an order</a>
+            </div>
+          </section>
+
+          <!-- Indian PIN & Mobile Address Checker -->
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">Delivery PIN &amp; mobile check</h2>
+            <p class="text-sm text-ink-2 mb-4">Verify 6-digit Indian PIN coverage (Vapi / Daman / Gujarat) and 10-digit mobile format.</p>
+            <form class="space-y-3" data-pin-form>
+              <div class="grid grid-cols-2 gap-2.5">
+                <label>
+                  <span class="block text-xs font-medium text-ink-muted mb-1">6-digit PIN code</span>
+                  <input type="text" name="pin" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="396191" class="pk-input pk-num" required />
+                </label>
+                <label>
+                  <span class="block text-xs font-medium text-ink-muted mb-1">Mobile (+91)</span>
+                  <input type="tel" name="phone" inputmode="tel" maxlength="14" placeholder="9876543210" class="pk-input pk-num" required />
+                </label>
+              </div>
+              <button type="submit" class="btn-secondary text-xs px-4 py-2">Check coverage</button>
+              <p class="text-xs min-h-[1.25rem]" data-pin-result role="status" aria-live="polite"></p>
+            </form>
+          </section>
+        </div>
+
+        <!-- DPDP Consent Withdrawal, Marketing Unsubscribe & Right to Erasure -->
+        <div class="grid md:grid-cols-2 gap-5">
+          <section class="pk-card p-6 sm:p-7" id="unsubscribe">
+            <h2 class="text-lg font-semibold text-ink mb-2">Marketing &amp; WhatsApp opt-out</h2>
+            <p class="text-sm text-ink-2 leading-relaxed mb-4">
+              Withdraw promotional email, SMS, or WhatsApp marketing consent at any time. Essential order-delivery updates stay unaffected.
+            </p>
+            <button type="button" class="btn-secondary text-sm px-4 py-2.5" data-consent-action="marketing_opt_out">
+              Unsubscribe from marketing
+            </button>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7 border-error/30" id="delete-account">
+            <h2 class="text-lg font-semibold text-ink mb-2">Request account &amp; data deletion</h2>
+            <p class="text-sm text-ink-2 leading-relaxed mb-4">
+              Exercise your Right to Erasure under the DPDP Act, 2023. Your account is soft-deleted immediately while preserving legally required GST invoice records.
+            </p>
+            <button type="button" class="inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-error text-white text-sm font-semibold hover:opacity-90 active:scale-[0.97] transition-all" data-consent-action="account_erasure_request">
+              Request account deletion
+            </button>
+            <p class="text-xs text-ink-muted mt-3 pk-num">Policy version: {POLICY_VERSION}</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>
+
+<script is:inline>
+  (function () {
+    const LOCAL_PINS = {
+      '396191': 'Vapi, Gujarat (Serviceable — Local delivery)',
+      '396193': 'Vapi, Gujarat (Serviceable — Local delivery)',
+      '396195': 'Vapi GIDC, Gujarat (Serviceable — Local delivery)',
+      '396145': 'Vapi / Chala, Gujarat (Serviceable — Local delivery)',
+      '396155': 'Sarigam, Gujarat (Participating colleges / confirm slot)',
+      '396105': 'Bhilad, Gujarat (Participating colleges / confirm slot)',
+      '396210': 'Nani Daman, DNHDD (Serviceable — Daman route)',
+      '396220': 'Moti Daman, DNHDD (Serviceable — Daman route)',
+    };
+
+    const pinForm = document.querySelector('[data-pin-form]');
+    const pinResult = document.querySelector('[data-pin-result]');
+
+    pinForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = (pinForm.querySelector('[name="pin"]')?.value || '').trim();
+      const rawPhone = (pinForm.querySelector('[name="phone"]')?.value || '').replace(/[\s\-()+]/g, '');
+      const localPhone = rawPhone.startsWith('91') && rawPhone.length === 12 ? rawPhone.slice(2) : rawPhone;
+
+      if (!/^[1-9][0-9]{5}$/.test(pin)) {
+        if (pinResult) {
+          pinResult.textContent = 'Enter a valid 6-digit Indian PIN code.';
+          pinResult.className = 'text-xs text-error font-medium';
+        }
+        return;
+      }
+      if (!/^[6-9][0-9]{9}$/.test(localPhone)) {
+        if (pinResult) {
+          pinResult.textContent = 'Enter a valid 10-digit Indian mobile number.';
+          pinResult.className = 'text-xs text-error font-medium';
+        }
+        return;
+      }
+
+      const info = LOCAL_PINS[pin];
+      if (pinResult) {
+        pinResult.textContent = info
+          ? `✓ ${info} · Mobile +91 ${localPhone} verified.`
+          : `PIN ${pin} is valid, but outside our regular Vapi/Daman route — call +91 90167 03180 to confirm.`;
+        pinResult.className = info ? 'text-xs text-success font-medium' : 'text-xs text-warning font-medium';
+      }
+    });
+
+    document.querySelectorAll('[data-consent-action]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const consentType = btn.getAttribute('data-consent-action');
+        if (consentType === 'account_erasure_request' && !window.confirm('Submit a DPDP account deletion request?')) {
+          return;
+        }
+        try {
+          const res = await fetch('/api/consent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ consentType, accepted: consentType !== 'marketing_opt_out' }),
+          });
+          if (res.ok && window.showToast) {
+            window.showToast(
+              consentType === 'marketing_opt_out'
+                ? 'Marketing opt-out recorded in our audit log.'
+                : 'Account deletion request recorded. Our Grievance Officer will confirm.',
+              'success'
+            );
+          }
+        } catch {
+          if (window.showToast) window.showToast('Could not reach server. Email grievance@printkarr.in directly.', 'error');
+        }
+      });
+    });
+  })();
+</script>

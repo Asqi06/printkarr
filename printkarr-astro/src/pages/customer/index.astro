@@ -1,0 +1,168 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import { getOrdersByCustomer, getWallet, getAddressesByCustomer, type DbEnv, type Order, type Address } from '../../lib/db';
+import { formatINR } from '../../lib/compliance';
+
+export const prerender = false;
+
+const user = Astro.locals.user!;
+const env = cfEnv as unknown as DbEnv;
+
+let walletBalance = 0;
+let orders: Order[] = [];
+let addresses: Address[] = [];
+let dbConnected = false;
+
+if (env?.DB) {
+  try {
+    dbConnected = true;
+    const [wallet, custOrders, custAddresses] = await Promise.all([
+      getWallet(env, user.id),
+      getOrdersByCustomer(env, user.id, 25),
+      getAddressesByCustomer(env, user.id),
+    ]);
+    walletBalance = wallet?.balance ?? 0;
+    orders = custOrders;
+    addresses = custAddresses;
+  } catch {
+    dbConnected = false;
+  }
+}
+
+const activeCount = orders.filter((o) => !['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status)).length;
+---
+
+<MarketingLayout
+  title="Customer Dashboard"
+  description="Your PrintKarr orders, wallet balance, GST invoices, and saved addresses."
+  canonical="/customer"
+  noIndex={true}
+  noFollow={true}
+>
+  <section class="pt-10 pb-16 lg:pt-12 lg:pb-24">
+    <div class="container">
+      <!-- Top bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pk-enter">
+        <div>
+          <span class="pk-pill mb-2.5">Customer dashboard</span>
+          <h1 class="text-3xl font-bold text-ink">{user.name}</h1>
+          <p class="text-sm text-ink-muted">{user.email}{user.student ? ' · Student pricing active' : ''}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="/order" class="btn-accent px-5 py-2.5 text-sm">Start a print</a>
+          <a href="/customer/wallet" class="btn-secondary px-4 py-2.5 text-sm">Wallet</a>
+          <a href="/api/auth/logout" class="px-3.5 py-2.5 text-sm font-medium text-ink-muted hover:text-ink transition-colors">Sign out</a>
+        </div>
+      </div>
+
+      {!dbConnected && (
+        <div class="mb-6 rounded-2xl bg-butter/70 border border-line-strong px-5 py-3.5 text-xs sm:text-sm text-ink">
+          <strong>Local preview mode:</strong> Cloudflare D1 (`DB`) is not bound in `wrangler.toml` yet, so live order &amp; wallet records will populate once you attach your D1 database.
+        </div>
+      )}
+
+      <!-- KPI strip -->
+      <div class="grid sm:grid-cols-3 gap-5 mb-8 pk-enter pk-enter-d1">
+        <a href="/customer/wallet" class="pk-card pk-card-interactive p-6 block no-underline">
+          <span class="text-xs font-medium text-ink-muted block mb-1">Wallet balance</span>
+          <strong class="pk-num text-3xl font-bold text-ink block">{formatINR(walletBalance, true)}</strong>
+          <span class="text-xs font-semibold text-accent mt-2 inline-block">View top-up packs →</span>
+        </a>
+
+        <div class="pk-card p-6">
+          <span class="text-xs font-medium text-ink-muted block mb-1">Total orders</span>
+          <strong class="pk-num text-3xl font-bold text-ink block">{orders.length}</strong>
+          <span class="text-xs text-ink-muted mt-2 inline-block">All print jobs on this account</span>
+        </div>
+
+        <div class="pk-card p-6">
+          <span class="text-xs font-medium text-ink-muted block mb-1">Active orders</span>
+          <strong class="pk-num text-3xl font-bold text-ink block">{activeCount}</strong>
+          <span class="text-xs text-ink-muted mt-2 inline-block">Queued, printing, or out for delivery</span>
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="pk-card p-6 sm:p-7 mb-8 pk-reveal">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <h2 class="text-lg font-semibold text-ink">Order history &amp; GST invoices</h2>
+          <a href="/track" class="text-xs font-semibold text-accent hover:underline">Track by ID →</a>
+        </div>
+
+        {orders.length === 0 ? (
+          <div class="rounded-2xl bg-paper border border-dashed border-line-strong p-8 text-center">
+            <p class="text-sm font-semibold text-ink mb-1">No print orders yet</p>
+            <p class="text-xs text-ink-muted mb-5">Upload your first PDF or photo to see exact pricing and delivery slots.</p>
+            <a href="/order" class="btn-primary px-5 py-2.5 text-sm">Upload your first file</a>
+          </div>
+        ) : (
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b border-line text-xs text-ink-muted">
+                  <th class="pb-3 pr-4 font-medium">Order ID</th>
+                  <th class="pb-3 pr-4 font-medium">Document</th>
+                  <th class="pb-3 pr-4 font-medium">Status</th>
+                  <th class="pb-3 pr-4 font-medium text-right">Total</th>
+                  <th class="pb-3 font-medium text-right">Invoice</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                {orders.map((order) => (
+                  <tr>
+                    <td class="py-3.5 pr-4 pk-num font-medium text-ink">{order.id}</td>
+                    <td class="py-3.5 pr-4 text-ink-2 max-w-[200px] truncate">{order.document}</td>
+                    <td class="py-3.5 pr-4">
+                      <span class="px-2.5 py-0.5 rounded-full bg-tray text-xs font-semibold text-ink pk-num">{order.status}</span>
+                    </td>
+                    <td class="py-3.5 pr-4 text-right pk-num font-semibold text-ink">{formatINR(order.total, true)}</td>
+                    <td class="py-3.5 text-right">
+                      <a href={`/order/success?order=${encodeURIComponent(order.id)}&total=${order.total}`} class="text-xs font-semibold text-accent hover:underline">
+                        GST invoice
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <!-- Saved Addresses + DPDP Privacy Controls -->
+      <div class="grid md:grid-cols-2 gap-5 pk-reveal">
+        <div class="pk-card p-6">
+          <h2 class="text-base font-semibold text-ink mb-2">Saved delivery addresses ({addresses.length})</h2>
+          {addresses.length === 0 ? (
+            <p class="text-sm text-ink-muted">No saved addresses yet. Add one during your next Vapi or Daman checkout.</p>
+          ) : (
+            <ul class="space-y-2.5 text-sm text-ink-2">
+              {addresses.map((a) => (
+                <li class="rounded-xl bg-paper border border-line p-3">
+                  <strong class="text-ink block">{a.label}{a.is_default ? ' (Default)' : ''}</strong>
+                  <span class="text-xs">{a.address}, {a.area} — {a.pin}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div class="pk-card-tray p-6 flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-semibold text-ink mb-2">Privacy &amp; consent controls</h2>
+            <p class="text-sm text-ink-2 leading-relaxed mb-4">
+              Verify Indian PIN coverage, withdraw marketing consent, or exercise your DPDP Act Right to Erasure anytime.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <a href="/account" class="btn-secondary px-4 py-2 text-xs">Open privacy dashboard</a>
+            <button type="button" onclick="window.openCookiePreferences?.()" class="px-3 py-2 text-xs font-medium text-ink-2 hover:text-ink underline underline-offset-4">
+              Cookie settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

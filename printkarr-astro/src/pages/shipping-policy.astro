@@ -1,0 +1,55 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import { POLICY_VERSION } from '../lib/compliance';
+---
+
+<MarketingLayout
+  title="Shipping & Delivery Policy"
+  description="Delivery zones, dispatch slots, fees, and Cash on Delivery rules across Vapi, Daman, and participating colleges."
+  canonical="/shipping-policy"
+>
+  <section class="pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <div class="container">
+      <div class="max-w-3xl mx-auto">
+        <nav class="flex items-center gap-2 text-xs text-ink-muted mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-ink transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-ink font-medium">Shipping &amp; delivery policy</span>
+        </nav>
+
+        <header class="mb-10 pk-enter">
+          <span class="pk-pill pk-num mb-4">Version {POLICY_VERSION}</span>
+          <h1 class="text-4xl font-bold text-ink mb-3">Shipping &amp; delivery policy</h1>
+          <p class="text-base text-ink-2">
+            All orders are printed at our Vapi desk and dispatched locally across Vapi, Daman, and participating college routes.
+          </p>
+        </header>
+
+        <div class="space-y-5">
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">1. Serviceable areas &amp; fees</h2>
+            <ul class="space-y-2.5 text-sm sm:text-base text-ink-2">
+              <li><strong class="text-ink">Vapi local (396191 / 396193 / 396195 / 396145):</strong> Scheduled doorstep delivery from <span class="pk-num font-semibold text-ink">₹0</span> on eligible slots; express delivery quoted by distance.</li>
+              <li><strong class="text-ink">Daman (396210 / 396220):</strong> Doorstep delivery quoted transparently by distance in checkout before payment.</li>
+              <li><strong class="text-ink">Participating schools &amp; colleges (Vapi, Sarigam, Bhilad):</strong> Scheduled campus batch handover at <span class="pk-num font-semibold text-ink">₹5</span> (free on eligible orders of ₹99+).</li>
+            </ul>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">2. Dispatch cutoffs &amp; timelines</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              Online orders can be uploaded 24/7. Morning and afternoon delivery windows follow the cutoff times shown in checkout; orders placed after a slot's cutoff automatically roll to the next available window. Exact expected delivery time is displayed before you pay.
+            </p>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">3. Cash on Delivery (COD) availability</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              Prepaid UPI, cards, and PrintKarr Wallet are available on all orders. Where Cash on Delivery is enabled for eligible local addresses, checkout requires an explicit COD confirmation step to prevent accidental orders.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

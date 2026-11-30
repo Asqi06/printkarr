@@ -1,0 +1,40 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+---
+
+<MarketingLayout
+  title="Enquiry Received — PrintKarr"
+  description="Your enquiry has been received. Our team will get back to you using the contact details you shared."
+  canonical="/contact/thanks"
+  noIndex={true}
+  noFollow={true}
+>
+  <section class="py-16 lg:py-24">
+    <div class="container">
+      <div class="max-w-lg mx-auto pk-card p-8 sm:p-10 text-center relative overflow-hidden pk-enter">
+        <span class="absolute top-0 right-0 w-8 h-8 rounded-bl-2xl bg-tray border-l border-b border-line" aria-hidden="true"></span>
+
+        <span class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-mint text-mint-ink" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </span>
+
+        <h1 class="text-3xl font-bold text-ink mb-3">Note received.</h1>
+        <p class="text-base text-ink-2 leading-relaxed mb-8">
+          Thanks for writing in. Our Vapi print desk will get back to you using the contact details you shared.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a href="/order" class="btn-accent w-full sm:w-auto px-6 py-3">
+            Start a print
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </a>
+          <a href="/" class="btn-secondary w-full sm:w-auto px-6 py-3">Back to home</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

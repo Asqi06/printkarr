@@ -1,0 +1,174 @@
+---
+import '../styles/tokens.css';
+import CookieConsent from '../components/layout/CookieConsent.astro';
+import SupportWidget from '../components/layout/SupportWidget.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  article?: {
+    publishedTime?: string;
+    modifiedTime?: string;
+    authors?: string[];
+    tags?: string[];
+  } | false;
+  noIndex?: boolean;
+  noFollow?: boolean;
+  extraHead?: string;
+  structuredData?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = 'Online A4 document printing and doorstep delivery in Vapi & Daman. PDF, JPG, PNG up to 20 MB. No minimum order.',
+  canonical,
+  ogImage = '/images/og-default.webp',
+  ogType = 'website',
+  article = false,
+  noIndex = false,
+  noFollow = false,
+  extraHead = '',
+  structuredData,
+} = Astro.props;
+
+const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://printkarr.in').replace(/\/$/, '');
+const canonicalPath = canonical || Astro.url.pathname;
+const canonicalUrl = canonicalPath.startsWith('http') ? canonicalPath : `${siteUrl}${canonicalPath}`;
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
+const robotsContent = [noIndex ? 'noindex' : '', noFollow ? 'nofollow' : ''].filter(Boolean).join(', ');
+const jsonLd = structuredData ? JSON.stringify(structuredData) : null;
+---
+
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF9F4">
+
+  <title>{title.includes('PrintKarr') ? title : `${title} — PrintKarr`}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonicalUrl}>
+  {robotsContent && <meta name="robots" content={robotsContent}>}
+
+  <!-- Open Graph -->
+  <meta property="og:type" content={ogType}>
+  <meta property="og:url" content={canonicalUrl}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={ogImageUrl}>
+  <meta property="og:site_name" content="PrintKarr">
+  <meta property="og:locale" content="en_IN">
+
+  {article && article.publishedTime && <meta property="article:published_time" content={article.publishedTime}>}
+  {article && article.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime}>}
+  {article && article.authors && article.authors.map(a => <meta property="article:author" content={a} />)}
+  {article && article.tags && article.tags.map(t => <meta property="article:tag" content={t} />)}
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content={canonicalUrl}>
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={ogImageUrl}>
+  <meta name="twitter:site" content="@printkarr">
+
+  <!-- Favicons -->
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <!-- Fonts: Plus Jakarta Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+
+  {extraHead}
+  {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+</head>
+<body class="min-h-dvh flex flex-col bg-paper text-ink antialiased">
+  <div class="pk-scroll-progress" id="pk-scroll-progress" aria-hidden="true"></div>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <slot />
+
+  <div id="toast-container" class="fixed bottom-24 right-4 sm:bottom-24 sm:right-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-none" aria-live="polite" aria-atomic="true"></div>
+  <SupportWidget />
+  <CookieConsent />
+
+  <script is:inline>
+    // Progressive-enhancement fallbacks for scroll-driven animations
+    (function () {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) return;
+
+      // Scroll progress ribbon fallback
+      if (!CSS.supports('animation-timeline', 'scroll()')) {
+        const bar = document.getElementById('pk-scroll-progress');
+        if (bar) {
+          let ticking = false;
+          const update = () => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+            bar.style.transform = `scaleX(${ratio})`;
+            ticking = false;
+          };
+          window.addEventListener('scroll', () => {
+            if (!ticking) {
+              ticking = true;
+              requestAnimationFrame(update);
+            }
+          }, { passive: true });
+          update();
+        }
+      }
+
+      // View-timeline reveal fallback via IntersectionObserver
+      if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
+        const els = document.querySelectorAll('.pk-reveal');
+        if (els.length) {
+          els.forEach((el) => el.classList.add('pk-reveal-io'));
+          const io = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            }
+          }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+          els.forEach((el) => io.observe(el));
+        }
+      }
+    })();
+
+    // Tactile toast utility
+    window.showToast = function (message, type = 'info', duration = 4200) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const palette = {
+        success: 'bg-ink text-paper border-ink',
+        error: 'bg-error text-white border-error',
+        warning: 'bg-butter text-butter-ink border-line-strong',
+        info: 'bg-sheet text-ink border-line-strong',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pk-toast px-4 py-3 rounded-2xl border shadow-lg text-sm font-medium ${palette[type] || palette.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px) scale(0.97)';
+        setTimeout(() => toast.remove(), 220);
+      }, duration);
+    };
+  </script>
+</body>
+</html>

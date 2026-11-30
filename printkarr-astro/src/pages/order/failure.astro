@@ -1,0 +1,47 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+
+export const prerender = false;
+
+const draftId = Astro.url.searchParams.get('draft')?.trim() || '';
+const reason = Astro.url.searchParams.get('reason')?.trim() || 'The payment popup was closed or the bank declined the request.';
+const retryHref = draftId ? `/order/options?draft=${encodeURIComponent(draftId)}&retry=1` : '/order?retry=1';
+---
+
+<MarketingLayout
+  title="Payment Not Completed"
+  description="Your payment did not go through, and your uploaded file is still saved. Retry payment anytime."
+  noIndex={true}
+  noFollow={true}
+>
+  <section class="py-14 lg:py-24">
+    <div class="container">
+      <div class="max-w-lg mx-auto pk-card p-7 sm:p-9 text-center relative overflow-hidden pk-enter">
+        <span class="absolute top-0 right-0 w-9 h-9 rounded-bl-2xl bg-tray border-l border-b border-line" aria-hidden="true"></span>
+
+        <span class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-error-light text-error" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </span>
+
+        <h1 class="text-2xl sm:text-3xl font-bold text-ink mb-2.5">Payment wasn't completed.</h1>
+        <p class="text-sm sm:text-base text-ink-2 leading-relaxed mb-3">{reason}</p>
+        <p class="text-xs text-ink-muted mb-7">
+          Your uploaded file and print settings have <strong>not</strong> been cleared. If any amount was debited by your bank, it auto-reverses within 5–7 business days.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a href={retryHref} class="btn-accent w-full sm:w-auto px-7 py-3">
+            Retry payment
+          </a>
+          <a href="https://wa.me/919016703180" target="_blank" rel="noopener noreferrer" class="btn-secondary w-full sm:w-auto px-5 py-3 text-sm">
+            Need help? WhatsApp us
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

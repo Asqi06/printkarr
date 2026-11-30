@@ -1,0 +1,189 @@
+import { defineMiddleware, sequence } from 'astro:middleware';
+import { env as cfEnv } from 'cloudflare:workers';
+import { ADMIN_LOGIN_PATH, getSessionUser, isLocalDevOrigin } from '../lib/auth/session';
+import { rateLimit } from '../lib/utils/rate-limit';
+
+const NO_INDEX_PATHS = [
+  '/cart',
+  '/customer',
+  '/admin',
+  '/partner',
+  '/s/',
+  '/rider',
+  '/api/',
+  '/share',
+  '/c/',
+  '/account',
+  '/order',
+  '/track',
+  ADMIN_LOGIN_PATH,
+];
+
+const securityHeaders = defineMiddleware(async (context, next) => {
+  const { url } = context;
+  const pathname = url.pathname;
+  const response = await next();
+
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+
+  if (!import.meta.env.DEV) {
+    response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+  }
+
+  if (!pathname.startsWith('/api/')) {
+    response.headers.set(
+      'Content-Security-Policy',
+      "default-src 'self'; " +
+      "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://www.googletagmanager.com https://static.cloudflareinsights.com; " +
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+      "font-src 'self' https://fonts.gstatic.com; " +
+      "img-src 'self' data: blob: https:; " +
+      "connect-src 'self' https://*.razorpay.com https://*.google-analytics.com https://*.google.com https://cloudflareinsights.com; " +
+      "frame-src 'self' https://*.razorpay.com; " +
+      "base-uri 'self'; " +
+      "form-action 'self'; " +
+      "frame-ancestors 'none';"
+    );
+  }
+
+  if (NO_INDEX_PATHS.some(p => pathname.startsWith(p))) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
+
+  if (!import.meta.env.DEV) {
+    if (pathname.match(/\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?)$/)) {
+      response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (pathname === '/' || pathname.startsWith('/printing-') || pathname.startsWith('/about') || pathname.startsWith('/faq') || pathname.startsWith('/blogs')) {
+      // Allow Cloudflare Edge CDN to cache public pages for 24h to avoid Worker request exhaustion
+      response.headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
+    }
+  }
+
+  return response;
+});
+
+const rateLimitMiddleware = defineMiddleware(async (context, next) => {
+  const { request, url, locals } = context;
+  const pathname = url.pathname;
+
+  if (pathname.match(/\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?|webmanifest)$/)) {
+    return next();
+  }
+
+  // Only rate-limit mutating requests and sensitive paths (skip HEAD/OPTIONS probes and /api/chat which has its own limit)
+  const isMutating = request.method === 'POST' || request.method === 'PUT' || request.method === 'PATCH' || request.method === 'DELETE';
+  const isSensitive =
+    pathname !== '/api/chat' &&
+    (isMutating ||
+      pathname.startsWith('/api/') ||
+      pathname === '/login' ||
+      pathname === ADMIN_LOGIN_PATH ||
+      pathname.startsWith('/admin'));
+
+  if (!isSensitive) {
+    return next();
+  }
+
+  let limit: { max: number; windowMs: number };
+  if (pathname === ADMIN_LOGIN_PATH || pathname === '/api/auth/login' || pathname === '/api/partner/login') {
+    limit = { max: 10, windowMs: 60000 };
+  } else if (pathname.startsWith('/api/auth/') || pathname === '/login') {
+    limit = { max: 10, windowMs: 60000 };
+  } else if (pathname.startsWith('/api/agent/')) {
+    limit = { max: 240, windowMs: 60000 };
+  } else if (pathname.startsWith('/api/')) {
+    limit = { max: 100, windowMs: 60000 };
+  } else if (pathname.startsWith('/admin') || pathname.startsWith('/customer') || pathname.startsWith('/partner')) {
+    limit = { max: 60, windowMs: 60000 };
+  } else {
+    limit = { max: 200, windowMs: 60000 };
+  }
+
+  const identifier = locals.user?.id || request.headers.get('CF-Connecting-IP') || 'anonymous';
+  const key = `ratelimit:${pathname}:${identifier}`;
+  const allowed = await rateLimit(key, limit, cfEnv as any);
+
+  if (!allowed) {
+    return new Response(JSON.stringify({ error: 'Too Many Requests' }), {
+      status: 429,
+      headers: {
+        'Content-Type': 'application/json',
+        'Retry-After': '60',
+        'X-RateLimit-Limit': limit.max.toString(),
+        'X-RateLimit-Remaining': '0',
+      },
+    });
+  }
+
+  return next();
+});
+
+const requireAuth = defineMiddleware(async (context, next) => {
+  const { url, cookies, redirect, locals } = context;
+  const pathname = url.pathname;
+
+  const isAdminApi = pathname.startsWith('/api/admin');
+  const isCustomerPath = pathname.startsWith('/customer');
+  const isAdminPath = pathname.startsWith('/admin');
+  const isRiderPath = pathname.startsWith('/rider');
+
+  if (!isAdminApi && !isCustomerPath && !isAdminPath && !isRiderPath) {
+    return next();
+  }
+
+  const sessionId = cookies.get('pk_session')?.value;
+  if (!sessionId) {
+    if (isAdminApi) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    // Never redirect unauthenticated /admin traffic to the unlisted login URL
+    if (isAdminPath) {
+      return new Response('Not Found', { status: 404 });
+    }
+    return redirect('/login');
+  }
+
+  const user = await getSessionUser(sessionId, cfEnv, isLocalDevOrigin(url));
+  if (!user) {
+    cookies.delete('pk_session', { path: '/' });
+    if (isAdminApi) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (isAdminPath) {
+      return new Response('Not Found', { status: 404 });
+    }
+    return redirect('/login');
+  }
+
+  if ((isAdminPath || isAdminApi) && user.role !== 'admin') {
+    if (isAdminApi) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response('Not Found', { status: 404 });
+  }
+  if (isCustomerPath && user.role !== 'customer') {
+    return redirect('/admin');
+  }
+  if (isRiderPath && user.role !== 'rider') {
+    return redirect('/login');
+  }
+
+  locals.user = user;
+  locals.sessionId = sessionId;
+  return next();
+});
+
+// Wire all three middleware stages via Astro sequence()
+export const onRequest = sequence(securityHeaders, rateLimitMiddleware, requireAuth);

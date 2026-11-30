@@ -1,0 +1,23 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import OrderUpload from '../../components/islands/OrderUpload.astro';
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Upload Document for Printing",
+  "description": "Upload your PDF, JPG or PNG for printing. Choose pages, copies, colour and finishing options.",
+  "url": "https://printkarr.in/order"
+};
+---
+
+<MarketingLayout
+  title="Upload & Print — PrintKarr"
+  description="Upload your PDF, JPG or PNG for printing. Choose pages, copies, colour and finishing options. Transparent pricing, delivery in Vapi & Daman."
+  canonical="/order"
+  structuredData={structuredData}
+  noIndex={true}
+  noFollow={true}
+>
+  <OrderUpload />
+</MarketingLayout>

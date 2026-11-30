@@ -1,0 +1,787 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import { getDraftById, getPricing, type DbEnv } from '../../lib/db';
+import { getUserFromRequest } from '../../lib/auth/session';
+import { CHALA_HUB, LOCALITIES } from '../../lib/pricing';
+
+export const prerender = false;
+
+const runtime = cfEnv as unknown as DbEnv & Record<string, string | undefined>;
+const draftId = Astro.url.searchParams.get('draft')?.trim() || '';
+
+if (!draftId || !runtime?.DB) {
+  return Astro.redirect('/order?error=session_expired');
+}
+
+const draft = await getDraftById(runtime, draftId);
+if (!draft) {
+  return Astro.redirect('/order?error=session_expired');
+}
+
+const sessionUser = await getUserFromRequest(Astro.request, runtime);
+const guestCookie = Astro.cookies.get('pk_guest')?.value;
+const ownsAsUser = Boolean(draft.customer_id && sessionUser?.id === draft.customer_id);
+const ownsAsGuest = Boolean(!draft.customer_id && draft.guest && guestCookie === draft.guest);
+if (!ownsAsUser && !ownsAsGuest && sessionUser?.role !== 'admin') {
+  return Astro.redirect('/order?error=session_expired');
+}
+
+const pricing = await getPricing(runtime);
+const razorpayReady = Boolean(
+  (runtime.RAZORPAY_KEY_ID || import.meta.env.RAZORPAY_KEY_ID) &&
+  (runtime.RAZORPAY_KEY_SECRET || import.meta.env.RAZORPAY_KEY_SECRET)
+);
+
+let walletBalance = 0;
+if (sessionUser && runtime.DB) {
+  try {
+    const w = await runtime.DB.prepare('SELECT balance FROM wallets WHERE customer_id = ?').bind(sessionUser.id).first<any>();
+    walletBalance = Number(w?.balance || 0);
+  } catch {}
+}
+---
+
+<MarketingLayout
+  title="Choose Print Options | PrintKarr"
+  description="Configure B&W (₹3/side) or colour (₹6/side), paper GSM, binding, and dynamic distance delivery from Sarjan Residency, Chala, Vapi."
+  canonical="/order/options"
+  noIndex={true}
+  noFollow={true}
+>
+  <section class="py-10 sm:py-14 lg:py-16">
+    <div class="container">
+      <div class="max-w-4xl mx-auto">
+        <!-- 4-step progress -->
+        <nav aria-label="Order progress" class="mb-8 pk-enter">
+          <ol class="grid grid-cols-4 gap-2" role="list">
+            <li class="rounded-2xl bg-mint text-mint-ink border border-line px-3 py-2.5 text-center">
+              <span class="pk-num text-[11px] opacity-80 block">01 ✓</span>
+              <span class="text-xs sm:text-sm font-semibold">Upload</span>
+            </li>
+            <li class="rounded-2xl bg-ink text-paper px-3 py-2.5 text-center" aria-current="step">
+              <span class="pk-num text-[11px] opacity-75 block">02</span>
+              <span class="text-xs sm:text-sm font-semibold">Options</span>
+            </li>
+            <li class="rounded-2xl bg-tray text-ink-muted border border-line px-3 py-2.5 text-center">
+              <span class="pk-num text-[11px] opacity-75 block">03</span>
+              <span class="text-xs sm:text-sm font-medium">Summary</span>
+            </li>
+            <li class="rounded-2xl bg-tray text-ink-muted border border-line px-3 py-2.5 text-center">
+              <span class="pk-num text-[11px] opacity-75 block">04</span>
+              <span class="text-xs sm:text-sm font-medium">Pay</span>
+            </li>
+          </ol>
+        </nav>
+
+        <!-- Uploaded file summary chip -->
+        <div class="pk-card p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-3 bg-tray/60 pk-enter pk-enter-d1">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="pk-num px-2.5 py-1.5 rounded-xl bg-sheet border border-line text-xs font-bold text-accent uppercase shrink-0">
+              {draft.file_ext}
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-ink truncate">{draft.document}</p>
+              <p class="text-xs text-ink-muted pk-num">
+                {draft.pages} {draft.pages === 1 ? 'page' : 'pages'} detected · Draft {draft.id}
+              </p>
+            </div>
+          </div>
+          <a href="/order" class="text-xs font-semibold text-accent hover:underline shrink-0">
+            Upload a different file
+          </a>
+        </div>
+
+        <form
+          id="options-form"
+          class="grid lg:grid-cols-12 gap-6 items-start"
+          data-draft-id={draft.id}
+          data-pages={draft.pages}
+          data-bw-rate={pricing.bw || 3}
+          data-color-rate={pricing.color || 6}
+          data-student={sessionUser?.student ? '1' : '0'}
+          data-student-bw={pricing.student_bw || 2}
+          data-student-color={pricing.student_color || 4.5}
+          data-wallet-balance={walletBalance}
+          data-logged-in={sessionUser ? '1' : '0'}
+        >
+          <!-- Hidden coordinates if GPS granted -->
+          <input type="hidden" id="user-lat" name="lat" value="" />
+          <input type="hidden" id="user-lng" name="lng" value="" />
+
+          <!-- Left column: Print & Delivery configuration -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- Print Options Card -->
+            <div class="pk-card p-6 space-y-4">
+              <h1 class="text-lg font-bold text-ink">1. Print specifications</h1>
+
+              <div class="grid sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1.5">Ink type</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="print_type" value="bw" checked class="sr-only peer" />
+                      <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                        B&amp;W (₹{pricing.bw || 3}/side)
+                      </span>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="print_type" value="color" class="sr-only peer" />
+                      <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                        Colour (₹{pricing.color || 6}/side)
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1.5">Printing sides</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="sides" value="single" checked class="sr-only peer" />
+                      <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                        Single-sided
+                      </span>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="sides" value="double" class="sr-only peer" />
+                      <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                        Double-sided
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="opt-copies" class="block text-xs font-medium text-ink mb-1.5">Copies</label>
+                  <input id="opt-copies" name="copies" type="number" min="1" max="500" value="1" required class="pk-input pk-num" />
+                </div>
+
+                <div>
+                  <label for="opt-paper" class="block text-xs font-medium text-ink mb-1.5">Paper quality</label>
+                  <select id="opt-paper" name="paper_gsm" class="pk-input">
+                    <option value="75gsm" selected>75 GSM Standard A4 (included)</option>
+                    <option value="100gsm">100 GSM Thick Executive (+₹0.50/side)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="opt-binding" class="block text-xs font-medium text-ink mb-1.5">Finishing / binding</label>
+                  <select id="opt-binding" name="binding" class="pk-input">
+                    <option value="none" selected>Loose sheets (₹0)</option>
+                    <option value="staple">Corner staple (+₹5 / copy)</option>
+                    <option value="spiral">Spiral binding (+₹30 / copy)</option>
+                    <option value="wiro">Wiro binding (+₹45 / copy)</option>
+                    <option value="hardcover">Hardcover project bind (+₹120 / copy)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="opt-orientation" class="block text-xs font-medium text-ink mb-1.5">Orientation</label>
+                  <select id="opt-orientation" name="orientation" class="pk-input">
+                    <option value="portrait" selected>Portrait</option>
+                    <option value="landscape">Landscape</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="opt-notes" class="block text-xs font-medium text-ink mb-1.5">Special print instructions (optional)</label>
+                <input id="opt-notes" name="notes" maxlength="300" placeholder="e.g. Print cover in colour, double staple on left…" class="pk-input text-sm" />
+              </div>
+            </div>
+
+            <!-- Delivery / Pickup Details Card -->
+            <div class="pk-card p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-ink">2. Delivery or pickup</h2>
+                <span class="text-xs text-ink-muted">Hub: Sarjan Residency, Chala</span>
+              </div>
+
+              <!-- Delivery Mode Selection -->
+              <div class="grid sm:grid-cols-3 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="delivery_mode" value="address" checked class="sr-only peer" />
+                  <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                    Standard (By distance)
+                  </span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="delivery_mode" value="express" class="sr-only peer" />
+                  <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                    Express (+₹25 priority)
+                  </span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="delivery_mode" value="pickup" class="sr-only peer" />
+                  <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                    Chala Hub Pickup (₹0)
+                  </span>
+                </label>
+              </div>
+
+              <!-- Pickup Hub Details Banner (shown when pickup selected) -->
+              <div id="pickup-info-card" class="hidden p-4 rounded-xl bg-mint/40 border border-mint text-xs text-mint-ink space-y-1">
+                <p class="font-bold flex items-center gap-1.5">
+                  <span>📍</span> Free Self-Pickup Hub:
+                </p>
+                <p class="font-medium text-ink">Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191</p>
+                <p class="text-ink-muted">Zero delivery charges &amp; zero surge fee. Your document will be securely packed and ready at the desk.</p>
+              </div>
+
+              <!-- Contact Name and Phone -->
+              <div class="grid sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="opt-name" class="block text-xs font-medium text-ink mb-1">Full name *</label>
+                  <input id="opt-name" name="name" required value={sessionUser?.name || ''} placeholder="Your name" class="pk-input text-sm" />
+                </div>
+                <div>
+                  <label for="opt-phone" class="block text-xs font-medium text-ink mb-1">WhatsApp / mobile number *</label>
+                  <input id="opt-phone" name="phone" type="tel" required value={sessionUser?.phone || ''} placeholder="9876543210" class="pk-input pk-num text-sm" />
+                </div>
+              </div>
+
+              <!-- Address fields (hidden when pickup selected) -->
+              <div id="delivery-address-fields" class="space-y-3.5">
+                <!-- Locality selection with distance estimation -->
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="opt-locality" class="block text-xs font-medium text-ink">Delivery locality (Vapi / Daman) *</label>
+                    <button type="button" id="detect-gps-btn" class="text-[11px] font-semibold text-accent hover:underline flex items-center gap-1">
+                      <span>🎯</span> Detect GPS distance
+                    </button>
+                  </div>
+                  <select id="opt-locality" name="locality" class="pk-input text-sm">
+                    <optgroup label="Vapi Localities (from Sarjan Residency, Chala)">
+                      <option value="chala" selected>Chala / Saga Casa / Sarjan Residency (~1.0 km)</option>
+                      <option value="gunjan">Gunjan / Koparli Road / Galaxy High St (~2.8 km)</option>
+                      <option value="rofel">ROFEL Campus / Namdha / College Hostels (~2.2 km)</option>
+                      <option value="station">Vapi Railway Station / Imran Nagar / Bazar (~3.6 km)</option>
+                      <option value="gidc_ph1_2">GIDC Phase 1 &amp; 2 / VIA Club / 3rd Phase (~4.5 km)</option>
+                      <option value="morarji">Morarji Circle / NH48 / CM Circle (~5.2 km)</option>
+                      <option value="chanod">Chanod Colony / Dungra Road (~6.2 km)</option>
+                      <option value="salvav">Salvav / Dungra / GIDC 4th Phase (~7.5 km)</option>
+                      <option value="other_vapi">Other Vapi Locality (~3.5 km)</option>
+                    </optgroup>
+                    <optgroup label="Daman Localities">
+                      <option value="daman_kachigam">Daman - Kachigam / Dabhel / Somnath (~7.8 km)</option>
+                      <option value="daman_nani">Daman - Nani Daman / Seaface / Kathiria (~11.5 km)</option>
+                      <option value="daman_moti">Daman - Moti Daman / Fort / Collectorate (~14.0 km)</option>
+                      <option value="other_daman">Other Daman Locality (~12.0 km)</option>
+                    </optgroup>
+                  </select>
+                  <p id="gps-status" class="text-[11px] text-ink-muted mt-1 min-h-[1rem]"></p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label for="opt-zone" class="block text-xs font-medium text-ink mb-1">City / region *</label>
+                    <select id="opt-zone" name="delivery_zone" class="pk-input text-sm">
+                      <option value="vapi" selected>Vapi (Gujarat 396191 / 396195)</option>
+                      <option value="daman">Daman (D&amp;NH &amp; Daman 396210)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="opt-pin" class="block text-xs font-medium text-ink mb-1">6-digit Pincode *</label>
+                    <input id="opt-pin" name="pin" maxlength="6" pattern="\d{6}" placeholder="396191" required class="pk-input pk-num text-sm" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="opt-address" class="block text-xs font-medium text-ink mb-1">Flat / hostel / society / street address *</label>
+                  <input id="opt-address" name="address" required placeholder="Flat/House no., building name, landmark, road" class="pk-input text-sm" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right column: Live Price Summary + Payment -->
+          <aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+            <div class="pk-card p-6 space-y-4">
+              <h2 class="text-lg font-bold text-ink">3. Order summary</h2>
+
+              <!-- Active fee notice badges -->
+              <div id="late-night-badge" class="hidden p-3 rounded-xl bg-accent-light/40 border border-accent/40 text-xs text-ink space-y-0.5">
+                <span class="font-bold flex items-center gap-1.5 text-accent">
+                  <span>🌙</span> Late Night Delivery Window Active
+                </span>
+                <p class="text-[11px] text-ink-muted">Orders placed between 11:30 PM and 6:00 AM IST include a ₹30 night rider fee.</p>
+              </div>
+
+              <div id="surge-badge" class="hidden p-3 rounded-xl bg-butter/60 border border-butter text-xs text-ink space-y-0.5">
+                <span class="font-bold flex items-center gap-1.5 text-butter-ink">
+                  <span>⚡</span> Peak Rush Hour Surge Active
+                </span>
+                <p class="text-[11px] text-ink-muted">High delivery demand in Vapi &amp; Daman (+₹15 surge).</p>
+              </div>
+
+              <!-- Price breakdown -->
+              <div class="space-y-2 text-sm text-ink-2">
+                <div class="flex justify-between">
+                  <span id="sum-pages-label">Print ({draft.pages}p × 1 copy)</span>
+                  <strong class="pk-num text-ink" id="sum-print">₹0.00</strong>
+                </div>
+                <div class="flex justify-between hidden" id="sum-paper-row">
+                  <span>100 GSM upgrade</span>
+                  <span class="pk-num text-ink" id="sum-paper">₹0.00</span>
+                </div>
+                <div class="flex justify-between hidden" id="sum-bind-row">
+                  <span>Binding / finishing</span>
+                  <span class="pk-num text-ink" id="sum-bind">₹0.00</span>
+                </div>
+                <div class="flex justify-between hidden text-success" id="sum-bulk-row">
+                  <span>Bulk tier savings</span>
+                  <span class="pk-num" id="sum-bulk">-₹0.00</span>
+                </div>
+                <div class="flex justify-between">
+                  <span id="sum-delivery-label">Delivery fee</span>
+                  <span class="pk-num text-ink" id="sum-delivery">₹20.00</span>
+                </div>
+                <div class="flex justify-between hidden text-accent" id="sum-late-night-row">
+                  <span>Late night fee (11:30pm–6am)</span>
+                  <span class="pk-num" id="sum-late-night">+₹30.00</span>
+                </div>
+                <div class="flex justify-between hidden text-ink" id="sum-surge-row">
+                  <span>Peak surge charge</span>
+                  <span class="pk-num" id="sum-surge">+₹15.00</span>
+                </div>
+              </div>
+
+              <div class="pt-1">
+                <label for="opt-coupon" class="block text-xs font-medium text-ink-muted mb-1">Coupon code (optional)</label>
+                <input id="opt-coupon" name="coupon_code" placeholder="e.g. VAPI20" class="pk-input py-2 text-xs uppercase pk-num" />
+              </div>
+
+              <hr class="pk-perforation" />
+
+              <div class="flex items-baseline justify-between">
+                <div>
+                  <strong class="text-base text-ink block">Total payable</strong>
+                  <span class="text-[11px] text-ink-muted">Inclusive of all GST taxes</span>
+                </div>
+                <strong class="pk-num text-2xl font-bold text-ink" id="sum-total">₹0.00</strong>
+              </div>
+
+              <!-- Payment Method -->
+              <div class="space-y-2.5 pt-2">
+                <span class="block text-xs font-semibold text-ink">Payment method</span>
+
+                {sessionUser ? (
+                  <label class="flex items-center justify-between p-3 rounded-xl border border-line bg-paper cursor-pointer hover:border-ink/40 transition">
+                    <div class="flex items-center gap-2.5">
+                      <input type="radio" name="payment_method" value="wallet" checked={walletBalance > 0} class="accent-ink" />
+                      <div>
+                        <span class="text-xs sm:text-sm font-medium text-ink block">Use Wallet Balance</span>
+                        <span class="text-[11px] text-ink-muted">₹{walletBalance.toFixed(2)} available · Instant order</span>
+                      </div>
+                    </div>
+                    <a href="/customer/wallet" target="_blank" class="text-xs font-semibold text-accent hover:underline shrink-0">Top up</a>
+                  </label>
+                ) : (
+                  <div class="p-3 rounded-xl border border-dashed border-line bg-sheet flex items-center justify-between text-xs text-ink-muted">
+                    <span>Have a PrintKarr wallet?</span>
+                    <a href="/login" class="font-semibold text-accent hover:underline">Sign in to use balance</a>
+                  </div>
+                )}
+
+                {razorpayReady && (
+                  <label class="flex items-center gap-2.5 p-3 rounded-xl border border-line bg-paper cursor-pointer hover:border-ink/40 transition">
+                    <input type="radio" name="payment_method" value="razorpay" checked={!sessionUser || walletBalance <= 0} class="accent-ink" />
+                    <span class="text-xs sm:text-sm font-medium text-ink">UPI / Cards / NetBanking (Razorpay)</span>
+                  </label>
+                )}
+
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-line bg-paper cursor-pointer hover:border-ink/40 transition">
+                  <input type="radio" name="payment_method" value="cod" checked={!razorpayReady && (!sessionUser || walletBalance <= 0)} class="accent-ink" />
+                  <span class="text-xs sm:text-sm font-medium text-ink">Pay on Delivery / Counter Pickup (Cash or UPI)</span>
+                </label>
+
+                <label id="cod-confirm-wrap" class:list={['flex items-start gap-2.5 p-3 rounded-xl bg-tray/70 border border-line text-xs text-ink cursor-pointer', (razorpayReady || walletBalance > 0) ? 'hidden' : '']}>
+                  <input type="checkbox" id="cod-confirm" name="cod_confirmed" class="mt-0.5 accent-ink" />
+                  <span>I confirm this custom print order and agree to pay the exact total above on delivery or desk pickup.</span>
+                </label>
+              </div>
+
+              <p id="opt-error" class="text-xs font-medium text-error min-h-[1rem]" role="alert"></p>
+
+              <button type="submit" id="place-order-btn" class="btn-accent w-full py-3.5 text-sm sm:text-base">
+                Place print order
+              </button>
+            </div>
+          </aside>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  {razorpayReady && (
+    <script is:inline src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  )}
+</MarketingLayout>
+
+<script is:inline>
+  (function () {
+    const form = document.getElementById('options-form');
+    if (!form) return;
+
+    const draftId = form.getAttribute('data-draft-id');
+    const pages = Number(form.getAttribute('data-pages') || '1');
+    const isStudent = form.getAttribute('data-student') === '1';
+    const baseBw = Number(form.getAttribute('data-bw-rate') || '3');
+    const baseColor = Number(form.getAttribute('data-color-rate') || '6');
+    const studentBw = Number(form.getAttribute('data-student-bw') || '2');
+    const studentColor = Number(form.getAttribute('data-student-color') || '4.5');
+    const walletBalance = Number(form.getAttribute('data-wallet-balance') || '0');
+
+    // Chala Hub Coordinates
+    const CHALA_HUB = { lat: 20.3872, lng: 72.8885 };
+
+    // Standard localities and approximate road distance (km) from Sarjan Residency, Chala
+    const LOCALITY_DATA = {
+      'chala': { km: 1.0, zone: 'vapi', pin: '396191', lat: 20.3872, lng: 72.8885 },
+      'gunjan': { km: 2.8, zone: 'vapi', pin: '396191', lat: 20.3780, lng: 72.9050 },
+      'rofel': { km: 2.2, zone: 'vapi', pin: '396191', lat: 20.3950, lng: 72.8990 },
+      'station': { km: 3.6, zone: 'vapi', pin: '396191', lat: 20.3715, lng: 72.9105 },
+      'gidc_ph1_2': { km: 4.5, zone: 'vapi', pin: '396195', lat: 20.3620, lng: 72.9190 },
+      'morarji': { km: 5.2, zone: 'vapi', pin: '396195', lat: 20.3550, lng: 72.9240 },
+      'chanod': { km: 6.2, zone: 'vapi', pin: '396195', lat: 20.3480, lng: 72.9350 },
+      'salvav': { km: 7.5, zone: 'vapi', pin: '396191', lat: 20.3390, lng: 72.9420 },
+      'other_vapi': { km: 3.5, zone: 'vapi', pin: '396191', lat: 20.3750, lng: 72.9000 },
+      'daman_kachigam': { km: 7.8, zone: 'daman', pin: '396210', lat: 20.4050, lng: 72.8650 },
+      'daman_nani': { km: 11.5, zone: 'daman', pin: '396210', lat: 20.4140, lng: 72.8320 },
+      'daman_moti': { km: 14.0, zone: 'daman', pin: '396220', lat: 20.3980, lng: 72.8250 },
+      'other_daman': { km: 12.0, zone: 'daman', pin: '396210', lat: 20.4100, lng: 72.8400 },
+    };
+
+    const BIND_FEES = { none: 0, staple: 5, spiral: 30, wiro: 45, hardcover: 120 };
+
+    // Bulk tiers based on updated base prices (B&W ₹3, Colour ₹6)
+    const TIERS = [
+      { min: 0, max: 49, bw: baseBw, color: baseColor },
+      { min: 50, max: 99, bw: 2.50, color: 5.00 },
+      { min: 100, max: 199, bw: 2.20, color: 4.50 },
+      { min: 200, max: 499, bw: 1.90, color: 3.80 },
+      { min: 500, max: Infinity, bw: 1.50, color: 3.20 },
+    ];
+
+    const addrWrap = document.getElementById('delivery-address-fields');
+    const pickupInfo = document.getElementById('pickup-info-card');
+    const addrInput = document.getElementById('opt-address');
+    const pinInput = document.getElementById('opt-pin');
+    const localitySelect = document.getElementById('opt-locality');
+    const zoneSelect = document.getElementById('opt-zone');
+    const gpsBtn = document.getElementById('detect-gps-btn');
+    const gpsStatus = document.getElementById('gps-status');
+    const userLatInput = document.getElementById('user-lat');
+    const userLngInput = document.getElementById('user-lng');
+
+    const codWrap = document.getElementById('cod-confirm-wrap');
+    const codCheck = document.getElementById('cod-confirm');
+    const errEl = document.getElementById('opt-error');
+    const submitBtn = document.getElementById('place-order-btn');
+
+    let detectedKm = null;
+
+    // Haversine distance helper
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c * 10) / 10;
+    }
+
+    // Check IST Late Night: 11:30 PM (1410 min) to 6:00 AM (360 min)
+    function checkLateNightIST() {
+      const now = new Date();
+      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const ist = new Date(utc + (3600000 * 5.5));
+      const mins = ist.getHours() * 60 + ist.getMinutes();
+      return mins >= 1410 || mins < 360;
+    }
+
+    // Check IST Peak Rush Hour Surge: 10:00-13:00, 17:30-20:30
+    function checkSurgeIST() {
+      const now = new Date();
+      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const ist = new Date(utc + (3600000 * 5.5));
+      const hr = ist.getHours();
+      return (hr >= 10 && hr < 13) || (hr >= 17 && hr < 21);
+    }
+
+    const inr = (v) => '₹' + Number(v).toFixed(2);
+
+    // Auto-sync city zone and pin when locality dropdown changes
+    localitySelect?.addEventListener('change', () => {
+      const locKey = localitySelect.value;
+      const data = LOCALITY_DATA[locKey];
+      if (data) {
+        if (zoneSelect) zoneSelect.value = data.zone;
+        if (pinInput && (!pinInput.value || pinInput.value === '396191' || pinInput.value === '396195' || pinInput.value === '396210')) {
+          pinInput.value = data.pin;
+        }
+      }
+      detectedKm = null;
+      if (gpsStatus) gpsStatus.textContent = '';
+      recalculate();
+    });
+
+    // Browser Geolocation Detection
+    gpsBtn?.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        if (gpsStatus) gpsStatus.textContent = 'GPS location is not supported by your browser.';
+        return;
+      }
+      if (gpsStatus) {
+        gpsStatus.textContent = 'Detecting distance from Sarjan Residency, Chala…';
+        gpsStatus.className = 'text-[11px] text-accent mt-1 min-h-[1rem]';
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          userLatInput.value = String(lat);
+          userLngInput.value = String(lng);
+          const km = haversineKm(CHALA_HUB.lat, CHALA_HUB.lng, lat, lng);
+          detectedKm = Math.max(0.5, km);
+          if (gpsStatus) {
+            gpsStatus.textContent = `✓ Exact GPS distance: ${detectedKm} km from Sarjan Residency, Chala Hub.`;
+            gpsStatus.className = 'text-[11px] text-success font-medium mt-1 min-h-[1rem]';
+          }
+          recalculate();
+        },
+        () => {
+          if (gpsStatus) {
+            gpsStatus.textContent = 'Could not access GPS. Using locality dropdown estimate.';
+            gpsStatus.className = 'text-[11px] text-ink-muted mt-1 min-h-[1rem]';
+          }
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    function recalculate() {
+      const printType = form.querySelector('input[name="print_type"]:checked')?.value || 'bw';
+      const copies = Math.min(500, Math.max(1, Math.floor(Number(form.copies.value) || 1)));
+      const paper = form.paper_gsm.value;
+      const binding = form.binding.value;
+      const mode = form.querySelector('input[name="delivery_mode"]:checked')?.value || 'address';
+      const pay = form.querySelector('input[name="payment_method"]:checked')?.value || 'cod';
+
+      const isPickup = mode === 'pickup';
+      addrWrap?.classList.toggle('hidden', isPickup);
+      pickupInfo?.classList.toggle('hidden', !isPickup);
+      if (addrInput) addrInput.required = !isPickup;
+      if (pinInput) pinInput.required = !isPickup;
+
+      const isCod = pay === 'cod';
+      const isWallet = pay === 'wallet';
+      codWrap?.classList.toggle('hidden', !isCod);
+      if (codCheck) codCheck.required = isCod;
+
+      const totalSides = pages * copies;
+      const tier = TIERS.find((t) => totalSides >= t.min && totalSides <= t.max) || TIERS[TIERS.length - 1];
+      let rate = printType === 'color' ? tier.color : tier.bw;
+      if (isStudent) {
+        rate = Math.min(rate, printType === 'color' ? studentColor : studentBw);
+      }
+
+      const regularRate = printType === 'color' ? baseColor : baseBw;
+      const printCost = totalSides * rate;
+      const bulkSaved = Math.max(0, totalSides * (regularRate - rate));
+      const paperCost = paper === '100gsm' ? totalSides * 0.5 : 0;
+      const bindCost = (BIND_FEES[binding] || 0) * copies;
+      const subtotal = printCost + paperCost + bindCost;
+
+      // Dynamic Distance Delivery Calculation
+      let deliveryKm = 1.0;
+      if (detectedKm !== null) {
+        deliveryKm = detectedKm;
+      } else {
+        const loc = localitySelect?.value || 'chala';
+        deliveryKm = LOCALITY_DATA[loc]?.km || 3.5;
+      }
+
+      let baseDeliveryFee = 0;
+      let expressFee = 0;
+      let lateNightFee = 0;
+      let surgeFee = 0;
+
+      const isLateNight = checkLateNightIST();
+      const isSurge = checkSurgeIST();
+
+      if (!isPickup) {
+        // Base ₹20 up to 2 km + ₹6/km beyond 2 km
+        const extraKm = Math.max(0, deliveryKm - 2.0);
+        baseDeliveryFee = 20 + Math.round(extraKm * 6);
+        if (mode === 'express') {
+          expressFee = 25;
+        }
+        if (isLateNight) {
+          lateNightFee = 30;
+        }
+        if (isSurge) {
+          surgeFee = 15;
+        }
+      }
+
+      const deliveryTotal = baseDeliveryFee + expressFee;
+      const total = subtotal + deliveryTotal + lateNightFee + surgeFee;
+
+      // Update UI elements
+      document.getElementById('sum-pages-label').textContent = `Print (${pages}p × ${copies} ${copies === 1 ? 'copy' : 'copies'})`;
+      document.getElementById('sum-print').textContent = inr(printCost);
+      document.getElementById('sum-paper-row').classList.toggle('hidden', paperCost <= 0);
+      document.getElementById('sum-paper').textContent = inr(paperCost);
+      document.getElementById('sum-bind-row').classList.toggle('hidden', bindCost <= 0);
+      document.getElementById('sum-bind').textContent = inr(bindCost);
+      document.getElementById('sum-bulk-row').classList.toggle('hidden', bulkSaved <= 0);
+      document.getElementById('sum-bulk').textContent = '-' + inr(bulkSaved);
+
+      // Delivery label with distance
+      const delLabel = document.getElementById('sum-delivery-label');
+      if (isPickup) {
+        delLabel.textContent = 'Pickup (Chala Hub)';
+        document.getElementById('sum-delivery').textContent = 'FREE';
+      } else {
+        delLabel.textContent = `Delivery (${deliveryKm} km)`;
+        document.getElementById('sum-delivery').textContent = inr(deliveryTotal);
+      }
+
+      // Late night row & badge
+      const lateNightRow = document.getElementById('sum-late-night-row');
+      const lateNightBadge = document.getElementById('late-night-badge');
+      if (lateNightRow) lateNightRow.classList.toggle('hidden', isPickup || lateNightFee <= 0);
+      if (lateNightBadge) lateNightBadge.classList.toggle('hidden', isPickup || !isLateNight);
+
+      // Surge row & badge
+      const surgeRow = document.getElementById('sum-surge-row');
+      const surgeBadge = document.getElementById('surge-badge');
+      if (surgeRow) surgeRow.classList.toggle('hidden', isPickup || surgeFee <= 0);
+      if (surgeBadge) surgeBadge.classList.toggle('hidden', isPickup || !isSurge);
+
+      document.getElementById('sum-total').textContent = inr(total);
+
+      if (isWallet) {
+        if (walletBalance < total) {
+          submitBtn.textContent = `Wallet balance low (${inr(walletBalance)})`;
+          submitBtn.disabled = true;
+          errEl.textContent = `Your wallet balance (${inr(walletBalance)}) is insufficient for this order (${inr(total)}). Please top up or choose UPI/Razorpay.`;
+        } else {
+          submitBtn.disabled = false;
+          submitBtn.textContent = `Pay ${inr(total)} from Wallet`;
+          errEl.textContent = '';
+        }
+      } else {
+        submitBtn.disabled = false;
+        errEl.textContent = '';
+        submitBtn.textContent = isCod ? `Confirm order (${inr(total)})` : `Pay ${inr(total)}`;
+      }
+    }
+
+    form.addEventListener('input', recalculate);
+    form.addEventListener('change', recalculate);
+    recalculate();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errEl.textContent = '';
+
+      const fd = new FormData(form);
+      const payload = {
+        draftId,
+        print_type: fd.get('print_type'),
+        sides: fd.get('sides'),
+        copies: Number(fd.get('copies') || 1),
+        paper_gsm: fd.get('paper_gsm'),
+        binding: fd.get('binding'),
+        orientation: fd.get('orientation'),
+        notes: fd.get('notes') || '',
+        delivery_mode: fd.get('delivery_mode'),
+        delivery_zone: fd.get('delivery_zone') || 'vapi',
+        locality: fd.get('locality') || 'chala',
+        lat: Number(fd.get('lat')) || undefined,
+        lng: Number(fd.get('lng')) || undefined,
+        name: fd.get('name') || '',
+        phone: fd.get('phone') || '',
+        address: fd.get('address') || '',
+        pin: fd.get('pin') || '',
+        coupon_code: fd.get('coupon_code') || '',
+        payment_method: fd.get('payment_method') || 'cod',
+        cod_confirmed: Boolean(codCheck?.checked),
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Placing order…';
+
+      try {
+        const res = await fetch('/api/order/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Could not place order.');
+        }
+
+        if ((data.mode === 'cod' || data.mode === 'wallet') && data.redirectUrl) {
+          window.location.href = data.redirectUrl;
+          return;
+        }
+
+        if (data.mode === 'razorpay' && window.Razorpay) {
+          const rzp = new window.Razorpay({
+            key: data.keyId,
+            amount: data.amountPaise,
+            currency: 'INR',
+            name: 'PrintKarr',
+            description: `Print Order ${data.orderId}`,
+            order_id: data.razorpayOrderId,
+            prefill: data.customer || {},
+            theme: { color: '#14261A' },
+            handler: async (resp) => {
+              const vRes = await fetch('/api/order/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  action: 'verify',
+                  orderId: data.orderId,
+                  razorpay_order_id: resp.razorpay_order_id,
+                  razorpay_payment_id: resp.razorpay_payment_id,
+                  razorpay_signature: resp.razorpay_signature,
+                }),
+              });
+              const vData = await vRes.json();
+              if (vRes.ok && vData.redirectUrl) {
+                window.location.href = vData.redirectUrl;
+              } else {
+                window.location.href = `/order/failure?draft=${encodeURIComponent(draftId)}&reason=${encodeURIComponent(vData.error || 'Payment verification failed.')}`;
+              }
+            },
+            modal: {
+              ondismiss: () => {
+                window.location.href = `/order/failure?draft=${encodeURIComponent(draftId)}&reason=${encodeURIComponent('Payment popup closed before completion.')}`;
+              },
+            },
+          });
+          rzp.open();
+          submitBtn.disabled = false;
+          recalculate();
+          return;
+        }
+
+        throw new Error('Payment checkout could not be opened. Try Pay on Delivery.');
+      } catch (err) {
+        errEl.textContent = err.message || 'Something went wrong.';
+        submitBtn.disabled = false;
+        recalculate();
+      }
+    });
+  })();
+</script>

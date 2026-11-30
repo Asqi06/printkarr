@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ADMIN_LOGIN_PATH, getUserFromRequest, isLocalDevOrigin } from '../lib/auth/session';
+import { env as cfEnv } from 'cloudflare:workers';
+
+export const prerender = false;
+
+const currentUser = await getUserFromRequest(Astro.request, cfEnv);
+if (currentUser?.role === 'admin') {
+  return Astro.redirect('/admin');
+}
+
+const isDev = isLocalDevOrigin(Astro.url);
+const errCode = Astro.url.searchParams.get('error') || '';
+const errMap: Record<string, string> = {
+  missing_credentials: 'Enter your operator email and password.',
+  invalid_credentials: 'Invalid credentials.',
+  db_unavailable: 'Database is not bound locally — use Dev Preview Sign-In below.',
+};
+const errMsg = errCode ? (errMap[errCode] || 'Authentication failed.') : '';
+---
+
+<BaseLayout
+  title="Operations Console Access"
+  description="Restricted internal operations authentication."
+  canonical={ADMIN_LOGIN_PATH}
+  noIndex={true}
+  noFollow={true}
+>
+  <main class="min-h-screen flex items-center justify-center bg-paper px-4 py-12">
+    <div class="w-full max-w-sm pk-card p-6 sm:p-8 border-line-strong">
+      <div class="flex items-center gap-2.5 mb-6">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-paper">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </span>
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-ink-muted">Internal Console</span>
+          <h1 class="text-lg font-bold text-ink leading-tight">Operator Sign In</h1>
+        </div>
+      </div>
+
+      {errMsg && (
+        <div class="mb-5 rounded-xl bg-error-light border border-error/30 px-4 py-3 text-xs font-medium text-error" role="alert">
+          {errMsg}
+        </div>
+      )}
+
+      <form method="POST" action="/api/auth/login" class="space-y-4">
+        <div>
+          <label for="ops-email" class="block text-xs font-medium text-ink mb-1">Operator email</label>
+          <input id="ops-email" name="email" type="email" required autocomplete="username" class="pk-input" />
+        </div>
+
+        <div>
+          <label for="ops-password" class="block text-xs font-medium text-ink mb-1">Password</label>
+          <input id="ops-password" name="password" type="password" required autocomplete="current-password" class="pk-input" />
+        </div>
+
+        <button type="submit" class="btn-primary w-full py-3 text-sm">Authenticate</button>
+      </form>
+
+      <div class="relative flex items-center justify-center my-5">
+        <hr class="pk-perforation w-full" />
+        <span class="px-3 bg-sheet text-[11px] text-ink-muted shrink-0">or Google SSO (ADMIN_EMAIL)</span>
+        <hr class="pk-perforation w-full" />
+      </div>
+
+      <a href="/api/auth/google" class="btn-secondary w-full py-2.5 text-xs">
+        Continue with Google
+      </a>
+
+      {isDev && (
+        <div class="mt-6 pt-5 border-t border-line">
+          <p class="text-xs font-semibold text-ink-muted mb-2.5">Local dev only (disabled in production)</p>
+          <form method="POST" action="/api/auth/dev-login">
+            <input type="hidden" name="role" value="admin" />
+            <button type="submit" class="btn-accent w-full py-2.5 text-xs">
+              Enter Admin Console (Local Dev)
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  </main>
+</BaseLayout>

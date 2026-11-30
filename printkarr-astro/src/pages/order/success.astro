@@ -1,0 +1,85 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { calculateGstBreakdown, formatINR, SELLER_INFO } from '../../lib/compliance';
+
+export const prerender = false;
+
+const orderId = Astro.url.searchParams.get('order')?.trim() || 'PK-CONFIRMED';
+const totalParam = Number(Astro.url.searchParams.get('total') || '148');
+const safeTotal = Number.isFinite(totalParam) && totalParam > 0 ? totalParam : 148;
+const stateCode = Astro.url.searchParams.get('state') || SELLER_INFO.stateCode;
+const buyerGstin = Astro.url.searchParams.get('gstin')?.trim().toUpperCase() || '';
+const gst = calculateGstBreakdown(safeTotal, stateCode);
+---
+
+<MarketingLayout
+  title="Order Confirmed"
+  description="Your PrintKarr order is confirmed. View your order ID and GST tax invoice breakdown."
+  noIndex={true}
+  noFollow={true}
+>
+  <section class="py-12 lg:py-20">
+    <div class="container">
+      <div class="max-w-xl mx-auto pk-card p-6 sm:p-9 relative overflow-hidden pk-enter">
+        <span class="absolute top-0 right-0 w-9 h-9 rounded-bl-2xl bg-tray border-l border-b border-line" aria-hidden="true"></span>
+
+        <div class="flex items-center gap-3 mb-5">
+          <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-mint-ink shrink-0" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </span>
+          <div>
+            <span class="text-xs font-semibold text-mint-ink block">Order confirmed</span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-ink">We're queueing your print.</h1>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-tray border border-line p-4 mb-6 flex items-center justify-between gap-3">
+          <div>
+            <span class="text-xs text-ink-muted block">Confirmation ID</span>
+            <strong class="pk-num text-lg text-ink">{orderId}</strong>
+          </div>
+          <a href={`/track?order=${encodeURIComponent(orderId)}`} class="btn-secondary px-4 py-2 text-xs">
+            Track status
+          </a>
+        </div>
+
+        <!-- GST Tax Invoice Breakdown -->
+        <div class="rounded-2xl bg-paper border border-line p-5 mb-6 text-sm" id="gst-invoice">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <strong class="text-ink">GST tax summary</strong>
+            <span class="pk-num text-xs text-ink-muted">HSN {gst.hsnCode} · {gst.gstRatePercent}% GST incl.</span>
+          </div>
+          <p class="text-xs text-ink-muted mb-3">
+            Seller: {SELLER_INFO.legalName}, {SELLER_INFO.address} · Country of Origin: {SELLER_INFO.countryOfOrigin}
+            {buyerGstin && <span class="block mt-1 pk-num text-ink">Buyer GSTIN: {buyerGstin}</span>}
+          </p>
+          <div class="space-y-1.5 text-xs sm:text-sm text-ink-2">
+            <div class="flex justify-between"><span>Taxable value</span><span class="pk-num">{formatINR(gst.taxableValue, true)}</span></div>
+            {gst.isIntraState ? (
+              <>
+                <div class="flex justify-between"><span>CGST (9%)</span><span class="pk-num">{formatINR(gst.cgst, true)}</span></div>
+                <div class="flex justify-between"><span>SGST (9%)</span><span class="pk-num">{formatINR(gst.sgst, true)}</span></div>
+              </>
+            ) : (
+              <div class="flex justify-between"><span>IGST (18%)</span><span class="pk-num">{formatINR(gst.igst, true)}</span></div>
+            )}
+            <hr class="pk-perforation my-2.5" />
+            <div class="flex justify-between font-semibold text-ink text-base">
+              <span>Total paid (incl. taxes)</span>
+              <span class="pk-num">{formatINR(gst.grossTotal, true)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button type="button" onclick="window.print()" class="btn-primary flex-1 py-3 text-sm">
+            Download / print GST invoice
+          </button>
+          <a href="/order" class="btn-secondary flex-1 py-3 text-sm">Print another file</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

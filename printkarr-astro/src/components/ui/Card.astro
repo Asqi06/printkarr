@@ -1,0 +1,35 @@
+---
+interface Props {
+  variant?: 'default' | 'tray' | 'elevated';
+  padding?: 'none' | 'sm' | 'md' | 'lg';
+  hover?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'default',
+  padding = 'md',
+  hover = false,
+  class: className = '',
+  ...attrs
+} = Astro.props;
+
+const variantClasses = {
+  default: 'pk-card',
+  tray: 'pk-card-tray',
+  elevated: 'pk-card shadow-[var(--shadow-desk)]',
+};
+
+const paddingClasses = {
+  none: '',
+  sm: 'p-4',
+  md: 'p-6',
+  lg: 'p-8',
+};
+
+const combined = `${variantClasses[variant]} ${paddingClasses[padding]} ${hover ? 'pk-card-interactive' : ''} ${className}`.trim();
+---
+
+<div class={combined} {...attrs}>
+  <slot />
+</div>

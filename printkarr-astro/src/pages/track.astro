@@ -1,0 +1,109 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import { getOrderById, type DbEnv, type Order } from '../lib/db';
+import { formatINR } from '../lib/compliance';
+
+export const prerender = false;
+
+const queryOrderId = Astro.url.searchParams.get('order')?.trim() || '';
+let foundOrder: Order | null = null;
+let lookupError = '';
+
+if (queryOrderId) {
+  try {
+    const env = cfEnv as unknown as DbEnv;
+    if (env?.DB) {
+      foundOrder = await getOrderById(env, queryOrderId);
+      if (!foundOrder) {
+        lookupError = `No order found matching "${queryOrderId}". Check the ID from your confirmation email or WhatsApp.`;
+      }
+    } else {
+      lookupError = 'Order lookup requires a connected D1 database binding. For live status right now, WhatsApp +91 90167 03180 with your order ID.';
+    }
+  } catch {
+    lookupError = 'Could not look up that order right now. Please try again or WhatsApp +91 90167 03180.';
+  }
+}
+
+const timelineSteps = [
+  { key: 'CONFIRMED', label: 'Order confirmed' },
+  { key: 'PRINTING', label: 'Printing & binding' },
+  { key: 'OUT_FOR_DELIVERY', label: 'Out for delivery' },
+  { key: 'DELIVERED', label: 'Delivered' },
+];
+---
+
+<MarketingLayout
+  title="Track Your Print Order"
+  description="Check the live printing and local delivery status of your PrintKarr order in Vapi or Daman."
+  canonical="/track"
+  noIndex={true}
+  noFollow={true}
+>
+  <section class="pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <div class="container">
+      <div class="max-w-2xl mx-auto">
+        <header class="text-center mb-8 pk-enter">
+          <span class="pk-pill mb-4">Live dispatch status</span>
+          <h1 class="text-3xl sm:text-4xl font-bold text-ink mb-3">Track your print order</h1>
+          <p class="text-base text-ink-2">
+            Enter your PrintKarr order ID to see printing progress, delivery partner slot, and handover status.
+          </p>
+        </header>
+
+        <form method="GET" action="/track" class="pk-card p-6 sm:p-7 mb-6 pk-enter pk-enter-d1">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <label class="flex-1">
+              <span class="sr-only">Order ID</span>
+              <input
+                type="text"
+                name="order"
+                value={queryOrderId}
+                required
+                placeholder="e.g. PK-2026-0412"
+                class="pk-input pk-num"
+              />
+            </label>
+            <button type="submit" class="btn-primary px-6 py-3 shrink-0">Check status</button>
+          </div>
+          {lookupError && (
+            <p class="mt-3 text-sm text-error font-medium" role="alert">{lookupError}</p>
+          )}
+        </form>
+
+        {foundOrder && (
+          <div class="pk-card p-6 sm:p-8 pk-enter">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <span class="text-xs text-ink-muted block">Order ID</span>
+                <strong class="pk-num text-lg text-ink">{foundOrder.id}</strong>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-mint text-mint-ink text-xs font-semibold pk-num">
+                {foundOrder.status}
+              </span>
+            </div>
+
+            <ol class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6" role="list">
+              {timelineSteps.map((s) => (
+                <li class:list={[
+                  'rounded-xl border p-3 text-xs font-medium',
+                  foundOrder!.status === s.key ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink-2 border-line',
+                ]}>
+                  {s.label}
+                </li>
+              ))}
+            </ol>
+
+            <hr class="pk-perforation my-5" />
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-2">
+              <span>Total paid: <strong class="pk-num text-ink">{formatINR(foundOrder.total)}</strong></span>
+              <span>Delivery zone: <strong class="text-ink">{foundOrder.delivery_zone}</strong></span>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

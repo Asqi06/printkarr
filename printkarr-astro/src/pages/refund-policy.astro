@@ -1,0 +1,55 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import { POLICY_VERSION } from '../lib/compliance';
+---
+
+<MarketingLayout
+  title="Refund, Return & Cancellation Policy"
+  description="Clear rules for cancelling a print order, reporting print defects, and receiving refunds within 5–7 business days."
+  canonical="/refund-policy"
+>
+  <section class="pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <div class="container">
+      <div class="max-w-3xl mx-auto">
+        <nav class="flex items-center gap-2 text-xs text-ink-muted mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-ink transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-ink font-medium">Refund &amp; cancellation policy</span>
+        </nav>
+
+        <header class="mb-10 pk-enter">
+          <span class="pk-pill pk-num mb-4">Version {POLICY_VERSION}</span>
+          <h1 class="text-4xl font-bold text-ink mb-3">Refund, return &amp; cancellation policy</h1>
+          <p class="text-base text-ink-2">
+            Because every document is custom-printed to your uploaded file, clear rules apply before and after printing starts.
+          </p>
+        </header>
+
+        <div class="space-y-5">
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">1. Cancellation before printing starts</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              You may cancel an order for a <strong>100% refund</strong> at any time before its status moves to <span class="pk-num">PRINTING</span>. Once printing or binding has started, the order cannot be cancelled because paper and ink have already been consumed.
+            </p>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">2. Returns &amp; print-defect reprints</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              Custom printed documents are non-returnable for change of mind or formatting mistakes present inside the uploaded PDF (such as typos, cut-off margins, or blank pages). However, if your order arrives with <strong>missing pages, wrong colour/binding, ink smudges, or transit damage</strong>, report it within <strong>48 hours of delivery</strong> with a photo via <a href="/contact" class="text-accent font-medium hover:underline">/contact</a> or WhatsApp (+91 90167 03180) for a free reprint or full refund.
+            </p>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">3. Refund timeline</h2>
+            <ul class="space-y-2 text-sm sm:text-base text-ink-2 list-disc list-inside">
+              <li><strong>PrintKarr Wallet payments:</strong> Refunded instantly upon approval.</li>
+              <li><strong>UPI, cards &amp; netbanking (Razorpay):</strong> Initiated within 24 hours and credited to your original payment source within <strong>5–7 business days</strong> depending on your bank.</li>
+              <li>Promotional bonus wallet credits are non-withdrawable to bank accounts and remain usable on future PrintKarr orders.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

@@ -1,0 +1,54 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Process from '../components/marketing/Process.astro';
+import Features from '../components/marketing/Features.astro';
+import PricingPreview from '../components/marketing/PricingPreview.astro';
+import CTA from '../components/marketing/CTA.astro';
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "How Online Printing Works",
+  "description": "Learn how to order printouts online for delivery in Vapi or Daman. Four simple steps from upload to doorstep.",
+  "url": "https://printkarr.in/how-it-works"
+};
+---
+
+<MarketingLayout
+  title="How It Works — PrintKarr"
+  description="Learn how to order printouts online for delivery in Vapi or Daman. Upload a PDF, choose print settings and delivery, review the full price and available slot before paying."
+  canonical="/how-it-works"
+  structuredData={structuredData}
+>
+  <section class="pt-10 pb-4 lg:pt-14">
+    <div class="container">
+      <nav class="flex items-center gap-2 text-xs text-ink-muted mb-6" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-ink transition-colors">Home</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink font-medium">How it works</span>
+      </nav>
+
+      <div class="max-w-3xl pk-enter">
+        <span class="pk-pill mb-4">Online print orders</span>
+        <h1 class="text-4xl sm:text-5xl font-bold text-ink leading-[1.08] mb-4">
+          How to order printouts for Vapi or Daman.
+        </h1>
+        <p class="text-base sm:text-lg text-ink-2 leading-relaxed mb-7">
+          Upload a PDF or photo, choose pages and finishing, confirm your address and delivery slot, and pay only once the full total looks right.
+        </p>
+
+        <div class="flex flex-wrap gap-2.5" role="list" aria-label="What to expect">
+          <span class="pk-pill" role="listitem">Exact total before payment</span>
+          <span class="pk-pill" role="listitem">Coverage checked at checkout</span>
+          <span class="pk-pill" role="listitem">Participating college campuses</span>
+          <span class="pk-pill pk-num" role="listitem">PDF · JPG · PNG up to 20 MB</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Process />
+  <Features />
+  <PricingPreview />
+  <CTA />
+</MarketingLayout>

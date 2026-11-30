@@ -1,0 +1,152 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import PricingPreview from '../components/marketing/PricingPreview.astro';
+import CTA from '../components/marketing/CTA.astro';
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://printkarr.in/" },
+        { "@type": "ListItem", "position": 2, "name": "Printing Prices", "item": "https://printkarr.in/printing-prices" }
+      ]
+    },
+    {
+      "@type": "Product",
+      "name": "A4 Document Printing & Binding (Vapi & Daman)",
+      "description": "Online A4 black-and-white and colour document printing on 75 GSM copy or 100 GSM bond paper with staple, spiral, wiro, or hardcover binding and local delivery.",
+      "brand": { "@type": "Brand", "name": "PrintKarr" },
+      "sku": "PK-A4-PRINT",
+      "countryOfOrigin": { "@type": "Country", "name": "India" },
+      "offers": {
+        "@type": "AggregateOffer",
+        "priceCurrency": "INR",
+        "lowPrice": "1.50",
+        "highPrice": "6.00",
+        "offerCount": "3",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@type": "Organization",
+          "name": "PrintKarr Technologies Private Limited"
+        }
+      }
+    }
+  ]
+};
+
+const notes = [
+  {
+    title: 'Pages, sheets and copies',
+    body: 'A PDF page and a physical sheet are different. A double-sided sheet carries two printed sides. Ten pages × two copies equals twenty printed sides — review the detected page count so you skip blank or cover pages you do not need.',
+  },
+  {
+    title: 'B&W, colour and student rates',
+    body: 'Use B&W (₹3/side) for text and mark only diagrams or photos as colour (₹6/side) inside the same upload. Eligible student pricing applies where confirmed on the account or order (B&W from ₹2.00/side).',
+  },
+  {
+    title: 'Dynamic distance delivery & late night fees',
+    body: 'Per-side prices cover printing. Local doorstep delivery across Vapi and Daman is dynamically calculated based on distance from our hub at Sarjan Residency, Chala. Orders placed between 11:30 PM and 6:00 AM IST include a ₹30 late-night fee. Free self-pickup is available at our Chala hub.',
+  },
+  {
+    title: 'Wallet credit and offers',
+    body: 'Purchased wallet balance pays for PrintKarr orders. Promotional bonus credit is non-withdrawable and follows any expiry or eligibility rules shown on the offer.',
+  },
+];
+---
+
+<MarketingLayout
+  title="Color Print Price in Vapi & Daman | Xerox & Printing Rates from ₹1.50 | PrintKarr"
+  description="Complete price list for color print and xerox in Vapi & Daman. B&W Xerox from ₹1.50/side (base ₹3), HD Colour print from ₹3.20 to ₹6.00/side, Student B&W ₹2.00. Dynamic distance delivery from Sarjan Residency, Chala, Vapi."
+  canonical="/printing-prices"
+  structuredData={structuredData}
+>
+  <!-- Page Header & Rate Cards -->
+  <section class="pt-10 pb-8 lg:pt-14 lg:pb-12">
+    <div class="container">
+      <nav class="flex items-center gap-2 text-xs text-ink-muted mb-6" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-ink transition-colors">Home</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink font-medium">Printing prices</span>
+      </nav>
+
+      <div class="max-w-3xl mb-10 pk-enter">
+        <span class="pk-pill mb-4">Vapi &amp; Daman · Transparent Rates</span>
+        <h1 class="text-4xl sm:text-5xl font-bold text-ink leading-[1.08] mb-4">
+          Colour print &amp; xerox prices in Vapi &amp; Daman.
+        </h1>
+        <p class="text-base sm:text-lg text-ink-2 leading-relaxed">
+          Transparent per-side rates for black-and-white photocopy, laser xerox, and high-definition colour printing in Vapi and Daman. Rates drop automatically as page volume grows.
+        </p>
+      </div>
+
+      <!-- 3 Core Rate Cards with MRP & Tax Transparency -->
+      <div class="grid md:grid-cols-3 gap-5 mb-8 pk-enter pk-enter-d1">
+        <div class="pk-card p-6 sm:p-7">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="inline-flex px-2.5 py-1 rounded-full bg-tray text-ink-2 text-xs font-semibold">Everyday</span>
+            <span class="inline-flex px-2 py-0.5 rounded-full bg-mint text-mint-ink text-xs font-semibold pk-num">Up to 50% off</span>
+          </div>
+          <h2 class="text-lg font-semibold text-ink mb-2">Black &amp; white A4</h2>
+          <p class="pk-num text-4xl font-bold text-ink">₹3<span class="text-base font-normal text-ink-muted"> / side</span></p>
+          <p class="text-xs text-ink-muted mt-1.5">MRP ₹3.00/side (incl. of all taxes) · Bulk from ₹1.50/side</p>
+        </div>
+
+        <div class="pk-card p-6 sm:p-7 border-accent/50">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="inline-flex px-2.5 py-1 rounded-full bg-accent-light text-accent text-xs font-semibold">Rich ink</span>
+            <span class="inline-flex px-2 py-0.5 rounded-full bg-mint text-mint-ink text-xs font-semibold pk-num">Up to 50% off</span>
+          </div>
+          <h2 class="text-lg font-semibold text-ink mb-2">Colour A4</h2>
+          <p class="pk-num text-4xl font-bold text-ink">₹6<span class="text-base font-normal text-ink-muted"> / side</span></p>
+          <p class="text-xs text-ink-muted mt-1.5">MRP ₹6.00/side (incl. of all taxes) · Bulk from ₹3.20/side</p>
+        </div>
+
+        <div class="pk-card p-6 sm:p-7">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="inline-flex px-2.5 py-1 rounded-full bg-mint text-mint-ink text-xs font-semibold">Campus</span>
+            <span class="inline-flex px-2 py-0.5 rounded-full bg-butter text-butter-ink text-xs font-semibold pk-num">33% off MRP</span>
+          </div>
+          <h2 class="text-lg font-semibold text-ink mb-2">Student B&amp;W A4</h2>
+          <p class="pk-num text-4xl font-bold text-ink">₹2.00<span class="text-base font-normal text-ink-muted"> / side</span></p>
+          <p class="text-xs text-ink-muted mt-1.5"><span class="line-through">MRP ₹3.00</span> (incl. of all taxes) · Eligible students</p>
+        </div>
+      </div>
+
+      <!-- Mandatory Legal Metrology Seller & Country of Origin Disclosure -->
+      <div class="pk-card-tray p-4 sm:p-5 mb-6 text-xs text-ink-2 flex flex-wrap items-center justify-between gap-3 pk-enter pk-enter-d2">
+        <span><strong class="text-ink">Seller &amp; Packer:</strong> PrintKarr Technologies Private Limited, Vapi, Gujarat 396191</span>
+        <span><strong class="text-ink">Country of Origin:</strong> India</span>
+        <span class="pk-num"><strong class="text-ink">HSN / SAC:</strong> 4911 / 998912 · Prices inclusive of all taxes</span>
+      </div>
+
+      <!-- Paper & Finishing Strip -->
+      <div class="flex flex-wrap items-center gap-2 pk-enter pk-enter-d2">
+        <span class="text-xs font-medium text-ink-muted mr-1">Available finishes:</span>
+        {['75 GSM Copy', '100 GSM Bond', 'Loose sheets', 'Stapled', 'Spiral', 'Wiro', 'Hardcover thesis'].map((item) => (
+          <span class="px-3 py-1 rounded-full bg-sheet border border-line text-xs font-medium text-ink-2">{item}</span>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Calculator & Bulk Ladder -->
+  <PricingPreview />
+
+  <!-- Pricing Notes Grid -->
+  <section class="py-12 lg:py-16">
+    <div class="container">
+      <div class="grid md:grid-cols-2 gap-5">
+        {notes.map((n) => (
+          <article class="pk-card p-6 sm:p-7 pk-reveal">
+            <h2 class="text-lg font-semibold text-ink mb-2">{n.title}</h2>
+            <p class="text-sm sm:text-[0.9375rem] text-ink-2 leading-relaxed">{n.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTA />
+</MarketingLayout>

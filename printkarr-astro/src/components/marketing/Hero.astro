@@ -1,0 +1,389 @@
+---
+interface Props {
+  signedIn?: boolean;
+  maxMb?: number;
+}
+
+const { maxMb = 20 } = Astro.props;
+---
+
+<section class="relative pt-10 pb-16 lg:pt-16 lg:pb-24 overflow-x-clip" aria-labelledby="home-title">
+  <div class="container">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <!-- Left: Copy & instant drop-sheet upload -->
+      <div class="lg:col-span-6">
+        <div class="pk-pill mb-6 pk-enter">
+          <span class="w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+          <span>Hyperlocal Xerox &amp; Printing in Vapi &amp; Daman</span>
+        </div>
+
+        <h1
+          id="home-title"
+          class="text-[2.35rem] sm:text-[3.1rem] lg:text-[3.5rem] font-bold leading-[1.08] tracking-[-0.035em] text-ink mb-5 pk-enter pk-enter-d1"
+        >
+          Online Xerox &amp; Printing.<br />
+          <span class="text-accent">Delivered across Vapi &amp; Daman.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-ink-2 leading-relaxed mb-6 max-w-xl pk-enter pk-enter-d2">
+          Searching for a xerox shop near you in Vapi or Daman? Skip the crowded counter queues. Upload your documents for crisp B&amp;W xerox (from ₹1.50, base ₹3) or vibrant colour prints (from ₹3.20, base ₹6), with fast doorstep delivery to your home, office, factory, or college hostel.
+        </p>
+
+        <!-- Tactile drop-sheet upload form -->
+        <form
+          method="POST"
+          action="/api/order/upload"
+          enctype="multipart/form-data"
+          data-max-mb={maxMb}
+          data-hero-upload
+          class="pk-enter pk-enter-d3"
+        >
+          <div
+            class="pk-card p-2.5 sm:p-3 transition-[border-color,background-color] duration-150"
+            data-hero-dropzone
+          >
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <label
+                for="hero-doc"
+                class="flex-1 flex items-center gap-3.5 px-3.5 py-3 rounded-2xl border border-dashed border-line-strong bg-paper/70 hover:bg-tray/80 hover:border-ink/40 transition-colors cursor-pointer"
+              >
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-light text-accent">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </span>
+                <span class="min-w-0 flex-1 text-left">
+                  <span class="block text-sm font-semibold text-ink truncate" data-hero-filename>
+                    Drop a PDF or photo here
+                  </span>
+                  <span class="block text-xs text-ink-muted" id="hero-upload-hint">
+                    PDF, JPG, PNG · up to {maxMb} MB · no minimum order
+                  </span>
+                </span>
+                <input
+                  id="hero-doc"
+                  name="doc"
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                  required
+                  aria-describedby="hero-upload-hint"
+                  class="sr-only"
+                />
+              </label>
+
+              <button type="submit" class="btn-primary sm:self-stretch px-5 py-3 text-sm shrink-0">
+                Continue
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p class="mt-2.5 text-xs text-ink-muted min-h-[1.125rem]" data-hero-status role="status" aria-live="polite"></p>
+        </form>
+
+        <!-- Quiet inline rate strip -->
+        <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm text-ink-2 pk-enter pk-enter-d3">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-ink" aria-hidden="true"></span>
+            <span>B&amp;W</span>
+            <strong class="pk-num text-ink">₹3<span class="font-normal text-ink-muted">/side</span></strong>
+          </div>
+          <div class="inline-flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+            <span>Colour</span>
+            <strong class="pk-num text-ink">₹6<span class="font-normal text-ink-muted">/side</span></strong>
+          </div>
+          <a href="/printing-prices" class="inline-flex items-center gap-1 font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink transition-colors">
+            Bulk &amp; student rates
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Hyperlocal delivery & local search intent chips -->
+        <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-ink-muted pk-enter pk-enter-d3">
+          <span class="px-2.5 py-1 rounded-lg bg-tray border border-line text-ink-2 font-medium">📍 Pickup Hub: Sarjan Residency, Chala, Vapi</span>
+          <span class="px-2.5 py-1 rounded-lg bg-tray border border-line text-ink-2 font-medium">🚀 Dynamic Distance Delivery across Vapi &amp; Daman</span>
+          <span class="px-2.5 py-1 rounded-lg bg-tray border border-line text-ink-2 font-medium">🎓 Student Special: ₹2.00/side</span>
+        </div>
+      </div>
+
+      <!-- Right: Interactive Playful Print Desk -->
+      <div class="lg:col-span-6 pk-enter pk-enter-d2">
+        <div class="relative rounded-[28px] bg-tray border border-line p-5 sm:p-7 pk-paper-grid shadow-[var(--shadow-desk)]">
+          <!-- Top desk status bar -->
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sheet border border-line text-xs font-medium text-ink-2">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+              <span>Live sheet preview</span>
+            </div>
+            <span class="pk-num text-xs text-ink-muted" data-desk-spec>A4 · 75 GSM · Loose</span>
+          </div>
+
+          <!-- Stacked A4 Sheet Visual -->
+          <div class="relative mx-auto max-w-[340px] py-2" data-desk-stage>
+            <!-- Back stack sheets (depth) -->
+            <div
+              class="absolute inset-x-4 top-5 bottom-0 rounded-2xl bg-sheet/80 border border-line transition-transform duration-300 -rotate-2"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="absolute inset-x-2 top-3 bottom-1 rounded-2xl bg-sheet/95 border border-line transition-transform duration-300 rotate-1"
+              aria-hidden="true"
+            ></div>
+
+            <!-- Front A4 Sheet -->
+            <div
+              class="relative rounded-2xl bg-sheet border border-line-strong p-5 sm:p-6 shadow-[var(--shadow-lift)] transition-[transform,box-shadow] duration-300"
+              data-desk-sheet
+            >
+              <!-- Folded paper corner (signature detail) -->
+              <span
+                class="absolute top-0 right-0 w-7 h-7 rounded-bl-xl bg-tray border-l border-b border-line"
+                aria-hidden="true"
+              ></span>
+
+              <!-- Corner Staple indicator (toggled via JS) -->
+              <span
+                class="hidden absolute top-3.5 left-4 w-5 h-1.5 rounded-full bg-ink-2 -rotate-45 shadow-xs"
+                data-desk-staple
+                aria-hidden="true"
+              ></span>
+
+              <!-- Spiral Binding rings (toggled via JS) -->
+              <div
+                class="hidden absolute -left-2.5 top-7 bottom-7 flex flex-col justify-between pointer-events-none"
+                data-desk-spiral
+                aria-hidden="true"
+              >
+                <span class="w-5 h-2 rounded-full bg-ink border border-sheet shadow-xs"></span>
+                <span class="w-5 h-2 rounded-full bg-ink border border-sheet shadow-xs"></span>
+                <span class="w-5 h-2 rounded-full bg-ink border border-sheet shadow-xs"></span>
+                <span class="w-5 h-2 rounded-full bg-ink border border-sheet shadow-xs"></span>
+                <span class="w-5 h-2 rounded-full bg-ink border border-sheet shadow-xs"></span>
+                <span class="w-5 h-2 rounded-full bg-ink border border-sheet shadow-xs"></span>
+              </div>
+
+              <!-- Document header lines -->
+              <div class="pl-2">
+                <div class="flex items-center justify-between gap-2 mb-4 pr-6">
+                  <span class="pk-num text-[11px] font-medium px-2 py-0.5 rounded-md bg-tray text-ink-2">
+                    unit-4-notes.pdf
+                  </span>
+                  <span class="pk-num text-[11px] text-ink-muted">12 pages</span>
+                </div>
+
+                <!-- Simulated crisp printed typography -->
+                <div class="h-3 w-3/5 rounded-full bg-ink mb-2.5 transition-colors duration-200" data-ink-title></div>
+                <div class="space-y-1.5 mb-4">
+                  <div class="h-2 w-full rounded-full bg-ink/20"></div>
+                  <div class="h-2 w-11/12 rounded-full bg-ink/15"></div>
+                  <div class="h-2 w-4/5 rounded-full bg-ink/15"></div>
+                </div>
+
+                <!-- Printed chart diagram that switches B&W <-> Colour -->
+                <div class="rounded-xl p-3.5 bg-paper border border-line mb-4">
+                  <div class="flex items-end gap-2 h-16">
+                    <div class="flex-1 rounded-t-md h-[45%] bg-ink/25 transition-colors duration-200" data-bar-1></div>
+                    <div class="flex-1 rounded-t-md h-[78%] bg-ink/45 transition-colors duration-200" data-bar-2></div>
+                    <div class="flex-1 rounded-t-md h-[60%] bg-ink/35 transition-colors duration-200" data-bar-3></div>
+                    <div class="flex-1 rounded-t-md h-[96%] bg-ink/80 transition-colors duration-200" data-bar-4></div>
+                    <div class="flex-1 rounded-t-md h-[68%] bg-ink/40 transition-colors duration-200" data-bar-5></div>
+                  </div>
+                </div>
+
+                <!-- Perforated mini receipt -->
+                <hr class="pk-perforation my-3.5" />
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-ink-muted">Estimated print</span>
+                  <strong class="pk-num text-base text-ink" data-desk-price>₹36</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Playful interactive toggles -->
+          <div class="mt-6 grid sm:grid-cols-2 gap-2.5" role="group" aria-label="Try print options">
+            <!-- Colour toggle -->
+            <div class="flex items-center p-1 rounded-full bg-sheet border border-line" data-toggle-group="mode">
+              <button
+                type="button"
+                data-mode="bw"
+                aria-pressed="true"
+                class="flex-1 px-3 py-1.5 text-xs font-semibold rounded-full bg-ink text-paper transition-colors"
+              >
+                B&amp;W · ₹3
+              </button>
+              <button
+                type="button"
+                data-mode="color"
+                aria-pressed="false"
+                class="flex-1 px-3 py-1.5 text-xs font-semibold rounded-full text-ink-2 hover:text-ink transition-colors"
+              >
+                Colour · ₹6
+              </button>
+            </div>
+
+            <!-- Binding toggle -->
+            <div class="flex items-center p-1 rounded-full bg-sheet border border-line" data-toggle-group="bind">
+              <button
+                type="button"
+                data-bind="loose"
+                aria-pressed="true"
+                class="flex-1 px-2.5 py-1.5 text-xs font-semibold rounded-full bg-ink text-paper transition-colors"
+              >
+                Loose
+              </button>
+              <button
+                type="button"
+                data-bind="staple"
+                aria-pressed="false"
+                class="flex-1 px-2.5 py-1.5 text-xs font-semibold rounded-full text-ink-2 hover:text-ink transition-colors"
+              >
+                Staple
+              </button>
+              <button
+                type="button"
+                data-bind="spiral"
+                aria-pressed="false"
+                class="flex-1 px-2.5 py-1.5 text-xs font-semibold rounded-full text-ink-2 hover:text-ink transition-colors"
+              >
+                Spiral
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    // Hero dropzone & file preview
+    const form = document.querySelector('[data-hero-upload]');
+    const input = document.getElementById('hero-doc');
+    const nameEl = document.querySelector('[data-hero-filename]');
+    const statusEl = document.querySelector('[data-hero-status]');
+    const dropzone = document.querySelector('[data-hero-dropzone]');
+    const maxMb = Number(form?.getAttribute('data-max-mb') || '20');
+
+    function handleFile(file) {
+      if (!file || !nameEl || !statusEl) return;
+      const mb = file.size / (1024 * 1024);
+      if (mb > maxMb) {
+        statusEl.textContent = `File is ${mb.toFixed(1)} MB — max allowed is ${maxMb} MB.`;
+        statusEl.className = 'mt-2.5 text-xs text-error font-medium min-h-[1.125rem]';
+        if (input) input.value = '';
+        nameEl.textContent = 'Drop a PDF or photo here';
+        return;
+      }
+      nameEl.textContent = `${file.name} (${mb.toFixed(1)} MB)`;
+      statusEl.textContent = 'Ready — click Continue to pick pages and binding.';
+      statusEl.className = 'mt-2.5 text-xs text-success font-medium min-h-[1.125rem]';
+    }
+
+    input?.addEventListener('change', () => handleFile(input.files?.[0]));
+
+    if (dropzone && input) {
+      ['dragenter', 'dragover'].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('border-accent', 'bg-accent-light/30');
+        });
+      });
+      ['dragleave', 'drop'].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-accent', 'bg-accent-light/30');
+        });
+      });
+      dropzone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer?.files;
+        if (files?.length) {
+          input.files = files;
+          handleFile(files[0]);
+        }
+      });
+    }
+
+    // Playful interactive Print Desk controls
+    const state = { mode: 'bw', bind: 'loose' };
+    const priceEl = document.querySelector('[data-desk-price]');
+    const specEl = document.querySelector('[data-desk-spec]');
+    const sheetEl = document.querySelector('[data-desk-sheet]');
+    const stapleEl = document.querySelector('[data-desk-staple]');
+    const spiralEl = document.querySelector('[data-desk-spiral]');
+    const titleBar = document.querySelector('[data-ink-title]');
+    const bars = [1, 2, 3, 4, 5].map((n) => document.querySelector(`[data-bar-${n}]`));
+
+    const bwColors = ['bg-ink/25', 'bg-ink/45', 'bg-ink/35', 'bg-ink/80', 'bg-ink/40'];
+    const colorClasses = ['bg-[#4F8EF7]', 'bg-[#E85D2A]', 'bg-[#F3B33D]', 'bg-[#18794E]', 'bg-[#7C5CE6]'];
+
+    function renderDesk() {
+      const isColor = state.mode === 'color';
+      const bindExtra = state.bind === 'spiral' ? 30 : state.bind === 'staple' ? 5 : 0;
+      const total = 12 * (isColor ? 6 : 3) + bindExtra;
+
+      if (priceEl) priceEl.textContent = `₹${total}`;
+      if (specEl) {
+        const bindLabel = state.bind === 'spiral' ? 'Spiral (+₹30)' : state.bind === 'staple' ? 'Stapled (+₹5)' : 'Loose';
+        specEl.textContent = `A4 · ${isColor ? 'Colour' : 'B&W'} · ${bindLabel}`;
+      }
+
+      stapleEl?.classList.toggle('hidden', state.bind !== 'staple');
+      spiralEl?.classList.toggle('hidden', state.bind !== 'spiral');
+
+      if (titleBar) {
+        titleBar.classList.toggle('bg-ink', !isColor);
+        titleBar.classList.toggle('bg-accent', isColor);
+      }
+
+      bars.forEach((bar, idx) => {
+        if (!bar) return;
+        bar.classList.remove(bwColors[idx], colorClasses[idx]);
+        bar.classList.add(isColor ? colorClasses[idx] : bwColors[idx]);
+      });
+
+      // Tiny tactile nudge on the paper sheet
+      if (sheetEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        sheetEl.style.transform = 'translateY(-3px) rotate(0.4deg)';
+        setTimeout(() => {
+          sheetEl.style.transform = '';
+        }, 160);
+      }
+    }
+
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.getAttribute('data-mode') || 'bw';
+        document.querySelectorAll('[data-mode]').forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('bg-ink', active);
+          b.classList.toggle('text-paper', active);
+          b.classList.toggle('text-ink-2', !active);
+        });
+        renderDesk();
+      });
+    });
+
+    document.querySelectorAll('[data-bind]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.bind = btn.getAttribute('data-bind') || 'loose';
+        document.querySelectorAll('[data-bind]').forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('bg-ink', active);
+          b.classList.toggle('text-paper', active);
+          b.classList.toggle('text-ink-2', !active);
+        });
+        renderDesk();
+      });
+    });
+  })();
+</script>

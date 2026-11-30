@@ -1,0 +1,38 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+---
+
+<MarketingLayout
+  title="Page Not Found"
+  description="The page you looked for could not be found on PrintKarr."
+  noIndex={true}
+  noFollow={true}
+>
+  <section class="py-20 lg:py-28">
+    <div class="container">
+      <div class="max-w-lg mx-auto pk-card p-8 sm:p-10 text-center relative overflow-hidden pk-enter">
+        <span class="absolute top-0 right-0 w-9 h-9 rounded-bl-2xl bg-tray border-l border-b border-line" aria-hidden="true"></span>
+        <span class="pk-num inline-flex px-3 py-1 rounded-full bg-butter text-butter-ink text-xs font-semibold mb-4">Error 404</span>
+        <h1 class="text-3xl sm:text-4xl font-bold text-ink mb-3">Blank sheet — page not found.</h1>
+        <p class="text-base text-ink-2 leading-relaxed mb-8">
+          That link may have moved or never existed. Head back to our print desk or jump straight to pricing.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
+          <a href="/order" class="btn-accent w-full sm:w-auto px-6 py-3">Start a print</a>
+          <a href="/" class="btn-secondary w-full sm:w-auto px-6 py-3">Back to home</a>
+        </div>
+
+        <hr class="pk-perforation my-6" />
+
+        <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-ink-muted" aria-label="Helpful links">
+          <a href="/printing-prices" class="hover:text-ink transition-colors">Printing prices</a>
+          <a href="/how-it-works" class="hover:text-ink transition-colors">How it works</a>
+          <a href="/track" class="hover:text-ink transition-colors">Track order</a>
+          <a href="/faq" class="hover:text-ink transition-colors">FAQ</a>
+          <a href="/contact" class="hover:text-ink transition-colors">Contact support</a>
+        </nav>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

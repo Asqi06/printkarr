@@ -1,0 +1,67 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import { POLICY_VERSION, SELLER_INFO } from '../lib/compliance';
+---
+
+<MarketingLayout
+  title="Terms & Conditions"
+  description="Terms of service governing online document printing and local delivery by PrintKarr Technologies Private Limited."
+  canonical="/terms"
+>
+  <section class="pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <div class="container">
+      <div class="max-w-3xl mx-auto">
+        <nav class="flex items-center gap-2 text-xs text-ink-muted mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-ink transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-ink font-medium">Terms &amp; conditions</span>
+        </nav>
+
+        <header class="mb-10 pk-enter">
+          <span class="pk-pill pk-num mb-4">Version {POLICY_VERSION}</span>
+          <h1 class="text-4xl font-bold text-ink mb-3">Terms &amp; conditions</h1>
+          <p class="text-base text-ink-2">
+            These terms govern your use of printkarr.in, operated by {SELLER_INFO.legalName}.
+          </p>
+        </header>
+
+        <div class="space-y-5">
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">1. Eligibility &amp; minor protection</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              You must be at least 18 years of age and competent to contract under the Indian Contract Act, 1872 to place paid orders. Users under 18 may use PrintKarr only under the supervision and verifiable consent of a parent or legal guardian, in accordance with India's Digital Personal Data Protection Act, 2023.
+            </p>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">2. Uploaded files &amp; intellectual property</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              You retain full ownership of the documents you upload. By submitting a print job, you confirm that you have the lawful right to reproduce the content and that it does not infringe third-party copyrights or violate Indian law. We reserve the right to refuse orders containing unlawful material.
+            </p>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">3. Pricing, taxes &amp; errors</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              All displayed per-side prices are in Indian Rupees (INR) and inclusive of applicable taxes. Bulk discounts, finishing charges, and delivery fees are itemised before you confirm payment. In the event of an obvious technical pricing error, we may cancel the unprinted order and issue a full refund immediately.
+            </p>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">4. Cancellations, returns &amp; delivery</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              Order cancellations, reprint remedies, and delivery windows are governed by our <a href="/refund-policy" class="text-accent font-medium hover:underline">Refund &amp; Cancellation Policy</a> and <a href="/shipping-policy" class="text-accent font-medium hover:underline">Shipping &amp; Delivery Policy</a>.
+            </p>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">5. Governing law &amp; jurisdiction</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              These terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the competent courts in Vapi / Valsad District, Gujarat.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

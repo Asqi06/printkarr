@@ -1,0 +1,349 @@
+---
+// Support & AI Assistant floating widget for PrintKarr (Vapi & Daman)
+const whatsappNumber = '919016703180';
+const whatsappDefaultText = encodeURIComponent('Hi PrintKarr, I have a question about xerox and printing in Vapi / Daman.');
+const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappDefaultText}`;
+---
+
+<aside id="pk-support-widget" aria-label="Customer Support and AI Assistant" class="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50 font-sans">
+  <!-- Floating Launcher Pill -->
+  <div class="relative flex items-center gap-2">
+    <!-- Quick WhatsApp direct round button -->
+    <a
+      href={whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
+      aria-label="Direct WhatsApp chat with PrintKarr support at +91 90167 03180"
+      title="Chat on WhatsApp (+91 90167 03180)"
+    >
+      <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.03-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.4-.42-.56-.43h-.47c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.78 2.71 4.3 3.8 2.53 1.09 2.53.73 2.99.69.45-.04 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.17-.48-.29"/>
+      </svg>
+      <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white"></span>
+      </span>
+    </a>
+
+    <!-- AI Chatbot launcher button -->
+    <button
+      id="pk-chat-open-btn"
+      type="button"
+      class="group flex items-center gap-2.5 px-4 py-2.5 sm:px-4.5 sm:py-3 rounded-full bg-ink text-paper shadow-xl hover:bg-ink/90 active:scale-95 transition-all duration-200 border border-ink/10 cursor-pointer"
+      aria-expanded="false"
+      aria-controls="pk-chat-drawer"
+    >
+      <span class="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white group-hover:scale-110 transition-transform">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+        </svg>
+      </span>
+      <span class="text-xs sm:text-sm font-semibold tracking-tight">Ask PrintKarr AI</span>
+    </button>
+  </div>
+
+  <!-- Chat & Support Drawer Modal -->
+  <div
+    id="pk-chat-drawer"
+    class="hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-32px)] sm:w-[410px] h-[580px] max-h-[85dvh] flex-col rounded-[24px] bg-sheet border border-line shadow-2xl overflow-hidden z-50 transition-all duration-200"
+    role="dialog"
+    aria-modal="true"
+    aria-label="PrintKarr Customer Support & AI Assistant"
+  >
+    <!-- Header -->
+    <div class="flex items-center justify-between px-4 py-3.5 bg-paper border-b border-line shrink-0">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-accent text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+          </svg>
+        </span>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-sm font-bold text-ink">PrintKarr Assistant</h2>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 text-[10px] font-semibold text-emerald-700">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online
+            </span>
+          </div>
+          <p class="text-[11px] text-ink-muted">Vapi &amp; Daman Xerox &amp; Delivery Helper</p>
+        </div>
+      </div>
+      <button
+        id="pk-chat-close-btn"
+        type="button"
+        class="flex h-8 w-8 items-center justify-center rounded-xl text-ink-muted hover:text-ink hover:bg-tray transition-colors cursor-pointer"
+        aria-label="Close Assistant"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Quick Human Help Action: WhatsApp Banner -->
+    <div class="px-4 py-2 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 text-[12px] text-emerald-900 font-medium">
+        <svg class="w-4 h-4 fill-emerald-600 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.03-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.4-.42-.56-.43h-.47c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.78 2.71 4.3 3.8 2.53 1.09 2.53.73 2.99.69.45-.04 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.17-.48-.29"/>
+        </svg>
+        <span>Need human help?</span>
+      </div>
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#25D366] text-white text-[11px] font-semibold hover:bg-emerald-600 transition-colors"
+      >
+        Chat on WhatsApp →
+      </a>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="pk-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs sm:text-[13px] leading-relaxed">
+      <!-- Welcome message -->
+      <div class="flex items-start gap-2.5">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-accent text-white text-[11px] font-bold">P</span>
+        <div class="rounded-2xl rounded-tl-none bg-paper border border-line p-3 text-ink max-w-[85%]">
+          <p class="font-semibold text-ink mb-1">Welcome to PrintKarr Vapi &amp; Daman! 👋</p>
+          <p class="text-ink-2">I can instantly answer questions about our B&amp;W and colour rates, dynamic delivery from our Chala hub, student specials, or how to order.</p>
+        </div>
+      </div>
+
+      <!-- Quick Suggestion Chips -->
+      <div id="pk-chat-chips" class="pt-1 flex flex-wrap gap-1.5">
+        <button type="button" class="pk-chip px-2.5 py-1 rounded-lg bg-tray hover:bg-tray-hover border border-line text-[11px] text-ink font-medium transition-colors cursor-pointer" data-question="What are your xerox and printing rates?">
+          📄 Rates &amp; Bulk Tiers
+        </button>
+        <button type="button" class="pk-chip px-2.5 py-1 rounded-lg bg-tray hover:bg-tray-hover border border-line text-[11px] text-ink font-medium transition-colors cursor-pointer" data-question="Where do you deliver and what are delivery charges?">
+          🚚 Delivery &amp; Areas
+        </button>
+        <button type="button" class="pk-chip px-2.5 py-1 rounded-lg bg-tray hover:bg-tray-hover border border-line text-[11px] text-ink font-medium transition-colors cursor-pointer" data-question="Where is the Chala pickup hub for free pickup?">
+          📍 Free Pickup Hub
+        </button>
+        <button type="button" class="pk-chip px-2.5 py-1 rounded-lg bg-tray hover:bg-tray-hover border border-line text-[11px] text-ink font-medium transition-colors cursor-pointer" data-question="What are your late-night fee and surge timings?">
+          🌙 Late-Night Fee
+        </button>
+        <button type="button" class="pk-chip px-2.5 py-1 rounded-lg bg-tray hover:bg-tray-hover border border-line text-[11px] text-ink font-medium transition-colors cursor-pointer" data-question="Do you have student discounts for colleges?">
+          🎓 Student Specials
+        </button>
+        <button type="button" class="pk-chip px-2.5 py-1 rounded-lg bg-tray hover:bg-tray-hover border border-line text-[11px] text-ink font-medium transition-colors cursor-pointer" data-question="How do I place an order online?">
+          ✨ How to Order
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Typing Indicator -->
+    <div id="pk-chat-typing" class="hidden px-4 py-2 bg-paper/60 border-t border-line/40 shrink-0">
+      <div class="flex items-center gap-1.5 text-[11px] text-ink-muted">
+        <span class="flex gap-1 items-center">
+          <span class="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style="animation-delay: 0ms;"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style="animation-delay: 150ms;"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style="animation-delay: 300ms;"></span>
+        </span>
+        <span class="ml-1">PrintKarr AI is typing...</span>
+      </div>
+    </div>
+
+    <!-- Input Form -->
+    <form id="pk-chat-form" class="p-2.5 sm:p-3 bg-paper border-t border-line shrink-0">
+      <div class="flex items-center gap-2 rounded-xl bg-sheet border border-line-strong focus-within:border-ink focus-within:ring-1 focus-within:ring-ink transition-all px-3 py-1.5">
+        <input
+          id="pk-chat-input"
+          type="text"
+          placeholder="Ask a question (rates, delivery, pickup)..."
+          maxlength="300"
+          autocomplete="off"
+          class="flex-1 bg-transparent text-xs sm:text-sm text-ink placeholder:text-ink-subtle outline-none"
+        />
+        <button
+          type="submit"
+          id="pk-chat-send-btn"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-paper hover:bg-ink/90 active:scale-95 transition-transform disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          aria-label="Send message"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <div class="flex items-center justify-between pt-1.5 px-1 text-[10px] text-ink-muted">
+        <span>Instant AI Answers · No Sign-in Required</span>
+        <button type="button" id="pk-chat-clear-btn" class="hover:text-ink underline cursor-pointer">Clear chat</button>
+      </div>
+    </form>
+  </div>
+</aside>
+
+<script is:inline>
+  (function () {
+    const openBtn = document.getElementById('pk-chat-open-btn');
+    const closeBtn = document.getElementById('pk-chat-close-btn');
+    const drawer = document.getElementById('pk-chat-drawer');
+    const form = document.getElementById('pk-chat-form');
+    const input = document.getElementById('pk-chat-input');
+    const sendBtn = document.getElementById('pk-chat-send-btn');
+    const messagesContainer = document.getElementById('pk-chat-messages');
+    const typingIndicator = document.getElementById('pk-chat-typing');
+    const clearBtn = document.getElementById('pk-chat-clear-btn');
+    const chips = document.querySelectorAll('.pk-chip');
+
+    let history = [];
+
+    // Simple markdown-to-html helper for bot responses
+    function formatMessage(text) {
+      if (!text) return '';
+      // Escape basic HTML
+      let html = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Bold: **text**
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+      // Links: [label](url)
+      html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="text-accent underline font-semibold hover:text-accent-hover">$1</a>');
+
+      // Bullets: • or -
+      html = html.replace(/^[•\-]\s+(.*)$/gm, '<li class="ml-3 list-disc">$1</li>');
+
+      // Newlines to <br>
+      html = html.replace(/\n/g, '<br/>');
+
+      return html;
+    }
+
+    function toggleDrawer(show) {
+      if (!drawer) return;
+      const isHidden = drawer.classList.contains('hidden');
+      const willShow = typeof show === 'boolean' ? show : isHidden;
+
+      if (willShow) {
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+        openBtn?.setAttribute('aria-expanded', 'true');
+        setTimeout(() => input?.focus(), 100);
+        scrollToBottom();
+      } else {
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+        openBtn?.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function scrollToBottom() {
+      if (messagesContainer) {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+    }
+
+    function appendUserMessage(text) {
+      const bubble = document.createElement('div');
+      bubble.className = 'flex justify-end';
+      bubble.innerHTML = `
+        <div class="rounded-2xl rounded-tr-none bg-ink text-paper p-3 text-xs sm:text-[13px] max-w-[85%] leading-relaxed">
+          ${text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+        </div>
+      `;
+      messagesContainer?.appendChild(bubble);
+      scrollToBottom();
+    }
+
+    function appendAssistantMessage(text) {
+      const bubble = document.createElement('div');
+      bubble.className = 'flex items-start gap-2.5';
+      bubble.innerHTML = `
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-accent text-white text-[11px] font-bold">P</span>
+        <div class="rounded-2xl rounded-tl-none bg-paper border border-line p-3 text-ink max-w-[85%] text-xs sm:text-[13px] leading-relaxed">
+          ${formatMessage(text)}
+        </div>
+      `;
+      messagesContainer?.appendChild(bubble);
+      scrollToBottom();
+    }
+
+    async function sendQuery(queryText) {
+      const query = queryText.trim();
+      if (!query) return;
+
+      appendUserMessage(query);
+      if (input) input.value = '';
+      if (sendBtn) sendBtn.disabled = true;
+      if (typingIndicator) typingIndicator.classList.remove('hidden');
+      scrollToBottom();
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: query,
+            history: history.slice(-4),
+          }),
+        });
+
+        const data = await res.json();
+        const reply = data?.reply || 'Sorry, I could not retrieve an answer right now. Please message us on WhatsApp (+91 90167 03180) for instant support!';
+
+        appendAssistantMessage(reply);
+
+        // Update local history
+        history.push({ role: 'user', content: query });
+        history.push({ role: 'assistant', content: reply });
+        if (history.length > 8) history = history.slice(-8);
+
+      } catch (err) {
+        appendAssistantMessage('Network error. For immediate help, please click the WhatsApp button above or call +91 90167 03180.');
+      } finally {
+        if (typingIndicator) typingIndicator.classList.add('hidden');
+        if (sendBtn) sendBtn.disabled = false;
+        scrollToBottom();
+      }
+    }
+
+    // Event Listeners
+    openBtn?.addEventListener('click', () => toggleDrawer());
+    closeBtn?.addEventListener('click', () => toggleDrawer(false));
+
+    // Close on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {
+        toggleDrawer(false);
+      }
+    });
+
+    // Form submit
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (input && input.value.trim()) {
+        sendQuery(input.value);
+      }
+    });
+
+    // Quick chip clicks
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const question = chip.getAttribute('data-question');
+        if (question) {
+          sendQuery(question);
+        }
+      });
+    });
+
+    // Clear chat
+    clearBtn?.addEventListener('click', () => {
+      history = [];
+      if (messagesContainer) {
+        // Keep initial welcome message and chips
+        const welcome = messagesContainer.firstElementChild;
+        const chipsBlock = document.getElementById('pk-chat-chips');
+        messagesContainer.innerHTML = '';
+        if (welcome) messagesContainer.appendChild(welcome);
+        if (chipsBlock) messagesContainer.appendChild(chipsBlock);
+      }
+    });
+  })();
+</script>

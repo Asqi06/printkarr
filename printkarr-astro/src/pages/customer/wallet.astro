@@ -1,0 +1,144 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import { getWallet, getSettings, type DbEnv } from '../../lib/db';
+import { formatINR } from '../../lib/compliance';
+
+export const prerender = false;
+
+const user = Astro.locals.user!;
+const env = cfEnv as unknown as DbEnv;
+
+let balance = 0;
+let walletOffers = [
+  { id: 'w1', name: 'Starter', amount: 49, bonus: 10, validity_days: 90, free_files: 0 },
+  { id: 'w2', name: 'Regular', amount: 99, bonus: 11, validity_days: 90, free_files: 0 },
+  { id: 'w3', name: 'Popular', amount: 199, bonus: 26, validity_days: 90, free_files: 0 },
+  { id: 'w4', name: 'Pro', amount: 499, bonus: 76, validity_days: 90, free_files: 2 },
+  { id: 'w5', name: 'Max', amount: 799, bonus: 151, validity_days: 90, free_files: 5 },
+];
+let transactions: Array<{ id: string; type: string; amount: number; description: string; created_at: string }> = [];
+
+if (env?.DB) {
+  try {
+    const [wallet, settings, txRes] = await Promise.all([
+      getWallet(env, user.id),
+      getSettings(env),
+      env.DB.prepare('SELECT id, type, amount, description, created_at FROM wallet_transactions WHERE customer_id = ? ORDER BY created_at DESC LIMIT 25')
+        .bind(user.id)
+        .all(),
+    ]);
+    balance = wallet?.balance ?? 0;
+    if (settings?.campaign?.wallets?.length) {
+      walletOffers = settings.campaign.wallets.filter((w) => w.enabled);
+    }
+    transactions = (txRes.results || []) as any[];
+  } catch {
+    // Graceful fallback when local D1 is not bound
+  }
+}
+---
+
+<MarketingLayout
+  title="PrintKarr Wallet"
+  description="View your PrintKarr wallet balance, prepaid top-up bonus offers, and transaction ledger."
+  canonical="/customer/wallet"
+  noIndex={true}
+  noFollow={true}
+>
+  <section class="pt-10 pb-16 lg:pt-12 lg:pb-24">
+    <div class="container">
+      <nav class="flex items-center gap-2 text-xs text-ink-muted mb-6" aria-label="Breadcrumb">
+        <a href="/customer" class="hover:text-ink transition-colors">Dashboard</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink font-medium">Wallet</span>
+      </nav>
+
+      <!-- Balance Hero Card -->
+      <div class="rounded-[24px] bg-ink text-paper p-6 sm:p-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 pk-enter">
+        <div>
+          <span class="text-xs font-medium text-paper/70 block mb-1">Available PrintKarr wallet balance</span>
+          <strong class="pk-num text-4xl sm:text-5xl font-bold text-paper block">{formatINR(balance, true)}</strong>
+          <p class="text-xs text-paper/70 mt-2">
+            Use wallet balance at checkout for instant 1-tap print payments with zero gateway friction.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <a href="/order" class="btn-accent px-5 py-3 text-sm">Use on a print order</a>
+          <a href="/customer" class="inline-flex items-center px-4 py-3 rounded-full border border-paper/25 text-paper text-sm font-medium hover:bg-paper/10 transition-colors">
+            Back to dashboard
+          </a>
+        </div>
+      </div>
+
+      <!-- Top-Up Bonus Offers -->
+      <div class="mb-10 pk-enter pk-enter-d1">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+          <div>
+            <h1 class="text-2xl font-bold text-ink">Prepaid wallet top-up packs</h1>
+            <p class="text-sm text-ink-2">Transparent bonus credits usable on PrintKarr orders. Promotional bonus credit is non-withdrawable.</p>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {walletOffers.map((pack) => (
+            <div class="pk-card p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-semibold text-ink-muted">{pack.name}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-mint text-mint-ink text-[11px] font-semibold pk-num">+{formatINR(pack.bonus)}</span>
+                </div>
+                <strong class="pk-num text-2xl font-bold text-ink block">{formatINR(pack.amount)}</strong>
+                <p class="text-xs text-ink-2 mt-1.5">
+                  Get <strong class="pk-num text-ink">{formatINR(pack.amount + pack.bonus)}</strong> total credit
+                </p>
+                {pack.free_files > 0 && (
+                  <p class="text-[11px] text-accent font-medium mt-1">+ {pack.free_files} free print files</p>
+                )}
+              </div>
+              <div class="mt-4 pt-3 border-t border-line">
+                <p class="text-[11px] text-ink-subtle mb-3">Bonus valid {pack.validity_days} days</p>
+                <a href={`/contact?topic=Wallet+Topup+${pack.name}`} class="btn-secondary w-full py-2 text-xs">
+                  Top up {formatINR(pack.amount)}
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Ledger -->
+      <div class="pk-card p-6 sm:p-7 pk-reveal">
+        <h2 class="text-lg font-semibold text-ink mb-4">Transaction history</h2>
+        {transactions.length === 0 ? (
+          <p class="text-sm text-ink-muted">No wallet transactions recorded yet.</p>
+        ) : (
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b border-line text-xs text-ink-muted">
+                  <th class="pb-3 pr-4 font-medium">Type</th>
+                  <th class="pb-3 pr-4 font-medium">Description</th>
+                  <th class="pb-3 pr-4 font-medium">Date</th>
+                  <th class="pb-3 font-medium text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                {transactions.map((tx) => (
+                  <tr>
+                    <td class="py-3 pr-4 pk-num text-xs font-semibold text-ink uppercase">{tx.type}</td>
+                    <td class="py-3 pr-4 text-ink-2">{tx.description}</td>
+                    <td class="py-3 pr-4 pk-num text-xs text-ink-muted">{tx.created_at.slice(0, 10)}</td>
+                    <td class:list={['py-3 text-right pk-num font-semibold', tx.amount >= 0 ? 'text-success' : 'text-ink']}>
+                      {tx.amount >= 0 ? '+' : ''}{formatINR(tx.amount, true)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

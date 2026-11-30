@@ -1,0 +1,146 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import CTA from '../components/marketing/CTA.astro';
+
+const faqGroups = [
+  {
+    category: 'Paper, sizing & print specs',
+    items: [
+      {
+        q: 'What paper sizes and GSM options do you support?',
+        a: 'We print standard A4 (210 × 297 mm) sheets in everyday 75 GSM copy paper and thicker 100 GSM bond paper, with single-sided or double-sided output and portrait, landscape, or auto orientation.',
+      },
+      {
+        q: 'Can I mix B&W and colour pages inside one PDF?',
+        a: 'Yes. Upload a single PDF and choose only the page numbers that need colour (₹6/side); remaining pages print in B&W (₹3/side), and all printed sides combine toward automatic bulk discounts.',
+      },
+      {
+        q: 'What binding options are available?',
+        a: 'Choose loose sheets, corner staple, spiral binding, wiro binding, or hardcover thesis binding directly in the print options step.',
+      },
+    ],
+  },
+  {
+    category: 'Shipping & delivery',
+    items: [
+      {
+        q: 'Where does PrintKarr deliver?',
+        a: 'We deliver locally across Vapi and Daman, plus scheduled campus handovers at participating colleges in Vapi, Sarigam, and Bhilad. Enter your 6-digit PIN in checkout to confirm coverage and exact fees.',
+      },
+      {
+        q: 'How fast is delivery?',
+        a: 'You can place an order 24/7. Actual dispatch follows the next available morning, afternoon, or express delivery slot shown before payment.',
+      },
+    ],
+  },
+  {
+    category: 'Payments, GST & pricing',
+    items: [
+      {
+        q: 'Are prices inclusive of taxes and can I get a GST invoice?',
+        a: 'Yes. Displayed per-side prices are inclusive of applicable taxes. Business buyers can tick the optional GST Input Tax Credit box during checkout and enter their Company Name and 15-digit GSTIN to download a tax invoice with CGST/SGST or IGST split.',
+      },
+      {
+        q: 'What happens if my UPI or card payment fails?',
+        a: 'Your uploaded draft stays safe and is not cleared. You can click Retry Payment immediately from the payment failure screen or choose another payment method.',
+      },
+    ],
+  },
+  {
+    category: 'Returns, reprints & privacy',
+    items: [
+      {
+        q: 'Can I cancel or get a refund if something prints wrong?',
+        a: 'Orders can be cancelled for a 100% refund any time before printing starts. If a delivered print has missing pages, smudging, or wrong binding, report it within 48 hours for a free reprint or full refund (credited in 5–7 business days).',
+      },
+      {
+        q: 'What happens to my uploaded PDF after delivery?',
+        a: 'Files are retained only for order fulfillment and verification, then automatically deleted after the retention window. You can also request account deletion anytime under the DPDP Act 2023 from /account.',
+      },
+    ],
+  },
+];
+
+const allFaqs = faqGroups.flatMap((g) => g.items);
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://printkarr.in/" },
+        { "@type": "ListItem", "position": 2, "name": "FAQ", "item": "https://printkarr.in/faq" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": allFaqs.map((item) => ({
+        "@type": "Question",
+        "name": item.q,
+        "acceptedAnswer": { "@type": "Answer", "text": item.a }
+      }))
+    }
+  ]
+};
+---
+
+<MarketingLayout
+  title="Frequently Asked Questions"
+  description="Answers on A4 print sizing, 75/100 GSM paper, Vapi & Daman delivery slots, GST invoices, payment retries, and reprint refunds."
+  canonical="/faq"
+  structuredData={structuredData}
+>
+  <section class="pt-10 pb-12 lg:pt-14 lg:pb-16">
+    <div class="container">
+      <div class="max-w-3xl mx-auto">
+        <nav class="flex items-center gap-2 text-xs text-ink-muted mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-ink transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-ink font-medium">FAQ</span>
+        </nav>
+
+        <header class="mb-10 pk-enter">
+          <span class="pk-pill mb-4">Help centre</span>
+          <h1 class="text-4xl sm:text-5xl font-bold text-ink leading-[1.08] mb-4">
+            Frequently asked questions.
+          </h1>
+          <p class="text-base sm:text-lg text-ink-2">
+            Everything about A4 paper specs, Vapi &amp; Daman shipping, GST invoices, and reprint guarantees.
+          </p>
+        </header>
+
+        <div class="space-y-10">
+          {faqGroups.map((group) => (
+            <section class="pk-reveal">
+              <h2 class="text-lg font-semibold text-ink mb-3.5">{group.category}</h2>
+              <div class="pk-accordion space-y-2.5">
+                {group.items.map((item) => (
+                  <details>
+                    <summary>
+                      <span class="flex-1 text-[0.9375rem] font-semibold text-ink">{item.q}</span>
+                      <span class="faq-plus flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tray text-ink-2 transition-transform duration-200" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="px-5 pb-5 text-sm sm:text-[0.9375rem] text-ink-2 leading-relaxed">
+                      <p>{item.a}</p>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CTA />
+</MarketingLayout>
+
+<style>
+  details[open] .faq-plus {
+    transform: rotate(45deg);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+</style>

@@ -1,0 +1,119 @@
+---
+const vapiZones = [
+  { name: 'Vapi GIDC (Phases 1–4)', desc: 'Industrial plants, chemical units, office documentation', time: '30–45 mins' },
+  { name: 'Gunjan & Morarji Circle', desc: 'Commercial offices, banks, clinics, residential complexes', time: '30–40 mins' },
+  { name: 'Chala (Hub: Sarjan Residency)', desc: 'Central dispatch & pickup hub, near Saga Casa & Daman Road', time: '15–30m / Pickup ₹0' },
+  { name: 'Chanod Colony & Dungra', desc: 'Hostels, housing societies, local businesses', time: '35–50 mins' },
+  { name: 'ROFEL & College Hubs', desc: 'ROFEL Campus, GIDC Degree Engineering, student hostels', time: '20–35 mins' },
+  { name: 'Koparli Road & Salvav', desc: 'Industrial sheds, transport offices, residential layouts', time: '40–55 mins' },
+];
+
+const damanZones = [
+  { name: 'Nani Daman (Tin Batti & Dilip Nagar)', desc: 'Market center, commercial outlets, administrative desks', time: 'Same-day route' },
+  { name: 'Devka & Kadaiya', desc: 'Hotels, resorts, engineering units, residential colonies', time: 'Same-day route' },
+  { name: 'Moti Daman & Govt College', desc: 'Secretariat, Fort area, college campuses, courts', time: 'Same-day route' },
+];
+---
+
+<section id="local-coverage" class="py-16 lg:py-24 bg-paper" aria-labelledby="coverage-title">
+  <div class="container">
+    <div class="max-w-2xl mb-12 pk-reveal">
+      <span class="pk-pill mb-4">Hyperlocal delivery network</span>
+      <h2 id="coverage-title" class="text-3xl sm:text-4xl font-bold text-ink mb-3">
+        Your neighborhood printing shop across Vapi &amp; Daman.
+      </h2>
+      <p class="text-base sm:text-lg text-ink-2">
+        Why search for a xerox shop near you, deal with parking, and stand in long queues? We print on production-grade laser machines and deliver directly to your gate.
+      </p>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-8 items-start">
+      <!-- Vapi Coverage Card -->
+      <div class="lg:col-span-7 pk-card p-6 sm:p-8 bg-sheet border-line pk-reveal">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-paper text-sm font-bold">
+              VP
+            </span>
+            <div>
+              <h3 class="text-lg sm:text-xl font-bold text-ink">Vapi Delivery Zones</h3>
+              <p class="text-xs text-ink-muted">PIN 396191 &amp; surrounding industrial belt</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-mint text-mint-ink text-xs font-semibold">
+            Express available
+          </span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          {vapiZones.map((z) => (
+            <div class="rounded-xl border border-line bg-paper/80 p-3.5 hover:border-ink/30 transition-colors">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <strong class="text-xs sm:text-sm font-semibold text-ink">{z.name}</strong>
+                <span class="text-[11px] font-medium text-accent shrink-0">{z.time}</span>
+              </div>
+              <p class="text-xs text-ink-muted leading-relaxed">{z.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs text-ink-2">
+          <span>Need 100+ copies for your GIDC factory or plant?</span>
+          <a href="/printing-in-vapi" class="font-semibold text-accent hover:underline inline-flex items-center gap-1">
+            Explore Vapi printing services →
+          </a>
+        </div>
+      </div>
+
+      <!-- Daman & Outskirts Card -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="pk-card p-6 sm:p-8 bg-sheet border-line pk-reveal">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-paper text-sm font-bold">
+                DM
+              </span>
+              <div>
+                <h3 class="text-lg sm:text-xl font-bold text-ink">Daman Delivery Zones</h3>
+                <p class="text-xs text-ink-muted">PIN 396210 &amp; coastal union territory</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-tray text-ink-2 text-xs font-semibold">
+              Daily routes
+            </span>
+          </div>
+
+          <div class="space-y-3">
+            {damanZones.map((z) => (
+              <div class="rounded-xl border border-line bg-paper/80 p-3.5 hover:border-ink/30 transition-colors">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <strong class="text-xs sm:text-sm font-semibold text-ink">{z.name}</strong>
+                  <span class="text-[11px] font-medium text-ink-muted shrink-0">{z.time}</span>
+                </div>
+                <p class="text-xs text-ink-muted">{z.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-line text-xs">
+            <a href="/printing-in-daman" class="font-semibold text-accent hover:underline inline-flex items-center gap-1">
+              Explore Daman printing &amp; xerox delivery →
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Local Rate Callout Box -->
+        <div class="pk-card p-5 bg-tray/70 border-line text-xs text-ink-2 space-y-2 pk-reveal">
+          <p class="font-semibold text-ink">Popular Hyperlocal Services in Vapi &amp; Daman:</p>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-md bg-paper border border-line text-ink-2">B&amp;W Xerox from ₹1.50 (base ₹3)</span>
+            <span class="px-2.5 py-1 rounded-md bg-paper border border-line text-ink-2">Colour Print from ₹3.20 (base ₹6)</span>
+            <span class="px-2.5 py-1 rounded-md bg-paper border border-line text-ink-2">College Spiral Binding</span>
+            <span class="px-2.5 py-1 rounded-md bg-paper border border-line text-ink-2">Admit Card 1-Click Print</span>
+            <span class="px-2.5 py-1 rounded-md bg-paper border border-line text-ink-2">GST Invoices for GIDC</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

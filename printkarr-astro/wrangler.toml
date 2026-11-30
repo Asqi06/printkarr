@@ -1,0 +1,33 @@
+name = "printkarr"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ADMIN_EMAIL = "printkarr1357@gmail.com"
+GOOGLE_CLIENT_ID = "221386855862-068n9l7mms7aeghobkci40j1viuej08f.apps.googleusercontent.com"
+PUBLIC_SITE_URL = "https://printkarr.in"
+RAZORPAY_KEY_ID = "rzp_live_SJhxGCFiYiIWbA"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "printkarr-prod"
+database_id = "3fa21fcd-b3ab-4764-a395-5394e9bf9f2e"
+
+[[r2_buckets]]
+binding = "UPLOADS"
+bucket_name = "printkarr-uploads"
+
+[[kv_namespaces]]
+binding = "SESSION"
+id = "948f009d1746453da72ffea93272dbb2"
+
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "f9e3f8b4b2614ee4bba5c7552b37a592"
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "00fa334d1e1d4d9dbc4c17b1dd9b90df"
+
+[ai]
+binding = "AI"

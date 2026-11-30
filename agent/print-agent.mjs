@@ -48,7 +48,12 @@ async function api(p, opts = {}) {
   const r = await fetch(BASE + p, {
     signal: AbortSignal.timeout(30000),
     ...opts,
-    headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json', ...(opts.headers || {}) }
+    headers: {
+      Authorization: 'Bearer ' + TOKEN,
+      'Content-Type': 'application/json',
+      'X-Printer-Name': PRINTER,
+      ...(opts.headers || {}),
+    }
   });
   if (r.status === 204) return null;
   const body = await r.text();
@@ -72,7 +77,7 @@ async function printFile(file, order, tag, appData) {
   const settings = printSettings(order, tag === 'cover' ? '' : process.env.PRINT_SETTINGS);
   if (DRY) {
     console.log(`DRY-PRINT [${tag}] ${path.basename(file)} -> "${PRINTER}" (${settings})`);
-    return { dryRun: true };
+    return { dryRun: true, queueDrained: true, observedJobs: 1 };
   }
   const started = Date.now();
   if (process.platform !== 'win32') throw new Error('Monitored printing requires Windows');
@@ -128,17 +133,22 @@ async function processJob(order) {
       } else { jobs[0].filePages=order.filePages; printSettings(jobs[0],process.env.PRINT_SETTINGS); }
       console.log(`job ${order.id}: all source pages rendered before printing`);
     }
-    const cover = await buildOrderCover(order);
-    const coverPdf = path.join(workDir, `${order.id}-cover.pdf`);
-    fs.writeFileSync(coverPdf, cover);
-    if (!DRY) checkRenderedPages(await run(SUMATRA,['-appdata',appData,'-bench',coverPdf],180000,true),1);
-    console.log(`job ${order.id}: branded cover ${cover.length} bytes (one page)`);
-    // Cover stays its own single-sided job: merging it into a duplexed
-    // document would share its sheet with page 1. Two jobs, correct output.
-    if((await api(`/api/agent/${order.id}/progress`,{method:'POST',body:JSON.stringify({phase:'cover',completedParts})})).stopRequested)throw new Error('Print stopped from admin before cover submission');
-    await printFile(coverPdf, { ...order, sides: 'single', printType: 'color', pageRange: null, copies: 1 }, 'cover', appData);
+    const skipCover = order.skipCover === true || process.env.SKIP_COVER === '1';
+    if (!skipCover) {
+      const cover = await buildOrderCover(order);
+      const coverPdf = path.join(workDir, `${order.id}-cover.pdf`);
+      fs.writeFileSync(coverPdf, cover);
+      if (!DRY) checkRenderedPages(await run(SUMATRA,['-appdata',appData,'-bench',coverPdf],180000,true),1);
+      console.log(`job ${order.id}: branded cover ${cover.length} bytes (one page)`);
+      // Cover stays its own single-sided job: merging it into a duplexed
+      // document would share its sheet with page 1. Two jobs, correct output.
+      if((await api(`/api/agent/${order.id}/progress`,{method:'POST',body:JSON.stringify({phase:'cover',completedParts})})).stopRequested)throw new Error('Print stopped from admin before cover submission');
+      await printFile(coverPdf, { ...order, sides: 'single', printType: 'color', pageRange: null, copies: 1 }, 'cover', appData);
+      completedParts.push('cover');
+    } else {
+      console.log(`job ${order.id}: counter pickup — skipping cover sheet to save paper`);
+    }
     const report = {queueDrained:true,observedJobs:0};
-    completedParts.push('cover');
     for (const job of jobs) {
       if((await api(`/api/agent/${order.id}/progress`,{method:'POST',body:JSON.stringify({phase:job.tag,completedParts})})).stopRequested)throw new Error('Print stopped from admin before next set');
       const partReport = await printFile(files.get(job.tag),job,job.tag,appData);

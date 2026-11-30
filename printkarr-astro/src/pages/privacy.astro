@@ -1,0 +1,72 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import { POLICY_VERSION, SELLER_INFO } from '../lib/compliance';
+---
+
+<MarketingLayout
+  title="Privacy Policy"
+  description="How PrintKarr collects, uses, retains, and protects your documents and personal data under India's DPDP Act 2023."
+  canonical="/privacy"
+>
+  <section class="pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <div class="container">
+      <div class="max-w-3xl mx-auto">
+        <nav class="flex items-center gap-2 text-xs text-ink-muted mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-ink transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-ink font-medium">Privacy policy</span>
+        </nav>
+
+        <header class="mb-10 pk-enter">
+          <span class="pk-pill pk-num mb-4">Policy v{POLICY_VERSION} · DPDP Act 2023</span>
+          <h1 class="text-4xl font-bold text-ink mb-3">Privacy policy</h1>
+          <p class="text-base text-ink-2">
+            Operated by {SELLER_INFO.legalName} ({SELLER_INFO.address}). We collect only what is needed to print and deliver your order.
+          </p>
+        </header>
+
+        <div class="space-y-5">
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">1. Information we collect</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              We collect your name, phone number, email address, delivery address (or participating college selection), optional GSTIN for B2B invoices, and the PDF/JPG/PNG files you upload for printing. Payment card/UPI credentials are processed directly by our PCI-DSS compliant payment gateway (Razorpay) and never stored on our servers.
+            </p>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">2. Uploaded document retention</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              Uploaded files are used solely to calculate page count, print, and verify quality for your order. Files are automatically purged after the retention period following order completion, cancellation, or refund. PrintKarr is not a long-term document archive — always retain your original file.
+            </p>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">3. Cookies &amp; consent preferences</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              Essential cookies keep your upload draft and login session working. Analytics or marketing cookies are disabled by default until you explicitly opt in via our Cookie Preferences dialog. You can change or withdraw consent anytime from the footer or your <a href="/account" class="text-accent font-medium hover:underline">Account &amp; Privacy dashboard</a>.
+            </p>
+          </section>
+
+          <section class="pk-card p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">4. Your rights under the DPDP Act, 2023</h2>
+            <ul class="space-y-2 text-sm sm:text-base text-ink-2 list-disc list-inside">
+              <li><strong>Right to access &amp; correction:</strong> View and update your profile and saved addresses.</li>
+              <li><strong>Right to withdraw consent:</strong> Unsubscribe from promotional messages anytime without affecting transactional order updates.</li>
+              <li><strong>Right to erasure:</strong> Request soft deletion of your account from <a href="/account" class="text-accent font-medium hover:underline">/account</a> (statutory GST tax invoice records are retained solely as required under Indian tax law).</li>
+              <li><strong>Children's data:</strong> Services are intended for users aged 18+; minors require verifiable parental/guardian consent.</li>
+            </ul>
+          </section>
+
+          <section class="pk-card-tray p-6 sm:p-7">
+            <h2 class="text-lg font-semibold text-ink mb-2">5. Grievance Officer</h2>
+            <p class="text-sm text-ink-2 leading-relaxed">
+              <strong>{SELLER_INFO.grievanceOfficer.name}</strong> — {SELLER_INFO.grievanceOfficer.designation}<br />
+              Email: <a href={`mailto:${SELLER_INFO.grievanceOfficer.email}`} class="text-accent hover:underline">{SELLER_INFO.grievanceOfficer.email}</a> · Phone: <a href="tel:+919016703180" class="pk-num text-ink underline">{SELLER_INFO.grievanceOfficer.phone}</a><br />
+              Acknowledgement within {SELLER_INFO.grievanceOfficer.ackWindow}; resolution within {SELLER_INFO.grievanceOfficer.resolveWindow}.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

@@ -1,0 +1,105 @@
+---
+interface Props {
+  reviews?: Array<{
+    id: string;
+    name: string;
+    rating: number;
+    text: string;
+    verified: boolean;
+    createdAt: string;
+  }>;
+}
+
+const { reviews = [] } = Astro.props;
+
+const formatDate = (dateStr: string) =>
+  new Date(dateStr).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  });
+---
+
+{reviews.length > 0 && (
+  <section id="reviews" class="py-16 lg:py-24 bg-tray/50 border-y border-line" aria-labelledby="reviews-title">
+    <div class="container">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 pk-reveal">
+        <div>
+          <span class="pk-pill mb-4">Customer notes</span>
+          <h2 id="reviews-title" class="text-3xl sm:text-4xl font-bold text-ink">
+            Fresh off the print desk.
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-review-dir="-1"
+            aria-label="Scroll reviews left"
+            class="w-10 h-10 rounded-full bg-sheet border border-line flex items-center justify-center text-ink hover:bg-tray transition-colors active:scale-95"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            data-review-dir="1"
+            aria-label="Scroll reviews right"
+            class="w-10 h-10 rounded-full bg-sheet border border-line flex items-center justify-center text-ink hover:bg-tray transition-colors active:scale-95"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto pb-2 snap-x snap-mandatory" id="review-rail" role="region" aria-label="Customer reviews" tabindex="0">
+        <div class="flex gap-5 min-w-max">
+          {reviews.map((review) => (
+            <article class="pk-card p-6 w-[320px] shrink-0 snap-start flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-0.5 text-accent text-sm" role="img" aria-label={`${review.rating} out of 5 stars`}>
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <span class={i < review.rating ? 'text-accent' : 'text-line-strong'} aria-hidden="true">★</span>
+                    ))}
+                  </div>
+                  <time datetime={review.createdAt} class="pk-num text-xs text-ink-subtle">
+                    {formatDate(review.createdAt)}
+                  </time>
+                </div>
+                <blockquote class="text-sm text-ink-2 leading-relaxed">
+                  <p>{review.text}</p>
+                </blockquote>
+              </div>
+              <footer class="flex items-center gap-3 mt-5 pt-4 border-t border-line">
+                <span class="w-8 h-8 rounded-full bg-tray text-ink font-semibold text-xs flex items-center justify-center" aria-hidden="true">
+                  {review.name.charAt(0).toUpperCase()}
+                </span>
+                <div>
+                  <strong class="block text-sm text-ink font-semibold">{review.name}</strong>
+                  <span class="text-xs text-ink-muted">{review.verified ? 'Verified print order' : 'PrintKarr customer'}</span>
+                </div>
+              </footer>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<script is:inline>
+  (function () {
+    const rail = document.getElementById('review-rail');
+    if (!rail) return;
+    document.querySelectorAll('[data-review-dir]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dir = Number(btn.getAttribute('data-review-dir') || '1');
+        rail.scrollBy({ left: dir * 340, behavior: 'smooth' });
+      });
+    });
+  })();
+</script>

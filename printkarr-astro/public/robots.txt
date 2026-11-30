@@ -1,0 +1,39 @@
+# PrintKarr robots.txt
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /customer/
+Disallow: /rider/
+Disallow: /account/
+Disallow: /cart/
+Disallow: /order$
+Disallow: /order/
+Disallow: /track$
+Disallow: /track/
+Disallow: /api/
+Disallow: /share/
+Disallow: /login$
+Disallow: /logout$
+Disallow: /auth/
+
+# Bingbot directives
+User-agent: bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /customer/
+Disallow: /rider/
+Disallow: /account/
+Disallow: /cart/
+Disallow: /order$
+Disallow: /order/
+Disallow: /track$
+Disallow: /track/
+Disallow: /api/
+Disallow: /share/
+Disallow: /login$
+Disallow: /logout$
+Disallow: /auth/
+
+# Sitemaps
+Sitemap: https://printkarr.in/sitemap-index.xml
+Sitemap: https://printkarr.in/sitemap.xml

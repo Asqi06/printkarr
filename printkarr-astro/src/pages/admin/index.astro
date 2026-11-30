@@ -1,0 +1,996 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import {
+  getPricing,
+  getSettings,
+  type Coupon,
+  type DbEnv,
+  type Order,
+  type Pack,
+} from '../../lib/db';
+import { formatINR } from '../../lib/compliance';
+
+export const prerender = false;
+
+const adminUser = Astro.locals.user!;
+const env = cfEnv as unknown as DbEnv;
+
+interface AdminUserRow {
+  id: string;
+  email: string;
+  name: string;
+  phone: string | null;
+  role: 'customer' | 'admin' | 'rider';
+  student: number;
+  balance: number | null;
+  created_at: string;
+}
+
+interface AdminEnquiryRow {
+  id: string;
+  topic: string;
+  name: string;
+  phone: string;
+  email: string;
+  message: string;
+  created_at: string;
+}
+
+let orders: Order[] = [];
+let coupons: Coupon[] = [];
+let packs: Pack[] = [];
+let users: AdminUserRow[] = [];
+let enquiries: AdminEnquiryRow[] = [];
+let consentCount = 0;
+let pricing = { bw: 3, color: 6, student_bw: 2.0, student_color: 4.5 };
+let settings = {
+  business_name: 'PrintKarr',
+  business_phone: '+91 90167 03180',
+  business_email: 'team@printkarr.in',
+  business_address: 'Vapi, Gujarat, India - 396191',
+  hours: 'Mon-Sat 9:00 AM - 9:00 PM',
+  order_max_file_mb: 20,
+  order_max_pages: 1000,
+  order_min_total: 0,
+};
+let dbConnected = false;
+
+if (env?.DB) {
+  try {
+    dbConnected = true;
+    const [orderRes, couponRes, packRes, userRes, enqRes, consentRes, livePricing, liveSettings] = await Promise.all([
+      env.DB.prepare('SELECT * FROM orders WHERE is_deleted = 0 ORDER BY created_at DESC LIMIT 60').all(),
+      env.DB.prepare('SELECT * FROM coupons ORDER BY created_at DESC LIMIT 60').all(),
+      env.DB.prepare('SELECT * FROM packs ORDER BY created_at DESC LIMIT 40').all(),
+      env.DB.prepare(
+        `SELECT u.id, u.email, u.name, u.phone, u.role, u.student, u.created_at, w.balance
+         FROM users u
+         LEFT JOIN wallets w ON w.customer_id = u.id
+         WHERE u.is_deleted = 0
+         ORDER BY u.created_at DESC LIMIT 80`
+      ).all(),
+      env.DB.prepare('SELECT id, topic, name, phone, email, message, created_at FROM contact_enquiries ORDER BY created_at DESC LIMIT 40').all(),
+      env.DB.prepare('SELECT COUNT(*) as c FROM consent_audit_log').first(),
+      getPricing(env),
+      getSettings(env),
+    ]);
+    orders = (orderRes.results || []) as Order[];
+    coupons = ((couponRes.results || []) as any[]).map((c) => ({ ...c, active: Boolean(c.active) }));
+    packs = ((packRes.results || []) as any[]).map((p) => ({ ...p, active: Boolean(p.active) }));
+    users = (userRes.results || []) as AdminUserRow[];
+    enquiries = (enqRes.results || []) as AdminEnquiryRow[];
+    consentCount = Number((consentRes as any)?.c || 0);
+    pricing = livePricing;
+    settings = liveSettings;
+  } catch (err) {
+    console.error('Admin dashboard load error:', err);
+    dbConnected = false;
+  }
+}
+
+const queuedCount = orders.filter((o) => ['CONFIRMED', 'PRINT_QUEUE', 'PRINTING'].includes(o.status)).length;
+const outCount = orders.filter((o) => o.status === 'OUT_FOR_DELIVERY').length;
+const paidRevenue = orders.filter((o) => o.payment_status === 'paid').reduce((sum, o) => sum + Number(o.total || 0), 0);
+
+const STATUS_OPTIONS = [
+  'CREATED',
+  'PAYMENT_PENDING',
+  'CONFIRMED',
+  'PRINT_QUEUE',
+  'PRINTING',
+  'PRINTED',
+  'READY_FOR_PICKUP',
+  'RIDER_ASSIGNED',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'CANCELLED',
+  'REFUNDED',
+];
+
+const PAYMENT_OPTIONS = ['pending', 'paid', 'demo', 'refunded', 'failed'];
+const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(0, 10);
+---
+
+<BaseLayout
+  title="Operations Console"
+  description="PrintKarr internal operations console."
+  canonical="/admin"
+  noIndex={true}
+  noFollow={true}
+>
+  <div class="min-h-screen bg-paper text-ink flex flex-col">
+    <!-- Dedicated Admin Console Bar (no public marketing nav) -->
+    <header class="sticky top-0 z-40 bg-ink text-paper border-b border-paper/10">
+      <div class="max-w-[1380px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-paper font-bold text-sm">
+            PK
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-sm sm:text-base tracking-tight truncate">PrintKarr Ops</span>
+              <span class:list={[
+                'text-[11px] px-2 py-0.5 rounded-full font-medium',
+                dbConnected ? 'bg-success/20 text-emerald-200' : 'bg-butter/20 text-amber-200',
+              ]}>
+                {dbConnected ? 'D1 Live' : 'Offline'}
+              </span>
+            </div>
+            <p class="text-[11px] text-paper/65 truncate">{adminUser.name} · {adminUser.email}</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-paper/10 text-paper hover:bg-paper/20 transition-colors"
+          >
+            Storefront ↗
+          </a>
+          <a
+            href="/api/auth/logout"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-error/20 text-red-200 hover:bg-error/30 transition-colors"
+          >
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+      {!dbConnected && (
+        <div class="mb-6 rounded-2xl bg-butter/70 border border-line-strong px-5 py-3.5 text-xs sm:text-sm text-ink">
+          <strong>Database unavailable:</strong> Bind Cloudflare D1 (`DB`) to enable persistent edits.
+        </div>
+      )}
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+        <div class="pk-card p-4">
+          <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Paid revenue</span>
+          <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">{formatINR(paidRevenue, true)}</strong>
+        </div>
+        <div class="pk-card p-4">
+          <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Print queue</span>
+          <strong class="pk-num text-xl sm:text-2xl font-bold text-accent">{queuedCount}</strong>
+        </div>
+        <div class="pk-card p-4">
+          <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Out for delivery</span>
+          <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">{outCount}</strong>
+        </div>
+        <div class="pk-card p-4">
+          <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Active coupons / packs</span>
+          <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">
+            {coupons.filter((c) => c.active).length} / {packs.filter((p) => p.active).length}
+          </strong>
+        </div>
+        <div class="pk-card p-4 col-span-2 lg:col-span-1">
+          <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Users / DPDP logs</span>
+          <strong class="pk-num text-xl sm:text-2xl font-bold text-success">{users.length} / {consentCount}</strong>
+        </div>
+      </div>
+
+      <!-- Workspace Navigation Tabs -->
+      <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-tray border border-line mb-6" role="tablist" aria-label="Admin sections">
+        {[
+          { id: 'orders', label: `Orders (${orders.length})` },
+          { id: 'pricing', label: 'Pricing & Settings' },
+          { id: 'coupons', label: `Coupons (${coupons.length})` },
+          { id: 'packs', label: `Print Packs (${packs.length})` },
+          { id: 'users', label: `Users & Staff (${users.length})` },
+          { id: 'enquiries', label: `Enquiries (${enquiries.length})` },
+        ].map((tab, i) => (
+          <button
+            type="button"
+            role="tab"
+            data-admin-tab={tab.id}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            class:list={[
+              'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
+              i === 0 ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-sheet hover:text-ink',
+            ]}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <!-- ==================== TAB 1: ORDERS ==================== -->
+      <section data-admin-panel="orders" class="space-y-5">
+        <div class="pk-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-ink">Orders &amp; print queue</h2>
+              <p class="text-xs text-ink-muted">Edit status, payment, zone, total, or notes inline, or create a manual walk-in desk order.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                type="search"
+                placeholder="Filter by ID, doc, zone…"
+                class="pk-input py-1.5 text-xs w-48 sm:w-56"
+                data-filter-table="orders-tbody"
+                aria-label="Filter orders"
+              />
+              <button type="button" class="btn-primary py-2 px-3.5 text-xs" data-toggle-box="add-order-box">
+                + Add desk order
+              </button>
+            </div>
+          </div>
+
+          <!-- Add Manual Order Form -->
+          <form id="add-order-box" data-create-resource="orders" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-paper border border-line-strong space-y-3">
+            <h3 class="text-sm font-bold text-ink">Create walk-in / manual print order</h3>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Document / job title *</label>
+                <input name="document" required placeholder="e.g. Admit Card - Rahul" class="pk-input py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Pages *</label>
+                <input name="pages" type="number" min="1" max="5000" value="10" required class="pk-input py-1.5 text-xs pk-num" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Copies *</label>
+                <input name="copies" type="number" min="1" max="500" value="1" required class="pk-input py-1.5 text-xs pk-num" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Total (₹) *</label>
+                <input name="total" type="number" step="0.5" min="0" value="20" required class="pk-input py-1.5 text-xs pk-num" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Print type</label>
+                <select name="print_type" class="pk-input py-1.5 text-xs">
+                  <option value="bw">B&amp;W</option>
+                  <option value="color">Colour</option>
+                  <option value="mixed">Mixed</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Sides &amp; binding</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <select name="sides" class="pk-input py-1.5 text-xs">
+                    <option value="single">Single</option>
+                    <option value="double">Double</option>
+                  </select>
+                  <select name="binding" class="pk-input py-1.5 text-xs">
+                    <option value="none">None</option>
+                    <option value="staple">Staple</option>
+                    <option value="spiral">Spiral</option>
+                    <option value="wiro">Wiro</option>
+                    <option value="hardcover">Hardcover</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Delivery / pickup zone</label>
+                <input name="delivery_zone" value="Vapi Desk Pickup" class="pk-input py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Payment / Status</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <select name="payment_status" class="pk-input py-1.5 text-xs">
+                    {PAYMENT_OPTIONS.map((p) => <option value={p} selected={p === 'paid'}>{p}</option>)}
+                  </select>
+                  <select name="status" class="pk-input py-1.5 text-xs">
+                    {STATUS_OPTIONS.map((s) => <option value={s} selected={s === 'PRINT_QUEUE'}>{s}</option>)}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+              <div class="flex-1">
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Desk notes</label>
+                <input name="notes" placeholder="Customer phone, binding instruction, counter pickup time…" class="pk-input py-1.5 text-xs" />
+              </div>
+              <button type="submit" class="btn-accent py-2 px-5 text-xs shrink-0">Create order</button>
+            </div>
+          </form>
+
+          {orders.length === 0 ? (
+            <div class="rounded-2xl bg-paper border border-dashed border-line-strong p-8 text-center">
+              <p class="text-sm font-semibold text-ink mb-1">No orders yet</p>
+              <p class="text-xs text-ink-muted">Click “+ Add desk order” above to create one, or wait for customer orders.</p>
+            </div>
+          ) : (
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                    <th class="pb-2.5 pr-3">Order</th>
+                    <th class="pb-2.5 pr-3">Document &amp; notes</th>
+                    <th class="pb-2.5 pr-3">Zone</th>
+                    <th class="pb-2.5 pr-3">Total (₹)</th>
+                    <th class="pb-2.5 pr-3">Payment</th>
+                    <th class="pb-2.5 pr-3">Status</th>
+                    <th class="pb-2.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-tbody" class="divide-y divide-line">
+                  {orders.map((o) => (
+                    <tr data-row-resource="orders" data-row-id={o.id} data-search={`${o.id} ${o.document} ${o.delivery_zone} ${o.status} ${o.notes || ''}`.toLowerCase()}>
+                      <td class="py-3 pr-3 align-top">
+                        <strong class="pk-num text-ink block">{o.id}</strong>
+                        <span class="text-[11px] text-ink-subtle pk-num">{o.pages}p × {o.copies} · {o.print_type}</span>
+                      </td>
+                      <td class="py-3 pr-3 align-top space-y-1.5 min-w-[180px]">
+                        <input data-field="document" value={o.document} class="pk-input py-1 px-2 text-xs font-medium" aria-label={`Document for ${o.id}`} />
+                        <input data-field="notes" value={o.notes || ''} placeholder="Add desk note…" class="pk-input py-1 px-2 text-[11px] text-ink-2" aria-label={`Notes for ${o.id}`} />
+                      </td>
+                      <td class="py-3 pr-3 align-top min-w-[130px]">
+                        <input data-field="delivery_zone" value={o.delivery_zone} class="pk-input py-1 px-2 text-xs" aria-label={`Zone for ${o.id}`} />
+                      </td>
+                      <td class="py-3 pr-3 align-top w-24">
+                        <input data-field="total" data-type="number" type="number" step="0.5" min="0" value={o.total} class="pk-input py-1 px-2 text-xs pk-num" aria-label={`Total for ${o.id}`} />
+                      </td>
+                      <td class="py-3 pr-3 align-top w-28">
+                        <select data-field="payment_status" class="pk-input py-1 px-2 text-xs" aria-label={`Payment for ${o.id}`}>
+                          {PAYMENT_OPTIONS.map((ps) => <option value={ps} selected={o.payment_status === ps}>{ps}</option>)}
+                        </select>
+                      </td>
+                      <td class="py-3 pr-3 align-top w-40">
+                        <select data-field="status" class="pk-input py-1 px-2 text-xs pk-num" aria-label={`Status for ${o.id}`}>
+                          {STATUS_OPTIONS.map((st) => <option value={st} selected={o.status === st}>{st}</option>)}
+                        </select>
+                      </td>
+                      <td class="py-3 align-top text-right whitespace-nowrap space-x-1.5">
+                        <button type="button" data-row-save class="px-2.5 py-1.5 rounded-lg bg-ink text-paper text-[11px] font-semibold hover:opacity-90 cursor-pointer">
+                          Save
+                        </button>
+                        <button type="button" data-row-delete data-confirm={`Archive/delete order ${o.id}?`} class="px-2.5 py-1.5 rounded-lg bg-error-light text-error text-[11px] font-semibold hover:bg-error hover:text-paper transition-colors cursor-pointer">
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PRICING & SETTINGS ==================== -->
+      <section data-admin-panel="pricing" class="hidden grid lg:grid-cols-2 gap-5">
+        <!-- Base Print Rates -->
+        <form data-put-resource="pricing" class="pk-card p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-ink">Live base print rates (₹ / side)</h2>
+            <p class="text-xs text-ink-muted">Saved directly to Cloudflare D1 and used across live calculators.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="rate-bw" class="block text-xs font-medium text-ink mb-1">B&amp;W A4 (₹)</label>
+              <input id="rate-bw" name="bw" type="number" step="0.25" min="0.25" max="500" value={pricing.bw} required class="pk-input pk-num" />
+            </div>
+            <div>
+              <label for="rate-color" class="block text-xs font-medium text-ink mb-1">Colour A4 (₹)</label>
+              <input id="rate-color" name="color" type="number" step="0.25" min="0.25" max="500" value={pricing.color} required class="pk-input pk-num" />
+            </div>
+            <div>
+              <label for="rate-sbw" class="block text-xs font-medium text-ink mb-1">Student B&amp;W (₹)</label>
+              <input id="rate-sbw" name="student_bw" type="number" step="0.25" min="0.25" max="500" value={pricing.student_bw} required class="pk-input pk-num" />
+            </div>
+            <div>
+              <label for="rate-scolor" class="block text-xs font-medium text-ink mb-1">Student Colour (₹)</label>
+              <input id="rate-scolor" name="student_color" type="number" step="0.25" min="0.25" max="500" value={pricing.student_color} required class="pk-input pk-num" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary py-2.5 px-5 text-xs">Save print rates</button>
+        </form>
+
+        <!-- Store Settings -->
+        <form data-put-resource="settings" class="pk-card p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-ink">Store &amp; order limits</h2>
+            <p class="text-xs text-ink-muted">Business contact details, operating hours, and upload/page limits.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Business name</label>
+              <input name="business_name" value={settings.business_name} required class="pk-input py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Support phone</label>
+              <input name="business_phone" value={settings.business_phone} class="pk-input py-2 text-xs pk-num" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Support email</label>
+              <input name="business_email" type="email" value={settings.business_email} class="pk-input py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Desk hours</label>
+              <input name="hours" value={settings.hours} class="pk-input py-2 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-ink mb-1">Desk address</label>
+              <input name="business_address" value={settings.business_address} class="pk-input py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Max file size (MB)</label>
+              <input name="order_max_file_mb" type="number" min="1" max="200" value={settings.order_max_file_mb} class="pk-input py-2 text-xs pk-num" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Max pages / order</label>
+              <input name="order_max_pages" type="number" min="1" max="5000" value={settings.order_max_pages} class="pk-input py-2 text-xs pk-num" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-ink mb-1">Minimum order total (₹)</label>
+              <input name="order_min_total" type="number" step="1" min="0" max="10000" value={settings.order_min_total} class="pk-input py-2 text-xs pk-num" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary py-2.5 px-5 text-xs">Save store settings</button>
+        </form>
+      </section>
+
+      <!-- ==================== TAB 3: COUPONS ==================== -->
+      <section data-admin-panel="coupons" class="hidden space-y-5">
+        <div class="pk-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-ink">Promo coupons</h2>
+              <p class="text-xs text-ink-muted">Add new discount codes, adjust limits/expiry, toggle active status, or delete expired codes.</p>
+            </div>
+            <button type="button" class="btn-primary py-2 px-3.5 text-xs" data-toggle-box="add-coupon-box">
+              + Add coupon
+            </button>
+          </div>
+
+          <form id="add-coupon-box" data-create-resource="coupons" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-paper border border-line-strong">
+            <h3 class="text-sm font-bold text-ink mb-3">Create new coupon</h3>
+            <div class="grid sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Code *</label>
+                <input name="code" required placeholder="VAPI20" pattern="[A-Za-z0-9_-]{3,24}" class="pk-input py-1.5 text-xs uppercase pk-num" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Type</label>
+                <select name="type" class="pk-input py-1.5 text-xs">
+                  <option value="percent">Percent (%)</option>
+                  <option value="fixed">Fixed (₹)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Value *</label>
+                <input name="value" type="number" step="1" min="1" value="15" required class="pk-input py-1.5 text-xs pk-num" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Min order (₹)</label>
+                <input name="min_order" type="number" step="1" min="0" value="50" class="pk-input py-1.5 text-xs pk-num" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Expiry *</label>
+                <input name="expiry" type="date" value={defaultExpiry} required class="pk-input py-1.5 text-xs pk-num" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Partner / tag</label>
+                <input name="influencer" placeholder="Optional" class="pk-input py-1.5 text-xs" />
+              </div>
+            </div>
+            <div class="mt-3 flex items-center justify-between">
+              <label class="inline-flex items-center gap-2 text-xs text-ink cursor-pointer">
+                <input type="checkbox" name="active" checked class="accent-ink" /> Active immediately
+              </label>
+              <button type="submit" class="btn-accent py-2 px-5 text-xs">Create coupon</button>
+            </div>
+          </form>
+
+          {coupons.length === 0 ? (
+            <p class="text-xs text-ink-muted py-6 text-center">No coupons configured yet. Click “+ Add coupon” to create one.</p>
+          ) : (
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                    <th class="pb-2.5 pr-3">Code</th>
+                    <th class="pb-2.5 pr-3">Type</th>
+                    <th class="pb-2.5 pr-3">Value</th>
+                    <th class="pb-2.5 pr-3">Min order (₹)</th>
+                    <th class="pb-2.5 pr-3">Partner</th>
+                    <th class="pb-2.5 pr-3">Expiry</th>
+                    <th class="pb-2.5 pr-3">Active</th>
+                    <th class="pb-2.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                  {coupons.map((c) => (
+                    <tr data-row-resource="coupons" data-row-key="code" data-row-id={c.code}>
+                      <td class="py-2.5 pr-3 font-bold pk-num text-ink">{c.code}</td>
+                      <td class="py-2.5 pr-3">
+                        <select data-field="type" class="pk-input py-1 px-2 text-xs">
+                          <option value="percent" selected={c.type === 'percent'}>percent</option>
+                          <option value="fixed" selected={c.type === 'fixed'}>fixed</option>
+                        </select>
+                      </td>
+                      <td class="py-2.5 pr-3 w-24">
+                        <input data-field="value" data-type="number" type="number" min="1" value={c.value} class="pk-input py-1 px-2 text-xs pk-num" />
+                      </td>
+                      <td class="py-2.5 pr-3 w-24">
+                        <input data-field="min_order" data-type="number" type="number" min="0" value={c.min_order} class="pk-input py-1 px-2 text-xs pk-num" />
+                      </td>
+                      <td class="py-2.5 pr-3">
+                        <input data-field="influencer" value={c.influencer || ''} class="pk-input py-1 px-2 text-xs" />
+                      </td>
+                      <td class="py-2.5 pr-3">
+                        <input data-field="expiry" type="date" value={c.expiry.slice(0, 10)} class="pk-input py-1 px-2 text-xs pk-num" />
+                      </td>
+                      <td class="py-2.5 pr-3">
+                        <input data-field="active" data-type="boolean" type="checkbox" checked={c.active} class="accent-ink h-4 w-4" aria-label={`Active status for ${c.code}`} />
+                      </td>
+                      <td class="py-2.5 text-right whitespace-nowrap space-x-1.5">
+                        <button type="button" data-row-save class="px-2.5 py-1.5 rounded-lg bg-ink text-paper text-[11px] font-semibold cursor-pointer">Save</button>
+                        <button type="button" data-row-delete data-confirm={`Delete coupon ${c.code}?`} class="px-2.5 py-1.5 rounded-lg bg-error-light text-error text-[11px] font-semibold cursor-pointer">Delete</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PRINT PACKS ==================== -->
+      <section data-admin-panel="packs" class="hidden space-y-5">
+        <div class="pk-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-ink">Student &amp; bulk print packs</h2>
+              <p class="text-xs text-ink-muted">Manage prepaid page bundles offered to college students and offices.</p>
+            </div>
+            <button type="button" class="btn-primary py-2 px-3.5 text-xs" data-toggle-box="add-pack-box">
+              + Add print pack
+            </button>
+          </div>
+
+          <form id="add-pack-box" data-create-resource="packs" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-paper border border-line-strong">
+            <h3 class="text-sm font-bold text-ink mb-3">Create print pack</h3>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Pack name *</label>
+                <input name="name" required placeholder="Semester 200" class="pk-input py-1.5 text-xs" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Short blurb</label>
+                <input name="blurb" placeholder="200 B&W + 20 Colour pages with free spiral binding" class="pk-input py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">B&amp;W pages</label>
+                <input name="bw" type="number" min="0" value="200" required class="pk-input py-1.5 text-xs pk-num" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Colour pages</label>
+                <input name="color" type="number" min="0" value="20" required class="pk-input py-1.5 text-xs pk-num" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Files included</label>
+                <input name="files" type="number" min="0" value="15" required class="pk-input py-1.5 text-xs pk-num" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-medium text-ink-muted mb-1">Price (₹) *</label>
+                  <input name="price" type="number" min="1" value="299" required class="pk-input py-1.5 text-xs pk-num" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-ink-muted mb-1">Save (₹)</label>
+                  <input name="save" type="number" min="0" value="101" class="pk-input py-1.5 text-xs pk-num" />
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 flex items-center justify-between">
+              <label class="inline-flex items-center gap-2 text-xs text-ink cursor-pointer">
+                <input type="checkbox" name="active" checked class="accent-ink" /> Active
+              </label>
+              <button type="submit" class="btn-accent py-2 px-5 text-xs">Create pack</button>
+            </div>
+          </form>
+
+          {packs.length === 0 ? (
+            <p class="text-xs text-ink-muted py-6 text-center">No print packs created yet. Click “+ Add print pack” to add one.</p>
+          ) : (
+            <div class="grid md:grid-cols-2 gap-4">
+              {packs.map((p) => (
+                <div data-row-resource="packs" data-row-id={p.id} class="rounded-2xl bg-paper border border-line p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="pk-num text-[11px] text-ink-muted">{p.id}</span>
+                    <label class="inline-flex items-center gap-1.5 text-xs text-ink cursor-pointer">
+                      <input data-field="active" data-type="boolean" type="checkbox" checked={p.active} class="accent-ink" /> Active
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="col-span-2">
+                      <label class="block text-[11px] text-ink-muted mb-0.5">Name</label>
+                      <input data-field="name" value={p.name} class="pk-input py-1.5 text-xs font-semibold" />
+                    </div>
+                    <div class="col-span-2">
+                      <label class="block text-[11px] text-ink-muted mb-0.5">Blurb</label>
+                      <input data-field="blurb" value={p.blurb || ''} class="pk-input py-1.5 text-xs" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] text-ink-muted mb-0.5">B&amp;W pages</label>
+                      <input data-field="bw" data-type="number" type="number" min="0" value={p.bw} class="pk-input py-1.5 text-xs pk-num" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] text-ink-muted mb-0.5">Colour pages</label>
+                      <input data-field="color" data-type="number" type="number" min="0" value={p.color} class="pk-input py-1.5 text-xs pk-num" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] text-ink-muted mb-0.5">Files</label>
+                      <input data-field="files" data-type="number" type="number" min="0" value={p.files} class="pk-input py-1.5 text-xs pk-num" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <div>
+                        <label class="block text-[11px] text-ink-muted mb-0.5">Price ₹</label>
+                        <input data-field="price" data-type="number" type="number" min="1" value={p.price} class="pk-input py-1.5 text-xs pk-num" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] text-ink-muted mb-0.5">Save ₹</label>
+                        <input data-field="save" data-type="number" type="number" min="0" value={p.save} class="pk-input py-1.5 text-xs pk-num" />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" data-row-save class="px-3 py-1.5 rounded-lg bg-ink text-paper text-xs font-semibold cursor-pointer">Save pack</button>
+                    <button type="button" data-row-delete data-confirm={`Delete print pack "${p.name}"?`} class="px-3 py-1.5 rounded-lg bg-error-light text-error text-xs font-semibold cursor-pointer">Delete</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: USERS & STAFF ==================== -->
+      <section data-admin-panel="users" class="hidden space-y-5">
+        <div class="pk-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-ink">Users, staff &amp; wallets</h2>
+              <p class="text-xs text-ink-muted">Create operators/riders/customers, update roles or student discount eligibility, adjust wallet balances, or deactivate accounts.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                type="search"
+                placeholder="Search name, email, role…"
+                class="pk-input py-1.5 text-xs w-48 sm:w-56"
+                data-filter-table="users-tbody"
+                aria-label="Filter users"
+              />
+              <button type="button" class="btn-primary py-2 px-3.5 text-xs" data-toggle-box="add-user-box">
+                + Add user / staff
+              </button>
+            </div>
+          </div>
+
+          <form id="add-user-box" data-create-resource="users" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-paper border border-line-strong">
+            <h3 class="text-sm font-bold text-ink mb-3">Create account</h3>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Full name *</label>
+                <input name="name" required placeholder="Print Desk Operator" class="pk-input py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Email *</label>
+                <input name="email" type="email" required placeholder="staff@printkarr.in" class="pk-input py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Phone</label>
+                <input name="phone" placeholder="+91 98765 43210" class="pk-input py-1.5 text-xs pk-num" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Role</label>
+                <select name="role" class="pk-input py-1.5 text-xs">
+                  <option value="customer">customer</option>
+                  <option value="admin">admin</option>
+                  <option value="rider">rider</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Password * (8+, Aa1!)</label>
+                <input name="password" type="password" required minlength="8" class="pk-input py-1.5 text-xs" />
+              </div>
+            </div>
+            <div class="mt-3 flex items-center justify-between">
+              <label class="inline-flex items-center gap-2 text-xs text-ink cursor-pointer">
+                <input type="checkbox" name="student" class="accent-ink" /> Verified student rate
+              </label>
+              <button type="submit" class="btn-accent py-2 px-5 text-xs">Create account</button>
+            </div>
+          </form>
+
+          {users.length === 0 ? (
+            <p class="text-xs text-ink-muted py-6 text-center">No active users found.</p>
+          ) : (
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                    <th class="pb-2.5 pr-3">Email</th>
+                    <th class="pb-2.5 pr-3">Name</th>
+                    <th class="pb-2.5 pr-3">Phone</th>
+                    <th class="pb-2.5 pr-3">Role</th>
+                    <th class="pb-2.5 pr-3">Student</th>
+                    <th class="pb-2.5 pr-3">Wallet / ±₹ adjust</th>
+                    <th class="pb-2.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody" class="divide-y divide-line">
+                  {users.map((u) => (
+                    <tr data-row-resource="users" data-row-id={u.id} data-search={`${u.email} ${u.name} ${u.role} ${u.phone || ''}`.toLowerCase()}>
+                      <td class="py-2.5 pr-3">
+                        <strong class="text-ink block">{u.email}</strong>
+                        <span class="text-[10px] pk-num text-ink-subtle">{u.id}</span>
+                      </td>
+                      <td class="py-2.5 pr-3 min-w-[140px]">
+                        <input data-field="name" value={u.name} class="pk-input py-1 px-2 text-xs" />
+                      </td>
+                      <td class="py-2.5 pr-3 min-w-[125px]">
+                        <input data-field="phone" value={u.phone || ''} class="pk-input py-1 px-2 text-xs pk-num" />
+                      </td>
+                      <td class="py-2.5 pr-3">
+                        <select data-field="role" class="pk-input py-1 px-2 text-xs" disabled={u.id === adminUser.id}>
+                          <option value="customer" selected={u.role === 'customer'}>customer</option>
+                          <option value="admin" selected={u.role === 'admin'}>admin</option>
+                          <option value="rider" selected={u.role === 'rider'}>rider</option>
+                        </select>
+                      </td>
+                      <td class="py-2.5 pr-3 text-center">
+                        <input data-field="student" data-type="boolean" type="checkbox" checked={Boolean(u.student)} class="accent-ink h-4 w-4" aria-label={`Student flag for ${u.email}`} />
+                      </td>
+                      <td class="py-2.5 pr-3 min-w-[140px]">
+                        <div class="flex items-center gap-1.5">
+                          <span class="pk-num text-[11px] font-semibold text-ink whitespace-nowrap">{formatINR(u.balance ?? 0, true)}</span>
+                          <input data-field="wallet_delta" data-type="number" type="number" step="1" placeholder="±₹" class="pk-input py-1 px-2 text-xs pk-num w-20" aria-label={`Wallet adjustment for ${u.email}`} />
+                        </div>
+                      </td>
+                      <td class="py-2.5 text-right whitespace-nowrap space-x-1.5">
+                        <button type="button" data-row-save class="px-2.5 py-1.5 rounded-lg bg-ink text-paper text-[11px] font-semibold cursor-pointer">Save</button>
+                        {u.id !== adminUser.id && (
+                          <button type="button" data-row-delete data-confirm={`Deactivate user ${u.email}?`} class="px-2.5 py-1.5 rounded-lg bg-error-light text-error text-[11px] font-semibold cursor-pointer">Delete</button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: ENQUIRIES ==================== -->
+      <section data-admin-panel="enquiries" class="hidden space-y-5">
+        <div class="pk-card p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-ink">Contact &amp; custom print enquiries</h2>
+              <p class="text-xs text-ink-muted">Submitted via /contact and custom print requests. Delete once resolved.</p>
+            </div>
+            <span class="pk-num text-xs text-ink-muted">{consentCount} DPDP audit records logged</span>
+          </div>
+
+          {enquiries.length === 0 ? (
+            <p class="text-xs text-ink-muted py-6 text-center">No open enquiries.</p>
+          ) : (
+            <div class="space-y-3">
+              {enquiries.map((q) => (
+                <div data-row-resource="enquiries" data-row-id={q.id} class="rounded-2xl bg-paper border border-line p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="pk-pill text-[11px]">{q.topic}</span>
+                      <strong class="text-sm text-ink">{q.name}</strong>
+                      <span class="pk-num text-xs text-ink-muted">{q.phone}</span>
+                      <span class="text-xs text-ink-muted">{q.email}</span>
+                    </div>
+                    <p class="text-xs text-ink-2 whitespace-pre-wrap">{q.message}</p>
+                    <span class="block text-[11px] pk-num text-ink-subtle">{q.created_at}</span>
+                  </div>
+                  <button type="button" data-row-delete data-confirm={`Delete enquiry from ${q.name}?`} class="px-3 py-1.5 rounded-lg bg-error-light text-error text-xs font-semibold shrink-0 cursor-pointer">
+                    Resolve &amp; Delete
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const toast = (msg, type = 'success') => {
+      if (window.showToast) window.showToast(msg, type);
+      else alert(msg);
+    };
+
+    // 1. Tab switching with URL hash persistence
+    const tabs = document.querySelectorAll('[data-admin-tab]');
+    const panels = document.querySelectorAll('[data-admin-panel]');
+    function activateTab(id) {
+      tabs.forEach((btn) => {
+        const active = btn.getAttribute('data-admin-tab') === id;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('bg-ink', active);
+        btn.classList.toggle('text-paper', active);
+        btn.classList.toggle('text-ink-2', !active);
+      });
+      panels.forEach((p) => p.classList.toggle('hidden', p.getAttribute('data-admin-panel') !== id));
+    }
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-admin-tab');
+        history.replaceState(null, '', '#' + id);
+        activateTab(id);
+      });
+    });
+    const initialHash = location.hash.replace('#', '');
+    if (initialHash && document.querySelector(`[data-admin-panel="${initialHash}"]`)) {
+      activateTab(initialHash);
+    }
+
+    // 2. Toggle "+ Add ..." forms
+    document.querySelectorAll('[data-toggle-box]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const box = document.getElementById(btn.getAttribute('data-toggle-box'));
+        if (box) box.classList.toggle('hidden');
+      });
+    });
+
+    // 3. Live table search filters
+    document.querySelectorAll('[data-filter-table]').forEach((input) => {
+      const tbody = document.getElementById(input.getAttribute('data-filter-table'));
+      if (!tbody) return;
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        tbody.querySelectorAll('tr').forEach((tr) => {
+          const hay = tr.getAttribute('data-search') || '';
+          tr.classList.toggle('hidden', Boolean(q) && !hay.includes(q));
+        });
+      });
+    });
+
+    async function apiCall(resource, method, payload) {
+      const res = await fetch(`/api/admin/${resource}`, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function formToPayload(form) {
+      const payload = {};
+      const fd = new FormData(form);
+      for (const [k, v] of fd.entries()) payload[k] = v;
+      form.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        payload[cb.name] = cb.checked;
+      });
+      return payload;
+    }
+
+    // 4. Create forms (POST)
+    document.querySelectorAll('[data-create-resource]').forEach((form) => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const resource = form.getAttribute('data-create-resource');
+        const btn = form.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
+        try {
+          await apiCall(resource, 'POST', formToPayload(form));
+          toast(`Created ${resource.slice(0, -1)} successfully.`, 'success');
+          location.reload();
+        } catch (err) {
+          toast(err.message, 'error');
+          if (btn) btn.disabled = false;
+        }
+      });
+    });
+
+    // 5. Singleton PUT forms (pricing, settings)
+    document.querySelectorAll('[data-put-resource]').forEach((form) => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const resource = form.getAttribute('data-put-resource');
+        const btn = form.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
+        try {
+          await apiCall(resource, 'PUT', formToPayload(form));
+          toast(`Saved ${resource} to Cloudflare D1.`, 'success');
+        } catch (err) {
+          toast(err.message, 'error');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    });
+
+    // 6. Inline row Save (PUT) & Delete (DELETE)
+    document.querySelectorAll('[data-row-resource]').forEach((row) => {
+      const resource = row.getAttribute('data-row-resource');
+      const keyName = row.getAttribute('data-row-key') || 'id';
+      const id = row.getAttribute('data-row-id');
+
+      const saveBtn = row.querySelector('[data-row-save]');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', async () => {
+          const payload = { [keyName]: id };
+          row.querySelectorAll('[data-field]').forEach((el) => {
+            if (el.disabled) return;
+            const field = el.getAttribute('data-field');
+            const type = el.getAttribute('data-type');
+            if (type === 'boolean') payload[field] = el.checked;
+            else if (type === 'number') {
+              if (el.value !== '') payload[field] = Number(el.value);
+            } else {
+              payload[field] = el.value;
+            }
+          });
+
+          saveBtn.disabled = true;
+          try {
+            await apiCall(resource, 'PUT', payload);
+            toast(`Updated ${id}.`, 'success');
+            if (payload.wallet_delta) location.reload();
+          } catch (err) {
+            // Offer explicit confirmation override if blocked by order status state machine
+            if (resource === 'orders' && err.message.includes('without override') && confirm(`${err.message}\n\nForce this status change anyway?`)) {
+              try {
+                await apiCall(resource, 'PUT', { ...payload, confirmOverride: true });
+                toast(`Updated ${id} (override confirmed).`, 'success');
+              } catch (err2) {
+                toast(err2.message, 'error');
+              }
+            } else {
+              toast(err.message, 'error');
+            }
+          } finally {
+            saveBtn.disabled = false;
+          }
+        });
+      }
+
+      const delBtn = row.querySelector('[data-row-delete]');
+      if (delBtn) {
+        delBtn.addEventListener('click', async () => {
+          const msg = delBtn.getAttribute('data-confirm') || `Delete ${id}?`;
+          if (!confirm(msg)) return;
+          delBtn.disabled = true;
+          try {
+            const res = await apiCall(resource, 'DELETE', { [keyName]: id });
+            toast(res.note || `Deleted ${id}.`, 'success');
+            row.remove();
+          } catch (err) {
+            toast(err.message, 'error');
+            delBtn.disabled = false;
+          }
+        });
+      }
+    });
+  })();
+</script>

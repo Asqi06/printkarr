@@ -1,0 +1,183 @@
+---
+import { POLICY_VERSION } from '../../lib/compliance';
+---
+
+<!-- Cookie Consent Banner (DPDP Act 2023 / CCPA compliant — non-essential cookies off by default) -->
+<aside
+  id="pk-cookie-banner"
+  aria-label="Cookie consent"
+  class="hidden fixed bottom-4 inset-x-4 sm:left-5 sm:right-auto sm:max-w-md z-50 pk-card p-5 shadow-[var(--shadow-desk)]"
+>
+  <p class="text-sm font-semibold text-ink mb-1">Cookies &amp; privacy</p>
+  <p class="text-xs text-ink-2 leading-relaxed mb-4">
+    We use essential cookies to keep your PDF upload and session working. Optional analytics and marketing cookies stay off unless you allow them. Read our <a href="/privacy" class="text-accent font-medium hover:underline">Privacy Policy</a>.
+  </p>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" data-cookie-accept class="btn-primary px-3.5 py-2 text-xs">Accept all</button>
+    <button type="button" data-cookie-reject class="btn-secondary px-3.5 py-2 text-xs">Reject non-essential</button>
+    <button type="button" data-cookie-manage class="px-2.5 py-2 text-xs font-medium text-ink-2 hover:text-ink underline underline-offset-4">
+      Manage preferences
+    </button>
+  </div>
+</aside>
+
+<!-- Native Modal <dialog> for Cookie Preferences (per modern-web-guidance dialog guide) -->
+<dialog
+  id="pk-cookie-dialog"
+  aria-labelledby="pk-cookie-title"
+  closedby="any"
+  class="pk-cookie-dialog m-auto w-[min(92vw,28rem)] rounded-[24px] border border-line bg-sheet p-6 text-ink shadow-[var(--shadow-desk)]"
+>
+  <div class="flex items-start justify-between gap-3 mb-3">
+    <h1 id="pk-cookie-title" class="text-lg font-semibold text-ink">Cookie preferences</h1>
+    <button
+      type="button"
+      data-cookie-close
+      aria-label="Close cookie preferences"
+      class="w-8 h-8 rounded-full bg-tray text-ink-2 hover:text-ink flex items-center justify-center"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <p class="text-xs text-ink-2 leading-relaxed mb-5">
+    Choose which optional cookies PrintKarr may store. Non-essential categories are unchecked by default.
+  </p>
+
+  <form method="dialog" id="pk-cookie-form" class="space-y-3">
+    <label class="flex items-start gap-3 rounded-xl bg-tray/70 border border-line p-3.5">
+      <input type="checkbox" checked disabled class="mt-0.5 accent-ink" />
+      <span class="text-xs leading-relaxed">
+        <strong class="block text-ink font-semibold">Essential cookies (Always active)</strong>
+        <span class="text-ink-muted">Required for file upload drafts, login sessions, and CSRF protection.</span>
+      </span>
+    </label>
+
+    <label class="flex items-start gap-3 rounded-xl bg-paper border border-line p-3.5 cursor-pointer">
+      <input type="checkbox" name="analytics" id="pk-cookie-analytics" class="mt-0.5 accent-ink" />
+      <span class="text-xs leading-relaxed">
+        <strong class="block text-ink font-semibold">Performance &amp; analytics</strong>
+        <span class="text-ink-muted">Helps us measure page load speed and fix checkout drop-offs.</span>
+      </span>
+    </label>
+
+    <label class="flex items-start gap-3 rounded-xl bg-paper border border-line p-3.5 cursor-pointer">
+      <input type="checkbox" name="marketing" id="pk-cookie-marketing" class="mt-0.5 accent-ink" />
+      <span class="text-xs leading-relaxed">
+        <strong class="block text-ink font-semibold">Offers &amp; marketing</strong>
+        <span class="text-ink-muted">Used only if you want campus print offers and seasonal discounts.</span>
+      </span>
+    </label>
+
+    <div class="pt-3 flex items-center justify-end gap-2">
+      <button type="submit" value="reject" class="btn-secondary px-4 py-2 text-xs" autofocus>Reject optional</button>
+      <button type="submit" value="save" class="btn-primary px-4 py-2 text-xs">Save preferences</button>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  dialog.pk-cookie-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog.pk-cookie-dialog::backdrop {
+    background: rgb(20 38 26 / 0.42);
+    backdrop-filter: blur(3px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+</style>
+
+<script is:inline define:vars={{ policyVersion: POLICY_VERSION }}>
+  (function () {
+    const STORAGE_KEY = 'pk_cookie_consent_v1';
+    const banner = document.getElementById('pk-cookie-banner');
+    const dialog = document.getElementById('pk-cookie-dialog');
+    const analyticsBox = document.getElementById('pk-cookie-analytics');
+    const marketingBox = document.getElementById('pk-cookie-marketing');
+
+    function readSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function savePrefs(prefs) {
+      const record = {
+        essential: true,
+        analytics: Boolean(prefs.analytics),
+        marketing: Boolean(prefs.marketing),
+        version: policyVersion,
+        updatedAt: new Date().toISOString(),
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+      } catch {
+        // Graceful degradation if storage is blocked
+      }
+      banner?.classList.add('hidden');
+
+      // Record DPDP audit trail asynchronously (never blocks UX if offline)
+      fetch('/api/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          consentType: 'cookie_preferences',
+          accepted: record.analytics || record.marketing,
+          metadata: { analytics: record.analytics, marketing: record.marketing },
+        }),
+      }).catch(() => {});
+    }
+
+    function openDialog() {
+      if (!(dialog instanceof HTMLDialogElement)) return;
+      const saved = readSaved();
+      if (analyticsBox) analyticsBox.checked = Boolean(saved?.analytics);
+      if (marketingBox) marketingBox.checked = Boolean(saved?.marketing);
+      if (!dialog.open) dialog.showModal();
+    }
+
+    window.openCookiePreferences = openDialog;
+
+    if (!readSaved()) {
+      banner?.classList.remove('hidden');
+    }
+
+    banner?.querySelector('[data-cookie-accept]')?.addEventListener('click', () => {
+      savePrefs({ analytics: true, marketing: true });
+    });
+    banner?.querySelector('[data-cookie-reject]')?.addEventListener('click', () => {
+      savePrefs({ analytics: false, marketing: false });
+    });
+    banner?.querySelector('[data-cookie-manage]')?.addEventListener('click', openDialog);
+    dialog?.querySelector('[data-cookie-close]')?.addEventListener('click', () => dialog.close(''));
+
+    dialog?.addEventListener('close', () => {
+      const action = dialog.returnValue;
+      dialog.returnValue = ''; // Reset per dialog guide so stale values never leak
+      if (action === 'save') {
+        savePrefs({ analytics: analyticsBox?.checked, marketing: marketingBox?.checked });
+      } else if (action === 'reject') {
+        savePrefs({ analytics: false, marketing: false });
+      }
+    });
+
+    // Light-dismiss fallback when <dialog closedby="any"> is unsupported (Safari)
+    if (dialog instanceof HTMLDialogElement && !('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+      dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dialog.close(''); });
+    }
+  })();
+</script>

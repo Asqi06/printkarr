@@ -1,0 +1,929 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import type { DbEnv } from '../../lib/db';
+import { getPartnerFromRequest, getShopById, isAgentOnline } from '../../lib/shops';
+
+export const prerender = false;
+
+const env = cfEnv as unknown as DbEnv & { SESSION_SECRET?: string };
+const session = await getPartnerFromRequest(Astro.request, env);
+const shop = session && env?.DB ? await getShopById(env, session.shopId) : null;
+const agentOnline = shop ? isAgentOnline(shop.agent_last_seen_at) : false;
+const siteOrigin = (import.meta.env.PUBLIC_SITE_URL || Astro.url.origin).replace(/\/$/, '');
+const shopQrUrl = shop ? `${siteOrigin}/s/${shop.slug}` : '';
+---
+
+<BaseLayout
+  title={shop ? `${shop.name} — Partner Counter` : 'Shop Partner Login'}
+  description="Live PrintKarr shop partner dashboard for QR print orders, daily hisaab, prepaid print passes, and PC auto-print."
+  noIndex={true}
+  noFollow={true}
+>
+  <main id="main" class="flex-1 px-4 py-5 sm:py-8">
+    <div class="max-w-3xl mx-auto">
+      {!shop ? (
+        <section class="max-w-md mx-auto mt-6 rounded-2xl bg-sheet border border-line p-6 sm:p-7 shadow-[var(--shadow-sheet)]">
+          <p class="text-xs font-mono uppercase tracking-wider text-ink-muted">PrintKarr Partner</p>
+          <h1 class="text-2xl font-bold text-ink mt-1">Shop Counter Login</h1>
+          <p class="text-sm text-ink-2 mt-1 mb-6">
+            Sign in with your Shop ID and Partner PIN to receive live QR print orders, track daily hisaab, and control auto-printing.
+          </p>
+
+          <form id="partner-login-form" class="space-y-4">
+            <div>
+              <label for="login-slug" class="block text-xs font-semibold text-ink-2 mb-1">Shop ID (Slug)</label>
+              <input
+                id="login-slug"
+                name="slug"
+                type="text"
+                required
+                placeholder="e.g. pilot"
+                autocomplete="username"
+                class="w-full rounded-xl border border-line-strong bg-paper px-3.5 py-2.5 text-sm font-mono text-ink"
+              />
+            </div>
+
+            <div>
+              <label for="login-pin" class="block text-xs font-semibold text-ink-2 mb-1">Partner PIN / Password</label>
+              <input
+                id="login-pin"
+                name="pin"
+                type="password"
+                required
+                placeholder="••••••"
+                autocomplete="current-password"
+                class="w-full rounded-xl border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink"
+              />
+            </div>
+
+            <div id="login-error" class="hidden rounded-xl bg-error-light border border-error/30 px-3 py-2 text-xs text-error" role="alert"></div>
+
+            <button
+              type="submit"
+              id="login-btn"
+              class="w-full rounded-xl bg-primary hover:bg-primary-hover text-on-primary py-3 text-sm font-bold transition"
+            >
+              Open Live Counter →
+            </button>
+          </form>
+        </section>
+      ) : (
+        <div class="space-y-4">
+          <!-- Top Counter Bar -->
+          <header class="rounded-2xl bg-sheet border border-line p-4 sm:p-5 shadow-[var(--shadow-sheet)]">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-mono uppercase tracking-wider text-ink-muted">Partner Counter · /s/{shop.slug}</p>
+                <h1 class="text-xl sm:text-2xl font-bold text-ink leading-tight">{shop.name}</h1>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  id="printer-badge"
+                  class:list={[
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold',
+                    agentOnline ? 'bg-mint text-mint-ink' : 'bg-warning-light text-warning',
+                  ]}
+                >
+                  <span class:list={['w-2 h-2 rounded-full', agentOnline ? 'bg-success' : 'bg-warning']} />
+                  <span id="printer-badge-text">
+                    {agentOnline
+                      ? `Printer Online${shop.agent_printer_name ? ` · ${shop.agent_printer_name}` : ''}`
+                      : 'PC Printer Offline'}
+                  </span>
+                </span>
+
+                <button
+                  type="button"
+                  id="sound-toggle-btn"
+                  class="rounded-full border border-line-strong bg-paper hover:bg-tray px-3 py-1 text-xs font-semibold text-ink transition"
+                >
+                  🔔 Enable Ring
+                </button>
+
+                <button
+                  type="button"
+                  id="logout-btn"
+                  class="rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-muted hover:text-ink"
+                >
+                  Logout
+                </button>
+              </div>
+            </div>
+
+            <!-- KPI Strip -->
+            <div class="grid grid-cols-3 gap-2.5 mt-4 pt-4 border-t border-line">
+              <div class="rounded-xl bg-tray/70 p-3">
+                <div class="text-[11px] text-ink-muted">Today's Orders</div>
+                <div id="kpi-orders" class="text-xl font-bold font-mono text-ink">—</div>
+              </div>
+              <div class="rounded-xl bg-tray/70 p-3">
+                <div class="text-[11px] text-ink-muted">Today's Total</div>
+                <div id="kpi-revenue" class="text-xl font-bold font-mono text-ink">—</div>
+              </div>
+              <div class="rounded-xl bg-tray/70 p-3">
+                <div class="text-[11px] text-ink-muted">In Queue / Ready</div>
+                <div id="kpi-queue" class="text-xl font-bold font-mono text-ink">—</div>
+              </div>
+            </div>
+          </header>
+
+          <!-- Navigation Tabs -->
+          <nav class="grid grid-cols-5 gap-1.5" aria-label="Partner sections">
+            <button type="button" data-tab="orders" class="tab-btn rounded-xl bg-primary text-on-primary py-2.5 text-[11px] sm:text-xs font-bold">
+              Orders
+            </button>
+            <button type="button" data-tab="hisaab" class="tab-btn rounded-xl bg-sheet border border-line py-2.5 text-[11px] sm:text-xs font-semibold text-ink">
+              Hisaab
+            </button>
+            <button type="button" data-tab="passes" class="tab-btn rounded-xl bg-sheet border border-line py-2.5 text-[11px] sm:text-xs font-semibold text-ink">
+              Passes
+            </button>
+            <button type="button" data-tab="qr" class="tab-btn rounded-xl bg-sheet border border-line py-2.5 text-[11px] sm:text-xs font-semibold text-ink">
+              QR Code
+            </button>
+            <button type="button" data-tab="setup" class="tab-btn rounded-xl bg-sheet border border-line py-2.5 text-[11px] sm:text-xs font-semibold text-ink">
+              Rates &amp; PC
+            </button>
+          </nav>
+
+          <!-- TAB 1: Live Order Queue -->
+          <section id="tab-orders" class="space-y-3">
+            <div id="queue-paused-banner" class="hidden rounded-2xl bg-warning-light border border-warning/30 p-4 flex flex-wrap items-center justify-between gap-3">
+              <p id="queue-paused-text" class="text-xs font-semibold text-warning"></p>
+              <button type="button" id="resume-queue-btn" class="rounded-xl bg-primary text-on-primary px-3.5 py-1.5 text-xs font-bold">
+                ✓ Confirm Output &amp; Resume Queue
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-xs text-ink-muted px-1">
+              <span>Auto-refreshing every 4s · Urgent orders print first</span>
+              <button type="button" id="refresh-now-btn" class="underline hover:text-ink font-medium">Refresh now</button>
+            </div>
+            <div id="orders-list" class="space-y-3">
+              <div class="rounded-2xl bg-sheet border border-line p-8 text-center text-sm text-ink-muted">
+                Loading live queue…
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: Daily Hisaab & Anti-Theft Page Counter -->
+          <section id="tab-hisaab" class="hidden space-y-4">
+            <div class="rounded-2xl bg-sheet border border-line p-5 shadow-[var(--shadow-sheet)] space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-mono uppercase tracking-wider text-ink-muted">Daily Counter Audit</p>
+                  <h2 class="text-lg font-bold text-ink">Today's Hisaab &amp; Pages</h2>
+                </div>
+                <span id="hisaab-date" class="text-xs font-mono text-ink-muted"></span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="rounded-xl bg-tray/70 p-3">
+                  <div class="text-[11px] text-ink-muted">B&amp;W Pages</div>
+                  <div id="h-bw" class="text-xl font-bold font-mono text-ink">0</div>
+                </div>
+                <div class="rounded-xl bg-tray/70 p-3">
+                  <div class="text-[11px] text-ink-muted">Color Pages</div>
+                  <div id="h-color" class="text-xl font-bold font-mono text-ink">0</div>
+                </div>
+                <div class="rounded-xl bg-mint/70 p-3">
+                  <div class="text-[11px] text-mint-ink">Extras Profit</div>
+                  <div id="h-addons" class="text-xl font-bold font-mono text-mint-ink">₹0</div>
+                </div>
+                <div class="rounded-xl bg-sky/70 p-3">
+                  <div class="text-[11px] text-sky-ink">Pass Advance</div>
+                  <div id="h-passes" class="text-xl font-bold font-mono text-sky-ink">₹0</div>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-line p-4 space-y-2 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-ink-2">Cash Received</span>
+                  <span id="h-cash" class="font-mono font-bold text-ink">₹0</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-ink-2">UPI Received</span>
+                  <span id="h-upi" class="font-mono font-bold text-ink">₹0</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-ink-2">Pending Counter Cash (Unpaid)</span>
+                  <span id="h-unpaid" class="font-mono font-bold text-error">₹0</span>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-line font-bold">
+                  <span class="text-ink">Last 7 Days Total (Orders + Passes)</span>
+                  <span id="h-week" class="font-mono text-ink">₹0</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  id="download-csv-btn"
+                  class="rounded-xl border border-line-strong bg-paper hover:bg-tray py-2.5 text-xs sm:text-sm font-semibold text-ink"
+                >
+                  ⬇ Download Orders CSV
+                </button>
+                <a
+                  id="share-hisaab-wa"
+                  href="#"
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex items-center justify-center rounded-xl bg-primary text-on-primary py-2.5 text-xs sm:text-sm font-semibold"
+                >
+                  💬 Send Day Summary on WhatsApp
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: Shop Prepaid Print Passes (Advance Cash, Zero Udhaari) -->
+          <section id="tab-passes" class="hidden space-y-4">
+            <form id="pass-form" class="rounded-2xl bg-sheet border border-line p-5 shadow-[var(--shadow-sheet)] space-y-3.5">
+              <div>
+                <h2 class="text-base font-bold text-ink">Issue / Top-Up Customer Print Pass</h2>
+                <p class="text-xs text-ink-2">Take ₹100–₹500 advance cash from regular students or offices. Their balance auto-applies when they enter their mobile on your QR page!</p>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-preset="100,60,0" class="pass-preset rounded-full border border-line-strong bg-paper hover:bg-tray px-3 py-1 text-xs font-semibold text-ink">
+                  ₹100 → 60 B&amp;W
+                </button>
+                <button type="button" data-preset="200,130,0" class="pass-preset rounded-full border border-line-strong bg-paper hover:bg-tray px-3 py-1 text-xs font-semibold text-ink">
+                  ₹200 → 130 B&amp;W
+                </button>
+                <button type="button" data-preset="250,100,25" class="pass-preset rounded-full border border-line-strong bg-paper hover:bg-tray px-3 py-1 text-xs font-semibold text-ink">
+                  ₹250 → 100 B&amp;W + 25 Color
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="pass-name" class="block text-xs font-semibold text-ink-2 mb-1">Customer Name</label>
+                  <input id="pass-name" type="text" required placeholder="e.g. Rohan (SYBCom)" class="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="pass-phone" class="block text-xs font-semibold text-ink-2 mb-1">10-Digit Mobile</label>
+                  <input id="pass-phone" type="tel" required placeholder="9876543210" class="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-sm font-mono" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label for="pass-bw" class="block text-xs font-semibold text-ink-2 mb-1">B&amp;W Pages</label>
+                  <input id="pass-bw" type="number" min="0" value="60" class="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-sm font-mono" />
+                </div>
+                <div>
+                  <label for="pass-color" class="block text-xs font-semibold text-ink-2 mb-1">Color Pages</label>
+                  <input id="pass-color" type="number" min="0" value="0" class="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-sm font-mono" />
+                </div>
+                <div>
+                  <label for="pass-amount" class="block text-xs font-semibold text-ink-2 mb-1">Cash Taken (₹)</label>
+                  <input id="pass-amount" type="number" min="0" value="100" class="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-sm font-mono" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <span id="pass-msg" class="text-xs font-medium text-success"></span>
+                <button type="submit" class="rounded-xl bg-primary text-on-primary px-5 py-2.5 text-xs sm:text-sm font-bold">
+                  + Add Credits
+                </button>
+              </div>
+            </form>
+
+            <div class="rounded-2xl bg-sheet border border-line p-5 shadow-[var(--shadow-sheet)]">
+              <h3 class="text-sm font-bold text-ink mb-3">Active Print Pass Holders</h3>
+              <div id="passes-list" class="space-y-2 text-xs text-ink-muted">No passes issued yet.</div>
+            </div>
+          </section>
+
+          <!-- TAB 4: Printable Counter QR Standee -->
+          <section id="tab-qr" class="hidden rounded-2xl bg-sheet border border-line p-6 text-center shadow-[var(--shadow-sheet)]">
+            <p class="text-xs font-mono uppercase tracking-wider text-ink-muted">Stick This On Your Counter</p>
+            <h2 class="text-xl font-bold text-ink mt-1">{shop.name}</h2>
+            <p class="text-xs text-ink-2 mt-1">Scan → Upload PDF / ID Card / Passport Photo → Auto-Print</p>
+
+            <div class="my-5 inline-block rounded-2xl border-2 border-ink bg-white p-4">
+              <img
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(shopQrUrl)}`}
+                alt={`QR Code for ${shop.name}`}
+                width="240"
+                height="240"
+                class="block mx-auto"
+              />
+            </div>
+
+            <p class="font-mono text-xs bg-tray rounded-xl px-3 py-2 text-ink break-all">{shopQrUrl}</p>
+
+            <div class="grid grid-cols-2 gap-2.5 mt-4">
+              <button
+                type="button"
+                id="copy-qr-btn"
+                class="rounded-xl border border-line-strong bg-paper hover:bg-tray py-2.5 text-sm font-semibold text-ink"
+              >
+                Copy Shop Link
+              </button>
+              <a
+                href={`/s/${shop.slug}`}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center justify-center rounded-xl bg-primary text-on-primary py-2.5 text-sm font-semibold"
+              >
+                Test Customer Page ↗
+              </a>
+            </div>
+          </section>
+
+          <!-- TAB 5: Pricing, Upsells, Auto-Print & PC Agent Setup -->
+          <section id="tab-setup" class="hidden space-y-4">
+            <form id="settings-form" class="rounded-2xl bg-sheet border border-line p-5 space-y-4 shadow-[var(--shadow-sheet)]">
+              <h2 class="text-base font-bold text-ink">Shop Rates, Studio &amp; Counter Upsells</h2>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label for="set-bw" class="block text-xs font-semibold text-ink-2 mb-1">B&amp;W (₹/pg)</label>
+                  <input id="set-bw" type="number" step="0.25" min="0.25" max="500" value={shop.bw_price} class="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-sm font-mono" />
+                </div>
+                <div>
+                  <label for="set-color" class="block text-xs font-semibold text-ink-2 mb-1">Color (₹/pg)</label>
+                  <input id="set-color" type="number" step="0.25" min="0.25" max="500" value={shop.color_price} class="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-sm font-mono" />
+                </div>
+                <div>
+                  <label for="set-id-price" class="block text-xs font-semibold text-ink-2 mb-1">ID Card (₹)</label>
+                  <input id="set-id-price" type="number" step="1" min="1" max="500" value={shop.id_card_price} class="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-sm font-mono" />
+                </div>
+                <div>
+                  <label for="set-passport-price" class="block text-xs font-semibold text-ink-2 mb-1">8 Passport (₹)</label>
+                  <input id="set-passport-price" type="number" step="1" min="1" max="1000" value={shop.passport_sheet_price} class="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-sm font-mono" />
+                </div>
+              </div>
+
+              <div>
+                <label for="set-upi" class="block text-xs font-semibold text-ink-2 mb-1">Shop UPI ID (optional, for instant customer UPI)</label>
+                <input id="set-upi" type="text" value={shop.upi_id || ''} placeholder="yourshop@okicici" class="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-sm font-mono" />
+              </div>
+
+              <!-- Editable High-Margin Counter Add-ons -->
+              <div class="space-y-2">
+                <p class="text-xs font-semibold text-ink-2">1-Tap Counter Add-ons (Edit prices or toggle on/off)</p>
+                <div id="addons-editor" class="space-y-2">
+                  {shop.addons.map((addon) => (
+                    <div class="addon-row flex items-center gap-2 rounded-xl bg-tray/60 px-3 py-2" data-id={addon.id} data-priority={addon.priority ? '1' : '0'}>
+                      <input type="checkbox" class="addon-en h-4 w-4 accent-primary" checked={addon.enabled} />
+                      <input type="text" class="addon-lbl flex-1 rounded-lg border border-line bg-paper px-2.5 py-1 text-xs font-medium text-ink" value={addon.label} />
+                      <span class="text-xs text-ink-muted">₹</span>
+                      <input type="number" min="0" max="2000" class="addon-prc w-16 rounded-lg border border-line bg-paper px-2 py-1 text-xs font-mono text-ink" value={addon.price} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div class="space-y-2.5 pt-1">
+                <label class="flex items-center justify-between gap-3 rounded-xl bg-tray/60 px-3.5 py-2.5 cursor-pointer">
+                  <span class="text-sm font-medium text-ink">Auto-print incoming orders immediately</span>
+                  <input id="set-autoprint" type="checkbox" checked={shop.auto_print} class="h-4 w-4 accent-primary" />
+                </label>
+                <label class="flex items-center justify-between gap-3 rounded-xl bg-tray/60 px-3.5 py-2.5 cursor-pointer">
+                  <span class="text-sm font-medium text-ink">Allow "Pay at Counter" cash/UPI</span>
+                  <input id="set-counter" type="checkbox" checked={shop.allow_pay_at_counter} class="h-4 w-4 accent-primary" />
+                </label>
+              </div>
+
+              <div class="flex items-center justify-between gap-3">
+                <span id="settings-msg" class="text-xs text-success font-medium"></span>
+                <button type="submit" class="rounded-xl bg-primary text-on-primary px-5 py-2.5 text-sm font-bold">
+                  Save Settings
+                </button>
+              </div>
+            </form>
+
+            <!-- PC Print Agent Connector -->
+            <div class="rounded-2xl bg-sheet border border-line p-5 space-y-3 shadow-[var(--shadow-sheet)]">
+              <h2 class="text-base font-bold text-ink">Windows PC Auto-Print Agent</h2>
+              <p class="text-xs text-ink-2">
+                Run this on the shop PC connected to your printer. Counter pickup orders print directly without wasting a cover sheet.
+              </p>
+
+              <pre id="agent-cmd" class="rounded-xl bg-ink text-paper p-3.5 text-xs font-mono overflow-x-auto">{`$env:PRINTKARR_URL="${siteOrigin}"
+$env:AGENT_TOKEN="<YOUR_SHOP_AGENT_TOKEN>"
+$env:PRINTER_NAME="L3250 Series(Network)"
+npm run agent`}</pre>
+
+              <div id="rotated-token-box" class="hidden rounded-xl bg-mint border border-mint-ink/20 p-3 text-xs">
+                <p class="font-bold text-mint-ink">New Agent Token (copy now — shown only once):</p>
+                <p id="rotated-token-val" class="font-mono break-all mt-1 text-ink select-all"></p>
+              </div>
+
+              <button
+                type="button"
+                id="rotate-token-btn"
+                class="rounded-xl border border-line-strong bg-paper hover:bg-tray px-4 py-2 text-xs font-semibold text-ink"
+              >
+                Generate / Rotate PC Agent Token
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
+  </main>
+
+  {!shop ? (
+    <script is:inline>
+      (function () {
+        const form = document.getElementById('partner-login-form');
+        const err = document.getElementById('login-error');
+        const btn = document.getElementById('login-btn');
+        form?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          err.classList.add('hidden');
+          btn.disabled = true;
+          btn.textContent = 'Signing in…';
+          try {
+            const res = await fetch('/api/partner/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                slug: document.getElementById('login-slug').value,
+                pin: document.getElementById('login-pin').value,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              err.textContent = data.error || 'Login failed.';
+              err.classList.remove('hidden');
+              return;
+            }
+            window.location.reload();
+          } catch {
+            err.textContent = 'Network error. Please retry.';
+            err.classList.remove('hidden');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Open Live Counter →';
+          }
+        });
+      })();
+    </script>
+  ) : (
+    <script is:inline define:vars={{ shopQrUrl, siteOrigin, shopName: shop.name }}>
+      (function () {
+        let soundEnabled = false;
+        let audioCtx = null;
+        let knownOrderIds = null;
+        let latestOrders = [];
+
+        function playOrderRing() {
+          if (!soundEnabled) return;
+          try {
+            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            [0, 0.22, 0.44].forEach((offset, idx) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.value = idx === 2 ? 1046 : 880;
+              gain.gain.setValueAtTime(0.25, now + offset);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + offset);
+              osc.stop(now + offset + 0.19);
+            });
+          } catch {}
+        }
+
+        const soundBtn = document.getElementById('sound-toggle-btn');
+        soundBtn?.addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          soundBtn.textContent = soundEnabled ? '🔔 Ring: ON' : '🔕 Ring: OFF';
+          if (soundEnabled) playOrderRing();
+        });
+
+        // Tabs
+        const TABS = ['orders', 'hisaab', 'passes', 'qr', 'setup'];
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-tab');
+            TABS.forEach((id) => {
+              document.getElementById(`tab-${id}`)?.classList.toggle('hidden', id !== target);
+            });
+            document.querySelectorAll('.tab-btn').forEach((b) => {
+              const active = b.getAttribute('data-tab') === target;
+              b.className = active
+                ? 'tab-btn rounded-xl bg-primary text-on-primary py-2.5 text-[11px] sm:text-xs font-bold'
+                : 'tab-btn rounded-xl bg-sheet border border-line py-2.5 text-[11px] sm:text-xs font-semibold text-ink';
+            });
+          });
+        });
+
+        document.getElementById('logout-btn')?.addEventListener('click', async () => {
+          await fetch('/api/partner/login', { method: 'DELETE' });
+          window.location.reload();
+        });
+
+        document.getElementById('copy-qr-btn')?.addEventListener('click', async (e) => {
+          try {
+            await navigator.clipboard.writeText(shopQrUrl);
+            e.target.textContent = 'Copied!';
+            setTimeout(() => { e.target.textContent = 'Copy Shop Link'; }, 1500);
+          } catch {}
+        });
+
+        async function runAction(payload) {
+          const res = await fetch('/api/partner/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (res.ok) await loadOrders();
+          return data;
+        }
+
+        function statusBadge(status) {
+          const map = {
+            CONFIRMED: ['Waiting', 'bg-butter text-butter-ink'],
+            PRINT_QUEUE: ['Queued for PC', 'bg-butter text-butter-ink'],
+            PRINTING: ['Printing…', 'bg-sky text-sky-ink'],
+            PRINTED: ['Printed', 'bg-mint text-mint-ink'],
+            READY_FOR_PICKUP: ['Ready', 'bg-mint text-mint-ink'],
+            DELIVERED: ['Collected', 'bg-tray text-ink-muted'],
+            PRINT_FAILED: ['Print Failed', 'bg-error-light text-error'],
+            CANCELLED: ['Cancelled', 'bg-tray text-ink-muted'],
+          };
+          return map[status] || [status, 'bg-tray text-ink'];
+        }
+
+        function renderOrders(orders) {
+          const container = document.getElementById('orders-list');
+          container.textContent = '';
+          if (!orders.length) {
+            const empty = document.createElement('div');
+            empty.className = 'rounded-2xl bg-sheet border border-line p-8 text-center text-sm text-ink-muted';
+            empty.textContent = 'No counter orders yet. Scan your Counter QR to send a test print!';
+            container.appendChild(empty);
+            return;
+          }
+
+          orders.forEach((o) => {
+            const card = document.createElement('article');
+            card.className = o.priority
+              ? 'rounded-2xl bg-sheet border-2 border-accent p-4 shadow-[var(--shadow-sheet)] space-y-3'
+              : 'rounded-2xl bg-sheet border border-line p-4 shadow-[var(--shadow-sheet)] space-y-3';
+
+            const top = document.createElement('div');
+            top.className = 'flex items-start justify-between gap-3';
+
+            const left = document.createElement('div');
+            left.className = 'min-w-0';
+
+            const tokenRow = document.createElement('div');
+            tokenRow.className = 'flex items-center gap-1.5 flex-wrap';
+
+            const tok = document.createElement('span');
+            tok.className = 'font-mono text-lg font-bold text-ink';
+            tok.textContent = o.tokenNumber;
+            tokenRow.appendChild(tok);
+
+            if (o.priority) {
+              const urg = document.createElement('span');
+              urg.className = 'rounded-full bg-accent text-on-accent px-2 py-0.5 text-[10px] font-bold';
+              urg.textContent = '⚡ URGENT';
+              tokenRow.appendChild(urg);
+            }
+
+            if (o.jobMode === 'id_card' || o.jobMode === 'passport') {
+              const modeTag = document.createElement('span');
+              modeTag.className = 'rounded-full bg-sky text-sky-ink px-2 py-0.5 text-[10px] font-bold';
+              modeTag.textContent = o.jobMode === 'id_card' ? '🪪 ID CARD' : '📸 8 PASSPORT';
+              tokenRow.appendChild(modeTag);
+            }
+
+            const [stText, stCls] = statusBadge(o.status);
+            const st = document.createElement('span');
+            st.className = `rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${stCls}`;
+            st.textContent = stText;
+
+            const pay = document.createElement('span');
+            pay.className = o.paymentStatus === 'paid'
+              ? 'rounded-full bg-mint text-mint-ink px-2 py-0.5 text-[11px] font-semibold'
+              : 'rounded-full bg-tray text-ink-2 px-2 py-0.5 text-[11px] font-semibold';
+            pay.textContent = o.paymentMethod === 'shop_pass' && o.paymentStatus === 'paid'
+              ? '🎟️ Pass Paid'
+              : o.paymentStatus === 'paid'
+                ? 'Paid'
+                : `₹${o.total} Unpaid`;
+
+            tokenRow.append(st, pay);
+
+            const docEl = document.createElement('p');
+            docEl.className = 'text-sm font-semibold text-ink truncate mt-1';
+            docEl.textContent = o.document;
+
+            const specsEl = document.createElement('p');
+            specsEl.className = 'text-xs text-ink-2';
+            specsEl.textContent = `${o.pages}p × ${o.copies} · ${o.printType === 'color' ? 'Color' : 'B&W'} · ${o.sides === 'double' ? '2-side' : '1-side'}${o.binding !== 'none' ? ` · ${o.binding}` : ''}`;
+
+            left.append(tokenRow, docEl, specsEl);
+
+            if (o.addons && o.addons.length) {
+              const addonsRow = document.createElement('div');
+              addonsRow.className = 'flex flex-wrap gap-1 mt-1.5';
+              o.addons.forEach((a) => {
+                const chip = document.createElement('span');
+                chip.className = 'rounded-md bg-accent-light text-accent px-2 py-0.5 text-[11px] font-semibold';
+                chip.textContent = `+ ${a.label} (₹${a.price})`;
+                addonsRow.appendChild(chip);
+              });
+              left.appendChild(addonsRow);
+            }
+
+            if (o.notes) {
+              const notesEl = document.createElement('p');
+              notesEl.className = 'text-xs text-ink-muted mt-0.5 truncate';
+              notesEl.textContent = o.notes;
+              left.appendChild(notesEl);
+            }
+
+            const right = document.createElement('div');
+            right.className = 'text-right shrink-0';
+            const amt = document.createElement('div');
+            amt.className = 'font-mono text-base font-bold text-ink';
+            amt.textContent = `₹${o.total}`;
+            const time = document.createElement('div');
+            time.className = 'text-[11px] text-ink-muted';
+            time.textContent = new Date(o.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+            right.append(amt, time);
+
+            top.append(left, right);
+            card.appendChild(top);
+
+            if (o.printError) {
+              const errEl = document.createElement('p');
+              errEl.className = 'rounded-lg bg-error-light px-3 py-1.5 text-xs text-error';
+              errEl.textContent = `Printer error: ${o.printError}`;
+              card.appendChild(errEl);
+            }
+
+            const actions = document.createElement('div');
+            actions.className = 'flex flex-wrap gap-2 pt-2 border-t border-line';
+
+            const addBtn = (label, cls, onClick) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = `rounded-xl px-3 py-1.5 text-xs font-semibold transition ${cls}`;
+              b.textContent = label;
+              b.addEventListener('click', onClick);
+              actions.appendChild(b);
+            };
+
+            if (['CONFIRMED', 'PRINT_FAILED'].includes(o.status)) {
+              addBtn(
+                o.status === 'PRINT_FAILED' ? '↻ Retry Auto-Print' : '🖨️ Send to Printer',
+                'bg-accent text-on-accent',
+                () => runAction({ action: 'queue_print', orderId: o.id })
+              );
+            }
+            if (o.status === 'PRINTING') {
+              addBtn('⏹ Stop Print', 'bg-error text-white', () => runAction({ action: 'stop_print', orderId: o.id }));
+            }
+            if (o.paymentStatus !== 'paid' && o.status !== 'CANCELLED') {
+              addBtn('✓ Mark Paid', 'bg-primary-light text-primary', () => runAction({ action: 'mark_paid', orderId: o.id }));
+            }
+            if (['CONFIRMED', 'PRINT_QUEUE', 'PRINTING', 'PRINTED'].includes(o.status)) {
+              addBtn('Ready', 'border border-line-strong bg-paper text-ink', () => runAction({ action: 'mark_ready', orderId: o.id }));
+            }
+            if (!['DELIVERED', 'CANCELLED'].includes(o.status)) {
+              addBtn('Handed Over', 'bg-primary text-on-primary', () => runAction({ action: 'mark_collected', orderId: o.id }));
+            }
+
+            const phoneDigits = String(o.customerPhone || '').replace(/\D/g, '');
+            if (phoneDigits.length >= 10) {
+              const wa = document.createElement('a');
+              const waNum = phoneDigits.length === 10 ? `91${phoneDigits}` : phoneDigits;
+              const msg = `Hi${o.customerName ? ' ' + o.customerName : ''}, your print order ${o.tokenNumber} (${o.document}) is READY at ${shopName}! Total: ₹${o.total}${o.paymentStatus === 'paid' ? ' (Paid)' : ' (Pay at counter)'}.`;
+              wa.href = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+              wa.target = '_blank';
+              wa.rel = 'noopener';
+              wa.className = 'rounded-xl bg-mint text-mint-ink px-3 py-1.5 text-xs font-semibold';
+              wa.textContent = '💬 WhatsApp Ready';
+              actions.appendChild(wa);
+            }
+
+            const dl = document.createElement('a');
+            dl.href = `/api/partner/file/${encodeURIComponent(o.id)}`;
+            dl.target = '_blank';
+            dl.rel = 'noopener';
+            dl.className = 'rounded-xl border border-line px-3 py-1.5 text-xs font-medium text-ink-2 hover:text-ink';
+            dl.textContent = 'Open File';
+            actions.appendChild(dl);
+
+            card.appendChild(actions);
+            container.appendChild(card);
+          });
+        }
+
+        function renderHisaab(hisaab) {
+          if (!hisaab) return;
+          const t = hisaab.today;
+          const w = hisaab.last7Days;
+          document.getElementById('hisaab-date').textContent = hisaab.todayDate;
+          document.getElementById('h-bw').textContent = String(t.bwPages);
+          document.getElementById('h-color').textContent = String(t.colorPages);
+          document.getElementById('h-addons').textContent = `₹${Math.round(t.addonsRevenue)}`;
+          document.getElementById('h-passes').textContent = `₹${Math.round(t.passSales)}`;
+          document.getElementById('h-cash').textContent = `₹${Math.round(t.cashPaid)}`;
+          document.getElementById('h-upi').textContent = `₹${Math.round(t.upiPaid)}`;
+          document.getElementById('h-unpaid').textContent = `₹${Math.round(t.unpaidCash)}`;
+          document.getElementById('h-week').textContent = `₹${Math.round(w.totalRevenue + w.passSales)} (${w.bwPages + w.colorPages} pgs)`;
+
+          const summary = [
+            `📊 ${shopName} — Daily Hisaab (${hisaab.todayDate})`,
+            `Orders: ${t.orders} | Pages: ${t.bwPages} B&W + ${t.colorPages} Color`,
+            `Cash Paid: ₹${Math.round(t.cashPaid)} | UPI Paid: ₹${Math.round(t.upiPaid)}`,
+            `Unpaid Cash: ₹${Math.round(t.unpaidCash)}`,
+            `Extras/Upsells: ₹${Math.round(t.addonsRevenue)} | Print Pass Cash: ₹${Math.round(t.passSales)}`,
+            `Grand Total: ₹${Math.round(t.totalRevenue + t.passSales)}`,
+          ].join('\n');
+          document.getElementById('share-hisaab-wa').setAttribute('href', `https://wa.me/?text=${encodeURIComponent(summary)}`);
+        }
+
+        function renderPasses(passes) {
+          const box = document.getElementById('passes-list');
+          box.textContent = '';
+          if (!passes || !passes.length) {
+            box.textContent = 'No passes issued yet. Issue your first student/office pass above!';
+            return;
+          }
+          passes.forEach((p) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-3 rounded-xl bg-tray/60 px-3.5 py-2.5';
+            const left = document.createElement('div');
+            const nameEl = document.createElement('div');
+            nameEl.className = 'font-bold text-ink text-sm';
+            nameEl.textContent = p.customer_name;
+            const phEl = document.createElement('div');
+            phEl.className = 'font-mono text-[11px] text-ink-muted';
+            phEl.textContent = `${p.phone} · Paid ₹${Math.round(p.total_paid)}`;
+            left.append(nameEl, phEl);
+
+            const right = document.createElement('div');
+            right.className = 'text-right font-mono text-xs font-bold text-mint-ink';
+            right.textContent = `${p.bw_credits} B&W · ${p.color_credits} Color`;
+            row.append(left, right);
+            box.appendChild(row);
+          });
+        }
+
+        async function loadOrders() {
+          try {
+            const res = await fetch('/api/partner/orders');
+            if (res.status === 401) {
+              window.location.reload();
+              return;
+            }
+            const data = await res.json();
+            if (!res.ok || !data.ok) return;
+
+            latestOrders = data.orders || [];
+            document.getElementById('kpi-orders').textContent = String(data.stats.todayOrders);
+            document.getElementById('kpi-revenue').textContent = `₹${Math.round(data.stats.todayRevenue)}`;
+            document.getElementById('kpi-queue').textContent = `${data.stats.activeQueue} / ${data.stats.readyCount}`;
+
+            const badge = document.getElementById('printer-badge');
+            const badgeText = document.getElementById('printer-badge-text');
+            if (data.agentOnline) {
+              badge.className = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-mint text-mint-ink';
+              badgeText.textContent = `Printer Online${data.shop.agent_printer_name ? ' · ' + data.shop.agent_printer_name : ''}`;
+            } else {
+              badge.className = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-warning-light text-warning';
+              badgeText.textContent = 'PC Printer Offline';
+            }
+
+            const pausedBanner = document.getElementById('queue-paused-banner');
+            const pausedText = document.getElementById('queue-paused-text');
+            const resumeBtn = document.getElementById('resume-queue-btn');
+            if (data.pausedReason && data.pausedOrderId) {
+              pausedText.textContent = data.pausedReason;
+              resumeBtn.dataset.orderId = data.pausedOrderId;
+              pausedBanner.classList.remove('hidden');
+            } else {
+              pausedBanner.classList.add('hidden');
+            }
+
+            const currentIds = new Set(latestOrders.map((o) => o.id));
+            if (knownOrderIds !== null) {
+              const hasNew = latestOrders.some((o) => !knownOrderIds.has(o.id) && !['DELIVERED', 'CANCELLED'].includes(o.status));
+              if (hasNew) playOrderRing();
+            }
+            knownOrderIds = currentIds;
+
+            renderOrders(latestOrders);
+            renderHisaab(data.hisaab);
+            renderPasses(data.passes);
+          } catch {}
+        }
+
+        document.getElementById('refresh-now-btn')?.addEventListener('click', loadOrders);
+        document.getElementById('resume-queue-btn')?.addEventListener('click', (e) => {
+          const orderId = e.currentTarget.dataset.orderId;
+          if (orderId) runAction({ action: 'verify_output', orderId });
+        });
+
+        document.getElementById('download-csv-btn')?.addEventListener('click', () => {
+          const header = ['OrderID', 'Token', 'Date', 'Mode', 'Document', 'Pages', 'Copies', 'Type', 'ExtrasFee', 'Total', 'PaymentMethod', 'PaymentStatus', 'Status'];
+          const csvRows = [header.join(',')];
+          latestOrders.forEach((o) => {
+            const cols = [
+              o.id, o.tokenNumber, o.createdAt, o.jobMode,
+              `"${String(o.document || '').replace(/"/g, '""')}"`,
+              o.pages, o.copies, o.printType, o.addonsFee, o.total,
+              o.paymentMethod, o.paymentStatus, o.status,
+            ];
+            csvRows.push(cols.join(','));
+          });
+          const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `printkarr-hisaab-${new Date().toISOString().slice(0, 10)}.csv`;
+          a.click();
+        });
+
+        document.querySelectorAll('.pass-preset').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const [amt, bw, col] = btn.getAttribute('data-preset').split(',');
+            document.getElementById('pass-amount').value = amt;
+            document.getElementById('pass-bw').value = bw;
+            document.getElementById('pass-color').value = col;
+          });
+        });
+
+        document.getElementById('pass-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById('pass-msg');
+          msg.textContent = 'Saving…';
+          const res = await runAction({
+            action: 'topup_pass',
+            customerName: document.getElementById('pass-name').value,
+            phone: document.getElementById('pass-phone').value,
+            bwCredits: Number(document.getElementById('pass-bw').value),
+            colorCredits: Number(document.getElementById('pass-color').value),
+            amountPaid: Number(document.getElementById('pass-amount').value),
+          });
+          if (res.ok) {
+            msg.className = 'text-xs font-medium text-success';
+            msg.textContent = 'Pass updated!';
+            document.getElementById('pass-name').value = '';
+            document.getElementById('pass-phone').value = '';
+          } else {
+            msg.className = 'text-xs font-medium text-error';
+            msg.textContent = res.error || 'Could not save pass';
+          }
+          setTimeout(() => { msg.textContent = ''; }, 3000);
+        });
+
+        document.getElementById('settings-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById('settings-msg');
+          msg.textContent = 'Saving…';
+          const addons = Array.from(document.querySelectorAll('#addons-editor .addon-row')).map((row) => ({
+            id: row.getAttribute('data-id'),
+            label: row.querySelector('.addon-lbl').value.trim(),
+            price: Number(row.querySelector('.addon-prc').value) || 0,
+            enabled: row.querySelector('.addon-en').checked,
+            priority: row.getAttribute('data-priority') === '1',
+          }));
+          const res = await runAction({
+            action: 'update_settings',
+            bw_price: Number(document.getElementById('set-bw').value),
+            color_price: Number(document.getElementById('set-color').value),
+            id_card_price: Number(document.getElementById('set-id-price').value),
+            passport_sheet_price: Number(document.getElementById('set-passport-price').value),
+            upi_id: document.getElementById('set-upi').value,
+            auto_print: document.getElementById('set-autoprint').checked,
+            allow_pay_at_counter: document.getElementById('set-counter').checked,
+            addons,
+          });
+          msg.textContent = res.ok ? 'Saved!' : (res.error || 'Error saving');
+          setTimeout(() => { msg.textContent = ''; }, 2500);
+        });
+
+        document.getElementById('rotate-token-btn')?.addEventListener('click', async () => {
+          if (!confirm('Generate a new PC Agent Token? Your previous token will stop working.')) return;
+          const res = await runAction({ action: 'rotate_token' });
+          if (res.ok && res.agentToken) {
+            document.getElementById('rotated-token-val').textContent = res.agentToken;
+            document.getElementById('rotated-token-box').classList.remove('hidden');
+            document.getElementById('agent-cmd').textContent =
+              `$env:PRINTKARR_URL="${siteOrigin}"\n$env:AGENT_TOKEN="${res.agentToken}"\n$env:PRINTER_NAME="L3250 Series(Network)"\nnpm run agent`;
+          }
+        });
+
+        loadOrders();
+        setInterval(loadOrders, 4000);
+      })();
+    </script>
+  )}
+</BaseLayout>

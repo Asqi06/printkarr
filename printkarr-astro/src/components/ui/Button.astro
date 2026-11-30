@@ -1,0 +1,56 @@
+---
+interface Props {
+  variant?: 'primary' | 'secondary' | 'accent' | 'ghost' | 'outline';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  fullWidth?: boolean;
+  loading?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  disabled = false,
+  fullWidth = false,
+  loading = false,
+  class: className = '',
+  ...attrs
+} = Astro.props;
+
+const isLink = !!href;
+const Tag = isLink ? 'a' : 'button';
+
+const variantClasses = {
+  primary: 'btn-primary',
+  secondary: 'btn-secondary',
+  accent: 'btn-accent',
+  ghost: 'inline-flex items-center justify-center gap-2 rounded-full font-medium text-ink-2 hover:text-ink hover:bg-tray transition-colors active:scale-[0.97]',
+  outline: 'btn-secondary',
+};
+
+const sizeClasses = {
+  sm: 'px-3.5 py-1.5 text-sm',
+  md: 'px-5 py-2.5 text-sm',
+  lg: 'px-6 py-3 text-base',
+  xl: 'px-7 py-3.5 text-base',
+};
+
+const combined = `${variantClasses[variant]} ${sizeClasses[size]} ${fullWidth ? 'w-full' : ''} ${className}`.trim();
+---
+
+<{Tag}
+  href={href}
+  type={isLink ? undefined : type}
+  disabled={isLink ? undefined : disabled || loading}
+  class={combined}
+  aria-disabled={disabled || loading || undefined}
+  aria-busy={loading || undefined}
+  {...attrs}
+>
+  <slot />
+</{Tag}>

@@ -17,7 +17,8 @@ export async function buildOrderCover(order, queuedAt = new Date()) {
     while (text && face.widthOfTextAtSize(text + (clipped ? '...' : ''), size) > width) { text = text.slice(0,-1); clipped = true; }
     page.drawText(text + (clipped ? '...' : ''), {x,y,size,font:face,color:rgb(0.16,0.20,0.28)});
   };
-  draw('ORDER ' + order.id, top - 9, 8.5, bold);
+  const orderHeading = order.tokenNumber ? `ORDER ${order.id} (${order.tokenNumber})` : `ORDER ${order.id}`;
+  draw(orderHeading, top - 9, 8.5, bold);
   page.drawLine({start:{x,y:top-15},end:{x:x+width,y:top-15},thickness:0.5,color:rgb(0.02,0.29,0.65)});
   draw('File: ' + (order.document || 'Document'), top - 27);
   draw(`${order.pages} pages x ${order.copies || 1} ${Number(order.copies || 1) === 1 ? 'copy' : 'copies'} | ${order.paper || 'A4'}`, top - 38);

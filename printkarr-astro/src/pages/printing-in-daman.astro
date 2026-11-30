@@ -1,0 +1,144 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import CTA from '../components/marketing/CTA.astro';
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Online Printing in Daman",
+  "description": "Order A4 document printouts online for delivery in Daman. PDF, JPG, PNG up to 20 MB. Transparent pricing, doorstep delivery.",
+  "url": "https://printkarr.in/printing-in-daman",
+  "provider": {
+    "@type": "LocalBusiness",
+    "name": "PrintKarr",
+    "telephone": "+91-90167-03180",
+    "email": "team@printkarr.in",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Vapi",
+      "addressRegion": "Gujarat",
+      "postalCode": "396191",
+      "addressCountry": "IN"
+    }
+  },
+  "areaServed": { "@type": "City", "name": "Daman" }
+};
+
+const sections = [
+  { id: 'confirm-your-daman-address-first', label: 'Confirm your address first' },
+  { id: 'documents-for-work-applications-and-everyday-use', label: 'What you can print' },
+  { id: 'can-i-order-at-night', label: 'Ordering at night' },
+  { id: 'daman-delivery-and-college-batches-are-different', label: 'Address vs campus batches' },
+  { id: 'what-does-the-order-cost', label: 'Order pricing' },
+  { id: 'before-submitting-and-after-delivery', label: 'Before & after delivery' },
+];
+---
+
+<MarketingLayout
+  title="Xerox Shop in Daman & Online Printing Delivery | Nani & Moti Daman | PrintKarr"
+  description="Top online printing & xerox shop delivering across Nani Daman (396210) & Moti Daman (396220). Laser B&W from ₹1.50/side (base ₹3), colour from ₹3.20 to ₹6/side. Assignments, admit cards & documents delivered to your door!"
+  canonical="/printing-in-daman"
+  structuredData={structuredData}
+>
+  <section class="pt-10 pb-10 lg:pt-14 lg:pb-16">
+    <div class="container">
+      <nav class="flex items-center gap-2 text-xs text-ink-muted mb-6" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-ink transition-colors">Home</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink font-medium">Printing in Daman</span>
+      </nav>
+
+      <header class="max-w-3xl mb-10 pk-enter">
+        <span class="pk-pill mb-4">Nani &amp; Moti Daman · Doorstep delivery</span>
+        <h1 class="text-4xl sm:text-5xl font-bold text-ink leading-[1.08] mb-4">
+          Online xerox &amp; document printing in Daman.
+        </h1>
+        <p class="text-base sm:text-lg text-ink-2 leading-relaxed mb-7">
+          Searching for a xerox shop in Daman? Upload a PDF or photo, pick B&amp;W xerox or high-res colour print, choose binding, and get doorstep delivery across Nani Daman, Moti Daman, Devka, and Kadaiya.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="/order" class="btn-accent px-6 py-3 text-base">
+            Upload &amp; print
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </a>
+          <a href="/printing-prices" class="btn-secondary px-5 py-3 text-sm">See printing prices</a>
+        </div>
+      </header>
+
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <aside class="lg:col-span-4 lg:sticky lg:top-24">
+          <nav class="pk-card-tray p-5" aria-label="On this page">
+            <h2 class="text-xs font-semibold text-ink-muted mb-3">On this page</h2>
+            <ul class="space-y-1.5 text-sm">
+              {sections.map((s) => (
+                <li>
+                  <a href={`#${s.id}`} class="block px-3 py-1.5 rounded-xl text-ink-2 hover:bg-sheet hover:text-ink transition-colors">
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <hr class="pk-perforation my-4" />
+            <div class="text-xs text-ink-muted space-y-1">
+              <p>Ordering inside Vapi?</p>
+              <a href="/printing-in-vapi" class="font-semibold text-ink hover:text-accent transition-colors">
+                Read the Vapi guide →
+              </a>
+            </div>
+          </nav>
+        </aside>
+
+        <div class="lg:col-span-8 space-y-5">
+          <section id="confirm-your-daman-address-first" class="pk-card p-6 sm:p-7 pk-reveal">
+            <h2 class="text-xl font-semibold text-ink mb-2.5">Confirm your Daman address first</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              Enter your complete address, recipient phone number, and PIN code, and verify the map pin when prompted in checkout. These details confirm your Daman delivery fee and slot from our Vapi print desk. If checkout cannot accept your locality, call <a href="tel:+919016703180" class="text-ink font-medium underline underline-offset-2">+91 90167 03180</a> before paying.
+            </p>
+          </section>
+
+          <section id="documents-for-work-applications-and-everyday-use" class="pk-card p-6 sm:p-7 pk-reveal">
+            <h2 class="text-xl font-semibold text-ink mb-2.5">Documents for work, exams &amp; everyday printing in Daman</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed mb-4">
+              Print resumes, forms, travel tickets, college assignments, project reports, and <a href="/admit-card-printing" class="text-accent font-medium hover:underline">exam admit cards</a> on clean 75 or 100 GSM A4 sheets with doorstep delivery across Nani Daman (396210), Moti Daman (396220), Devka, Kadaiya, and Somnath. Need business cards, posters, or stickers? Request a <a href="/custom-printing-vapi" class="text-ink font-medium underline underline-offset-2">custom print quote</a>.
+            </p>
+            <p class="rounded-xl bg-butter/60 border border-line px-4 py-3 text-sm text-ink" lang="hi">
+              दमन ऑनलाइन प्रिंटआउट (नानी दमन व मोटी दमन): PDF, एडमिट कार्ड या फोटो अपलोड करें — B&amp;W ₹3 और कलर ₹6 प्रति साइड। भुगतान से पहले डिलीवरी शुल्क और स्लॉट देखें।
+            </p>
+          </section>
+
+          <section id="can-i-order-at-night" class="pk-card p-6 sm:p-7 pk-reveal">
+            <h2 class="text-xl font-semibold text-ink mb-2.5">Can I order at night?</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              Yes — the website accepts orders 24/7. Actual dispatch follows the next available delivery window shown in checkout rather than overnight immediate delivery. For an exam or travel deadline, check the slot first and leave buffer time to inspect your prints.
+            </p>
+          </section>
+
+          <section id="daman-delivery-and-college-batches-are-different" class="pk-card p-6 sm:p-7 pk-reveal">
+            <h2 class="text-xl font-semibold text-ink mb-2.5">Daman delivery vs. college batches</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              Residential and business deliveries in Daman use address delivery rates, separate from fixed campus batch schedules in participating Sarigam or Bhilad colleges. Always pick the option matching your actual destination.
+            </p>
+          </section>
+
+          <section id="what-does-the-order-cost" class="pk-card p-6 sm:p-7 pk-reveal">
+            <h2 class="text-xl font-semibold text-ink mb-2.5">What does an order cost?</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              Check our <a href="/printing-prices" class="text-accent font-medium hover:underline">printing price guide</a> for current per-side rates and automatic bulk discounts. Checkout shows your itemised printing, finishing, and Daman delivery total before payment via UPI, card, or wallet.
+            </p>
+          </section>
+
+          <section id="before-submitting-and-after-delivery" class="pk-card p-6 sm:p-7 pk-reveal">
+            <h2 class="text-xl font-semibold text-ink mb-2.5">Before submitting &amp; after delivery</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">
+              Check margins and page numbers in your final PDF before uploading, and keep your original file until you inspect the delivered copy. If anything looks off, quote your order number via our <a href="/contact" class="text-accent font-medium hover:underline">contact page</a> or WhatsApp.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CTA />
+</MarketingLayout>

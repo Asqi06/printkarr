@@ -1,0 +1,159 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import CTA from '../components/marketing/CTA.astro';
+
+const faqs = [
+  {
+    q: 'What is the standard admit card paper size in India?',
+    a: 'All major Indian exams — including UGC NET, IGNOU, NEET, JEE, UPSC, SSC, and Gujarat board/university exams — require standard A4 paper (210 × 297 mm) printed in portrait orientation at 100% scale so barcodes, QR codes, and candidate photographs stay crisp and uncropped.',
+  },
+  {
+    q: 'What does "printed admit card" mean?',
+    a: 'A "printed admit card" means a physical paper copy of your downloaded official hall ticket PDF. Exam centres do not accept screenshots or PDFs shown on a phone screen — you must bring a clear A4 printout.',
+  },
+  {
+    q: 'Should I print my admit card in colour or black-and-white?',
+    a: 'Check your admit card instructions first. Most exams recommend colour printing (₹6/side) on clean 75 GSM or 100 GSM A4 paper so your photo, signature, and QR code are clearly readable. If only instructions are on page 2, print page 1 in colour and page 2 in B&W (₹3/side) in one order.',
+  },
+  {
+    q: 'Can I print UGC NET admit cards or IGNOU assignments & hall tickets in Vapi and Daman?',
+    a: 'Yes. Upload your UGC NET admit card PDF or IGNOU hall ticket / assignment directly on PrintKarr. We print cleanly on A4 sheets with optional staple or spiral binding and deliver to your doorstep in Vapi & Daman or participating local campuses.',
+  },
+  {
+    q: 'How should I prepare my admit card file before printing?',
+    a: 'Download the original PDF directly from the exam portal (avoid low-res phone screenshots), check that all pages load without a password lock, keep at least 2 copies as backup, and review the page preview before checkout.',
+  },
+];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://printkarr.in/" },
+        { "@type": "ListItem", "position": 2, "name": "Admit Card Printing", "item": "https://printkarr.in/admit-card-printing" }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to print an admit card online on A4 paper",
+      "description": "Step-by-step guide to printing exam admit cards (UGC NET, IGNOU, board & university exams) on standard A4 paper in Vapi & Daman.",
+      "step": [
+        { "@type": "HowToStep", "position": 1, "name": "Download the original PDF", "text": "Save the official admit card PDF directly from the exam website rather than taking a phone screenshot." },
+        { "@type": "HowToStep", "position": 2, "name": "Upload on PrintKarr", "text": "Upload your PDF (up to 20 MB) on printkarr.in/order and check the detected page count." },
+        { "@type": "HowToStep", "position": 3, "name": "Pick A4 colour & extra copy", "text": "Select A4 75 GSM or 100 GSM paper, print page 1 in colour (₹6/side) so your photo & barcode scan cleanly, and add a spare copy." },
+        { "@type": "HowToStep", "position": 4, "name": "Confirm Vapi or Daman delivery slot", "text": "Enter your address and PIN in checkout to see the exact total and delivery slot before paying." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": faqs.map((item) => ({
+        "@type": "Question",
+        "name": item.q,
+        "acceptedAnswer": { "@type": "Answer", "text": item.a }
+      }))
+    }
+  ]
+};
+---
+
+<MarketingLayout
+  title="Admit Card Printing Online in Vapi & Daman — Paper Size & Checklist"
+  description="How to print your UGC NET, IGNOU, college or exam admit card on A4 paper in Vapi & Daman. Colour from ₹6/side, B&W ₹3/side, no minimum order."
+  canonical="/admit-card-printing"
+  structuredData={structuredData}
+>
+  <section class="pt-10 pb-12 lg:pt-14 lg:pb-16">
+    <div class="container">
+      <div class="max-w-4xl mx-auto">
+        <nav class="flex items-center gap-2 text-xs text-ink-muted mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-ink transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-ink font-medium">Admit card printing</span>
+        </nav>
+
+        <header class="mb-10 pk-enter">
+          <span class="pk-pill mb-4">Exam hall tickets · UGC NET · IGNOU · Vapi &amp; Daman</span>
+          <h1 class="text-4xl sm:text-5xl font-bold text-ink leading-[1.08] mb-4">
+            Admit card printing online — right size, crisp barcode.
+          </h1>
+          <p class="text-base sm:text-lg text-ink-2 leading-relaxed mb-7">
+            Need a clear A4 printout of your UGC NET, IGNOU, college, or government exam admit card without hunting for a xerox shop? Upload your PDF and get it delivered in Vapi or Daman.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="/order" class="btn-accent px-6 py-3 text-base">
+              Upload admit card PDF
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </a>
+            <a href="/printing-prices" class="btn-secondary px-5 py-3 text-sm">See A4 colour &amp; B&amp;W rates</a>
+          </div>
+        </header>
+
+        <!-- Quick spec strip -->
+        <div class="grid sm:grid-cols-3 gap-4 mb-10 pk-enter pk-enter-d1">
+          <div class="pk-card p-5">
+            <span class="text-xs font-semibold text-accent block mb-1">Standard paper size</span>
+            <strong class="pk-num text-lg text-ink block">A4 (210 × 297 mm)</strong>
+            <p class="text-xs text-ink-muted mt-1">Portrait, 100% scale, no cropped barcodes</p>
+          </div>
+          <div class="pk-card p-5">
+            <span class="text-xs font-semibold text-mint-ink block mb-1">Recommended ink</span>
+            <strong class="pk-num text-lg text-ink block">Colour ₹6 · B&amp;W ₹3</strong>
+            <p class="text-xs text-ink-muted mt-1">Mix colour page 1 + B&amp;W rules in 1 PDF</p>
+          </div>
+          <div class="pk-card p-5">
+            <span class="text-xs font-semibold text-butter-ink block mb-1">No minimum order</span>
+            <strong class="pk-num text-lg text-ink block">Even 1–2 pages</strong>
+            <p class="text-xs text-ink-muted mt-1">75 GSM copy or crisp 100 GSM bond</p>
+          </div>
+        </div>
+
+        <!-- 4-step checklist -->
+        <div class="pk-card-tray p-6 sm:p-8 mb-10 pk-reveal">
+          <h2 class="text-2xl font-bold text-ink mb-4">Exam-day admit card checklist</h2>
+          <ol class="grid sm:grid-cols-2 gap-4 text-sm text-ink-2">
+            <li class="rounded-2xl bg-sheet border border-line p-4">
+              <strong class="pk-num text-xs text-accent block mb-1">01 · Use the official PDF</strong>
+              Upload the downloaded PDF file directly instead of a blurry phone screenshot so QR/barcodes scan cleanly at the centre gate.
+            </li>
+            <li class="rounded-2xl bg-sheet border border-line p-4">
+              <strong class="pk-num text-xs text-accent block mb-1">02 · Print on A4 at 100%</strong>
+              Standard Indian exam admit cards (UGC NET, IGNOU, NEET, JEE, SSC) expect full-size A4 portrait sheets with clear photo visibility.
+            </li>
+            <li class="rounded-2xl bg-sheet border border-line p-4">
+              <strong class="pk-num text-xs text-accent block mb-1">03 · Keep a spare copy</strong>
+              Order 2 copies in one upload — if an invigilator collects one copy or a sheet gets creased in transit, you have a backup ready.
+            </li>
+            <li class="rounded-2xl bg-sheet border border-line p-4">
+              <strong class="pk-num text-xs text-accent block mb-1">04 · Check your delivery slot early</strong>
+              Order the evening before exam day so you can verify your name, roll number, and centre address with time to spare.
+            </li>
+          </ol>
+        </div>
+
+        <!-- FAQs -->
+        <section class="pk-reveal" aria-labelledby="admit-faq-title">
+          <h2 id="admit-faq-title" class="text-2xl font-bold text-ink mb-5">Admit card printing questions</h2>
+          <div class="pk-accordion space-y-3">
+            {faqs.map((item, idx) => (
+              <details open={idx === 0}>
+                <summary>
+                  <span class="flex-1 text-[0.9375rem] font-semibold text-ink">{item.q}</span>
+                  <span class="text-ink-muted text-lg leading-none" aria-hidden="true">+</span>
+                </summary>
+                <div class="px-5 pb-5 text-sm text-ink-2 leading-relaxed">
+                  <p>{item.a}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <CTA />
+</MarketingLayout>
