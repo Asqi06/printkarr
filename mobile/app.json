@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "PrintKarr Partner",
+    "slug": "printkarr-partner",
+    "scheme": "printkarr-partner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FBF9F4",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "in.printkarr.partner"
+    },
+    "android": {
+      "package": "in.printkarr.partner",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#14261A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "VIBRATE",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-audio",
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "PrintKarr Partner shares live rider coordinates while an order is out for delivery."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#D44819",
+          "sounds": ["./assets/sounds/order_ring.wav"]
+        }
+      ]
+    ]
+  }
+}

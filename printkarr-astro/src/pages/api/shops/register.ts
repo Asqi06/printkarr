@@ -11,6 +11,7 @@ import {
   normalizeShopSlug,
   setPartnerCookie,
 } from '../../../lib/shops';
+import { notifyShopLeadCreated } from '../../../lib/mobile';
 
 export const prerender = false;
 
@@ -77,7 +78,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     });
 
     // Record in shop_leads too so ops can reach out and help install the PC print agent!
-    await createShopLead(env, {
+    const selfLead = await createShopLead(env, {
       owner_name: ownerName,
       shop_name: shopName,
       phone: phoneCheck.normalized,
@@ -86,7 +87,15 @@ export const POST: APIRoute = async ({ request, url }) => {
       status: 'onboarded',
       shop_id: shop.id,
       notes: `Self-onboarded /s/${shop.slug} (${TRIAL_DAYS}-day free trial)`,
-    }).catch(() => {});
+    }).catch(() => null);
+
+    await notifyShopLeadCreated(env as any, {
+      leadId: selfLead?.id || shop.id,
+      shopName,
+      ownerName,
+      phone: phoneCheck.normalized,
+      city: area,
+    });
 
     const sessionToken = await createPartnerSessionToken(
       { shopId: shop.id, slug: shop.slug, name: shop.name },

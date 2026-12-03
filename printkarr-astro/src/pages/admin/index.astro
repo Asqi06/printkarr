@@ -341,7 +341,15 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
                     <tr data-row-resource="orders" data-row-id={o.id} data-search={`${o.id} ${o.document} ${o.delivery_zone} ${o.status} ${o.notes || ''}`.toLowerCase()}>
                       <td class="py-3 pr-3 align-top">
                         <strong class="pk-num text-ink block">{o.id}</strong>
-                        <span class="text-[11px] text-ink-subtle pk-num">{o.pages}p × {o.copies} · {o.print_type}</span>
+                        <span class="text-[11px] text-ink-subtle pk-num block">{o.pages}p × {o.copies} · {o.print_type}</span>
+                        <a
+                          href={`/api/admin/orders/file/${encodeURIComponent(o.id)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-block mt-1 text-[11px] font-semibold text-accent hover:underline"
+                        >
+                          PDF ↗
+                        </a>
                       </td>
                       <td class="py-3 pr-3 align-top space-y-1.5 min-w-[180px]">
                         <input data-field="document" value={o.document} class="pk-input py-1 px-2 text-xs font-medium" aria-label={`Document for ${o.id}`} />

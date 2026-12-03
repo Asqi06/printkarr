@@ -18,6 +18,7 @@ import {
   getShopPassByPhone,
   nextShopTokenNumber,
 } from '../../../../lib/shops';
+import { notifyOrderCreated } from '../../../../lib/mobile';
 
 export const prerender = false;
 
@@ -338,6 +339,17 @@ export const POST: APIRoute = async ({ params, request }) => {
       addons_fee: quote.addonsFee,
       priority: quote.isUrgent ? 1 : 0,
       job_mode: jobMode,
+    });
+
+    await notifyOrderCreated(env as any, {
+      orderId,
+      shopId: shop.id,
+      tokenNumber,
+      customerName: name,
+      document: finalDocName,
+      pages,
+      total: finalTotal,
+      paymentMethod,
     });
 
     const upiLink =

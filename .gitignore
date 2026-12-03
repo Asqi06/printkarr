@@ -11,3 +11,9 @@ tmp/
 tmp-*
 .pitch-build/
 output/
+.gradle-cache/
+.tmp/
+mobile/android/
+mobile/ios/
+mobile/google-services.json
+mobile/*.apk

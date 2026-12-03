@@ -18,6 +18,7 @@ import {
 } from '../../../lib/pricing';
 import { POLICY_VERSION, fromPaise, toPaise, todayInIST } from '../../../lib/compliance';
 import { formatPageList, resolveMixedPagePlan, splitPdfByPages } from '../../../lib/pdf';
+import { notifyOrderCreated } from '../../../lib/mobile';
 
 export const prerender = false;
 
@@ -98,7 +99,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return json({ error: 'Payment signature verification failed.' }, 400);
     }
 
-    const row = await runtime.DB.prepare('SELECT id, purchase_id, total, gstin FROM orders WHERE id = ?').bind(orderId).first<any>();
+    const row = await runtime.DB.prepare(
+      `SELECT o.id, o.purchase_id, o.total, o.gstin, o.document, o.pages, COALESCE(a.name, 'Customer') AS customer_name
+       FROM orders o LEFT JOIN addresses a ON a.id = o.address_id WHERE o.id = ?`
+    ).bind(orderId).first<any>();
     const nowVerify = new Date().toISOString();
     let splitOrderParam = '';
     let invoiceTotal = Number(row?.total || 0);
@@ -128,6 +132,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         payment_method: 'razorpay',
       });
     }
+
+    await notifyOrderCreated(runtime, {
+      orderId,
+      customerName: String(row?.customer_name || 'Customer'),
+      document: String(row?.document || 'Document'),
+      pages: Number(row?.pages || 1),
+      total: invoiceTotal,
+      paymentMethod: 'razorpay',
+    });
 
     const gstinParam = row?.gstin ? `&gstin=${encodeURIComponent(row.gstin)}` : '';
     return json({
@@ -537,6 +550,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
          VALUES (?, ?, 'payment', ?, ?, ?, ?, ?)`
       ).bind(txId, sessionUser!.id, total, newBalance, orderId, `Payment for print order #${orderId}`, now).run();
 
+      await notifyOrderCreated(runtime, {
+        orderId,
+        customerName: name,
+        document: draft.document,
+        pages: selectedPageCount,
+        total,
+        paymentMethod: 'wallet',
+      });
+
       const gstinParam = gstin ? `&gstin=${encodeURIComponent(gstin)}` : '';
       return json({
         ok: true,
@@ -557,6 +579,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         ip_address: request.headers.get('CF-Connecting-IP') || null,
         user_agent: request.headers.get('User-Agent') || null,
         metadata: { orderId, splitOrderId, total },
+      });
+
+      await notifyOrderCreated(runtime, {
+        orderId,
+        customerName: name,
+        document: draft.document,
+        pages: selectedPageCount,
+        total,
+        paymentMethod: 'cod',
       });
 
       const gstinParam = gstin ? `&gstin=${encodeURIComponent(gstin)}` : '';

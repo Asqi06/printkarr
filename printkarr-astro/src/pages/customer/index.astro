@@ -25,6 +25,39 @@ if (env?.DB) {
     walletBalance = wallet?.balance ?? 0;
     orders = custOrders;
     addresses = custAddresses;
+
+    // Also include guest orders placed with the signed-in customer's 10-digit phone number
+    const userPhoneDigits = String(user.phone || '').replace(/\D/g, '').slice(-10);
+    if (userPhoneDigits.length === 10) {
+      const phoneRes = await env.DB.prepare(
+        `SELECT DISTINCT o.*
+         FROM orders o
+         LEFT JOIN addresses a ON a.id = o.address_id
+         LEFT JOIN users u ON u.id = o.customer_id
+         WHERE o.is_deleted = 0
+           AND o.customer_id != ?
+           AND (
+             REPLACE(REPLACE(REPLACE(COALESCE(a.phone, ''), ' ', ''), '-', ''), '+', '') LIKE ?
+             OR REPLACE(REPLACE(REPLACE(COALESCE(u.phone, ''), ' ', ''), '-', ''), '+', '') LIKE ?
+           )
+         ORDER BY o.created_at DESC
+         LIMIT 25`
+      )
+        .bind(user.id, `%${userPhoneDigits}`, `%${userPhoneDigits}`)
+        .all()
+        .catch(() => ({ results: [] }));
+      const extra = (phoneRes.results || []) as unknown as Order[];
+      if (extra.length) {
+        const seen = new Set(orders.map((o) => o.id));
+        for (const item of extra) {
+          if (!seen.has(item.id)) {
+            orders.push(item);
+            seen.add(item.id);
+          }
+        }
+        orders.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+      }
+    }
   } catch {
     dbConnected = false;
   }

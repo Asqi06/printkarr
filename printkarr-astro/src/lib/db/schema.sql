@@ -108,6 +108,10 @@ CREATE TABLE IF NOT EXISTS orders (
   addons_fee REAL NOT NULL DEFAULT 0,
   priority INTEGER NOT NULL DEFAULT 0,
   job_mode TEXT NOT NULL DEFAULT 'document',
+  rider_id TEXT,
+  rider_lat REAL,
+  rider_lng REAL,
+  rider_updated_at TEXT,
   is_deleted INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
@@ -187,6 +191,23 @@ CREATE TABLE IF NOT EXISTS shop_subscription_payments (
 );
 
 CREATE INDEX IF NOT EXISTS idx_shop_sub_payments_shop ON shop_subscription_payments(shop_id, created_at);
+
+-- Mobile Device Push Tokens (FCM)
+CREATE TABLE IF NOT EXISTS device_push_tokens (
+  id TEXT PRIMARY KEY,
+  user_id TEXT,
+  shop_id TEXT,
+  role TEXT NOT NULL CHECK (role IN ('admin', 'shop_owner', 'rider', 'customer')),
+  fcm_token TEXT UNIQUE NOT NULL,
+  device_name TEXT,
+  platform TEXT NOT NULL DEFAULT 'android',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_push_tokens_role ON device_push_tokens(role);
+CREATE INDEX IF NOT EXISTS idx_push_tokens_shop ON device_push_tokens(shop_id);
+CREATE INDEX IF NOT EXISTS idx_push_tokens_user ON device_push_tokens(user_id);
 
 -- Shop-Branded Prepaid Print Passes (Zero Udhaari)
 CREATE TABLE IF NOT EXISTS shop_passes (

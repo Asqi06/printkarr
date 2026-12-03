@@ -88,7 +88,7 @@ const rateLimitMiddleware = defineMiddleware(async (context, next) => {
   }
 
   let limit: { max: number; windowMs: number };
-  if (pathname === ADMIN_LOGIN_PATH || pathname === '/api/auth/login' || pathname === '/api/partner/login') {
+  if (pathname === ADMIN_LOGIN_PATH || pathname === '/api/auth/login' || pathname === '/api/partner/login' || pathname === '/api/mobile/auth') {
     limit = { max: 10, windowMs: 60000 };
   } else if (pathname.startsWith('/api/auth/') || pathname === '/login') {
     limit = { max: 10, windowMs: 60000 };

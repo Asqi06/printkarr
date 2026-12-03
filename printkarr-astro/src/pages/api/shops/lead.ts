@@ -3,6 +3,7 @@ import { env as cfEnv } from 'cloudflare:workers';
 import type { DbEnv } from '../../../lib/db';
 import { validateIndianPhone } from '../../../lib/compliance';
 import { createShopLead } from '../../../lib/shops';
+import { notifyShopLeadCreated } from '../../../lib/mobile';
 
 export const prerender = false;
 
@@ -49,6 +50,14 @@ export const POST: APIRoute = async ({ request }) => {
       source,
       status: 'new',
       notes: notes || undefined,
+    });
+
+    await notifyShopLeadCreated(env as any, {
+      leadId: lead.id,
+      shopName,
+      ownerName,
+      phone: phoneCheck.normalized,
+      city,
     });
 
     return json({

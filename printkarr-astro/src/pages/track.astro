@@ -1,22 +1,57 @@
 ---
 import MarketingLayout from '../layouts/MarketingLayout.astro';
 import { env as cfEnv } from 'cloudflare:workers';
-import { getOrderById, type DbEnv, type Order } from '../lib/db';
+import { type DbEnv, type Order } from '../lib/db';
 import { formatINR } from '../lib/compliance';
 
 export const prerender = false;
 
-const queryOrderId = Astro.url.searchParams.get('order')?.trim() || '';
-let foundOrder: Order | null = null;
+interface TrackedOrder extends Order {
+  rider_lat?: number | null;
+  rider_lng?: number | null;
+  rider_updated_at?: string | null;
+}
+
+const rawQuery = (Astro.url.searchParams.get('order') || Astro.url.searchParams.get('q') || '').trim();
+let foundOrders: TrackedOrder[] = [];
 let lookupError = '';
 
-if (queryOrderId) {
+if (rawQuery) {
   try {
     const env = cfEnv as unknown as DbEnv;
     if (env?.DB) {
-      foundOrder = await getOrderById(env, queryOrderId);
-      if (!foundOrder) {
-        lookupError = `No order found matching "${queryOrderId}". Check the ID from your confirmation email or WhatsApp.`;
+      const digitsOnly = rawQuery.replace(/\D/g, '');
+      const looksLikePhone = digitsOnly.length >= 10 && !/^PK-/i.test(rawQuery);
+      if (looksLikePhone) {
+        const last10 = digitsOnly.slice(-10);
+        const res = await env.DB.prepare(
+          `SELECT DISTINCT o.*
+           FROM orders o
+           LEFT JOIN addresses a ON a.id = o.address_id
+           LEFT JOIN users u ON u.id = o.customer_id
+           WHERE o.is_deleted = 0
+             AND (
+               REPLACE(REPLACE(REPLACE(COALESCE(a.phone, ''), ' ', ''), '-', ''), '+', '') LIKE ?
+               OR REPLACE(REPLACE(REPLACE(COALESCE(u.phone, ''), ' ', ''), '-', ''), '+', '') LIKE ?
+             )
+           ORDER BY o.created_at DESC
+           LIMIT 12`
+        )
+          .bind(`%${last10}`, `%${last10}`)
+          .all();
+        foundOrders = (res.results || []) as unknown as TrackedOrder[];
+        if (!foundOrders.length) {
+          lookupError = `No orders found for mobile number ending in ${last10}. Check the number used during checkout.`;
+        }
+      } else {
+        const row = await env.DB.prepare('SELECT * FROM orders WHERE UPPER(id) = UPPER(?) AND is_deleted = 0 LIMIT 1')
+          .bind(rawQuery)
+          .first<TrackedOrder>();
+        if (row) {
+          foundOrders = [row];
+        } else {
+          lookupError = `No order found matching "${rawQuery}". Try entering your 10-digit mobile number or check your Order ID.`;
+        }
       }
     } else {
       lookupError = 'Order lookup requires a connected D1 database binding. For live status right now, WhatsApp +91 90167 03180 with your order ID.';
@@ -27,16 +62,21 @@ if (queryOrderId) {
 }
 
 const timelineSteps = [
-  { key: 'CONFIRMED', label: 'Order confirmed' },
-  { key: 'PRINTING', label: 'Printing & binding' },
-  { key: 'OUT_FOR_DELIVERY', label: 'Out for delivery' },
-  { key: 'DELIVERED', label: 'Delivered' },
+  { key: 'CONFIRMED', label: 'Confirmed', matches: ['CREATED', 'PAYMENT_PENDING', 'CONFIRMED'] },
+  { key: 'PRINTING', label: 'Printing', matches: ['PRINT_QUEUE', 'PRINTING', 'PRINTED', 'READY_FOR_PICKUP'] },
+  { key: 'OUT_FOR_DELIVERY', label: 'On the way', matches: ['RIDER_ASSIGNED', 'OUT_FOR_DELIVERY'] },
+  { key: 'DELIVERED', label: 'Delivered', matches: ['DELIVERED'] },
 ];
+
+function stepIndex(status: string): number {
+  const idx = timelineSteps.findIndex((s) => s.matches.includes(status));
+  return idx >= 0 ? idx : 0;
+}
 ---
 
 <MarketingLayout
   title="Track Your Print Order"
-  description="Check the live printing and local delivery status of your PrintKarr order in Vapi or Daman."
+  description="Check the live printing and local delivery status of your PrintKarr order in Vapi or Daman using your Order ID or 10-digit mobile number."
   canonical="/track"
   noIndex={true}
   noFollow={true}
@@ -48,20 +88,20 @@ const timelineSteps = [
           <span class="pk-pill mb-4">Live dispatch status</span>
           <h1 class="text-3xl sm:text-4xl font-bold text-ink mb-3">Track your print order</h1>
           <p class="text-base text-ink-2">
-            Enter your PrintKarr order ID to see printing progress, delivery partner slot, and handover status.
+            Enter your PrintKarr Order ID <strong>or</strong> 10-digit mobile number to see live printing and delivery status.
           </p>
         </header>
 
         <form method="GET" action="/track" class="pk-card p-6 sm:p-7 mb-6 pk-enter pk-enter-d1">
           <div class="flex flex-col sm:flex-row gap-3">
             <label class="flex-1">
-              <span class="sr-only">Order ID</span>
+              <span class="sr-only">Order ID or 10-digit Mobile Number</span>
               <input
                 type="text"
                 name="order"
-                value={queryOrderId}
+                value={rawQuery}
                 required
-                placeholder="e.g. PK-2026-0412"
+                placeholder="Order ID (PK-...) or 10-digit mobile number"
                 class="pk-input pk-num"
               />
             </label>
@@ -72,35 +112,74 @@ const timelineSteps = [
           )}
         </form>
 
-        {foundOrder && (
-          <div class="pk-card p-6 sm:p-8 pk-enter">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-              <div>
-                <span class="text-xs text-ink-muted block">Order ID</span>
-                <strong class="pk-num text-lg text-ink">{foundOrder.id}</strong>
-              </div>
-              <span class="px-3 py-1 rounded-full bg-mint text-mint-ink text-xs font-semibold pk-num">
-                {foundOrder.status}
-              </span>
-            </div>
+        {foundOrders.length > 0 && (
+          <div class="space-y-4">
+            {foundOrders.map((o) => {
+              const activeIdx = stepIndex(o.status);
+              const isCancelled = o.status === 'CANCELLED' || o.status === 'PAYMENT_FAILED';
+              const hasRiderCoords =
+                o.status === 'OUT_FOR_DELIVERY' &&
+                typeof o.rider_lat === 'number' &&
+                typeof o.rider_lng === 'number';
+              return (
+                <article class="pk-card p-6 sm:p-7 pk-enter">
+                  <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div>
+                      <span class="text-xs text-ink-muted block">Order ID</span>
+                      <strong class="pk-num text-lg text-ink">{o.id}</strong>
+                      <p class="text-xs text-ink-2 mt-0.5 break-all">{o.document} · {o.pages}p × {o.copies} ({o.print_type.toUpperCase()})</p>
+                    </div>
+                    <span class:list={[
+                      'px-3 py-1 rounded-full text-xs font-semibold pk-num',
+                      isCancelled ? 'bg-error-light text-error' : 'bg-mint text-mint-ink',
+                    ]}>
+                      {o.status.replace(/_/g, ' ')}
+                    </span>
+                  </div>
 
-            <ol class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6" role="list">
-              {timelineSteps.map((s) => (
-                <li class:list={[
-                  'rounded-xl border p-3 text-xs font-medium',
-                  foundOrder!.status === s.key ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink-2 border-line',
-                ]}>
-                  {s.label}
-                </li>
-              ))}
-            </ol>
+                  {!isCancelled && (
+                    <ol class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5" role="list">
+                      {timelineSteps.map((s, idx) => (
+                        <li class:list={[
+                          'rounded-xl border p-3 text-xs font-medium',
+                          idx === activeIdx
+                            ? 'bg-ink text-paper border-ink'
+                            : idx < activeIdx
+                              ? 'bg-mint/60 text-mint-ink border-mint'
+                              : 'bg-paper text-ink-2 border-line',
+                        ]}>
+                          {s.label}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
 
-            <hr class="pk-perforation my-5" />
+                  {hasRiderCoords && (
+                    <div class="mb-4 rounded-xl bg-mint/40 border border-mint px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span class="font-semibold text-mint-ink">Rider is on the way to your address</span>
+                      <a
+                        href={`https://www.openstreetmap.org/?mlat=${o.rider_lat}&mlon=${o.rider_lng}#map=16/${o.rider_lat}/${o.rider_lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-semibold text-ink underline"
+                      >
+                        View rider location ↗
+                      </a>
+                    </div>
+                  )}
 
-            <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-2">
-              <span>Total paid: <strong class="pk-num text-ink">{formatINR(foundOrder.total)}</strong></span>
-              <span>Delivery zone: <strong class="text-ink">{foundOrder.delivery_zone}</strong></span>
-            </div>
+                  <hr class="pk-perforation my-4" />
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-ink-2">
+                    <span>
+                      Total: <strong class="pk-num text-ink">{formatINR(o.total, true)}</strong>
+                      <span class="ml-1.5 text-ink-muted">({o.payment_status === 'paid' ? 'Paid' : o.payment_method?.toUpperCase() || 'Pending'})</span>
+                    </span>
+                    <span>Zone: <strong class="text-ink">{o.delivery_zone}</strong></span>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
