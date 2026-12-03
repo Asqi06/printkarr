@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Home, MapPin, Printer, User } from 'lucide-react-native';
+import { Home, Printer, Route, User } from 'lucide-react-native';
 import { FloatingTabBar } from '../../src/ui/FloatingTabBar';
 
 export default function CustomerTabsLayout() {
@@ -30,13 +30,13 @@ export default function CustomerTabsLayout() {
         name="track"
         options={{
           title: 'Track',
-          tabBarIcon: ({ color, size }) => <MapPin size={size} color={color} strokeWidth={2.1} />,
+          tabBarIcon: ({ color, size }) => <Route size={size} color={color} strokeWidth={2.1} />,
         }}
       />
       <Tabs.Screen
         name="account"
         options={{
-          title: 'Account',
+          title: 'Profile',
           tabBarIcon: ({ color, size }) => <User size={size} color={color} strokeWidth={2.1} />,
         }}
       />

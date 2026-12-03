@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressableScale } from './PressableScale';
-import { COLORS, FLOAT_SHADOW, RADIUS } from './tokens';
+import { COLORS, RADIUS } from './tokens';
 
 interface FloatingTabBarProps {
   state: {
@@ -29,6 +29,7 @@ interface FloatingTabBarProps {
   };
 }
 
+// Stitch Clean Minimalist Bottom Navigation (docked white hairline bar with >=48dp touch targets)
 export function FloatingTabBar({
   state,
   descriptors,
@@ -39,99 +40,91 @@ export function FloatingTabBar({
 
   return (
     <View
-      pointerEvents="box-none"
-      style={[styles.wrapper, { paddingBottom: Math.max(insets.bottom, 12) }]}
+      style={[
+        styles.bar,
+        { paddingBottom: Math.max(insets.bottom, 8) },
+      ]}
     >
-      <View style={styles.pill}>
-        {state.routes.map((route, index) => {
-          const options = descriptors[route.key]?.options || {};
-          const label =
-            typeof options.tabBarLabel === 'string'
-              ? options.tabBarLabel
-              : options.title || route.name;
-          const isFocused = state.index === index;
+      {state.routes.map((route, index) => {
+        const options = descriptors[route.key]?.options || {};
+        const label =
+          typeof options.tabBarLabel === 'string'
+            ? options.tabBarLabel
+            : options.title || route.name;
+        const isFocused = state.index === index;
 
-          const onPress = () => {
-            if (isFocused) return;
-            if (navigateToTab) {
-              navigateToTab(route.key);
-              return;
-            }
-            const event = navigation?.emit?.({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (!event?.defaultPrevented) {
-              navigation?.navigate?.(route.name);
-            }
-          };
+        const onPress = () => {
+          if (isFocused) return;
+          if (navigateToTab) {
+            navigateToTab(route.key);
+            return;
+          }
+          const event = navigation?.emit?.({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+          if (!event?.defaultPrevented) {
+            navigation?.navigate?.(route.name);
+          }
+        };
 
-          const color = isFocused ? COLORS.onSecondarySoft : COLORS.muted;
+        const iconColor = isFocused ? COLORS.secondary : COLORS.muted;
+        const textColor = isFocused ? COLORS.ink : COLORS.muted;
 
-          return (
-            <PressableScale
-              key={route.key}
-              accessibilityRole="tab"
-              accessibilityState={isFocused ? { selected: true } : {}}
-              accessibilityLabel={options.tabBarAccessibilityLabel || label}
-              onPress={onPress}
-              scaleTo={0.94}
-              style={[styles.tabItem, isFocused && styles.tabItemActive]}
-            >
-              {options.tabBarIcon?.({ focused: isFocused, color, size: 20 })}
-              <Text
-                style={[styles.label, { color }, isFocused && styles.labelActive]}
-                numberOfLines={1}
-              >
-                {label}
-              </Text>
-            </PressableScale>
-          );
-        })}
-      </View>
+        return (
+          <PressableScale
+            key={route.key}
+            accessibilityRole="tab"
+            accessibilityState={isFocused ? { selected: true } : {}}
+            accessibilityLabel={options.tabBarAccessibilityLabel || label}
+            onPress={onPress}
+            scaleTo={0.95}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            style={styles.item}
+          >
+            <View style={[styles.iconWrap, isFocused && styles.iconWrapActive]}>
+              {options.tabBarIcon?.({ focused: isFocused, color: iconColor, size: 20 })}
+            </View>
+            <Text style={[styles.label, { color: textColor }, isFocused && styles.labelActive]}>
+              {label}
+            </Text>
+          </PressableScale>
+        );
+      })}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 0,
-    alignItems: 'center',
-  },
-  pill: {
-    width: '100%',
-    maxWidth: 380,
+  bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
     backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: COLORS.outline,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.outline,
+    paddingTop: 6,
     paddingHorizontal: 8,
-    paddingVertical: 6,
-    gap: 4,
-    ...FLOAT_SHADOW,
   },
-  tabItem: {
+  item: {
     flex: 1,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 7,
-    paddingHorizontal: 6,
-    borderRadius: RADIUS.pill,
-    gap: 3,
+    gap: 2,
   },
-  tabItemActive: {
+  iconWrap: {
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+  },
+  iconWrapActive: {
     backgroundColor: COLORS.secondarySoft,
   },
   label: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   labelActive: {
     fontWeight: '700',

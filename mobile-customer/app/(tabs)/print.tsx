@@ -10,20 +10,21 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
 import {
+  ArrowLeft,
   Camera,
-  CheckCircle2,
   FileText,
   Image as ImageIcon,
   Minus,
   Plus,
-  Printer,
   UploadCloud,
+  Zap,
 } from 'lucide-react-native';
 import {
   API_BASE,
@@ -31,7 +32,6 @@ import {
   createCustomerOrder,
   estimateCustomerQuote,
   uploadCustomerFiles,
-  type UploadedDraft,
   useCustomer,
 } from '../../src/api/customer';
 import { PressableScale } from '../../src/ui/PressableScale';
@@ -39,15 +39,25 @@ import { CARD_SHADOW, COLORS, formatINR, MONO_FONT, RADIUS } from '../../src/ui/
 
 type JobMode = 'document' | 'id_card' | 'passport';
 
-export default function CustomerPrintStudio() {
+const ADDON_BINDINGS: Array<{
+  key: 'staple' | 'spiral' | 'wiro' | 'hardcover';
+  title: string;
+  desc: string;
+  price: number;
+}> = [
+  { key: 'spiral', title: 'Spiral Bind', desc: 'Clear cover + coil', price: 30 },
+  { key: 'staple', title: 'Corner Staple', desc: 'Clean office set', price: 5 },
+  { key: 'wiro', title: 'Wiro Bind', desc: 'Lay-flat metal wire', price: 45 },
+  { key: 'hardcover', title: 'Hardcover', desc: 'Thesis gold finish', price: 120 },
+];
+
+export default function CustomerPrintCartScreen() {
   const insets = useSafeAreaInsets();
-  const { profile, saveProfile, localities, refreshOrders, selectedModeIntent } = useCustomer();
+  const { profile, saveProfile, localities, refreshOrders, draft, setDraft, preset } = useCustomer();
 
   const [jobMode, setJobMode] = useState<JobMode>('document');
-  const [draft, setDraft] = useState<UploadedDraft | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  // Print options
   const [printType, setPrintType] = useState<'bw' | 'color' | 'mixed'>('bw');
   const [pageRange, setPageRange] = useState('');
   const [colorPages, setColorPages] = useState('');
@@ -58,7 +68,6 @@ export default function CustomerPrintStudio() {
   const [binding, setBinding] = useState<'none' | 'staple' | 'spiral' | 'wiro' | 'hardcover'>('none');
   const [passportCount, setPassportCount] = useState(8);
 
-  // Delivery & Contact
   const [deliveryMode, setDeliveryMode] = useState<'address' | 'express' | 'pickup'>('address');
   const [localityId, setLocalityId] = useState(profile.locality || 'chala');
   const [name, setName] = useState(profile.name || '');
@@ -70,7 +79,6 @@ export default function CustomerPrintStudio() {
   const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'cod'>('razorpay');
   const [placing, setPlacing] = useState(false);
 
-  // Sync saved profile on load
   useEffect(() => {
     if (profile.name && !name) setName(profile.name);
     if (profile.phone && !phone) setPhone(profile.phone);
@@ -79,20 +87,14 @@ export default function CustomerPrintStudio() {
     if (profile.locality) setLocalityId(profile.locality);
   }, [profile]);
 
-  // Apply intent when coming from Home quick cards
   useEffect(() => {
-    if (selectedModeIntent === 'mixed') {
-      setJobMode('document');
-      setPrintType('mixed');
-    } else if (selectedModeIntent === 'passport') {
-      setJobMode('passport');
-      setPrintType('color');
-    } else if (selectedModeIntent === 'id_card') {
-      setJobMode('id_card');
-    } else {
-      setJobMode('document');
-    }
-  }, [selectedModeIntent]);
+    if (!preset) return;
+    setJobMode(preset.mode);
+    if (preset.printType) setPrintType(preset.printType);
+    if (preset.paperGsm) setPaperGsm(preset.paperGsm);
+    if (preset.binding) setBinding(preset.binding);
+    if (preset.passportCount) setPassportCount(preset.passportCount);
+  }, [preset]);
 
   const currentLocality = useMemo(
     () => localities.find((l) => l.id === localityId) || localities[0],
@@ -124,6 +126,9 @@ export default function CustomerPrintStudio() {
       }),
     [draft, copies, jobMode, printType, estimatedColorCount, paperGsm, binding, deliveryMode, currentLocality]
   );
+
+  const threshold = 149;
+  const barPct = Math.min(100, Math.round((quote.subtotal / threshold) * 100));
 
   const pickDocument = async () => {
     try {
@@ -208,16 +213,16 @@ export default function CustomerPrintStudio() {
 
   const placeOrder = async () => {
     if (!draft) {
-      Alert.alert('Upload a file first', 'Select a PDF or photo above before placing your order.');
+      Alert.alert('Upload a file first', 'Tap Upload above to select your PDF or photo.');
       return;
     }
     const cleanPhone = phone.replace(/\D/g, '');
     if (name.trim().length < 2 || cleanPhone.length < 10) {
-      Alert.alert('Contact details needed', 'Enter your name and valid 10-digit mobile number.');
+      Alert.alert('Contact details needed', 'Enter your name and 10-digit mobile number.');
       return;
     }
     if (deliveryMode !== 'pickup' && (address.trim().length < 5 || !/^\d{6}$/.test(pin.trim()))) {
-      Alert.alert('Address needed', 'Enter your full delivery address and 6-digit pincode.');
+      Alert.alert('Delivery address needed', 'Enter your complete address and 6-digit pincode.');
       return;
     }
 
@@ -229,6 +234,7 @@ export default function CustomerPrintStudio() {
         locality: localityId,
         address: address.trim(),
         pin: pin.trim(),
+        onboarded: true,
       });
 
       const resp = await createCustomerOrder({
@@ -281,12 +287,12 @@ export default function CustomerPrintStudio() {
       Alert.alert(
         `Order #${resp.orderId} Confirmed!`,
         resp.splitOrderId
-          ? `Your Mixed Colour & B&W PDF was split into #${resp.orderId} + #${resp.splitOrderId}. Track live status now!`
-          : 'Your print job is live with our Vapi hub. Track real-time progress now!',
+          ? `Mixed Colour + B&W PDF split into #${resp.orderId} & #${resp.splitOrderId}.`
+          : 'Your print order is live with our Vapi hub.',
         [{ text: 'Track Live', onPress: () => router.push('/(tabs)/track') }]
       );
     } catch (e: any) {
-      Alert.alert('Order could not be placed', e?.message || 'Please check details and retry.');
+      Alert.alert('Order failed', e?.message || 'Check details and retry.');
     } finally {
       setPlacing(false);
     }
@@ -294,153 +300,226 @@ export default function CustomerPrintStudio() {
 
   return (
     <View style={styles.root}>
-      {/* Obsidian Print Studio Header */}
-      <View style={[styles.header, { paddingTop: Math.max(insets.top + 10, 42) }]}>
-        <View style={styles.headerRow}>
-          <View style={styles.headerIcon}>
-            <Printer size={18} color={COLORS.onPrimary} strokeWidth={2.4} />
-          </View>
+      <StatusBar style="dark" />
+
+      {/* Stitch Clean Contextual White Top Header */}
+      <View style={[styles.topHeader, { paddingTop: Math.max(insets.top + 8, 38) }]}>
+        <View style={styles.headerLeft}>
+          <PressableScale
+            style={styles.backBtn}
+            onPress={() => router.push('/(tabs)/home')}
+            accessibilityLabel="Back to home"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <ArrowLeft size={18} color={COLORS.ink} strokeWidth={2.2} />
+          </PressableScale>
           <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle}>Print Studio</Text>
-            <Text style={styles.headerSub}>Upload, customize &amp; get doorstep delivery</Text>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              Print Cart
+            </Text>
+            <Text style={styles.headerSub} numberOfLines={1}>
+              Chala Hub • Vapi &amp; Daman
+            </Text>
           </View>
         </View>
 
-        {/* 3-Mode Pill Switcher */}
-        <View style={styles.modeRow}>
-          {(
-            [
-              { key: 'document', label: 'Document' },
-              { key: 'id_card', label: 'ID Card' },
-              { key: 'passport', label: 'Passport' },
-            ] as const
-          ).map((m) => {
-            const active = jobMode === m.key;
-            return (
-              <PressableScale
-                key={m.key}
-                onPress={() => {
-                  setJobMode(m.key);
-                  setDraft(null);
-                  if (m.key === 'passport') setPrintType('color');
-                }}
-                style={[styles.modePill, active && styles.modePillActive]}
-              >
-                <Text style={[styles.modeText, active && styles.modeTextActive]}>{m.label}</Text>
-              </PressableScale>
-            );
-          })}
+        <View style={styles.boltPill}>
+          <Zap size={13} color={COLORS.successInk} strokeWidth={2.4} />
+          <Text style={styles.boltText}>10 mins</Text>
         </View>
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-          {/* Step 1: Upload Card */}
+          {/* Stitch Live Savings Progress Bar */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>
-              {jobMode === 'document'
-                ? '1. Upload PDF or Photo'
-                : jobMode === 'passport'
-                  ? '1. Select Portrait Photo'
-                  : '1. Select ID Card Front (+ Back)'}
-            </Text>
-
-            {jobMode === 'passport' && (
-              <View style={styles.chipRow}>
-                {[4, 8, 12, 16, 20].map((c) => (
-                  <PressableScale
-                    key={c}
-                    onPress={() => setPassportCount(c)}
-                    style={[styles.optChip, passportCount === c && styles.optChipActive]}
-                  >
-                    <Text style={[styles.optChipText, passportCount === c && styles.optChipTextActive]}>
-                      {c} photos
-                    </Text>
-                  </PressableScale>
-                ))}
-              </View>
-            )}
-
-            {draft ? (
-              <View style={styles.uploadedBox}>
-                <CheckCircle2 size={20} color={COLORS.success} strokeWidth={2.3} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.uploadedName} numberOfLines={1}>
-                    {draft.document}
-                  </Text>
-                  <Text style={styles.uploadedMeta}>
-                    {draft.pages} {draft.pages === 1 ? 'page' : 'pages'} detected • Ready to configure
-                  </Text>
-                </View>
-                <PressableScale onPress={() => setDraft(null)}>
-                  <Text style={styles.changeLink}>Change</Text>
-                </PressableScale>
-              </View>
-            ) : uploading ? (
-              <View style={styles.uploadDrop}>
-                <ActivityIndicator color={COLORS.secondary} />
-                <Text style={styles.uploadDropSub}>Uploading &amp; counting pages…</Text>
-              </View>
-            ) : jobMode === 'document' ? (
-              <PressableScale style={styles.uploadDrop} onPress={pickDocument}>
-                <UploadCloud size={26} color={COLORS.secondary} strokeWidth={2.2} />
-                <Text style={styles.uploadDropTitle}>Tap to pick PDF, JPG or PNG</Text>
-                <Text style={styles.uploadDropSub}>Max 20 MB • Compressed PDFs supported</Text>
-              </PressableScale>
-            ) : (
-              <View style={styles.twoCol}>
-                <PressableScale
-                  style={[styles.uploadDrop, { flex: 1 }]}
-                  onPress={() => pickPhotoForMode(false)}
-                >
-                  <ImageIcon size={22} color={COLORS.secondary} strokeWidth={2.2} />
-                  <Text style={styles.uploadDropTitle}>Gallery</Text>
-                  <Text style={styles.uploadDropSub}>
-                    {jobMode === 'id_card' ? 'Pick 1 or 2 sides' : 'Choose photo'}
-                  </Text>
-                </PressableScale>
-                <PressableScale
-                  style={[styles.uploadDrop, { flex: 1 }]}
-                  onPress={() => pickPhotoForMode(true)}
-                >
-                  <Camera size={22} color={COLORS.ink} strokeWidth={2.2} />
-                  <Text style={styles.uploadDropTitle}>Camera</Text>
-                  <Text style={styles.uploadDropSub}>Capture now</Text>
-                </PressableScale>
-              </View>
-            )}
+            <View style={styles.rowBetween}>
+              <Text style={styles.thresholdMsg} numberOfLines={1}>
+                {deliveryMode === 'pickup'
+                  ? 'FREE Chala Hub desk pickup active!'
+                  : quote.subtotal >= threshold
+                    ? 'Bulk value tier unlocked!'
+                    : `Add ${formatINR(threshold - quote.subtotal)} more or switch to Free Pickup`}
+              </Text>
+              <Text style={styles.thresholdVal}>
+                {formatINR(quote.subtotal)} / ₹149
+              </Text>
+            </View>
+            <View style={styles.barTrack}>
+              <View
+                style={[
+                  styles.barFill,
+                  { width: `${deliveryMode === 'pickup' ? 100 : Math.max(12, barPct)}%` },
+                ]}
+              />
+            </View>
           </View>
 
-          {/* Step 2: Print Specs */}
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>2. Print Options</Text>
+          {/* Job Mode Strip */}
+          <View style={styles.modeRail}>
+            {(
+              [
+                { key: 'document', label: 'Document' },
+                { key: 'id_card', label: 'ID Card' },
+                { key: 'passport', label: 'Passport' },
+              ] as const
+            ).map((m) => {
+              const active = jobMode === m.key;
+              return (
+                <PressableScale
+                  key={m.key}
+                  onPress={() => {
+                    setJobMode(m.key);
+                    setDraft(null);
+                    if (m.key === 'passport') setPrintType('color');
+                  }}
+                  style={[styles.modeTab, active && styles.modeTabActive]}
+                >
+                  <Text style={[styles.modeTabText, active && styles.modeTabTextActive]}>
+                    {m.label}
+                  </Text>
+                </PressableScale>
+              );
+            })}
+          </View>
 
-            {jobMode === 'document' && (
-              <>
-                <Text style={styles.fieldLabel}>Colour Mode</Text>
+          {/* Stitch Uploaded Document Card + Inline Green Copies Stepper */}
+          {draft ? (
+            <View style={styles.docItemCard}>
+              <View style={styles.docThumb}>
+                <FileText size={22} color={COLORS.successInk} strokeWidth={2.2} />
+                <Text style={styles.docExt}>{draft.fileExt.toUpperCase()}</Text>
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text style={styles.docName} numberOfLines={1}>
+                  {draft.document}
+                </Text>
+                <Text style={styles.docMeta}>
+                  {draft.pages} pp • {paperGsm.toUpperCase()}
+                </Text>
+                <View style={styles.docBottom}>
+                  <Text style={styles.docPrice}>{formatINR(quote.subtotal)}</Text>
+                  <PressableScale onPress={() => setDraft(null)}>
+                    <Text style={styles.replaceLink}>Replace</Text>
+                  </PressableScale>
+                </View>
+              </View>
+
+              {/* Exact Stitch Green-Bordered Inline Stepper */}
+              <View style={styles.greenStepper}>
+                <PressableScale
+                  style={styles.stepHit}
+                  onPress={() => setCopies((c) => Math.max(1, c - 1))}
+                  accessibilityLabel="Decrease copies"
+                >
+                  <Minus size={14} color={COLORS.successInk} strokeWidth={2.6} />
+                </PressableScale>
+                <Text style={styles.stepNum}>{copies}</Text>
+                <PressableScale
+                  style={styles.stepHit}
+                  onPress={() => setCopies((c) => Math.min(200, c + 1))}
+                  accessibilityLabel="Increase copies"
+                >
+                  <Plus size={14} color={COLORS.successInk} strokeWidth={2.6} />
+                </PressableScale>
+              </View>
+            </View>
+          ) : (
+            <View style={styles.card}>
+              {jobMode === 'passport' && (
                 <View style={styles.chipRow}>
-                  {(
-                    [
-                      { key: 'bw', label: 'B&W (₹3/p)' },
-                      { key: 'color', label: 'Colour (₹6/p)' },
-                      { key: 'mixed', label: 'Mixed Split' },
-                    ] as const
-                  ).map((o) => (
+                  {[4, 8, 12, 16, 20].map((c) => (
                     <PressableScale
-                      key={o.key}
-                      onPress={() => setPrintType(o.key)}
-                      style={[styles.optChip, printType === o.key && styles.optChipActive]}
+                      key={c}
+                      onPress={() => setPassportCount(c)}
+                      style={[styles.miniPill, passportCount === c && styles.miniPillActive]}
                     >
-                      <Text style={[styles.optChipText, printType === o.key && styles.optChipTextActive]}>
-                        {o.label}
+                      <Text style={[styles.miniPillText, passportCount === c && styles.miniPillTextActive]}>
+                        {c} photos
                       </Text>
                     </PressableScale>
                   ))}
                 </View>
+              )}
+
+              {uploading ? (
+                <View style={styles.uploadDrop}>
+                  <ActivityIndicator color={COLORS.secondary} />
+                  <Text style={styles.dropSub}>Uploading &amp; counting pages…</Text>
+                </View>
+              ) : jobMode === 'document' ? (
+                <PressableScale style={styles.uploadDrop} onPress={pickDocument}>
+                  <UploadCloud size={24} color={COLORS.secondary} strokeWidth={2.2} />
+                  <Text style={styles.dropTitle}>Upload PDF, JPG or PNG</Text>
+                  <Text style={styles.dropSub}>Up to 20 MB • Instant page count</Text>
+                </PressableScale>
+              ) : (
+                <View style={styles.twoCol}>
+                  <PressableScale style={[styles.uploadDrop, { flex: 1 }]} onPress={() => pickPhotoForMode(false)}>
+                    <ImageIcon size={20} color={COLORS.secondary} strokeWidth={2.2} />
+                    <Text style={styles.dropTitle}>Gallery</Text>
+                    <Text style={styles.dropSub}>{jobMode === 'id_card' ? '1–2 sides' : 'Pick photo'}</Text>
+                  </PressableScale>
+                  <PressableScale style={[styles.uploadDrop, { flex: 1 }]} onPress={() => pickPhotoForMode(true)}>
+                    <Camera size={20} color={COLORS.ink} strokeWidth={2.2} />
+                    <Text style={styles.dropTitle}>Camera</Text>
+                    <Text style={styles.dropSub}>Capture now</Text>
+                  </PressableScale>
+                </View>
+              )}
+            </View>
+          )}
+
+          {/* Stitch Print Specs Card */}
+          <View style={styles.card}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.cardTitle}>Print specs</Text>
+              <Text style={styles.saveHint}>50+ pages save 17%</Text>
+            </View>
+
+            {jobMode === 'document' && (
+              <>
+                <View style={styles.twoCol}>
+                  <PressableScale
+                    style={[styles.specTile, printType === 'bw' && styles.specTileActive]}
+                    onPress={() => setPrintType('bw')}
+                  >
+                    <Text style={[styles.specTitle, printType === 'bw' && { color: COLORS.successInk }]}>
+                      B&amp;W Laser
+                    </Text>
+                    <Text style={[styles.specRate, printType === 'bw' && { color: COLORS.successInk }]}>
+                      ₹{quote.bwRate.toFixed(2)} / page
+                    </Text>
+                  </PressableScale>
+
+                  <PressableScale
+                    style={[styles.specTile, printType === 'color' && styles.specTileActive]}
+                    onPress={() => setPrintType('color')}
+                  >
+                    <Text style={[styles.specTitle, printType === 'color' && { color: COLORS.successInk }]}>
+                      Color Laser
+                    </Text>
+                    <Text style={[styles.specRate, printType === 'color' && { color: COLORS.successInk }]}>
+                      ₹{quote.colorRate.toFixed(2)} / page
+                    </Text>
+                  </PressableScale>
+                </View>
+
+                <PressableScale
+                  style={[styles.specTile, printType === 'mixed' && styles.specTileActive]}
+                  onPress={() => setPrintType('mixed')}
+                >
+                  <Text style={[styles.specTitle, printType === 'mixed' && { color: COLORS.successInk }]}>
+                    Mixed Colour + B&amp;W Split
+                  </Text>
+                  <Text style={[styles.specRate, printType === 'mixed' && { color: COLORS.successInk }]}>
+                    Pick exact color pages — auto-splits PDF
+                  </Text>
+                </PressableScale>
 
                 {printType === 'mixed' && (
                   <View style={styles.mixedBox}>
-                    <Text style={styles.mixedTitle}>Split Colour &amp; B&amp;W Pages Automatically</Text>
                     <TextInput
                       value={colorPages}
                       onChangeText={setColorPages}
@@ -451,7 +530,7 @@ export default function CustomerPrintStudio() {
                     <TextInput
                       value={bwPages}
                       onChangeText={setBwPages}
-                      placeholder="B&W pages (leave blank for remaining)"
+                      placeholder="B&W pages (blank = all other pages)"
                       placeholderTextColor={COLORS.muted}
                       style={styles.input}
                     />
@@ -459,119 +538,109 @@ export default function CustomerPrintStudio() {
                 )}
 
                 {draft?.fileType === 'pdf' && printType !== 'mixed' && (
-                  <>
-                    <Text style={styles.fieldLabel}>Custom Pages (optional)</Text>
-                    <TextInput
-                      value={pageRange}
-                      onChangeText={setPageRange}
-                      placeholder={`All 1-${draft.pages} pages (or e.g. 1-5, 9)`}
-                      placeholderTextColor={COLORS.muted}
-                      style={styles.input}
-                    />
-                  </>
+                  <TextInput
+                    value={pageRange}
+                    onChangeText={setPageRange}
+                    placeholder={`Custom pages (all 1-${draft.pages}, or e.g. 1-5, 8)`}
+                    placeholderTextColor={COLORS.muted}
+                    style={styles.input}
+                  />
                 )}
               </>
             )}
 
-            {/* Copies Stepper + Sides */}
-            <View style={styles.rowBetween}>
-              <View>
-                <Text style={styles.fieldLabel}>Copies</Text>
-                <View style={styles.stepper}>
-                  <PressableScale
-                    style={styles.stepBtn}
-                    onPress={() => setCopies((c) => Math.max(1, c - 1))}
-                  >
-                    <Minus size={15} color={COLORS.ink} strokeWidth={2.5} />
-                  </PressableScale>
-                  <Text style={styles.stepVal}>{copies}</Text>
-                  <PressableScale
-                    style={styles.stepBtn}
-                    onPress={() => setCopies((c) => Math.min(200, c + 1))}
-                  >
-                    <Plus size={15} color={COLORS.ink} strokeWidth={2.5} />
-                  </PressableScale>
-                </View>
-              </View>
-
-              {jobMode === 'document' && (
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={styles.fieldLabel}>Sides</Text>
-                  <View style={styles.chipRow}>
-                    {(['single', 'double'] as const).map((s) => (
-                      <PressableScale
-                        key={s}
-                        onPress={() => setSides(s)}
-                        style={[styles.optChip, sides === s && styles.optChipActive]}
-                      >
-                        <Text style={[styles.optChipText, sides === s && styles.optChipTextActive]}>
-                          {s === 'single' ? 'Single' : 'Double'}
-                        </Text>
-                      </PressableScale>
-                    ))}
-                  </View>
-                </View>
-              )}
-            </View>
-
-            <Text style={styles.fieldLabel}>Paper Quality</Text>
             <View style={styles.chipRow}>
+              {jobMode === 'document' && (
+                <>
+                  <PressableScale
+                    onPress={() => setSides('single')}
+                    style={[styles.miniPill, sides === 'single' && styles.miniPillActive]}
+                  >
+                    <Text style={[styles.miniPillText, sides === 'single' && styles.miniPillTextActive]}>
+                      Single-sided
+                    </Text>
+                  </PressableScale>
+                  <PressableScale
+                    onPress={() => setSides('double')}
+                    style={[styles.miniPill, sides === 'double' && styles.miniPillActive]}
+                  >
+                    <Text style={[styles.miniPillText, sides === 'double' && styles.miniPillTextActive]}>
+                      Double-sided
+                    </Text>
+                  </PressableScale>
+                </>
+              )}
               <PressableScale
                 onPress={() => setPaperGsm('75gsm')}
-                style={[styles.optChip, paperGsm === '75gsm' && styles.optChipActive]}
+                style={[styles.miniPill, paperGsm === '75gsm' && styles.miniPillActive]}
               >
-                <Text style={[styles.optChipText, paperGsm === '75gsm' && styles.optChipTextActive]}>
-                  75 GSM Standard
+                <Text style={[styles.miniPillText, paperGsm === '75gsm' && styles.miniPillTextActive]}>
+                  75 GSM
                 </Text>
               </PressableScale>
               <PressableScale
                 onPress={() => setPaperGsm('100gsm')}
-                style={[styles.optChip, paperGsm === '100gsm' && styles.optChipActive]}
+                style={[styles.miniPill, paperGsm === '100gsm' && styles.miniPillActive]}
               >
-                <Text style={[styles.optChipText, paperGsm === '100gsm' && styles.optChipTextActive]}>
-                  100 GSM Pro (+₹0.50/p)
+                <Text style={[styles.miniPillText, paperGsm === '100gsm' && styles.miniPillTextActive]}>
+                  100 GSM Pro
                 </Text>
               </PressableScale>
             </View>
-
-            {jobMode === 'document' && (
-              <>
-                <Text style={styles.fieldLabel}>Binding</Text>
-                <View style={styles.chipRow}>
-                  {(['none', 'staple', 'spiral', 'wiro', 'hardcover'] as const).map((b) => (
-                    <PressableScale
-                      key={b}
-                      onPress={() => setBinding(b)}
-                      style={[styles.optChip, binding === b && styles.optChipActive]}
-                    >
-                      <Text style={[styles.optChipText, binding === b && styles.optChipTextActive]}>
-                        {b === 'none' ? 'Loose' : `${b[0].toUpperCase()}${b.slice(1)} ₹${BINDING_FEES[b]}`}
-                      </Text>
-                    </PressableScale>
-                  ))}
-                </View>
-              </>
-            )}
           </View>
 
-          {/* Step 3: Delivery & Contact */}
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>3. Delivery &amp; Contact</Text>
+          {/* Stitch Before You Checkout (Binding Add-Ons Grid) */}
+          {jobMode === 'document' && (
+            <View style={styles.card}>
+              <View>
+                <Text style={styles.cardTitle}>Before you checkout</Text>
+                <Text style={styles.cardSub}>Add clean finishing &amp; binding</Text>
+              </View>
 
+              <View style={styles.addonGrid}>
+                {ADDON_BINDINGS.map((item) => {
+                  const added = binding === item.key;
+                  return (
+                    <View key={item.key} style={styles.addonCard}>
+                      <View>
+                        <Text style={styles.addonTitle}>{item.title}</Text>
+                        <Text style={styles.addonDesc}>{item.desc}</Text>
+                      </View>
+                      <View style={styles.addonFoot}>
+                        <Text style={styles.addonPrice}>₹{item.price}</Text>
+                        <PressableScale
+                          style={[styles.addonBtn, added && styles.addonBtnAdded]}
+                          onPress={() => setBinding(added ? 'none' : item.key)}
+                        >
+                          <Text style={[styles.addonBtnText, added && { color: COLORS.onSecondary }]}>
+                            {added ? 'Added' : 'ADD'}
+                          </Text>
+                        </PressableScale>
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* Delivery & Payment */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Delivery &amp; Payment</Text>
             <View style={styles.chipRow}>
               {(
                 [
                   { key: 'address', label: 'Standard' },
                   { key: 'express', label: 'Express +₹25' },
-                  { key: 'pickup', label: 'Chala Pickup ₹0' },
+                  { key: 'pickup', label: 'Chala Pickup FREE' },
                 ] as const
               ).map((d) => (
                 <PressableScale
                   key={d.key}
                   onPress={() => setDeliveryMode(d.key)}
-                  style={[styles.optChip, deliveryMode === d.key && styles.optChipActive]}
+                  style={[styles.miniPill, deliveryMode === d.key && styles.miniPillActive]}
                 >
-                  <Text style={[styles.optChipText, deliveryMode === d.key && styles.optChipTextActive]}>
+                  <Text style={[styles.miniPillText, deliveryMode === d.key && styles.miniPillTextActive]}>
                     {d.label}
                   </Text>
                 </PressableScale>
@@ -579,235 +648,280 @@ export default function CustomerPrintStudio() {
             </View>
 
             {deliveryMode !== 'pickup' && (
-              <>
-                <Text style={styles.fieldLabel}>Locality (Vapi &amp; Daman)</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
-                  {localities.map((loc) => (
-                    <PressableScale
-                      key={loc.id}
-                      onPress={() => setLocalityId(loc.id)}
-                      style={[styles.optChip, localityId === loc.id && styles.optChipActive]}
-                    >
-                      <Text
-                        style={[
-                          styles.optChipText,
-                          localityId === loc.id && styles.optChipTextActive,
-                        ]}
-                      >
-                        {loc.name.split('/')[0].trim()}
-                      </Text>
-                    </PressableScale>
-                  ))}
-                </ScrollView>
-              </>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
+                {localities.map((loc) => (
+                  <PressableScale
+                    key={loc.id}
+                    onPress={() => setLocalityId(loc.id)}
+                    style={[styles.miniPill, localityId === loc.id && styles.miniPillActive]}
+                  >
+                    <Text style={[styles.miniPillText, localityId === loc.id && styles.miniPillTextActive]}>
+                      {loc.name.split('/')[0].trim()}
+                    </Text>
+                  </PressableScale>
+                ))}
+              </ScrollView>
             )}
 
-            <TextInput
-              value={name}
-              onChangeText={setName}
-              placeholder="Your full name *"
-              placeholderTextColor={COLORS.muted}
-              style={styles.input}
-            />
-            <TextInput
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              placeholder="10-digit mobile number *"
-              placeholderTextColor={COLORS.muted}
-              style={styles.input}
-            />
+            <TextInput value={name} onChangeText={setName} placeholder="Full name *" placeholderTextColor={COLORS.muted} style={styles.input} />
+            <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="10-digit mobile *" placeholderTextColor={COLORS.muted} style={styles.input} />
 
             {deliveryMode !== 'pickup' && (
               <>
-                <TextInput
-                  value={address}
-                  onChangeText={setAddress}
-                  placeholder="House / Flat, Society, Landmark *"
-                  placeholderTextColor={COLORS.muted}
-                  style={styles.input}
-                />
+                <TextInput value={address} onChangeText={setAddress} placeholder="Flat / Society / Landmark *" placeholderTextColor={COLORS.muted} style={styles.input} />
                 <View style={styles.twoCol}>
-                  <TextInput
-                    value={pin}
-                    onChangeText={setPin}
-                    keyboardType="number-pad"
-                    maxLength={6}
-                    placeholder="Pincode *"
-                    placeholderTextColor={COLORS.muted}
-                    style={[styles.input, { flex: 1 }]}
-                  />
-                  <TextInput
-                    value={coupon}
-                    onChangeText={setCoupon}
-                    autoCapitalize="characters"
-                    placeholder="Coupon (optional)"
-                    placeholderTextColor={COLORS.muted}
-                    style={[styles.input, { flex: 1 }]}
-                  />
+                  <TextInput value={pin} onChangeText={setPin} keyboardType="number-pad" maxLength={6} placeholder="Pincode *" placeholderTextColor={COLORS.muted} style={[styles.input, { flex: 1 }]} />
+                  <TextInput value={coupon} onChangeText={setCoupon} autoCapitalize="characters" placeholder="Coupon" placeholderTextColor={COLORS.muted} style={[styles.input, { flex: 1 }]} />
                 </View>
               </>
             )}
 
-            <TextInput
-              value={notes}
-              onChangeText={setNotes}
-              placeholder="Special print instructions (optional)"
-              placeholderTextColor={COLORS.muted}
-              style={styles.input}
-            />
+            <TextInput value={notes} onChangeText={setNotes} placeholder="Notes (optional)" placeholderTextColor={COLORS.muted} style={styles.input} />
 
-            <Text style={styles.fieldLabel}>Payment Method</Text>
             <View style={styles.twoCol}>
               <PressableScale
-                style={[styles.payCard, paymentMethod === 'razorpay' && styles.payCardActive]}
+                style={[styles.specTile, paymentMethod === 'razorpay' && styles.specTileActive]}
                 onPress={() => setPaymentMethod('razorpay')}
               >
-                <Text style={[styles.payTitle, paymentMethod === 'razorpay' && { color: COLORS.successInk }]}>
-                  UPI / GPay / Card
+                <Text style={[styles.specTitle, paymentMethod === 'razorpay' && { color: COLORS.successInk }]}>
+                  UPI Instant
                 </Text>
-                <Text style={styles.paySub}>Instant Razorpay</Text>
+                <Text style={styles.specRate}>GPay / PhonePe</Text>
               </PressableScale>
               <PressableScale
-                style={[styles.payCard, paymentMethod === 'cod' && styles.payCardActive]}
+                style={[styles.specTile, paymentMethod === 'cod' && styles.specTileActive]}
                 onPress={() => setPaymentMethod('cod')}
               >
-                <Text style={[styles.payTitle, paymentMethod === 'cod' && { color: COLORS.successInk }]}>
+                <Text style={[styles.specTitle, paymentMethod === 'cod' && { color: COLORS.successInk }]}>
                   Cash on Delivery
                 </Text>
-                <Text style={styles.paySub}>Pay at handover</Text>
+                <Text style={styles.specRate}>Pay at handover</Text>
               </PressableScale>
             </View>
           </View>
 
-          {/* Bill Summary & Place Order CTA */}
-          <View style={styles.billCard}>
-            <View style={styles.billRow}>
-              <Text style={styles.billLabel}>
-                Print subtotal ({draft?.pages || 1}p × {copies})
-              </Text>
-              <Text style={styles.billVal}>{formatINR(quote.subtotal)}</Text>
+          {/* Stitch Bill Details Card */}
+          <View style={styles.card}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.billMuted}>Items total</Text>
+              <Text style={styles.billMono}>{formatINR(quote.subtotal)}</Text>
             </View>
-            <View style={styles.billRow}>
-              <Text style={styles.billLabel}>
-                {deliveryMode === 'pickup' ? 'Chala Hub Pickup' : `Delivery (${currentLocality.approxKm} km)`}
-              </Text>
-              <Text style={styles.billVal}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.billMuted}>Delivery charge</Text>
+              <Text style={[styles.billMono, quote.deliveryFee === 0 && { color: COLORS.success }]}>
                 {quote.deliveryFee === 0 ? 'FREE' : formatINR(quote.deliveryFee)}
               </Text>
             </View>
-            <View style={[styles.billRow, styles.billTotalRow]}>
-              <Text style={styles.billTotalLabel}>Estimated Total</Text>
-              <Text style={styles.billTotalVal}>{formatINR(quote.total)}</Text>
+            <View style={[styles.rowBetween, styles.grandRow]}>
+              <Text style={styles.grandLabel}>Grand total</Text>
+              <Text style={styles.grandVal}>{formatINR(quote.total)}</Text>
             </View>
-
-            <PressableScale style={styles.cta} onPress={placeOrder} disabled={placing || uploading}>
-              {placing ? (
-                <ActivityIndicator color={COLORS.onSecondary} />
-              ) : (
-                <>
-                  <FileText size={16} color={COLORS.onSecondary} strokeWidth={2.3} />
-                  <Text style={styles.ctaText}>
-                    {paymentMethod === 'razorpay'
-                      ? `Pay ${formatINR(quote.total)} via UPI / Card`
-                      : `Place COD Order • ${formatINR(quote.total)}`}
-                  </Text>
-                </>
-              )}
-            </PressableScale>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Stitch Sticky White Bottom Pay Bar */}
+      <View style={styles.stickyBar}>
+        <View>
+          <Text style={styles.stickyTotal}>{formatINR(quote.total)}</Text>
+          <Text style={styles.stickyMethod}>
+            {paymentMethod === 'razorpay' ? 'UPI Instant' : 'Cash on Delivery'}
+          </Text>
+        </View>
+
+        <PressableScale style={styles.payCta} onPress={placeOrder} disabled={placing || uploading}>
+          {placing ? (
+            <ActivityIndicator color={COLORS.onSecondary} />
+          ) : (
+            <Text style={styles.payCtaText}>Place Order • {formatINR(quote.total)}</Text>
+          )}
+        </PressableScale>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.canvas },
-  header: {
-    backgroundColor: COLORS.obsidian,
-    borderBottomLeftRadius: RADIUS.xl,
-    borderBottomRightRadius: RADIUS.xl,
+  topHeader: {
+    backgroundColor: COLORS.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.outline,
     paddingHorizontal: 16,
-    paddingBottom: 16,
-    gap: 14,
+    paddingBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    ...CARD_SHADOW,
   },
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  headerIcon: {
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  backBtn: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.surfaceLow,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerTitle: { fontSize: 15.5, fontWeight: '700', color: COLORS.onSecondary },
-  headerSub: { fontSize: 12.5, color: COLORS.obsidianSub, marginTop: 1 },
-  modeRow: { flexDirection: 'row', gap: 8 },
-  modePill: {
-    flex: 1,
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.pill,
-    paddingVertical: 9,
+  headerTitle: { fontSize: 17, fontWeight: '700', color: COLORS.ink },
+  headerSub: { fontSize: 12.5, color: COLORS.muted },
+  boltPill: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
+    backgroundColor: COLORS.successSoft,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
-  modePillActive: { backgroundColor: COLORS.primary },
-  modeText: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
-  modeTextActive: { color: COLORS.onPrimary },
-  body: { padding: 16, paddingBottom: 118, gap: 14 },
+  boltText: { fontSize: 12, fontWeight: '700', color: COLORS.successInk },
+  body: { padding: 16, paddingBottom: 24, gap: 14 },
   card: {
     backgroundColor: COLORS.surface,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.outline,
-    padding: 16,
-    gap: 10,
+    padding: 14,
+    gap: 11,
     ...CARD_SHADOW,
   },
-  cardTitle: { fontSize: 15.5, fontWeight: '700', color: COLORS.ink },
-  fieldLabel: { fontSize: 12, fontWeight: '600', color: COLORS.muted, marginTop: 4 },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  thresholdMsg: { flex: 1, fontSize: 12.5, fontWeight: '600', color: COLORS.ink },
+  thresholdVal: { fontFamily: MONO_FONT, fontSize: 12, fontWeight: '700', color: COLORS.success },
+  barTrack: { height: 7, borderRadius: RADIUS.pill, backgroundColor: COLORS.surfaceLow, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: RADIUS.pill, backgroundColor: COLORS.secondary },
+  modeRail: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.surfaceContainer,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
+    padding: 4,
+    gap: 4,
+  },
+  modeTab: { flex: 1, paddingVertical: 10, borderRadius: RADIUS.md, alignItems: 'center' },
+  modeTabActive: { backgroundColor: COLORS.surface, ...CARD_SHADOW },
+  modeTabText: { fontSize: 12.5, fontWeight: '600', color: COLORS.muted },
+  modeTabTextActive: { color: COLORS.ink, fontWeight: '700' },
+  docItemCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
+    padding: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    ...CARD_SHADOW,
+  },
+  docThumb: {
+    width: 52,
+    height: 60,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.successSoft,
+    borderWidth: 1,
+    borderColor: '#CBE7D0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  docExt: { fontFamily: MONO_FONT, fontSize: 10, fontWeight: '800', color: COLORS.successInk },
+  docName: { fontSize: 14.5, fontWeight: '700', color: COLORS.ink },
+  docMeta: { fontSize: 12.5, color: COLORS.muted, marginTop: 2 },
+  docBottom: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
+  docPrice: { fontFamily: MONO_FONT, fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
+  replaceLink: { fontSize: 12, fontWeight: '700', color: COLORS.successInk, textDecorationLine: 'underline' },
+  greenStepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.secondary,
+    backgroundColor: COLORS.secondarySoft,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+  },
+  stepHit: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+  stepNum: {
+    fontFamily: MONO_FONT,
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: COLORS.successInk,
+    minWidth: 18,
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
   uploadDrop: {
     backgroundColor: COLORS.surfaceLow,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: COLORS.outlineStrong,
     borderRadius: RADIUS.md,
-    padding: 20,
+    padding: 18,
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
   },
-  uploadDropTitle: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
-  uploadDropSub: { fontSize: 12, color: COLORS.muted, textAlign: 'center' },
-  uploadedBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: COLORS.successSoft,
-    borderRadius: RADIUS.md,
-    padding: 12,
-  },
-  uploadedName: { fontSize: 13.5, fontWeight: '700', color: COLORS.successInk },
-  uploadedMeta: { fontSize: 12, color: COLORS.successInk, marginTop: 1 },
-  changeLink: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink, textDecorationLine: 'underline' },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  optChip: {
-    backgroundColor: COLORS.surfaceContainer,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 13,
-    paddingVertical: 8,
+  dropTitle: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
+  dropSub: { fontSize: 12, color: COLORS.muted },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
+  cardSub: { fontSize: 12.5, color: COLORS.muted, marginTop: 1 },
+  saveHint: { fontSize: 12, fontWeight: '700', color: COLORS.success },
+  twoCol: { flexDirection: 'row', gap: 8 },
+  specTile: {
+    flex: 1,
+    backgroundColor: COLORS.surfaceLow,
     borderWidth: 1,
     borderColor: COLORS.outline,
-  },
-  optChipActive: { backgroundColor: COLORS.obsidian, borderColor: COLORS.obsidian },
-  optChipText: { fontSize: 12.5, fontWeight: '600', color: COLORS.ink2 },
-  optChipTextActive: { color: COLORS.onSecondary },
-  mixedBox: {
-    backgroundColor: COLORS.primarySoft,
     borderRadius: RADIUS.md,
-    padding: 12,
-    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 2,
   },
-  mixedTitle: { fontSize: 12.5, fontWeight: '700', color: COLORS.onPrimary },
+  specTileActive: { backgroundColor: COLORS.secondarySoft, borderColor: COLORS.secondary },
+  specTitle: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
+  specRate: { fontFamily: MONO_FONT, fontSize: 11.5, color: COLORS.muted },
+  mixedBox: { backgroundColor: COLORS.primarySoft, borderRadius: RADIUS.md, padding: 10, gap: 8 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  miniPill: {
+    backgroundColor: COLORS.surfaceLow,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  miniPillActive: { backgroundColor: COLORS.secondarySoft, borderColor: COLORS.secondary },
+  miniPillText: { fontSize: 12, fontWeight: '600', color: COLORS.ink2 },
+  miniPillTextActive: { color: COLORS.successInk, fontWeight: '700' },
+  addonGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  addonCard: {
+    width: '48.6%',
+    backgroundColor: COLORS.surfaceLow,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
+    borderRadius: RADIUS.md,
+    padding: 10,
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  addonTitle: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
+  addonDesc: { fontSize: 11.5, color: COLORS.muted, marginTop: 1 },
+  addonFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  addonPrice: { fontFamily: MONO_FONT, fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
+  addonBtn: {
+    borderRadius: RADIUS.sm,
+    borderWidth: 1,
+    borderColor: COLORS.secondary,
+    backgroundColor: COLORS.secondarySoft,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+  },
+  addonBtnAdded: { backgroundColor: COLORS.secondary },
+  addonBtnText: { fontSize: 11.5, fontWeight: '800', color: COLORS.successInk },
   input: {
     backgroundColor: COLORS.surfaceLow,
     borderWidth: 1,
@@ -818,75 +932,37 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     color: COLORS.ink,
   },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  stepper: {
+  billMuted: { fontSize: 13, color: COLORS.muted },
+  billMono: { fontFamily: MONO_FONT, fontSize: 13, fontWeight: '600', color: COLORS.ink },
+  grandRow: { borderTopWidth: 1, borderTopColor: COLORS.outline, paddingTop: 10, marginTop: 2 },
+  grandLabel: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
+  grandVal: { fontFamily: MONO_FONT, fontSize: 16, fontWeight: '800', color: COLORS.ink },
+  stickyBar: {
+    backgroundColor: COLORS.surface,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.outline,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 14,
-    backgroundColor: COLORS.surfaceContainer,
-    borderRadius: RADIUS.pill,
-    padding: 4,
-    marginTop: 4,
   },
-  stepBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: COLORS.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepVal: {
+  stickyTotal: {
     fontFamily: MONO_FONT,
-    fontSize: 15,
-    fontWeight: '700',
-    color: COLORS.ink,
-    minWidth: 24,
-    textAlign: 'center',
-    fontVariant: ['tabular-nums'],
-  },
-  twoCol: { flexDirection: 'row', gap: 8 },
-  payCard: {
-    flex: 1,
-    backgroundColor: COLORS.surfaceLow,
-    borderWidth: 1.5,
-    borderColor: COLORS.outline,
-    borderRadius: RADIUS.md,
-    padding: 12,
-  },
-  payCardActive: { backgroundColor: COLORS.successSoft, borderColor: COLORS.secondary },
-  payTitle: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
-  paySub: { fontSize: 11.5, color: COLORS.muted, marginTop: 2 },
-  billCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
-    borderColor: COLORS.outline,
-    padding: 16,
-    gap: 8,
-    ...CARD_SHADOW,
-  },
-  billRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  billLabel: { fontSize: 13, color: COLORS.muted },
-  billVal: { fontFamily: MONO_FONT, fontSize: 13, fontWeight: '700', color: COLORS.ink },
-  billTotalRow: { borderTopWidth: 1, borderTopColor: COLORS.outline, paddingTop: 10, marginTop: 4 },
-  billTotalLabel: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
-  billTotalVal: {
-    fontFamily: MONO_FONT,
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '800',
-    color: COLORS.successInk,
+    color: COLORS.ink,
     fontVariant: ['tabular-nums'],
   },
-  cta: {
-    marginTop: 8,
+  stickyMethod: { fontSize: 11.5, color: COLORS.muted, fontWeight: '500' },
+  payCta: {
+    flex: 1,
     backgroundColor: COLORS.secondary,
     borderRadius: RADIUS.md,
-    paddingVertical: 15,
-    flexDirection: 'row',
+    paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
   },
-  ctaText: { color: COLORS.onSecondary, fontSize: 15, fontWeight: '700' },
+  payCtaText: { color: COLORS.onSecondary, fontSize: 14.5, fontWeight: '700' },
 });

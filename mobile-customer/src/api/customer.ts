@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 export const API_BASE = 'https://printkarr.in';
-const PROFILE_KEY = 'pk_customer_profile_v1';
+const PROFILE_KEY = 'pk_customer_profile_v2';
 
 export interface LocalityItem {
   id: string;
@@ -41,6 +41,7 @@ export interface CustomerProfile {
   address: string;
   pin: string;
   lastOrderId?: string;
+  onboarded?: boolean;
 }
 
 export interface CustomerOrder {
@@ -79,6 +80,15 @@ export interface UploadedDraft {
   fileType: 'pdf' | 'image';
   fileExt: string;
   jobMode: 'document' | 'id_card' | 'passport';
+}
+
+export interface PrintPreset {
+  mode: 'document' | 'id_card' | 'passport';
+  printType?: 'bw' | 'color' | 'mixed';
+  paperGsm?: '75gsm' | '100gsm';
+  binding?: 'none' | 'staple' | 'spiral' | 'wiro' | 'hardcover';
+  passportCount?: number;
+  ts: number;
 }
 
 export function estimateCustomerQuote(input: {
@@ -181,13 +191,17 @@ export async function fetchCustomerOrders(query: string): Promise<CustomerOrder[
 }
 
 interface CustomerContextValue {
+  ready: boolean;
   profile: CustomerProfile;
   saveProfile: (patch: Partial<CustomerProfile>) => Promise<void>;
+  resetProfile: () => Promise<void>;
   localities: LocalityItem[];
   orders: CustomerOrder[];
   refreshOrders: () => Promise<void>;
-  selectedModeIntent: 'document' | 'id_card' | 'passport' | 'mixed';
-  setSelectedModeIntent: (m: 'document' | 'id_card' | 'passport' | 'mixed') => void;
+  draft: UploadedDraft | null;
+  setDraft: (d: UploadedDraft | null) => void;
+  preset: PrintPreset | null;
+  applyPreset: (p: Omit<PrintPreset, 'ts'>) => void;
 }
 
 const DEFAULT_PROFILE: CustomerProfile = {
@@ -196,25 +210,30 @@ const DEFAULT_PROFILE: CustomerProfile = {
   locality: 'chala',
   address: '',
   pin: '396191',
+  onboarded: false,
 };
 
 const CustomerContext = createContext<CustomerContextValue>({
+  ready: false,
   profile: DEFAULT_PROFILE,
   saveProfile: async () => {},
+  resetProfile: async () => {},
   localities: FALLBACK_LOCALITIES,
   orders: [],
   refreshOrders: async () => {},
-  selectedModeIntent: 'document',
-  setSelectedModeIntent: () => {},
+  draft: null,
+  setDraft: () => {},
+  preset: null,
+  applyPreset: () => {},
 });
 
 export function CustomerProvider({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
   const [profile, setProfile] = useState<CustomerProfile>(DEFAULT_PROFILE);
   const [localities, setLocalities] = useState<LocalityItem[]>(FALLBACK_LOCALITIES);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
-  const [selectedModeIntent, setSelectedModeIntent] = useState<
-    'document' | 'id_card' | 'passport' | 'mixed'
-  >('document');
+  const [draft, setDraft] = useState<UploadedDraft | null>(null);
+  const [preset, setPreset] = useState<PrintPreset | null>(null);
 
   useEffect(() => {
     SecureStore.getItemAsync(PROFILE_KEY)
@@ -224,7 +243,8 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
           setProfile((prev) => ({ ...prev, ...parsed }));
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setReady(true));
 
     fetch(`${API_BASE}/api/mobile/customer/bootstrap`)
       .then((r) => r.json())
@@ -244,8 +264,22 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const resetProfile = useCallback(async () => {
+    setProfile(DEFAULT_PROFILE);
+    setOrders([]);
+    setDraft(null);
+    await SecureStore.deleteItemAsync(PROFILE_KEY).catch(() => {});
+  }, []);
+
+  const applyPreset = useCallback((p: Omit<PrintPreset, 'ts'>) => {
+    setPreset({ ...p, ts: Date.now() });
+  }, []);
+
   const refreshOrders = useCallback(async () => {
-    const query = profile.phone.replace(/\D/g, '').length >= 10 ? profile.phone : profile.lastOrderId || '';
+    const query =
+      profile.phone.replace(/\D/g, '').length >= 10
+        ? profile.phone
+        : profile.lastOrderId || '';
     if (!query) return;
     const list = await fetchCustomerOrders(query);
     setOrders(list);
@@ -267,13 +301,17 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
     CustomerContext.Provider,
     {
       value: {
+        ready,
         profile,
         saveProfile,
+        resetProfile,
         localities,
         orders,
         refreshOrders,
-        selectedModeIntent,
-        setSelectedModeIntent,
+        draft,
+        setDraft,
+        preset,
+        applyPreset,
       },
     },
     children

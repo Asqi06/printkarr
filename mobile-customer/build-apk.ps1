@@ -42,7 +42,7 @@ try {
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   $apk = "$PSScriptRoot\android\app\build\outputs\apk\release\app-release.apk"
   if (Test-Path $apk) {
-    $out = "$PSScriptRoot\PrintKarr-Customer-v1.0.0.apk"
+    $out = "$PSScriptRoot\PrintKarr-Customer-v1.1.0.apk"
     Copy-Item $apk $out -Force
     Write-Host "`nAPK ready: $out" -ForegroundColor Green
   }

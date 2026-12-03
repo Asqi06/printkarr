@@ -8,23 +8,57 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
-import { ExternalLink, MapPin, MessageCircle, Search } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  Check,
+  ExternalLink,
+  Home,
+  Phone,
+  Printer,
+  Search,
+} from 'lucide-react-native';
 import { fetchCustomerOrders, type CustomerOrder, useCustomer } from '../../src/api/customer';
+import { NeighborhoodMapArtwork } from '../../src/ui/CategoryArt';
 import { PressableScale } from '../../src/ui/PressableScale';
 import { CARD_SHADOW, COLORS, formatINR, MONO_FONT, RADIUS, relativeTime } from '../../src/ui/tokens';
 
-const STEPS = [
-  { key: 'CONFIRMED', label: 'Confirmed', matches: ['CREATED', 'PAYMENT_PENDING', 'CONFIRMED'] },
-  { key: 'PRINTING', label: 'Printing', matches: ['PRINT_QUEUE', 'PRINTING', 'PRINTED', 'READY_FOR_PICKUP'] },
-  { key: 'OUT_FOR_DELIVERY', label: 'On the way', matches: ['RIDER_ASSIGNED', 'OUT_FOR_DELIVERY'] },
+const TIMELINE = [
+  { key: 'PRINTED', label: 'Printed', matches: ['CREATED', 'PAYMENT_PENDING', 'CONFIRMED', 'PRINT_QUEUE', 'PRINTING'] },
+  { key: 'PACKED', label: 'Packed', matches: ['PRINTED', 'READY_FOR_PICKUP'] },
+  { key: 'ENROUTE', label: 'Enroute', matches: ['RIDER_ASSIGNED', 'OUT_FOR_DELIVERY'] },
   { key: 'DELIVERED', label: 'Delivered', matches: ['DELIVERED'] },
 ];
 
 function getStepIndex(status: string): number {
-  const idx = STEPS.findIndex((s) => s.matches.includes(status));
-  return idx >= 0 ? idx : 0;
+  if (status === 'DELIVERED') return 3;
+  if (status === 'RIDER_ASSIGNED' || status === 'OUT_FOR_DELIVERY') return 2;
+  if (status === 'PRINTED' || status === 'READY_FOR_PICKUP') return 1;
+  return 0;
+}
+
+function getHeadline(order?: CustomerOrder | null): { title: string; badge: string } {
+  if (!order) return { title: 'Track your prints', badge: 'Live' };
+  switch (order.status) {
+    case 'OUT_FOR_DELIVERY':
+      return { title: 'Arriving soon', badge: 'On the way' };
+    case 'RIDER_ASSIGNED':
+      return { title: 'Rider assigned', badge: 'Picked up' };
+    case 'READY_FOR_PICKUP':
+    case 'PRINTED':
+      return { title: 'Printed & packed', badge: 'Ready' };
+    case 'PRINTING':
+    case 'PRINT_QUEUE':
+      return { title: 'Printing at hub', badge: 'Printing' };
+    case 'DELIVERED':
+      return { title: 'Order delivered', badge: 'Delivered' };
+    case 'CANCELLED':
+      return { title: 'Order cancelled', badge: 'Cancelled' };
+    default:
+      return { title: 'Confirmed at hub', badge: 'Queued' };
+  }
 }
 
 export default function CustomerTrackScreen() {
@@ -35,6 +69,9 @@ export default function CustomerTrackScreen() {
   const [searching, setSearching] = useState(false);
 
   const displayed = customResults ?? orders;
+  const featured = displayed[0] || null;
+  const rest = displayed.slice(1);
+  const headline = getHeadline(featured);
 
   const doSearch = async () => {
     const clean = query.trim();
@@ -54,33 +91,57 @@ export default function CustomerTrackScreen() {
     }
   };
 
+  const activeIdx = featured ? getStepIndex(featured.status) : 0;
+  const hasGps =
+    featured &&
+    featured.status === 'OUT_FOR_DELIVERY' &&
+    typeof featured.riderLat === 'number' &&
+    typeof featured.riderLng === 'number';
+
   return (
     <View style={styles.root}>
-      {/* Obsidian Live Tracking Header */}
+      <StatusBar style="dark" />
+
+      {/* Stitch Blinkit Yellow Live ETA Header */}
       <View style={[styles.header, { paddingTop: Math.max(insets.top + 10, 42) }]}>
         <View style={styles.headerRow}>
-          <View style={styles.headerIcon}>
-            <MapPin size={18} color={COLORS.onPrimary} strokeWidth={2.4} />
-          </View>
+          <PressableScale
+            style={styles.backBtn}
+            onPress={() => router.push('/(tabs)/home')}
+            accessibilityLabel="Back to home"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <ArrowLeft size={18} color={COLORS.ink} strokeWidth={2.2} />
+          </PressableScale>
+
           <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle}>Live Order Tracking</Text>
-            <Text style={styles.headerSub}>Track by Order ID or 10-digit mobile number</Text>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              {headline.title}
+            </Text>
+            <Text style={styles.headerSub} numberOfLines={1}>
+              {featured ? `Order #${featured.tokenNumber || featured.id} • ${featured.shopName}` : 'Enter Order ID or mobile'}
+            </Text>
+          </View>
+
+          <View style={styles.statusChip}>
+            <Text style={styles.statusChipText}>{headline.badge}</Text>
           </View>
         </View>
 
-        <View style={styles.searchBar}>
+        {/* Compact Lookup Bar */}
+        <View style={styles.searchRow}>
           <Search size={16} color={COLORS.muted} strokeWidth={2.2} />
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="PK-XXXXXX or 10-digit mobile"
+            placeholder="Order ID (PK-...) or 10-digit mobile"
             placeholderTextColor={COLORS.muted}
             style={styles.searchInput}
             returnKeyType="search"
             onSubmitEditing={doSearch}
           />
-          <PressableScale style={styles.searchBtn} onPress={doSearch}>
-            <Text style={styles.searchBtnText}>Check</Text>
+          <PressableScale style={styles.findBtn} onPress={doSearch}>
+            <Text style={styles.findBtnText}>Track</Text>
           </PressableScale>
         </View>
       </View>
@@ -92,157 +153,157 @@ export default function CustomerTrackScreen() {
             refreshing={searching}
             onRefresh={async () => {
               setSearching(true);
-              if (query.trim()) {
-                setCustomResults(await fetchCustomerOrders(query.trim()));
-              } else {
-                await refreshOrders();
-              }
+              if (query.trim()) setCustomResults(await fetchCustomerOrders(query.trim()));
+              else await refreshOrders();
               setSearching(false);
             }}
             tintColor={COLORS.secondary}
           />
         }
       >
-        {displayed.length === 0 ? (
+        {!featured ? (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>No orders loaded yet</Text>
+            <Text style={styles.emptyTitle}>No orders tracked yet</Text>
             <Text style={styles.emptySub}>
-              Enter the 10-digit mobile number you used on printkarr.in or in this app to track every order live.
+              Enter the 10-digit mobile number you used on printkarr.in or in this app to see real-time printing and rider status.
             </Text>
           </View>
         ) : (
-          displayed.map((order) => {
-            const idx = getStepIndex(order.status);
-            const isCancelled = order.status === 'CANCELLED' || order.status === 'PAYMENT_FAILED';
-            const hasRiderGps =
-              order.status === 'OUT_FOR_DELIVERY' &&
-              typeof order.riderLat === 'number' &&
-              typeof order.riderLng === 'number';
-
-            return (
-              <View key={order.id} style={styles.card}>
-                <View style={styles.cardTop}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.orderId}>#{order.tokenNumber || order.id}</Text>
-                    <Text style={styles.docTitle} numberOfLines={1}>
-                      {order.document}
-                    </Text>
-                    <Text style={styles.meta}>
-                      {order.pages} pp × {order.copies} • {order.printType.toUpperCase()} •{' '}
-                      {relativeTime(order.createdAt)}
-                    </Text>
-                  </View>
-                  <View
-                    style={[
-                      styles.statusPill,
-                      { backgroundColor: isCancelled ? COLORS.errorSoft : COLORS.successSoft },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.statusText,
-                        { color: isCancelled ? COLORS.errorInk : COLORS.successInk },
-                      ]}
-                    >
-                      {order.status.replace(/_/g, ' ')}
-                    </Text>
-                  </View>
+          <>
+            {/* Stitch Neighborhood Map Card */}
+            <View style={styles.mapCard}>
+              <View style={styles.mapInner}>
+                <NeighborhoodMapArtwork />
+                <View style={styles.hubBadge}>
+                  <Printer size={13} color={COLORS.onSecondary} strokeWidth={2.2} />
+                  <Text style={styles.hubBadgeText}>Chala Hub</Text>
                 </View>
 
-                {/* 4-Step Progress Stepper */}
-                {!isCancelled && (
-                  <View style={styles.stepperRow}>
-                    {STEPS.map((s, i) => {
-                      const active = i === idx;
-                      const done = i < idx;
-                      return (
-                        <View
-                          key={s.key}
-                          style={[
-                            styles.stepPill,
-                            done && styles.stepDone,
-                            active && styles.stepActive,
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              styles.stepText,
-                              done && { color: COLORS.successInk },
-                              active && { color: COLORS.onSecondary },
-                            ]}
-                            numberOfLines={1}
-                          >
-                            {s.label}
-                          </Text>
-                        </View>
-                      );
-                    })}
-                  </View>
-                )}
-
-                {/* Live Rider GPS Banner when Out For Delivery */}
-                {order.status === 'OUT_FOR_DELIVERY' && (
-                  <View style={styles.riderBox}>
-                    <View style={styles.miniMap}>
-                      <Svg width="100%" height="74" viewBox="0 0 320 74">
-                        <Rect x="0" y="0" width="320" height="74" fill="#EEF2F8" rx="10" />
-                        <Path d="M0 37 H320 M90 0 V74 M230 0 V74" stroke="#DCE3EE" strokeWidth="6" />
-                        <Path
-                          d="M 42 52 C 110 52, 130 22, 276 22"
-                          stroke="#0C831F"
-                          strokeWidth="4"
-                          strokeDasharray="7 5"
-                          fill="none"
-                        />
-                        <Circle cx="42" cy="52" r="7" fill="#0C831F" />
-                        <Circle cx="276" cy="22" r="8" fill="#F8CB46" stroke="#1C1C1C" strokeWidth="2" />
-                      </Svg>
-                    </View>
-                    <View style={styles.riderFoot}>
-                      <Text style={styles.riderMsg}>
-                        {hasRiderGps ? 'Rider GPS live right now' : 'Rider is on the way to your doorstep'}
-                      </Text>
-                      {hasRiderGps && (
-                        <PressableScale
-                          style={styles.mapBtn}
-                          onPress={() =>
-                            Linking.openURL(
-                              `https://www.openstreetmap.org/?mlat=${order.riderLat}&mlon=${order.riderLng}#map=16/${order.riderLat}/${order.riderLng}`
-                            ).catch(() => {})
-                          }
-                        >
-                          <Text style={styles.mapBtnText}>Open Map</Text>
-                          <ExternalLink size={12} color={COLORS.onSecondary} strokeWidth={2.3} />
-                        </PressableScale>
-                      )}
-                    </View>
-                  </View>
-                )}
-
-                <View style={styles.cardFoot}>
-                  <Text style={styles.totalText}>
-                    {formatINR(order.total)}{' '}
-                    <Text style={styles.paySub}>
-                      ({order.paymentStatus === 'paid' ? 'Paid' : order.paymentMethod.toUpperCase()})
-                    </Text>
-                  </Text>
+                {hasGps ? (
                   <PressableScale
-                    style={styles.helpBtn}
+                    style={styles.liveMapBtn}
                     onPress={() =>
                       Linking.openURL(
-                        `https://wa.me/919016703180?text=${encodeURIComponent(
-                          `Hi PrintKarr, I need help with Order #${order.id}`
-                        )}`
+                        `https://www.openstreetmap.org/?mlat=${featured.riderLat}&mlon=${featured.riderLng}#map=16/${featured.riderLat}/${featured.riderLng}`
                       ).catch(() => {})
                     }
                   >
-                    <MessageCircle size={13} color={COLORS.successInk} strokeWidth={2.2} />
-                    <Text style={styles.helpText}>WhatsApp Help</Text>
+                    <Text style={styles.liveMapBtnText}>Live GPS Map</Text>
+                    <ExternalLink size={12} color={COLORS.onSecondary} strokeWidth={2.3} />
                   </PressableScale>
-                </View>
+                ) : (
+                  <View style={styles.homeBadge}>
+                    <Home size={13} color={COLORS.secondary} strokeWidth={2.3} />
+                    <Text style={styles.homeBadgeText}>
+                      {featured.deliveryMode === 'pickup' ? 'Desk Pickup' : 'Home'}
+                    </Text>
+                  </View>
+                )}
               </View>
-            );
-          })
+            </View>
+
+            {/* Stitch 4-Step Minimal Timeline */}
+            <View style={styles.card}>
+              <View style={styles.stepGrid}>
+                {TIMELINE.map((step, i) => {
+                  const isDone = i < activeIdx || (featured.status === 'DELIVERED' && i === 3);
+                  const isActive = i === activeIdx && featured.status !== 'DELIVERED';
+                  return (
+                    <View key={step.key} style={styles.stepItem}>
+                      <View
+                        style={[
+                          styles.stepDot,
+                          isDone && styles.stepDotDone,
+                          isActive && styles.stepDotActive,
+                        ]}
+                      >
+                        {isDone ? (
+                          <Check size={13} color={COLORS.onSecondary} strokeWidth={2.8} />
+                        ) : (
+                          <Text
+                            style={[
+                              styles.stepNum,
+                              isActive && { color: COLORS.onPrimary },
+                            ]}
+                          >
+                            {isActive ? '•' : i + 1}
+                          </Text>
+                        )}
+                      </View>
+                      <Text
+                        style={[
+                          styles.stepLabel,
+                          (isDone || isActive) && { color: COLORS.ink, fontWeight: '700' },
+                        ]}
+                      >
+                        {step.label}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* Stitch Rider / Support Dispatch Card */}
+            <View style={styles.riderCard}>
+              <View style={styles.riderAvatar}>
+                <Text style={styles.riderAvatarText}>PK</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.riderName}>PrintKarr Express Desk</Text>
+                <Text style={styles.riderSub} numberOfLines={1}>
+                  Vapi &amp; Daman • {relativeTime(featured.createdAt)}
+                </Text>
+              </View>
+              <PressableScale
+                style={styles.callCircle}
+                onPress={() => Linking.openURL('tel:+919016703180').catch(() => {})}
+                accessibilityLabel="Call PrintKarr desk"
+              >
+                <Phone size={18} color={COLORS.successInk} strokeWidth={2.2} />
+              </PressableScale>
+            </View>
+
+            {/* Stitch Order Summary & 1-Tap Reprint Card */}
+            <View style={styles.summaryCard}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.docTitle} numberOfLines={1}>
+                  {featured.document}
+                </Text>
+                <Text style={styles.docSub}>
+                  {featured.pages} pp × {featured.copies} •{' '}
+                  {featured.paymentStatus === 'paid' ? 'Paid' : featured.paymentMethod.toUpperCase()}{' '}
+                  {formatINR(featured.total)}
+                </Text>
+              </View>
+              <PressableScale
+                style={styles.reprintBtn}
+                onPress={() => router.push('/(tabs)/print')}
+              >
+                <Text style={styles.reprintText}>Reprint</Text>
+              </PressableScale>
+            </View>
+
+            {/* Previous Orders */}
+            {rest.length > 0 && (
+              <View style={{ gap: 8, marginTop: 4 }}>
+                <Text style={styles.prevHead}>Previous orders ({rest.length})</Text>
+                {rest.map((o) => (
+                  <View key={o.id} style={styles.summaryCard}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.prevId}>
+                        #{o.tokenNumber || o.id} • {o.status.replace(/_/g, ' ')}
+                      </Text>
+                      <Text style={styles.docSub} numberOfLines={1}>
+                        {o.document} ({o.pages} pp)
+                      </Text>
+                    </View>
+                    <Text style={styles.prevAmt}>{formatINR(o.total)}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </>
         )}
       </ScrollView>
     </View>
@@ -252,43 +313,53 @@ export default function CustomerTrackScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.canvas },
   header: {
-    backgroundColor: COLORS.obsidian,
+    backgroundColor: COLORS.primary,
     borderBottomLeftRadius: RADIUS.xl,
     borderBottomRightRadius: RADIUS.xl,
     paddingHorizontal: 16,
     paddingBottom: 16,
-    gap: 14,
+    gap: 12,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  headerIcon: {
+  backBtn: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerTitle: { fontSize: 15.5, fontWeight: '700', color: COLORS.onSecondary },
-  headerSub: { fontSize: 12.5, color: COLORS.obsidianSub, marginTop: 1 },
-  searchBar: {
+  headerTitle: { fontSize: 19, fontWeight: '800', color: COLORS.onPrimary, letterSpacing: -0.2 },
+  headerSub: { fontFamily: MONO_FONT, fontSize: 11.5, color: '#3B3418', marginTop: 1 },
+  statusChip: {
+    backgroundColor: COLORS.secondary,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  statusChipText: { color: COLORS.onSecondary, fontSize: 11.5, fontWeight: '700' },
+  searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
     backgroundColor: COLORS.surface,
     borderRadius: RADIUS.md,
     paddingLeft: 12,
     paddingRight: 5,
-    paddingVertical: 5,
-    gap: 8,
+    paddingVertical: 4,
+    ...CARD_SHADOW,
   },
-  searchInput: { flex: 1, fontFamily: MONO_FONT, fontSize: 13, color: COLORS.ink, paddingVertical: 6 },
-  searchBtn: {
-    backgroundColor: COLORS.primary,
+  searchInput: { flex: 1, fontFamily: MONO_FONT, fontSize: 12.5, color: COLORS.ink, paddingVertical: 6 },
+  findBtn: {
+    backgroundColor: COLORS.obsidian,
     borderRadius: RADIUS.sm,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
   },
-  searchBtnText: { fontSize: 12.5, fontWeight: '700', color: COLORS.onPrimary },
-  body: { padding: 16, paddingBottom: 112, gap: 12 },
+  findBtnText: { color: COLORS.onSecondary, fontSize: 12, fontWeight: '700' },
+  body: { padding: 16, paddingBottom: 34, gap: 14 },
   emptyCard: {
     backgroundColor: COLORS.surface,
     borderRadius: RADIUS.lg,
@@ -300,72 +371,135 @@ const styles = StyleSheet.create({
   },
   emptyTitle: { fontSize: 15.5, fontWeight: '700', color: COLORS.ink, marginBottom: 4 },
   emptySub: { fontSize: 13, color: COLORS.muted, textAlign: 'center', lineHeight: 19 },
+  mapCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
+    overflow: 'hidden',
+    ...CARD_SHADOW,
+  },
+  mapInner: { height: 205, position: 'relative' },
+  hubBadge: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    backgroundColor: COLORS.obsidian,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  hubBadgeText: { color: COLORS.onSecondary, fontSize: 11.5, fontWeight: '700' },
+  homeBadge: {
+    position: 'absolute',
+    bottom: 12,
+    right: 12,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    ...CARD_SHADOW,
+  },
+  homeBadgeText: { color: COLORS.ink, fontSize: 11.5, fontWeight: '700' },
+  liveMapBtn: {
+    position: 'absolute',
+    bottom: 12,
+    right: 12,
+    backgroundColor: COLORS.secondary,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  liveMapBtnText: { color: COLORS.onSecondary, fontSize: 12, fontWeight: '700' },
   card: {
     backgroundColor: COLORS.surface,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.outline,
-    padding: 16,
+    padding: 14,
+    ...CARD_SHADOW,
+  },
+  stepGrid: { flexDirection: 'row', justifyContent: 'space-between' },
+  stepItem: { flex: 1, alignItems: 'center', gap: 5 },
+  stepDot: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: COLORS.surfaceContainer,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepDotDone: { backgroundColor: COLORS.secondary },
+  stepDotActive: { backgroundColor: COLORS.primary },
+  stepNum: { fontSize: 12, fontWeight: '700', color: COLORS.muted },
+  stepLabel: { fontSize: 11.5, color: COLORS.muted, fontWeight: '500' },
+  riderCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
     ...CARD_SHADOW,
   },
-  cardTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
-  orderId: { fontFamily: MONO_FONT, fontSize: 14, fontWeight: '700', color: COLORS.ink },
-  docTitle: { fontSize: 14.5, fontWeight: '600', color: COLORS.ink, marginTop: 3 },
-  meta: { fontSize: 12, color: COLORS.muted, marginTop: 2 },
-  statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.pill },
-  statusText: { fontSize: 11, fontWeight: '700' },
-  stepperRow: { flexDirection: 'row', gap: 6 },
-  stepPill: {
-    flex: 1,
-    backgroundColor: COLORS.surfaceLow,
+  riderAvatar: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: COLORS.primarySoft,
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  riderAvatarText: { fontSize: 14, fontWeight: '800', color: COLORS.onPrimary },
+  riderName: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
+  riderSub: { fontSize: 12.5, color: COLORS.muted, marginTop: 2 },
+  callCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: COLORS.secondarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  summaryCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.outline,
-    borderRadius: RADIUS.sm,
-    paddingVertical: 7,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-  },
-  stepDone: { backgroundColor: COLORS.successSoft, borderColor: COLORS.successSoft },
-  stepActive: { backgroundColor: COLORS.obsidian, borderColor: COLORS.obsidian },
-  stepText: { fontSize: 10.5, fontWeight: '700', color: COLORS.muted },
-  riderBox: {
-    backgroundColor: COLORS.primarySoft,
-    borderRadius: RADIUS.md,
-    padding: 10,
-    gap: 8,
-  },
-  miniMap: { borderRadius: RADIUS.sm, overflow: 'hidden' },
-  riderFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  riderMsg: { fontSize: 12, fontWeight: '700', color: COLORS.onPrimary, flex: 1 },
-  mapBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: COLORS.secondary,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-  },
-  mapBtnText: { fontSize: 11.5, fontWeight: '700', color: COLORS.onSecondary },
-  cardFoot: {
+    padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderTopWidth: 1,
-    borderTopColor: COLORS.outline,
-    paddingTop: 10,
+    gap: 12,
+    ...CARD_SHADOW,
   },
-  totalText: { fontFamily: MONO_FONT, fontSize: 15, fontWeight: '700', color: COLORS.ink },
-  paySub: { fontSize: 12, fontWeight: '500', color: COLORS.muted },
-  helpBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: COLORS.successSoft,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
+  docTitle: { fontSize: 14.5, fontWeight: '700', color: COLORS.ink },
+  docSub: { fontSize: 12.5, color: COLORS.muted, marginTop: 2 },
+  reprintBtn: {
+    borderWidth: 1,
+    borderColor: COLORS.secondary,
+    backgroundColor: COLORS.secondarySoft,
+    borderRadius: RADIUS.md,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
-  helpText: { fontSize: 12, fontWeight: '700', color: COLORS.successInk },
+  reprintText: { fontSize: 12.5, fontWeight: '700', color: COLORS.successInk },
+  prevHead: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
+  prevId: { fontFamily: MONO_FONT, fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
+  prevAmt: { fontFamily: MONO_FONT, fontSize: 14, fontWeight: '700', color: COLORS.ink },
 });
