@@ -1,0 +1,96 @@
+---
+// Lightweight mobile Razorpay UPI/Card checkout bridge opened in Android Chrome Custom Tab
+export const prerender = false;
+
+const orderId = Astro.url.searchParams.get('order') || '';
+const rzOrderId = Astro.url.searchParams.get('rzOrder') || '';
+const keyId = Astro.url.searchParams.get('key') || '';
+const amountPaise = Number(Astro.url.searchParams.get('amount') || 0);
+const customerName = Astro.url.searchParams.get('name') || 'PrintKarr Customer';
+const customerPhone = Astro.url.searchParams.get('phone') || '';
+const totalRupees = (amountPaise / 100).toFixed(2);
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>PrintKarr Secure UPI Checkout</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #F4F6FB; color: #1C1C1C; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: #FFF; border: 1px solid #E8EBF0; border-radius: 20px; padding: 24px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 8px 24px rgba(15,23,42,.08); }
+    .pill { display: inline-block; background: #F8CB46; color: #1C1C1C; font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p { font-size: 13px; color: #5C6168; margin: 0 0 18px; }
+    .amt { font-family: monospace; font-size: 28px; font-weight: 800; color: #0A6618; margin-bottom: 18px; }
+    .btn { width: 100%; border: 0; border-radius: 14px; background: #0C831F; color: #FFF; font-size: 15px; font-weight: 700; padding: 14px; cursor: pointer; }
+    .err { color: #B91C1C; font-size: 13px; font-weight: 600; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="pill">PrintKarr Secure UPI</span>
+    <h1>Order #{orderId}</h1>
+    <p>Pay via GPay, PhonePe, Paytm UPI or Card</p>
+    <div class="amt">₹{totalRupees}</div>
+    <button id="payBtn" class="btn" type="button">Pay ₹{totalRupees} Now</button>
+    <div id="status" class="err"></div>
+  </div>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script define:vars={{ orderId, rzOrderId, keyId, amountPaise, customerName, customerPhone }}>
+    const statusEl = document.getElementById('status');
+    function launch() {
+      if (!keyId || !rzOrderId || !orderId) {
+        statusEl.textContent = 'Missing checkout parameters. Return to PrintKarr app.';
+        return;
+      }
+      const rzp = new window.Razorpay({
+        key: keyId,
+        amount: amountPaise,
+        currency: 'INR',
+        name: 'PrintKarr',
+        description: 'Print Order ' + orderId,
+        order_id: rzOrderId,
+        prefill: { name: customerName, contact: customerPhone },
+        theme: { color: '#0C831F' },
+        handler: async function (resp) {
+          statusEl.style.color = '#0A6618';
+          statusEl.textContent = 'Verifying payment…';
+          try {
+            const res = await fetch('/api/order/create', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'verify',
+                orderId,
+                razorpay_order_id: resp.razorpay_order_id,
+                razorpay_payment_id: resp.razorpay_payment_id,
+                razorpay_signature: resp.razorpay_signature,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              statusEl.style.color = '#B91C1C';
+              statusEl.textContent = data.error || 'Verification failed.';
+              return;
+            }
+            window.location.href = 'printkarr://order-paid?order=' + encodeURIComponent(orderId);
+          } catch {
+            statusEl.style.color = '#B91C1C';
+            statusEl.textContent = 'Network error verifying payment.';
+          }
+        },
+        modal: {
+          ondismiss: function () {
+            statusEl.textContent = 'Payment cancelled. Tap Pay Now to retry or close this tab.';
+          },
+        },
+      });
+      rzp.open();
+    }
+    document.getElementById('payBtn').addEventListener('click', launch);
+    setTimeout(launch, 350);
+  </script>
+</body>
+</html>

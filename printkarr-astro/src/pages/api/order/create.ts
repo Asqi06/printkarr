@@ -158,7 +158,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     // Ownership check (prevents IDOR across users/guests)
     const sessionUser = await getUserFromRequest(request, runtime);
-    const guestCookie = cookies.get('pk_guest')?.value;
+    const guestCookie = cookies.get('pk_guest')?.value || str(body.guestToken, 40);
     const ownsAsUser = Boolean(draft.customer_id && sessionUser?.id === draft.customer_id);
     const ownsAsGuest = Boolean(!draft.customer_id && draft.guest && guestCookie === draft.guest);
     if (!ownsAsUser && !ownsAsGuest && sessionUser?.role !== 'admin') {

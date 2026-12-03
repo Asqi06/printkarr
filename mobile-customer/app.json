@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "PrintKarr",
+    "slug": "printkarr",
+    "scheme": "printkarr",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F4F6FB",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "in.printkarr.app"
+    },
+    "android": {
+      "package": "in.printkarr.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#F8CB46",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "READ_EXTERNAL_STORAGE",
+        "READ_MEDIA_IMAGES"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-document-picker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow PrintKarr to select photos for printing, ID cards, and passport sheets.",
+          "cameraPermission": "Allow PrintKarr to capture photos for ID cards and passport sheets."
+        }
+      ]
+    ]
+  }
+}
