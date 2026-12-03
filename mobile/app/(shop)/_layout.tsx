@@ -1,10 +1,10 @@
 import React from 'react';
 import { Redirect, Tabs } from 'expo-router';
-import { BarChart3, Printer, QrCode, Ticket } from 'lucide-react-native';
+import { Printer, QrCode, Ticket, Wallet } from 'lucide-react-native';
 import { useSession } from '../../src/api/client';
 import { FeedProvider, useFeed } from '../../src/api/FeedContext';
+import { FloatingTabBar } from '../../src/ui/FloatingTabBar';
 import { IncomingOrderOverlay } from '../../src/ui/IncomingOrderOverlay';
-import { COLORS } from '../../src/ui/tokens';
 
 function ShopTabsShell() {
   const { incomingOrder, dismissIncoming, mutate } = useFeed();
@@ -12,58 +12,45 @@ function ShopTabsShell() {
   return (
     <>
       <Tabs
+        tabBar={(props) => <FloatingTabBar {...props} />}
         screenOptions={{
           headerShown: false,
           animation: 'none',
-          tabBarActiveTintColor: COLORS.ink,
-          tabBarInactiveTintColor: COLORS.muted,
-          tabBarStyle: {
-            backgroundColor: COLORS.sheet,
-            borderTopColor: COLORS.line,
-            borderTopWidth: 1,
-            height: 62,
-            paddingBottom: 8,
-            paddingTop: 6,
-          },
-          tabBarLabelStyle: {
-            fontSize: 11,
-            fontWeight: '700',
-          },
         }}
       >
         <Tabs.Screen
           name="queue"
           options={{
             title: 'Queue',
-            tabBarIcon: ({ color, size }) => <Printer size={size - 2} color={color} strokeWidth={2.1} />,
+            tabBarIcon: ({ color, size }) => <Printer size={size} color={color} strokeWidth={2.1} />,
           }}
         />
         <Tabs.Screen
           name="hisaab"
           options={{
-            title: 'Hisaab',
-            tabBarIcon: ({ color, size }) => <BarChart3 size={size - 2} color={color} strokeWidth={2.1} />,
+            title: 'Payouts',
+            tabBarIcon: ({ color, size }) => <Wallet size={size} color={color} strokeWidth={2.1} />,
           }}
         />
         <Tabs.Screen
           name="passes"
           options={{
             title: 'Passes',
-            tabBarIcon: ({ color, size }) => <Ticket size={size - 2} color={color} strokeWidth={2.1} />,
+            tabBarIcon: ({ color, size }) => <Ticket size={size} color={color} strokeWidth={2.1} />,
           }}
         />
         <Tabs.Screen
           name="counter"
           options={{
-            title: 'Counter',
-            tabBarIcon: ({ color, size }) => <QrCode size={size - 2} color={color} strokeWidth={2.1} />,
+            title: 'Hub',
+            tabBarIcon: ({ color, size }) => <QrCode size={size} color={color} strokeWidth={2.1} />,
           }}
         />
       </Tabs>
 
       <IncomingOrderOverlay
         order={incomingOrder}
-        acceptLabel="Slide to Print Now"
+        acceptLabel="Slide to Start Printing"
         onAccept={async (order) => {
           await mutate({ action: 'queue_print', orderId: order.id });
         }}

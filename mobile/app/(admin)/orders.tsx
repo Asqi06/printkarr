@@ -1,17 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Alert,
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Bike,
   CheckCircle2,
-  FileDown,
+  ClipboardList,
+  Download,
   MessageCircle,
   Phone,
   Printer,
@@ -23,18 +17,19 @@ import {
   ActionChip,
   EmptyBox,
   FilterBar,
-  MetricStrip,
+  LivePulseBadge,
   openDocumentUrl,
   openPhoneCall,
   openWhatsApp,
 } from '../../src/ui/ActionPrimitives';
 import { OrderCard } from '../../src/ui/OrderCard';
-import { COLORS, formatINR } from '../../src/ui/tokens';
+import { COLORS, RADIUS } from '../../src/ui/tokens';
 
 export default function AdminOrdersScreen() {
+  const insets = useSafeAreaInsets();
   const { session } = useSession();
   const { data, refreshing, error, refresh, mutate } = useFeed();
-  const [filter, setFilter] = useState<'all' | 'storefront' | 'active' | 'done'>('active');
+  const [filter, setFilter] = useState<'active' | 'storefront' | 'all' | 'done'>('active');
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const orders = data?.orders || [];
@@ -76,71 +71,56 @@ export default function AdminOrdersScreen() {
       Alert.alert('No riders found', 'Sign in with a Rider account or assign yourself.');
       return;
     }
-    Alert.alert(
-      `Assign rider for ${order.id}`,
-      'Choose who will deliver this print order:',
-      [
-        ...riders.slice(0, 4).map((r) => ({
-          text: `${r.name}${r.role === 'admin' ? ' (You)' : ''}`,
-          onPress: () => runAction(order.id, { action: 'assign_rider', orderId: order.id, riderId: r.id }),
-        })),
-        { text: 'Cancel', style: 'cancel' },
-      ]
-    );
+    Alert.alert(`Assign rider for #${order.id}`, 'Choose delivery partner:', [
+      ...riders.slice(0, 4).map((r) => ({
+        text: `${r.name}${r.role === 'admin' ? ' (You)' : ''}`,
+        onPress: () => runAction(order.id, { action: 'assign_rider', orderId: order.id, riderId: r.id }),
+      })),
+      { text: 'Cancel', style: 'cancel' },
+    ]);
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <View style={styles.root}>
+      {/* Sticky Obsidian Header with Embedded Yellow/White Filter Pills */}
+      <View style={[styles.header, { paddingTop: Math.max(insets.top + 10, 42) }]}>
+        <View style={styles.headerRow}>
+          <View style={styles.headerLeft}>
+            <View style={styles.headerIcon}>
+              <ClipboardList size={18} color={COLORS.onPrimary} strokeWidth={2.4} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.headerTitle}>Live Orders</Text>
+              <Text style={styles.headerSub}>Storefront &amp; partner hubs</Text>
+            </View>
+          </View>
+          <LivePulseBadge label="Live" online={!error} />
+        </View>
+
+        <FilterBar
+          onDark
+          active={filter}
+          onChange={(k) => setFilter(k as any)}
+          options={[
+            { key: 'active', label: 'Active', count: counts.active },
+            { key: 'storefront', label: 'Website', count: counts.storefront },
+            { key: 'all', label: 'All', count: counts.all },
+            { key: 'done', label: 'Done', count: counts.done },
+          ]}
+        />
+      </View>
+
       <FlatList
         data={filtered}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={COLORS.ink} />
-        }
-        ListHeaderComponent={
-          <View>
-            <View style={styles.topHeader}>
-              <View>
-                <Text style={styles.title}>PrintKarr Admin</Text>
-                <Text style={styles.subtitle}>Live storefront &amp; partner orders</Text>
-              </View>
-              <View style={styles.liveBadge}>
-                <View style={styles.liveDot} />
-                <Text style={styles.liveText}>LIVE</Text>
-              </View>
-            </View>
-
-            <MetricStrip
-              items={[
-                { label: 'Today Rev', value: formatINR(data?.stats?.todayRevenue || 0), tone: 'mint' },
-                { label: 'Storefront', value: String(data?.stats?.storefrontPending || 0), tone: 'accent' },
-                { label: 'New Leads', value: String(data?.stats?.newLeads || 0) },
-              ]}
-            />
-
-            {Boolean(error) && (
-              <View style={styles.warnBar}>
-                <Text style={styles.warnText}>{error}</Text>
-              </View>
-            )}
-
-            <FilterBar
-              active={filter}
-              onChange={(k) => setFilter(k as any)}
-              options={[
-                { key: 'active', label: 'Active', count: counts.active },
-                { key: 'storefront', label: 'Website', count: counts.storefront },
-                { key: 'all', label: 'All', count: counts.all },
-                { key: 'done', label: 'Done', count: counts.done },
-              ]}
-            />
-          </View>
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={COLORS.secondary} />
         }
         ListEmptyComponent={
           <EmptyBox
             title="No orders in this view"
-            subtitle="New website and shop counter orders will appear here automatically with a loud ring."
+            subtitle="New website and shop counter orders appear here in real time with a loud alert."
           />
         }
         renderItem={({ item }) => {
@@ -148,36 +128,44 @@ export default function AdminOrdersScreen() {
           const isBusy = busyId === item.id;
           return (
             <OrderCard order={item} showShopTag showAddress>
-              <View style={styles.actionRow}>
+              {/* Primary 2-col row matching Stitch button hierarchy */}
+              <View style={styles.twoCol}>
                 {session && (
                   <ActionChip
-                    label="Open PDF"
-                    variant="primary"
-                    icon={<FileDown size={14} color={COLORS.paper} strokeWidth={2.2} />}
+                    label="Print PDF"
+                    variant="outline"
+                    fullWidth
+                    icon={<Download size={15} color={COLORS.successInk} strokeWidth={2.2} />}
                     onPress={() => openDocumentUrl(getMobileFileUrl(session, item.id))}
                   />
                 )}
                 {!isDone && (
                   <ActionChip
                     label="Auto-Print"
-                    variant="accent"
+                    variant="primary"
+                    fullWidth
                     disabled={isBusy}
-                    icon={<Printer size={14} color={COLORS.paper} strokeWidth={2.2} />}
+                    icon={<Printer size={15} color={COLORS.onSecondary} strokeWidth={2.2} />}
                     onPress={() => runAction(item.id, { action: 'send_to_pilot_printer', orderId: item.id })}
                   />
                 )}
+              </View>
+
+              {/* Secondary quick ops row */}
+              <View style={styles.wrapRow}>
                 {Boolean(item.customerPhone) && (
                   <ActionChip
                     label="Call"
-                    icon={<Phone size={14} color={COLORS.ink} strokeWidth={2.1} />}
+                    variant="outline"
+                    icon={<Phone size={14} color={COLORS.successInk} strokeWidth={2.1} />}
                     onPress={() => openPhoneCall(item.customerPhone)}
                   />
                 )}
                 {Boolean(item.customerPhone) && (
                   <ActionChip
                     label="WhatsApp"
-                    variant="mint"
-                    icon={<MessageCircle size={14} color={COLORS.mintInk} strokeWidth={2.1} />}
+                    variant="soft"
+                    icon={<MessageCircle size={14} color={COLORS.successInk} strokeWidth={2.1} />}
                     onPress={() =>
                       openWhatsApp(
                         item.customerPhone,
@@ -186,115 +174,77 @@ export default function AdminOrdersScreen() {
                     }
                   />
                 )}
-              </View>
-
-              {!isDone && (
-                <View style={styles.actionRow}>
-                  {item.deliveryMode !== 'pickup' && (
-                    <ActionChip
-                      label={item.riderId ? 'Reassign Rider' : 'Assign Rider'}
-                      disabled={isBusy}
-                      icon={<Bike size={14} color={COLORS.ink} strokeWidth={2.1} />}
-                      onPress={() => assignRiderPrompt(item)}
-                    />
-                  )}
-                  {item.status !== 'OUT_FOR_DELIVERY' && item.deliveryMode !== 'pickup' && (
-                    <ActionChip
-                      label="Out for Delivery"
-                      disabled={isBusy}
-                      icon={<Truck size={14} color={COLORS.ink} strokeWidth={2.1} />}
-                      onPress={() =>
-                        runAction(item.id, { action: 'update_status', orderId: item.id, status: 'OUT_FOR_DELIVERY' })
-                      }
-                    />
-                  )}
-                  {item.paymentStatus !== 'paid' && (
-                    <ActionChip
-                      label="Mark Paid"
-                      disabled={isBusy}
-                      onPress={() => runAction(item.id, { action: 'mark_paid', orderId: item.id })}
-                    />
-                  )}
+                {!isDone && item.deliveryMode !== 'pickup' && (
+                  <ActionChip
+                    label={item.riderId ? 'Reassign' : 'Assign Rider'}
+                    variant="outline"
+                    disabled={isBusy}
+                    icon={<Bike size={14} color={COLORS.ink} strokeWidth={2.1} />}
+                    onPress={() => assignRiderPrompt(item)}
+                  />
+                )}
+                {!isDone && item.status !== 'OUT_FOR_DELIVERY' && item.deliveryMode !== 'pickup' && (
+                  <ActionChip
+                    label="Dispatch"
+                    variant="outline"
+                    disabled={isBusy}
+                    icon={<Truck size={14} color={COLORS.ink} strokeWidth={2.1} />}
+                    onPress={() =>
+                      runAction(item.id, { action: 'update_status', orderId: item.id, status: 'OUT_FOR_DELIVERY' })
+                    }
+                  />
+                )}
+                {!isDone && item.paymentStatus !== 'paid' && (
+                  <ActionChip
+                    label="Mark Paid"
+                    variant="outline"
+                    disabled={isBusy}
+                    onPress={() => runAction(item.id, { action: 'mark_paid', orderId: item.id })}
+                  />
+                )}
+                {!isDone && (
                   <ActionChip
                     label="Delivered"
-                    variant="mint"
+                    variant="soft"
                     disabled={isBusy}
-                    icon={<CheckCircle2 size={14} color={COLORS.mintInk} strokeWidth={2.2} />}
+                    icon={<CheckCircle2 size={14} color={COLORS.successInk} strokeWidth={2.2} />}
                     onPress={() =>
                       runAction(item.id, { action: 'update_status', orderId: item.id, status: 'DELIVERED' })
                     }
                   />
-                </View>
-              )}
+                )}
+              </View>
             </OrderCard>
           );
         }}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: COLORS.paper,
+  root: { flex: 1, backgroundColor: COLORS.canvas },
+  header: {
+    backgroundColor: COLORS.obsidian,
+    borderBottomLeftRadius: RADIUS.xl,
+    borderBottomRightRadius: RADIUS.xl,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    gap: 14,
   },
-  list: {
-    padding: 16,
-    paddingBottom: 32,
-  },
-  topHeader: {
-    flexDirection: 'row',
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
+  headerIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.primary,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
+    justifyContent: 'center',
   },
-  title: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: COLORS.ink,
-    letterSpacing: -0.4,
-  },
-  subtitle: {
-    fontSize: 12.5,
-    color: COLORS.muted,
-    marginTop: 2,
-  },
-  liveBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: COLORS.mint,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  liveDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: COLORS.mintInk,
-  },
-  liveText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.mintInk,
-    letterSpacing: 0.6,
-  },
-  warnBar: {
-    backgroundColor: COLORS.butter,
-    borderRadius: 10,
-    padding: 10,
-    marginBottom: 10,
-  },
-  warnText: {
-    fontSize: 12,
-    color: COLORS.butterInk,
-    fontWeight: '600',
-  },
-  actionRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 7,
-  },
+  headerTitle: { fontSize: 15.5, fontWeight: '700', color: COLORS.onSecondary },
+  headerSub: { fontSize: 12.5, color: COLORS.obsidianSub, marginTop: 1 },
+  list: { padding: 16, paddingBottom: 112 },
+  twoCol: { flexDirection: 'row', gap: 8 },
+  wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
 });

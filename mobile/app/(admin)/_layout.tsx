@@ -1,10 +1,10 @@
 import React from 'react';
-import { Tabs, Redirect } from 'expo-router';
-import { ClipboardList, Settings2, Store } from 'lucide-react-native';
+import { Redirect, Tabs } from 'expo-router';
+import { ClipboardList, LayoutDashboard, Settings2, Store } from 'lucide-react-native';
 import { useSession } from '../../src/api/client';
 import { FeedProvider, useFeed } from '../../src/api/FeedContext';
+import { FloatingTabBar } from '../../src/ui/FloatingTabBar';
 import { IncomingOrderOverlay } from '../../src/ui/IncomingOrderOverlay';
-import { COLORS } from '../../src/ui/tokens';
 
 function AdminTabsShell() {
   const { incomingOrder, dismissIncoming, mutate } = useFeed();
@@ -12,44 +12,46 @@ function AdminTabsShell() {
   return (
     <>
       <Tabs
+        tabBar={(props) => <FloatingTabBar {...props} />}
         screenOptions={{
           headerShown: false,
           animation: 'none',
-          tabBarActiveTintColor: COLORS.ink,
-          tabBarInactiveTintColor: COLORS.muted,
-          tabBarStyle: {
-            backgroundColor: COLORS.sheet,
-            borderTopColor: COLORS.line,
-            borderTopWidth: 1,
-            height: 62,
-            paddingBottom: 8,
-            paddingTop: 6,
-          },
-          tabBarLabelStyle: {
-            fontSize: 11,
-            fontWeight: '700',
-          },
         }}
       >
+        <Tabs.Screen
+          name="ops"
+          options={{
+            title: 'Ops',
+            tabBarIcon: ({ color, size }) => (
+              <LayoutDashboard size={size} color={color} strokeWidth={2.1} />
+            ),
+          }}
+        />
         <Tabs.Screen
           name="orders"
           options={{
             title: 'Orders',
-            tabBarIcon: ({ color, size }) => <ClipboardList size={size - 2} color={color} strokeWidth={2.1} />,
+            tabBarIcon: ({ color, size }) => (
+              <ClipboardList size={size} color={color} strokeWidth={2.1} />
+            ),
           }}
         />
         <Tabs.Screen
           name="leads"
           options={{
-            title: 'Leads & Shops',
-            tabBarIcon: ({ color, size }) => <Store size={size - 2} color={color} strokeWidth={2.1} />,
+            title: 'Hubs',
+            tabBarIcon: ({ color, size }) => (
+              <Store size={size} color={color} strokeWidth={2.1} />
+            ),
           }}
         />
         <Tabs.Screen
           name="account"
           options={{
-            title: 'Desk',
-            tabBarIcon: ({ color, size }) => <Settings2 size={size - 2} color={color} strokeWidth={2.1} />,
+            title: 'Console',
+            tabBarIcon: ({ color, size }) => (
+              <Settings2 size={size} color={color} strokeWidth={2.1} />
+            ),
           }}
         />
       </Tabs>

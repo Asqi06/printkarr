@@ -8,13 +8,14 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Plus } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Plus, Ticket } from 'lucide-react-native';
 import { useFeed } from '../../src/api/FeedContext';
-import { ActionChip, EmptyBox } from '../../src/ui/ActionPrimitives';
-import { COLORS, formatINR, MONO_FONT, RADIUS } from '../../src/ui/tokens';
+import { ActionChip, EmptyBox, LivePulseBadge } from '../../src/ui/ActionPrimitives';
+import { CARD_SHADOW, COLORS, formatINR, MONO_FONT, RADIUS } from '../../src/ui/tokens';
 
 export default function ShopPassesScreen() {
+  const insets = useSafeAreaInsets();
   const { data, refreshing, refresh, mutate } = useFeed();
   const [phone, setPhone] = useState('');
   const [customerName, setCustomerName] = useState('');
@@ -39,7 +40,10 @@ export default function ShopPassesScreen() {
       });
       setPhone('');
       setCustomerName('');
-      Alert.alert('Print Pass updated', 'Customer can now redeem pages by entering their mobile number at your QR counter.');
+      Alert.alert(
+        'Print Pass updated',
+        'Customer can now redeem pages by entering their 10-digit mobile number at your QR counter.'
+      );
     } catch (e: any) {
       Alert.alert('Could not issue pass', e?.message || 'Check details and retry.');
     } finally {
@@ -48,14 +52,28 @@ export default function ShopPassesScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <View style={styles.root}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top + 10, 42) }]}>
+        <View style={styles.headerRow}>
+          <View style={styles.headerLeft}>
+            <View style={styles.headerIcon}>
+              <Ticket size={18} color={COLORS.onPrimary} strokeWidth={2.3} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.headerTitle}>Prepaid Print Passes</Text>
+              <Text style={styles.headerSub}>Lock in college &amp; coaching regulars</Text>
+            </View>
+          </View>
+          <LivePulseBadge label={`${passes.length} Active`} online />
+        </View>
+      </View>
+
       <ScrollView
         contentContainerStyle={styles.body}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={COLORS.ink} />}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={COLORS.secondary} />
+        }
       >
-        <Text style={styles.title}>Prepaid Print Passes</Text>
-        <Text style={styles.subtitle}>Lock in regular college &amp; coaching students with advance bundles</Text>
-
         {!canPasses && (
           <View style={styles.lockCard}>
             <Text style={styles.lockText}>
@@ -87,7 +105,7 @@ export default function ShopPassesScreen() {
               <TextInput value={bwCredits} onChangeText={setBwCredits} keyboardType="number-pad" style={styles.input} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.miniLabel}>Colour Pages</Text>
+              <Text style={styles.miniLabel}>Colour</Text>
               <TextInput value={colorCredits} onChangeText={setColorCredits} keyboardType="number-pad" style={styles.input} />
             </View>
             <View style={{ flex: 1 }}>
@@ -97,9 +115,9 @@ export default function ShopPassesScreen() {
           </View>
           <ActionChip
             label={busy ? 'Saving…' : 'Issue / Add Credits'}
-            variant="accent"
+            variant="primary"
             disabled={busy || !canPasses}
-            icon={<Plus size={15} color={COLORS.paper} strokeWidth={2.3} />}
+            icon={<Plus size={15} color={COLORS.onSecondary} strokeWidth={2.3} />}
             onPress={submit}
           />
         </View>
@@ -108,78 +126,103 @@ export default function ShopPassesScreen() {
         {passes.length === 0 ? (
           <EmptyBox
             title="No print passes yet"
-            subtitle="Offer 100 B&W pages for ₹150 upfront so students always come back to your counter."
+            subtitle="Sell 100 B&W pages for ₹150 upfront so regulars always return to your counter."
           />
         ) : (
-          passes.map((p) => (
-            <View key={p.id} style={styles.passRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.passName}>{p.customer_name}</Text>
-                <Text style={styles.passPhone}>{p.phone}</Text>
+          <View style={styles.listCard}>
+            {passes.map((p, idx) => (
+              <View key={p.id} style={[styles.passRow, idx > 0 && styles.rowBorder]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.passName}>{p.customer_name}</Text>
+                  <Text style={styles.passPhone}>{p.phone}</Text>
+                </View>
+                <View style={styles.creditsCol}>
+                  <Text style={styles.creditsVal}>
+                    {p.bw_credits} B&amp;W • {p.color_credits} Col
+                  </Text>
+                  <Text style={styles.creditsPaid}>Paid {formatINR(p.total_paid)}</Text>
+                </View>
               </View>
-              <View style={styles.creditsCol}>
-                <Text style={styles.creditsVal}>
-                  {p.bw_credits} B&amp;W · {p.color_credits} Col
-                </Text>
-                <Text style={styles.creditsPaid}>Paid {formatINR(p.total_paid)}</Text>
-              </View>
-            </View>
-          ))
+            ))}
+          </View>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.paper },
-  body: { padding: 16, paddingBottom: 32 },
-  title: { fontSize: 22, fontWeight: '800', color: COLORS.ink, letterSpacing: -0.4 },
-  subtitle: { fontSize: 12.5, color: COLORS.muted, marginTop: 2, marginBottom: 14 },
-  lockCard: {
-    backgroundColor: COLORS.butter,
-    borderRadius: RADIUS.md,
-    padding: 12,
-    marginBottom: 12,
+  root: { flex: 1, backgroundColor: COLORS.canvas },
+  header: {
+    backgroundColor: COLORS.obsidian,
+    borderBottomLeftRadius: RADIUS.xl,
+    borderBottomRightRadius: RADIUS.xl,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
   },
-  lockText: { fontSize: 12.5, fontWeight: '700', color: COLORS.butterInk },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
+  headerIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: { fontSize: 15.5, fontWeight: '700', color: COLORS.onSecondary },
+  headerSub: { fontSize: 12.5, color: COLORS.obsidianSub, marginTop: 1 },
+  body: { padding: 16, paddingBottom: 112, gap: 14 },
+  lockCard: { backgroundColor: COLORS.warningSoft, borderRadius: RADIUS.md, padding: 12 },
+  lockText: { fontSize: 12.5, fontWeight: '700', color: COLORS.warningInk },
   formCard: {
-    backgroundColor: COLORS.sheet,
+    backgroundColor: COLORS.surface,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
-    borderColor: COLORS.line,
+    borderColor: COLORS.outline,
     padding: 16,
-    marginBottom: 18,
+    ...CARD_SHADOW,
   },
-  formTitle: { fontSize: 15, fontWeight: '800', color: COLORS.ink, marginBottom: 10 },
-  miniLabel: { fontSize: 11, fontWeight: '700', color: COLORS.muted, marginBottom: 4 },
+  formTitle: { fontSize: 15.5, fontWeight: '700', color: COLORS.ink, marginBottom: 12 },
+  miniLabel: { fontSize: 11.5, fontWeight: '600', color: COLORS.muted, marginBottom: 4 },
   input: {
-    backgroundColor: COLORS.paper,
+    backgroundColor: COLORS.surfaceLow,
     borderWidth: 1,
-    borderColor: COLORS.lineStrong,
+    borderColor: COLORS.outlineStrong,
     borderRadius: RADIUS.md,
     paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
+    paddingVertical: 11,
+    fontFamily: MONO_FONT,
+    fontSize: 13,
     color: COLORS.ink,
     marginBottom: 10,
   },
   row3: { flexDirection: 'row', gap: 8 },
-  sectionHead: { fontSize: 14, fontWeight: '800', color: COLORS.ink, marginBottom: 10 },
+  sectionHead: { fontSize: 16, fontWeight: '700', color: COLORS.ink, marginTop: 4 },
+  listCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
+    overflow: 'hidden',
+    ...CARD_SHADOW,
+  },
   passRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.sheet,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    padding: 14,
-    marginBottom: 8,
+    padding: 15,
   },
-  passName: { fontSize: 14.5, fontWeight: '700', color: COLORS.ink },
-  passPhone: { fontSize: 12, color: COLORS.muted, fontFamily: MONO_FONT, marginTop: 2 },
+  rowBorder: { borderTopWidth: 1, borderTopColor: COLORS.outline },
+  passName: { fontSize: 14.5, fontWeight: '600', color: COLORS.ink },
+  passPhone: { fontFamily: MONO_FONT, fontSize: 12, color: COLORS.muted, marginTop: 2 },
   creditsCol: { alignItems: 'flex-end' },
-  creditsVal: { fontSize: 13.5, fontWeight: '800', color: COLORS.mintInk, fontVariant: ['tabular-nums'] },
+  creditsVal: {
+    fontFamily: MONO_FONT,
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.successInk,
+    fontVariant: ['tabular-nums'],
+  },
   creditsPaid: { fontSize: 11.5, color: COLORS.muted, marginTop: 2 },
 });

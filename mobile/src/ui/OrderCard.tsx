@@ -1,47 +1,86 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { FileText, MapPin, Phone, Zap } from 'lucide-react-native';
+import { MapPin, Phone, Zap } from 'lucide-react-native';
 import type { MobileOrder } from '../api/client';
-import { COLORS, formatINR, MONO_FONT, RADIUS, relativeTime, statusTone } from './tokens';
+import {
+  CARD_SHADOW,
+  COLORS,
+  formatINR,
+  getSlaInfo,
+  MONO_FONT,
+  RADIUS,
+  relativeTime,
+  statusTone,
+} from './tokens';
 
 interface OrderCardProps {
   order: MobileOrder;
   showShopTag?: boolean;
   showAddress?: boolean;
+  showSla?: boolean;
   children?: React.ReactNode;
 }
 
-export function OrderCard({ order, showShopTag = false, showAddress = false, children }: OrderCardProps) {
+export function OrderCard({
+  order,
+  showShopTag = false,
+  showAddress = false,
+  showSla = true,
+  children,
+}: OrderCardProps) {
   const tone = statusTone(order.status);
   const isPaid = order.paymentStatus === 'paid';
   const isUrgent = Number(order.priority || 0) > 0;
-  const stamp = order.tokenNumber ? `${order.tokenNumber}` : order.id;
+  const sla = getSlaInfo(order.createdAt, order.status);
+  const isClosed = order.status === 'DELIVERED' || order.status === 'CANCELLED';
+
+  const slaColors =
+    sla.tone === 'over'
+      ? { bg: COLORS.errorSoft, fg: COLORS.errorInk }
+      : sla.tone === 'warn'
+        ? { bg: COLORS.warningSoft, fg: COLORS.warningInk }
+        : { bg: COLORS.successSoft, fg: COLORS.successInk };
+
+  const specSummary = [
+    `${order.pages} pp`,
+    order.printType === 'color' ? 'A4 Color' : order.printType === 'mixed' ? 'Mixed' : 'A4 B&W',
+    order.paperGsm ? order.paperGsm.toUpperCase() : '75 GSM',
+    order.sides === 'double' ? 'Double-sided' : 'Single-sided',
+  ].join(' • ');
+
+  const addonsLine = [
+    order.binding && order.binding !== 'none' ? `${order.binding} bind` : '',
+    ...(order.addons || []).map((a) => `${a.label} (${formatINR(a.price)})`),
+  ]
+    .filter(Boolean)
+    .join(' + ');
 
   return (
     <View style={[styles.card, isUrgent && styles.cardUrgent]}>
+      {/* Row 1: Order ID + SLA pill + Status Pill */}
       <View style={styles.topRow}>
-        <View style={styles.idRow}>
-          <View style={[styles.stampBox, isUrgent && styles.stampBoxUrgent]}>
-            <Text style={[styles.stampText, isUrgent && styles.stampTextUrgent]}>{stamp}</Text>
-          </View>
-          <View style={styles.metaCol}>
-            <View style={styles.inlineRow}>
-              <Text style={styles.customerName} numberOfLines={1}>
-                {order.customerName || 'Walk-in Customer'}
-              </Text>
-              {isUrgent && (
-                <View style={styles.urgentBadge}>
-                  <Zap size={11} color={COLORS.accent} strokeWidth={2.5} />
-                  <Text style={styles.urgentText}>URGENT</Text>
-                </View>
-              )}
-            </View>
-            <Text style={styles.subMeta} numberOfLines={1}>
-              {order.tokenNumber ? `${order.id} · ` : ''}
-              {relativeTime(order.createdAt)}
-              {showShopTag && order.shopName ? ` · ${order.shopName}` : ''}
+        <View style={{ flex: 1 }}>
+          <View style={styles.idRow}>
+            <Text style={styles.orderId}>
+              #{order.tokenNumber || order.id}
             </Text>
+            {showSla && !isClosed && (
+              <View style={[styles.slaPill, { backgroundColor: slaColors.bg }]}>
+                <Text style={[styles.slaText, { color: slaColors.fg }]}>{sla.label}</Text>
+              </View>
+            )}
+            {isUrgent && (
+              <View style={styles.urgentPill}>
+                <Zap size={10} color={COLORS.warningInk} strokeWidth={2.5} />
+                <Text style={styles.urgentText}>Urgent</Text>
+              </View>
+            )}
           </View>
+
+          <Text style={styles.customerLine} numberOfLines={1}>
+            {order.customerName || 'Walk-in Customer'} •{' '}
+            <Text style={styles.priceInline}>{formatINR(order.total)}</Text>
+          </Text>
         </View>
 
         <View style={[styles.statusPill, { backgroundColor: tone.bg }]}>
@@ -49,43 +88,35 @@ export function OrderCard({ order, showShopTag = false, showAddress = false, chi
         </View>
       </View>
 
-      {/* Document + print spec */}
-      <View style={styles.docStrip}>
-        <FileText size={16} color={COLORS.ink2} strokeWidth={1.9} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.docTitle} numberOfLines={1}>
-            {order.document}
+      {/* Row 2: Recessed Print Spec Sheet */}
+      <View style={styles.specBox}>
+        <View style={styles.specTop}>
+          <Text style={styles.specPrimary} numberOfLines={1}>
+            {specSummary}
           </Text>
-          <Text style={styles.specLine}>
-            {order.pages}p × {order.copies} · {order.printType.toUpperCase()}
-            {order.sides ? ` · ${order.sides}` : ''}
-            {order.binding && order.binding !== 'none' ? ` · ${order.binding}` : ''}
+          <Text style={styles.copyTag}>
+            {order.copies} {order.copies === 1 ? 'copy' : 'copies'}
           </Text>
         </View>
-        <View style={styles.priceBox}>
-          <Text style={styles.priceText}>{formatINR(order.total)}</Text>
-          <Text style={[styles.payTag, isPaid ? styles.payPaid : styles.payDue]}>
-            {isPaid ? 'PAID' : order.paymentMethod === 'cod' ? 'COD DUE' : 'UNPAID'}
+        <Text style={styles.docLine} numberOfLines={1}>
+          {order.document}
+          {addonsLine ? ` • ${addonsLine}` : ''}
+        </Text>
+        <View style={styles.metaFoot}>
+          <Text style={styles.metaSub}>
+            {relativeTime(order.createdAt)}
+            {showShopTag && order.shopName ? ` • ${order.shopName}` : ''}
+          </Text>
+          <Text style={[styles.payPill, isPaid ? styles.payPaid : styles.payDue]}>
+            {isPaid ? 'Prepaid' : order.paymentMethod === 'cod' ? 'COD Due' : 'Pay at Counter'}
           </Text>
         </View>
       </View>
 
-      {order.addons && order.addons.length > 0 && (
-        <View style={styles.addonsRow}>
-          {order.addons.map((a) => (
-            <View key={a.id} style={styles.addonChip}>
-              <Text style={styles.addonText}>
-                {a.label} ({formatINR(a.price)})
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
-
       {showAddress && Boolean(order.customerAddress || order.deliveryZone) && (
-        <View style={styles.addressRow}>
+        <View style={styles.infoRow}>
           <MapPin size={14} color={COLORS.muted} strokeWidth={2} />
-          <Text style={styles.addressText} numberOfLines={2}>
+          <Text style={styles.infoText} numberOfLines={2}>
             {[order.customerAddress, order.customerArea, order.customerPin].filter(Boolean).join(', ') ||
               order.deliveryZone}
           </Text>
@@ -93,14 +124,14 @@ export function OrderCard({ order, showShopTag = false, showAddress = false, chi
       )}
 
       {Boolean(order.customerPhone) && (
-        <View style={styles.phoneRow}>
+        <View style={styles.infoRow}>
           <Phone size={13} color={COLORS.muted} strokeWidth={2} />
           <Text style={styles.phoneText}>{order.customerPhone}</Text>
         </View>
       )}
 
       {Boolean(order.printError) && (
-        <View style={styles.errorBanner}>
+        <View style={styles.errorBox}>
           <Text style={styles.errorText}>Printer error: {order.printError}</Text>
         </View>
       )}
@@ -111,213 +142,171 @@ export function OrderCard({ order, showShopTag = false, showAddress = false, chi
         </Text>
       )}
 
-      {children ? (
-        <>
-          <View style={styles.perforation} />
-          <View style={styles.actionsWrap}>{children}</View>
-        </>
-      ) : null}
+      {children ? <View style={styles.actionsWrap}>{children}</View> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.sheet,
+    backgroundColor: COLORS.surface,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
-    borderColor: COLORS.line,
-    padding: 14,
+    borderColor: COLORS.outline,
+    padding: 16,
     marginBottom: 12,
+    gap: 12,
+    ...CARD_SHADOW,
   },
   cardUrgent: {
-    borderColor: COLORS.accent,
+    borderColor: COLORS.primary,
     borderWidth: 1.5,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: 10,
-    marginBottom: 10,
+    gap: 8,
   },
   idRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    flex: 1,
+    flexWrap: 'wrap',
+    gap: 6,
   },
-  stampBox: {
-    backgroundColor: COLORS.tray,
-    borderRadius: RADIUS.sm,
-    paddingHorizontal: 9,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-  },
-  stampBoxUrgent: {
-    backgroundColor: COLORS.accentSoft,
-    borderColor: COLORS.accent,
-  },
-  stampText: {
+  orderId: {
     fontFamily: MONO_FONT,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: COLORS.ink,
     fontVariant: ['tabular-nums'],
   },
-  stampTextUrgent: {
-    color: COLORS.accent,
+  slaPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: RADIUS.pill,
   },
-  metaCol: {
-    flex: 1,
-  },
-  inlineRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  customerName: {
-    fontSize: 15,
+  slaText: {
+    fontFamily: MONO_FONT,
+    fontSize: 11,
     fontWeight: '700',
-    color: COLORS.ink,
-    flexShrink: 1,
+    fontVariant: ['tabular-nums'],
   },
-  urgentBadge: {
+  urgentPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    backgroundColor: COLORS.accentSoft,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: 7,
+    paddingVertical: 2.5,
     borderRadius: RADIUS.pill,
   },
   urgentText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.accent,
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: COLORS.onPrimary,
   },
-  subMeta: {
-    fontSize: 12,
-    color: COLORS.muted,
-    marginTop: 2,
+  customerLine: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.ink,
+    marginTop: 5,
+  },
+  priceInline: {
+    fontFamily: MONO_FONT,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   statusPill: {
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,
   },
   statusText: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.4,
+    fontSize: 11.5,
+    fontWeight: '700',
   },
-  docStrip: {
+  specBox: {
+    backgroundColor: COLORS.surfaceLow,
+    borderRadius: RADIUS.md,
+    padding: 12,
+    gap: 4,
+  },
+  specTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    backgroundColor: COLORS.paper,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    padding: 10,
+    justifyContent: 'space-between',
+    gap: 8,
   },
-  docTitle: {
-    fontSize: 13,
+  specPrimary: {
+    flex: 1,
+    fontSize: 12.5,
     fontWeight: '600',
     color: COLORS.ink,
   },
-  specLine: {
-    fontSize: 12,
-    color: COLORS.ink2,
-    marginTop: 2,
+  copyTag: {
+    fontFamily: MONO_FONT,
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: COLORS.muted,
     fontVariant: ['tabular-nums'],
   },
-  priceBox: {
-    alignItems: 'flex-end',
+  docLine: {
+    fontSize: 12.5,
+    color: COLORS.muted,
   },
-  priceText: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: COLORS.ink,
-    fontVariant: ['tabular-nums'],
+  metaFoot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 4,
   },
-  payTag: {
-    fontSize: 10,
-    fontWeight: '800',
-    marginTop: 2,
-    letterSpacing: 0.3,
+  metaSub: {
+    fontSize: 11.5,
+    color: COLORS.muted,
+  },
+  payPill: {
+    fontSize: 11,
+    fontWeight: '700',
   },
   payPaid: {
-    color: COLORS.mintInk,
+    color: COLORS.successInk,
   },
   payDue: {
-    color: COLORS.accent,
+    color: COLORS.warning,
   },
-  addonsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginTop: 8,
-  },
-  addonChip: {
-    backgroundColor: COLORS.tray,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  addonText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: COLORS.ink2,
-  },
-  addressRow: {
+  infoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 6,
-    marginTop: 9,
+    gap: 7,
   },
-  addressText: {
+  infoText: {
     flex: 1,
     fontSize: 12.5,
     color: COLORS.ink2,
-    lineHeight: 17,
-  },
-  phoneRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 6,
+    lineHeight: 18,
   },
   phoneText: {
+    fontFamily: MONO_FONT,
     fontSize: 12,
     color: COLORS.muted,
-    fontFamily: MONO_FONT,
   },
-  errorBanner: {
-    marginTop: 8,
+  errorBox: {
     backgroundColor: COLORS.errorSoft,
     borderRadius: RADIUS.sm,
-    padding: 8,
+    padding: 10,
   },
   errorText: {
     fontSize: 12,
-    color: COLORS.error,
     fontWeight: '600',
+    color: COLORS.errorInk,
   },
   notesText: {
     fontSize: 12,
     color: COLORS.muted,
-    marginTop: 6,
-  },
-  perforation: {
-    height: 1,
-    borderStyle: 'dashed',
-    borderWidth: 1,
-    borderColor: COLORS.lineStrong,
-    marginVertical: 12,
   },
   actionsWrap: {
     gap: 8,
+    paddingTop: 2,
   },
 });

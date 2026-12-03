@@ -1,53 +1,112 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { BellRing, Bike, LogOut } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BellRing, LogOut } from 'lucide-react-native';
 import { useSession } from '../../src/api/client';
 import { useFeed } from '../../src/api/FeedContext';
-import { ActionChip, MetricStrip } from '../../src/ui/ActionPrimitives';
-import { COLORS, formatINR, RADIUS } from '../../src/ui/tokens';
+import { ActionChip, ProgressBar } from '../../src/ui/ActionPrimitives';
+import { CARD_SHADOW, COLORS, formatINR, MONO_FONT, RADIUS } from '../../src/ui/tokens';
 
 export default function RiderProfileScreen() {
+  const insets = useSafeAreaInsets();
   const { session, signOut } = useSession();
-  const { data, triggerTestAlert } = useFeed();
+  const { data, refreshing, refresh, triggerTestAlert } = useFeed();
+
+  const delivered = data?.stats?.deliveredToday || 0;
+  const active = data?.stats?.activeDeliveries || 0;
+  const cod = data?.stats?.codCollectedToday || 0;
+  const goalTrips = 16;
+  const progressPct = Math.min(100, Math.round((delivered / goalTrips) * 100));
+
+  const initials = (session?.profile?.name || 'PK')
+    .split(' ')
+    .map((s) => s[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.body}>
-        <Text style={styles.title}>Rider Shift</Text>
-        <Text style={styles.subtitle}>Daily handover &amp; cash collection summary</Text>
-
-        <View style={styles.card}>
-          <View style={styles.row}>
-            <View style={styles.iconBox}>
-              <Bike size={20} color={COLORS.paper} strokeWidth={2.1} />
+    <View style={styles.root}>
+      {/* Stitch Obsidian Rider Header */}
+      <View style={[styles.header, { paddingTop: Math.max(insets.top + 10, 42) }]}>
+        <View style={styles.headerLeft}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initials}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={styles.nameRow}>
+              <Text style={styles.headerName} numberOfLines={1}>
+                {session?.profile?.name || 'PrintKarr Rider'}
+              </Text>
+              <View style={styles.onlinePill}>
+                <Text style={styles.onlineText}>Online</Text>
+              </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.name}>{session?.profile?.name || 'PrintKarr Rider'}</Text>
-              <Text style={styles.meta}>{session?.profile?.email || session?.profile?.phone}</Text>
-            </View>
+            <Text style={styles.headerSub} numberOfLines={1}>
+              {session?.profile?.email || session?.profile?.phone}
+            </Text>
           </View>
         </View>
+      </View>
 
-        <MetricStrip
-          items={[
-            { label: 'Delivered Today', value: String(data?.stats?.deliveredToday || 0), tone: 'mint' },
-            { label: 'COD Cash in Hand', value: formatINR(data?.stats?.codCollectedToday || 0), tone: 'accent' },
-          ]}
-        />
+      <ScrollView
+        contentContainerStyle={styles.body}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={COLORS.secondary} />
+        }
+      >
+        {/* Stitch Shift Earnings & Bonus Card */}
+        <View style={styles.card}>
+          <View style={styles.heroTop}>
+            <View>
+              <Text style={styles.kicker}>COD Cash Collected Today</Text>
+              <Text style={styles.heroVal}>{formatINR(cod)}</Text>
+            </View>
+            <View style={styles.slaPill}>
+              <Text style={styles.slaPillText}>10m SLA</Text>
+            </View>
+          </View>
+
+          <View style={styles.cols}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.colLabel}>Trips</Text>
+              <Text style={styles.colVal}>{delivered}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.colLabel}>Active</Text>
+              <Text style={[styles.colVal, { color: COLORS.success }]}>{active}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.colLabel}>Zone</Text>
+              <Text style={styles.colVal}>Vapi</Text>
+            </View>
+          </View>
+
+          <View style={styles.bonusBox}>
+            <View style={styles.bonusTop}>
+              <Text style={styles.bonusText}>
+                {Math.max(0, goalTrips - delivered)} trips left for daily milestone
+              </Text>
+              <Text style={styles.bonusCount}>
+                {delivered}/{goalTrips}
+              </Text>
+            </View>
+            <ProgressBar percent={progressPct} color={COLORS.primary} />
+          </View>
+        </View>
 
         <View style={styles.actions}>
           <ActionChip
             label="Test Assignment Ring"
-            variant="primary"
-            icon={<BellRing size={15} color={COLORS.paper} strokeWidth={2.2} />}
+            variant="yellow"
+            icon={<BellRing size={15} color={COLORS.onPrimary} strokeWidth={2.3} />}
             onPress={triggerTestAlert}
           />
           <ActionChip
             label="Sign Out / Switch Role"
             variant="danger"
-            icon={<LogOut size={15} color={COLORS.error} strokeWidth={2.2} />}
+            icon={<LogOut size={15} color={COLORS.errorInk} strokeWidth={2.2} />}
             onPress={async () => {
               await signOut();
               router.replace('/login');
@@ -55,32 +114,92 @@ export default function RiderProfileScreen() {
           />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.paper },
-  body: { padding: 16, paddingBottom: 32, gap: 12 },
-  title: { fontSize: 22, fontWeight: '800', color: COLORS.ink, letterSpacing: -0.4 },
-  subtitle: { fontSize: 12.5, color: COLORS.muted, marginBottom: 4 },
-  card: {
-    backgroundColor: COLORS.sheet,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    padding: 16,
+  root: { flex: 1, backgroundColor: COLORS.canvas },
+  header: {
+    backgroundColor: COLORS.obsidian,
+    borderBottomLeftRadius: RADIUS.xl,
+    borderBottomRightRadius: RADIUS.xl,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  iconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.ink,
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.obsidianCard,
+    borderWidth: 2,
+    borderColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  name: { fontSize: 16, fontWeight: '800', color: COLORS.ink },
-  meta: { fontSize: 13, color: COLORS.ink2, marginTop: 2 },
-  actions: { gap: 10, marginTop: 6 },
+  avatarText: { fontSize: 13.5, fontWeight: '800', color: COLORS.primary },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  headerName: { fontSize: 15.5, fontWeight: '700', color: COLORS.onSecondary },
+  onlinePill: {
+    backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  onlineText: { fontSize: 10.5, fontWeight: '700', color: COLORS.onPrimary },
+  headerSub: { fontSize: 12.5, color: COLORS.obsidianSub, marginTop: 2 },
+  body: { padding: 16, paddingBottom: 112, gap: 16 },
+  card: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
+    padding: 18,
+    gap: 14,
+    ...CARD_SHADOW,
+  },
+  heroTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  kicker: { fontSize: 12, color: COLORS.muted, fontWeight: '500' },
+  heroVal: {
+    fontSize: 30,
+    fontWeight: '800',
+    color: COLORS.ink,
+    letterSpacing: -0.5,
+    marginTop: 2,
+    fontVariant: ['tabular-nums'],
+  },
+  slaPill: {
+    backgroundColor: COLORS.successSoft,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  slaPillText: { fontFamily: MONO_FONT, fontSize: 11.5, fontWeight: '700', color: COLORS.successInk },
+  cols: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderTopColor: COLORS.outline,
+    paddingTop: 12,
+    gap: 8,
+  },
+  colLabel: { fontSize: 11.5, color: COLORS.muted },
+  colVal: {
+    fontFamily: MONO_FONT,
+    fontSize: 15,
+    fontWeight: '700',
+    color: COLORS.ink,
+    marginTop: 2,
+    fontVariant: ['tabular-nums'],
+  },
+  bonusBox: {
+    backgroundColor: COLORS.primarySoft,
+    borderRadius: RADIUS.md,
+    padding: 12,
+    gap: 8,
+  },
+  bonusTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  bonusText: { fontSize: 12.5, fontWeight: '600', color: COLORS.successInk, flex: 1 },
+  bonusCount: { fontFamily: MONO_FONT, fontSize: 12, fontWeight: '700', color: COLORS.successInk },
+  actions: { gap: 10 },
 });

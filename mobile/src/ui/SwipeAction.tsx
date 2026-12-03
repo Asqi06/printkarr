@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
+import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   interpolate,
@@ -16,17 +16,19 @@ interface SwipeActionProps {
   label: string;
   doneLabel?: string;
   accentColor?: string;
+  textColor?: string;
   onConfirm: () => Promise<void> | void;
   disabled?: boolean;
 }
 
-const KNOB_SIZE = 48;
+const KNOB_SIZE = 46;
 const RAIL_PAD = 4;
 
 export function SwipeAction({
   label,
   doneLabel = 'Confirmed',
-  accentColor = COLORS.ink,
+  accentColor = COLORS.secondary,
+  textColor = COLORS.onSecondary,
   onConfirm,
   disabled = false,
 }: SwipeActionProps) {
@@ -53,18 +55,18 @@ export function SwipeAction({
       translateX.value = clamped;
     })
     .onEnd((e) => {
-      const committed = translateX.value >= maxX * 0.72 || e.velocityX > 900;
+      const committed = translateX.value >= maxX * 0.7 || e.velocityX > 850;
       if (committed) {
         translateX.value = withSpring(maxX, {
-          duration: 240,
+          duration: 220,
           dampingRatio: 0.85,
           velocity: e.velocityX,
         });
         runOnJS(triggerCommit)();
       } else {
         translateX.value = withSpring(0, {
-          duration: 300,
-          dampingRatio: 0.8,
+          duration: 280,
+          dampingRatio: 0.82,
           velocity: e.velocityX,
         });
       }
@@ -82,25 +84,25 @@ export function SwipeAction({
     setRailWidth(e.nativeEvent.layout.width);
   };
 
+  const knobBg = accentColor === COLORS.primary ? COLORS.obsidian : COLORS.surface;
+  const knobIconColor = accentColor === COLORS.primary ? COLORS.primary : accentColor;
+
   return (
     <View
       onLayout={onLayout}
-      style={[
-        styles.rail,
-        { backgroundColor: accentColor, opacity: disabled ? 0.5 : 1 },
-      ]}
+      style={[styles.rail, { backgroundColor: accentColor, opacity: disabled ? 0.5 : 1 }]}
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <Animated.Text style={[styles.label, labelStyle]}>
+      <Animated.Text style={[styles.label, { color: textColor }, labelStyle]}>
         {busy ? doneLabel : label}
       </Animated.Text>
       <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.knob, knobStyle]}>
+        <Animated.View style={[styles.knob, { backgroundColor: knobBg }, knobStyle]}>
           {busy ? (
-            <Check size={20} color={accentColor} strokeWidth={2.4} />
+            <Check size={20} color={knobIconColor} strokeWidth={2.5} />
           ) : (
-            <ChevronRight size={22} color={accentColor} strokeWidth={2.4} />
+            <ChevronRight size={22} color={knobIconColor} strokeWidth={2.5} />
           )}
         </Animated.View>
       </GestureDetector>
@@ -119,18 +121,16 @@ const styles = StyleSheet.create({
   label: {
     position: 'absolute',
     left: KNOB_SIZE + 12,
-    right: 20,
+    right: 18,
     textAlign: 'center',
-    color: COLORS.paper,
     fontSize: 14,
     fontWeight: '700',
-    letterSpacing: 0.2,
+    letterSpacing: 0.1,
   },
   knob: {
     width: KNOB_SIZE,
     height: KNOB_SIZE,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.sheet,
     alignItems: 'center',
     justifyContent: 'center',
   },

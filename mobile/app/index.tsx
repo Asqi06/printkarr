@@ -10,7 +10,7 @@ export default function IndexGate() {
   if (!ready) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={COLORS.ink} />
+        <ActivityIndicator size="large" color={COLORS.secondary} />
       </View>
     );
   }
@@ -20,7 +20,7 @@ export default function IndexGate() {
   }
 
   if (session.role === 'admin') {
-    return <Redirect href="/(admin)/orders" />;
+    return <Redirect href="/(admin)/ops" />;
   }
   if (session.role === 'shop_owner') {
     return <Redirect href="/(shop)/queue" />;
@@ -31,7 +31,7 @@ export default function IndexGate() {
 const styles = StyleSheet.create({
   center: {
     flex: 1,
-    backgroundColor: COLORS.paper,
+    backgroundColor: COLORS.canvas,
     alignItems: 'center',
     justifyContent: 'center',
   },

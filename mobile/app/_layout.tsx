@@ -18,14 +18,14 @@ Notifications.setNotificationHandler({
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: COLORS.paper }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: COLORS.canvas }}>
       <SafeAreaProvider>
         <SessionProvider>
-          <StatusBar style="dark" />
+          <StatusBar style="light" />
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: { backgroundColor: COLORS.paper },
+              contentStyle: { backgroundColor: COLORS.canvas },
               animation: 'fade',
             }}
           />

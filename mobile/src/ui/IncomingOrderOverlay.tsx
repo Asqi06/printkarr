@@ -42,7 +42,7 @@ export function IncomingOrderOverlay({
     }
 
     pulse.value = withRepeat(
-      withTiming(1.16, { duration: 700, easing: Easing.inOut(Easing.quad) }),
+      withTiming(1.14, { duration: 680, easing: Easing.inOut(Easing.quad) }),
       -1,
       true
     );
@@ -53,7 +53,7 @@ export function IncomingOrderOverlay({
       player.play();
     } catch {}
 
-    Vibration.vibrate([0, 400, 250, 400, 600], true);
+    Vibration.vibrate([0, 400, 220, 400, 550], true);
 
     return () => {
       Vibration.cancel();
@@ -74,15 +74,19 @@ export function IncomingOrderOverlay({
       <View style={styles.root}>
         <View style={styles.header}>
           <Animated.View style={[styles.ringBadge, pulseStyle]}>
-            <BellRing size={34} color={COLORS.sheet} strokeWidth={2.2} />
+            <BellRing size={34} color={COLORS.onPrimary} strokeWidth={2.3} />
           </Animated.View>
-          <Text style={styles.kicker}>NEW PRINT ORDER RECEIVED</Text>
-          <Text style={styles.stamp}>{order.tokenNumber || order.id}</Text>
+          <View style={styles.kickerPill}>
+            <Text style={styles.kicker}>10-MIN SLA • NEW PRINT ORDER</Text>
+          </View>
+          <Text style={styles.stamp}>#{order.tokenNumber || order.id}</Text>
         </View>
 
         <View style={styles.ticket}>
           <View style={styles.ticketTop}>
-            <Text style={styles.customer}>{order.customerName || 'Walk-in Customer'}</Text>
+            <Text style={styles.customer} numberOfLines={1}>
+              {order.customerName || 'Walk-in Customer'}
+            </Text>
             <Text style={styles.price}>{formatINR(order.total)}</Text>
           </View>
 
@@ -95,7 +99,7 @@ export function IncomingOrderOverlay({
 
           <View style={styles.specsRow}>
             <View style={styles.specPill}>
-              <Text style={styles.specText}>{order.pages} pages</Text>
+              <Text style={styles.specText}>{order.pages} pp</Text>
             </View>
             <View style={styles.specPill}>
               <Text style={styles.specText}>{order.copies} copy</Text>
@@ -103,9 +107,9 @@ export function IncomingOrderOverlay({
             <View style={styles.specPill}>
               <Text style={styles.specText}>{order.printType.toUpperCase()}</Text>
             </View>
-            <View style={styles.specPill}>
-              <Text style={styles.specText}>
-                {order.paymentStatus === 'paid' ? 'PAID' : order.paymentMethod.toUpperCase()}
+            <View style={[styles.specPill, { backgroundColor: COLORS.successSoft }]}>
+              <Text style={[styles.specText, { color: COLORS.successInk }]}>
+                {order.paymentStatus === 'paid' ? 'Prepaid' : order.paymentMethod.toUpperCase()}
               </Text>
             </View>
           </View>
@@ -121,7 +125,7 @@ export function IncomingOrderOverlay({
           <SwipeAction
             label={acceptLabel}
             doneLabel="Accepted"
-            accentColor={COLORS.accent}
+            accentColor={COLORS.secondary}
             onConfirm={async () => {
               Vibration.cancel();
               try {
@@ -142,8 +146,8 @@ export function IncomingOrderOverlay({
               onDismiss();
             }}
           >
-            <VolumeX size={16} color={COLORS.paper} strokeWidth={2} />
-            <Text style={styles.silenceText}>Silence & view in queue</Text>
+            <VolumeX size={16} color={COLORS.onSecondary} strokeWidth={2} />
+            <Text style={styles.silenceText}>Silence &amp; view in workspace</Text>
           </PressableScale>
         </View>
       </View>
@@ -154,8 +158,8 @@ export function IncomingOrderOverlay({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.ink,
-    paddingHorizontal: 22,
+    backgroundColor: COLORS.obsidian,
+    paddingHorizontal: 20,
     paddingTop: 64,
     paddingBottom: 38,
     justifyContent: 'space-between',
@@ -164,30 +168,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   ringBadge: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: COLORS.accent,
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 18,
   },
+  kickerPill: {
+    backgroundColor: COLORS.obsidianCard,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: RADIUS.pill,
+  },
   kicker: {
-    color: '#A9B9AE',
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 1.6,
+    color: COLORS.primary,
+    fontSize: 11.5,
+    fontWeight: '700',
+    letterSpacing: 1.1,
   },
   stamp: {
-    marginTop: 8,
+    marginTop: 10,
     fontFamily: MONO_FONT,
-    fontSize: 34,
+    fontSize: 32,
     fontWeight: '800',
-    color: COLORS.paper,
+    color: COLORS.onSecondary,
     fontVariant: ['tabular-nums'],
   },
   ticket: {
-    backgroundColor: COLORS.paper,
+    backgroundColor: COLORS.surface,
     borderRadius: RADIUS.xl,
     padding: 20,
     gap: 14,
@@ -199,24 +209,25 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   customer: {
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 19,
+    fontWeight: '700',
     color: COLORS.ink,
     flex: 1,
   },
   price: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: COLORS.accent,
+    fontFamily: MONO_FONT,
+    fontSize: 22,
+    fontWeight: '700',
+    color: COLORS.successInk,
     fontVariant: ['tabular-nums'],
   },
   docRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: COLORS.sheet,
+    backgroundColor: COLORS.surfaceLow,
     borderWidth: 1,
-    borderColor: COLORS.line,
+    borderColor: COLORS.outline,
     borderRadius: RADIUS.md,
     padding: 12,
   },
@@ -232,7 +243,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   specPill: {
-    backgroundColor: COLORS.tray,
+    backgroundColor: COLORS.surfaceContainer,
     borderRadius: RADIUS.pill,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -244,7 +255,7 @@ const styles = StyleSheet.create({
   },
   zoneLine: {
     fontSize: 13,
-    color: COLORS.ink2,
+    color: COLORS.muted,
   },
   footer: {
     gap: 14,
@@ -257,9 +268,8 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   silenceText: {
-    color: COLORS.paper,
+    color: COLORS.obsidianSub,
     fontSize: 14,
     fontWeight: '600',
-    opacity: 0.85,
   },
 });

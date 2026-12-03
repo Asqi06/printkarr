@@ -1,8 +1,15 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import * as WebBrowser from 'expo-web-browser';
 import { PressableScale } from './PressableScale';
-import { cleanPhone10, COLORS, RADIUS } from './tokens';
+import { CARD_SHADOW, cleanPhone10, COLORS, RADIUS } from './tokens';
 
 export function openPhoneCall(phone?: string | null) {
   const p = cleanPhone10(phone);
@@ -25,42 +32,107 @@ export function openGoogleMapsDirections(query: string) {
 
 export function openDocumentUrl(url: string) {
   WebBrowser.openBrowserAsync(url, {
-    toolbarColor: COLORS.ink,
-    controlsColor: COLORS.paper,
+    toolbarColor: COLORS.obsidian,
+    controlsColor: COLORS.primary,
   }).catch(() => {
     Linking.openURL(url).catch(() => {});
   });
 }
 
+export function LivePulseBadge({
+  label = 'Live',
+  online = true,
+}: {
+  label?: string;
+  online?: boolean;
+}) {
+  const opacity = useSharedValue(1);
+
+  useEffect(() => {
+    if (!online) {
+      opacity.value = 1;
+      return;
+    }
+    opacity.value = withRepeat(
+      withTiming(0.35, { duration: 900, easing: Easing.inOut(Easing.quad) }),
+      -1,
+      true
+    );
+  }, [online, opacity]);
+
+  const dotStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+  }));
+
+  return (
+    <View
+      style={[
+        styles.livePill,
+        { backgroundColor: online ? COLORS.successSoft : COLORS.errorSoft },
+      ]}
+    >
+      <Animated.View
+        style={[
+          styles.liveDot,
+          { backgroundColor: online ? COLORS.success : COLORS.error },
+          dotStyle,
+        ]}
+      />
+      <Text
+        style={[
+          styles.liveText,
+          { color: online ? COLORS.successInk : COLORS.errorInk },
+        ]}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+export function ProgressBar({
+  percent,
+  color = COLORS.success,
+}: {
+  percent: number;
+  color?: string;
+}) {
+  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  return (
+    <View style={styles.progressTrack}>
+      <View style={[styles.progressFill, { width: `${clamped}%`, backgroundColor: color }]} />
+    </View>
+  );
+}
+
 export function MetricStrip({
   items,
 }: {
-  items: Array<{ label: string; value: string; tone?: 'default' | 'accent' | 'mint' }>;
+  items: Array<{ label: string; value: string; sub?: string; tone?: 'default' | 'success' | 'warning' | 'error' }>;
 }) {
   return (
     <View style={styles.metricRow}>
       {items.map((item) => (
-        <View
-          key={item.label}
-          style={[
-            styles.metricCard,
-            item.tone === 'accent' && styles.metricAccent,
-            item.tone === 'mint' && styles.metricMint,
-          ]}
-        >
+        <View key={item.label} style={styles.metricCard}>
           <Text style={styles.metricLabel} numberOfLines={1}>
             {item.label}
           </Text>
           <Text
             style={[
               styles.metricVal,
-              item.tone === 'accent' && { color: COLORS.accent },
-              item.tone === 'mint' && { color: COLORS.mintInk },
+              item.tone === 'success' && { color: COLORS.successInk },
+              item.tone === 'warning' && { color: COLORS.warning },
+              item.tone === 'error' && { color: COLORS.error },
             ]}
             numberOfLines={1}
           >
             {item.value}
           </Text>
+          {Boolean(item.sub) && (
+            <Text style={styles.metricSub} numberOfLines={1}>
+              {item.sub}
+            </Text>
+          )}
         </View>
       ))}
     </View>
@@ -70,44 +142,65 @@ export function MetricStrip({
 export function ActionChip({
   label,
   icon,
-  variant = 'neutral',
+  variant = 'outline',
+  fullWidth = false,
   onPress,
   disabled,
 }: {
   label: string;
   icon?: React.ReactNode;
-  variant?: 'neutral' | 'primary' | 'accent' | 'mint' | 'danger';
+  variant?: 'outline' | 'primary' | 'yellow' | 'obsidian' | 'soft' | 'danger';
+  fullWidth?: boolean;
   onPress: () => void;
   disabled?: boolean;
 }) {
   const bg =
     variant === 'primary'
-      ? COLORS.ink
-      : variant === 'accent'
-        ? COLORS.accent
-        : variant === 'mint'
-          ? COLORS.mint
-          : variant === 'danger'
-            ? COLORS.errorSoft
-            : COLORS.tray;
+      ? COLORS.secondary
+      : variant === 'yellow'
+        ? COLORS.primary
+        : variant === 'obsidian'
+          ? COLORS.obsidian
+          : variant === 'soft'
+            ? COLORS.secondarySoft
+            : variant === 'danger'
+              ? COLORS.errorSoft
+              : COLORS.surface;
 
   const fg =
-    variant === 'primary' || variant === 'accent'
-      ? COLORS.paper
-      : variant === 'mint'
-        ? COLORS.mintInk
-        : variant === 'danger'
-          ? COLORS.error
-          : COLORS.ink;
+    variant === 'primary' || variant === 'obsidian'
+      ? COLORS.onSecondary
+      : variant === 'yellow'
+        ? COLORS.onPrimary
+        : variant === 'soft'
+          ? COLORS.onSecondarySoft
+          : variant === 'danger'
+            ? COLORS.errorInk
+            : COLORS.ink;
+
+  const isPill = variant === 'outline' || variant === 'yellow';
+  const hasBorder = variant === 'outline';
 
   return (
     <PressableScale
       onPress={onPress}
       disabled={disabled}
-      style={[styles.chip, { backgroundColor: bg }]}
+      style={[
+        styles.chip,
+        {
+          backgroundColor: bg,
+          borderRadius: isPill ? RADIUS.pill : RADIUS.md,
+          borderWidth: hasBorder ? 1 : 0,
+          borderColor: COLORS.outlineStrong,
+          flex: fullWidth ? 1 : undefined,
+        },
+        hasBorder && CARD_SHADOW,
+      ]}
     >
       {icon}
-      <Text style={[styles.chipText, { color: fg }]}>{label}</Text>
+      <Text style={[styles.chipText, { color: fg }]} numberOfLines={1}>
+        {label}
+      </Text>
     </PressableScale>
   );
 }
@@ -116,10 +209,12 @@ export function FilterBar({
   options,
   active,
   onChange,
+  onDark = false,
 }: {
   options: Array<{ key: string; label: string; count?: number }>;
   active: string;
   onChange: (key: string) => void;
+  onDark?: boolean;
 }) {
   return (
     <ScrollView
@@ -133,9 +228,19 @@ export function FilterBar({
           <PressableScale
             key={o.key}
             onPress={() => onChange(o.key)}
-            style={[styles.filterPill, selected && styles.filterPillActive]}
+            style={[
+              styles.filterPill,
+              onDark ? styles.filterPillOnDark : styles.filterPillOnLight,
+              selected && (onDark ? styles.filterSelectedYellow : styles.filterSelectedDark),
+            ]}
           >
-            <Text style={[styles.filterText, selected && styles.filterTextActive]}>
+            <Text
+              style={[
+                styles.filterText,
+                onDark ? { color: COLORS.ink } : { color: COLORS.muted },
+                selected && (onDark ? { color: COLORS.onPrimary } : { color: COLORS.onSecondary }),
+              ]}
+            >
               {o.label}
               {typeof o.count === 'number' ? ` (${o.count})` : ''}
             </Text>
@@ -156,38 +261,68 @@ export function EmptyBox({ title, subtitle }: { title: string; subtitle: string 
 }
 
 const styles = StyleSheet.create({
+  livePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: RADIUS.pill,
+  },
+  liveDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  liveText: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.1,
+  },
+  progressTrack: {
+    width: '100%',
+    height: 6,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.surfaceHigh,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: RADIUS.pill,
+  },
   metricRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
     marginBottom: 14,
   },
   metricCard: {
     flex: 1,
-    backgroundColor: COLORS.sheet,
-    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
-    borderColor: COLORS.line,
-    paddingHorizontal: 11,
-    paddingVertical: 10,
-  },
-  metricAccent: {
-    borderColor: COLORS.accent,
-    backgroundColor: COLORS.accentSoft,
-  },
-  metricMint: {
-    borderColor: COLORS.mint,
-    backgroundColor: COLORS.mint,
+    borderColor: COLORS.outline,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    ...CARD_SHADOW,
   },
   metricLabel: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 11.5,
+    fontWeight: '500',
     color: COLORS.muted,
-    marginBottom: 3,
+    marginBottom: 4,
   },
   metricVal: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 20,
+    fontWeight: '700',
     color: COLORS.ink,
+    fontVariant: ['tabular-nums'],
+    letterSpacing: -0.3,
+  },
+  metricSub: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: COLORS.muted,
+    marginTop: 3,
     fontVariant: ['tabular-nums'],
   },
   chip: {
@@ -195,51 +330,54 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: RADIUS.md,
-    minHeight: 40,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    minHeight: 42,
   },
   chipText: {
-    fontSize: 12.5,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '600',
   },
   filterRow: {
     gap: 8,
-    paddingBottom: 12,
   },
   filterPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 15,
+    paddingVertical: 9,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.tray,
-    borderWidth: 1,
-    borderColor: COLORS.line,
   },
-  filterPillActive: {
-    backgroundColor: COLORS.ink,
-    borderColor: COLORS.ink,
+  filterPillOnDark: {
+    backgroundColor: COLORS.surface,
+  },
+  filterPillOnLight: {
+    backgroundColor: COLORS.surfaceContainer,
+    borderWidth: 1,
+    borderColor: COLORS.outline,
+  },
+  filterSelectedYellow: {
+    backgroundColor: COLORS.primary,
+  },
+  filterSelectedDark: {
+    backgroundColor: COLORS.obsidian,
+    borderColor: COLORS.obsidian,
   },
   filterText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: COLORS.ink2,
-  },
-  filterTextActive: {
-    color: COLORS.paper,
+    fontVariant: ['tabular-nums'],
   },
   emptyBox: {
-    backgroundColor: COLORS.sheet,
+    backgroundColor: COLORS.surface,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: COLORS.lineStrong,
+    borderColor: COLORS.outline,
     padding: 28,
     alignItems: 'center',
     marginTop: 8,
+    ...CARD_SHADOW,
   },
   emptyTitle: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '700',
     color: COLORS.ink,
     marginBottom: 4,
@@ -248,6 +386,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: COLORS.muted,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 19,
   },
 });
