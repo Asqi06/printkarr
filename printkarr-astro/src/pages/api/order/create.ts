@@ -100,23 +100,24 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     const row = await runtime.DB.prepare(
-      `SELECT o.id, o.purchase_id, o.total, o.gstin, o.document, o.pages, COALESCE(a.name, 'Customer') AS customer_name
+      `SELECT o.id, o.purchase_id, o.total, o.gstin, o.document, o.pages, o.payment_method, COALESCE(a.name, 'Customer') AS customer_name
        FROM orders o LEFT JOIN addresses a ON a.id = o.address_id WHERE o.id = ?`
     ).bind(orderId).first<any>();
+    const verifiedMethod = row?.payment_method === 'upi' ? 'upi' : 'razorpay';
     const nowVerify = new Date().toISOString();
     let splitOrderParam = '';
     let invoiceTotal = Number(row?.total || 0);
 
     if (row?.purchase_id) {
       await runtime.DB.prepare(
-        `UPDATE orders SET status = 'CONFIRMED', payment_status = 'paid', payment_method = 'razorpay', updated_at = ? WHERE purchase_id = ?`
+        `UPDATE orders SET status = 'CONFIRMED', payment_status = 'paid', payment_method = ?, updated_at = ? WHERE purchase_id = ?`
       )
-        .bind(nowVerify, row.purchase_id)
+        .bind(verifiedMethod, nowVerify, row.purchase_id)
         .run();
       await runtime.DB.prepare(
-        `UPDATE purchases SET status = 'CONFIRMED', payment_status = 'paid', payment_method = 'razorpay', updated_at = ? WHERE id = ?`
+        `UPDATE purchases SET status = 'CONFIRMED', payment_status = 'paid', payment_method = ?, updated_at = ? WHERE id = ?`
       )
-        .bind(nowVerify, row.purchase_id)
+        .bind(verifiedMethod, nowVerify, row.purchase_id)
         .run();
       const siblings = await runtime.DB.prepare('SELECT id, total FROM orders WHERE purchase_id = ? ORDER BY created_at ASC')
         .bind(row.purchase_id)
@@ -129,7 +130,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       await updateOrder(runtime, orderId, {
         status: 'CONFIRMED',
         payment_status: 'paid',
-        payment_method: 'razorpay',
+        payment_method: verifiedMethod,
       });
     }
 
@@ -139,7 +140,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       document: String(row?.document || 'Document'),
       pages: Number(row?.pages || 1),
       total: invoiceTotal,
-      paymentMethod: 'razorpay',
+      paymentMethod: verifiedMethod,
     });
 
     const gstinParam = row?.gstin ? `&gstin=${encodeURIComponent(row.gstin)}` : '';
@@ -259,12 +260,13 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     const deliveryFeePaise = toPaise(deliveryCalc.baseDeliveryFee + deliveryCalc.expressFee);
     const lateNightFeePaise = toPaise(deliveryCalc.lateNightFee);
-    const surgeFeePaise = toPaise(deliveryCalc.surgeFee);
+    const surgeFeePaise = 0;
 
-    const totalPaise = Math.max(0, subtotalPaise - couponDiscountPaise + deliveryFeePaise + lateNightFeePaise + surgeFeePaise);
+    const totalPaise = Math.max(0, subtotalPaise - couponDiscountPaise + deliveryFeePaise + lateNightFeePaise);
     const total = fromPaise(totalPaise);
 
-    const paymentMethod = ['wallet', 'razorpay', 'cod'].includes(body.payment_method) ? body.payment_method : 'cod';
+    const paymentMethod = ['wallet', 'upi', 'razorpay', 'cod'].includes(body.payment_method) ? body.payment_method : 'cod';
+    const isRazorpayFlow = paymentMethod === 'razorpay' || paymentMethod === 'upi';
     if (paymentMethod === 'cod' && body.cod_confirmed !== true) {
       return json({ error: 'Please tick the Cash / Pay on Delivery confirmation checkbox.' }, 400);
     }
@@ -311,7 +313,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const orderId = `PK-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const gstin = draft.form?.gstin || undefined;
     const companyName = draft.form?.company_name || undefined;
-    const orderStatus = paymentMethod === 'razorpay' ? 'PAYMENT_PENDING' : 'CONFIRMED';
+    const orderStatus = isRazorpayFlow ? 'PAYMENT_PENDING' : 'CONFIRMED';
     const orderPaymentStatus = paymentMethod === 'wallet' ? 'paid' : 'pending';
     const zoneLabel = deliveryMode === 'pickup' ? 'Vapi Desk Pickup' : deliveryZone === 'daman' ? 'Daman' : 'Vapi';
 
@@ -628,6 +630,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return json({
       ok: true,
       mode: 'razorpay',
+      upiOnly: paymentMethod === 'upi',
       orderId,
       razorpayOrderId: rzData.id,
       keyId,

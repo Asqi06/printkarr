@@ -95,7 +95,7 @@ export const GET: APIRoute = async ({ request }) => {
       totalRevenue += amt;
       addonsRevenue += Number(o.addons_fee || 0);
       if (o.payment_status === 'paid') {
-        if (o.payment_method === 'shop_upi' || o.payment_method === 'razorpay') upiPaid += amt;
+        if (o.payment_method === 'shop_upi' || o.payment_method === 'razorpay' || o.payment_method === 'upi') upiPaid += amt;
         else if (o.payment_method !== 'shop_pass') cashPaid += amt;
       } else {
         unpaidCash += amt;

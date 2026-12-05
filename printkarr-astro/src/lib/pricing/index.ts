@@ -181,19 +181,6 @@ export function getLateNightFee(deliveryMode: string, date = new Date()): number
   return isLateNightIST(date) ? 30 : 0;
 }
 
-export function getSurgeFee(deliveryMode: string, date = new Date()): { fee: number; reason: string } {
-  if (deliveryMode === 'pickup') return { fee: 0, reason: '' };
-  const utc = date.getTime() + date.getTimezoneOffset() * 60000;
-  const istTime = new Date(utc + 3600000 * 5.5);
-  const hours = istTime.getHours();
-  // Peak rush hours in Vapi & Daman: 10:00 - 13:00, 17:30 - 20:30 IST
-  const isPeak = (hours >= 10 && hours < 13) || (hours >= 17 && hours < 21);
-  if (isPeak) {
-    return { fee: 15, reason: 'Peak rush hour delivery' };
-  }
-  return { fee: 0, reason: '' };
-}
-
 export interface DynamicDeliveryQuote {
   distanceKm: number;
   baseDeliveryFee: number;
@@ -247,15 +234,14 @@ export function calculateDynamicDeliveryFee(params: {
 
   const expressFee = deliveryMode === 'express' ? 25 : 0;
   const lateNightFee = getLateNightFee(deliveryMode, date);
-  const { fee: surgeFee, reason: surgeReason } = getSurgeFee(deliveryMode, date);
-  const totalDeliveryFee = baseDeliveryFee + expressFee + lateNightFee + surgeFee;
+  const totalDeliveryFee = baseDeliveryFee + expressFee + lateNightFee;
 
   return {
     distanceKm,
     baseDeliveryFee,
     lateNightFee,
-    surgeFee,
-    surgeReason,
+    surgeFee: 0,
+    surgeReason: '',
     expressFee,
     totalDeliveryFee,
     pickupHub: CHALA_HUB.name,

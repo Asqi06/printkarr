@@ -418,7 +418,7 @@ if (sessionUser && runtime.DB) {
                   <span>📍</span> Free Self-Pickup Hub:
                 </p>
                 <p class="font-medium text-ink">Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191</p>
-                <p class="text-ink-muted">Zero delivery charges &amp; zero surge fee. Your document will be securely packed and ready at the desk.</p>
+                <p class="text-ink-muted">Zero delivery charges &amp; zero late-night fee. Your document will be securely packed and ready at the desk.</p>
               </div>
 
               <!-- Contact Name and Phone -->
@@ -500,13 +500,6 @@ if (sessionUser && runtime.DB) {
                 <p class="text-[11px] text-ink-muted">Orders placed between 11:30 PM and 6:00 AM IST include a ₹30 night rider fee.</p>
               </div>
 
-              <div id="surge-badge" class="hidden p-3 rounded-xl bg-butter/60 border border-butter text-xs text-ink space-y-0.5">
-                <span class="font-bold flex items-center gap-1.5 text-butter-ink">
-                  Peak Rush Hour Surge Active
-                </span>
-                <p class="text-[11px] text-ink-muted">High delivery demand in Vapi &amp; Daman (+₹15 surge).</p>
-              </div>
-
               <!-- Price breakdown -->
               <div class="space-y-2 text-sm text-ink-2">
                 <div class="flex justify-between">
@@ -532,10 +525,6 @@ if (sessionUser && runtime.DB) {
                 <div class="flex justify-between hidden text-accent" id="sum-late-night-row">
                   <span>Late night fee (11:30pm–6am)</span>
                   <span class="pk-num" id="sum-late-night">+₹30.00</span>
-                </div>
-                <div class="flex justify-between hidden text-ink" id="sum-surge-row">
-                  <span>Peak surge charge</span>
-                  <span class="pk-num" id="sum-surge">+₹15.00</span>
                 </div>
               </div>
 
@@ -578,10 +567,33 @@ if (sessionUser && runtime.DB) {
                   </div>
                 )}
 
+                <label class:list={[
+                  'flex items-center justify-between gap-2.5 p-3 rounded-xl border border-line bg-paper transition',
+                  razorpayReady ? 'cursor-pointer hover:border-ink/40' : 'opacity-65 cursor-not-allowed',
+                ]}>
+                  <div class="flex items-center gap-2.5">
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value="upi"
+                      checked={razorpayReady && (!sessionUser || walletBalance <= 0)}
+                      disabled={!razorpayReady}
+                      class="accent-ink"
+                    />
+                    <div>
+                      <span class="text-xs sm:text-sm font-semibold text-ink block">Pay with UPI only</span>
+                      <span class="text-[11px] text-ink-muted">
+                        {razorpayReady ? 'GPay, PhonePe, Paytm, BHIM or QR scan' : 'Online UPI disabled locally (missing Razorpay secret)'}
+                      </span>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-mint text-mint-ink text-[10px] font-bold uppercase shrink-0">UPI</span>
+                </label>
+
                 {razorpayReady && (
                   <label class="flex items-center gap-2.5 p-3 rounded-xl border border-line bg-paper cursor-pointer hover:border-ink/40 transition">
-                    <input type="radio" name="payment_method" value="razorpay" checked={!sessionUser || walletBalance <= 0} class="accent-ink" />
-                    <span class="text-xs sm:text-sm font-medium text-ink">UPI / Cards / NetBanking (Razorpay)</span>
+                    <input type="radio" name="payment_method" value="razorpay" class="accent-ink" />
+                    <span class="text-xs sm:text-sm font-medium text-ink">Cards / NetBanking / Wallets (Razorpay)</span>
                   </label>
                 )}
 
@@ -598,9 +610,20 @@ if (sessionUser && runtime.DB) {
 
               <p id="opt-error" class="text-xs font-medium text-error min-h-[1rem]" role="alert"></p>
 
-              <button type="submit" id="place-order-btn" class="btn-accent w-full py-3.5 text-sm sm:text-base">
-                Place print order
-              </button>
+              <div class="space-y-2">
+                <button type="submit" id="place-order-btn" class="btn-accent w-full py-3.5 text-sm sm:text-base">
+                  {razorpayReady ? 'Pay with UPI only' : 'Place print order'}
+                </button>
+                {razorpayReady && (
+                  <button
+                    type="button"
+                    id="pay-upi-only-btn"
+                    class="hidden btn-secondary w-full py-3 text-xs sm:text-sm font-semibold"
+                  >
+                    Pay with UPI only
+                  </button>
+                )}
+              </div>
             </div>
           </aside>
         </form>
@@ -938,15 +961,6 @@ if (sessionUser && runtime.DB) {
       return mins >= 1410 || mins < 360;
     }
 
-    // Check IST Peak Rush Hour Surge: 10:00-13:00, 17:30-20:30
-    function checkSurgeIST() {
-      const now = new Date();
-      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-      const ist = new Date(utc + (3600000 * 5.5));
-      const hr = ist.getHours();
-      return (hr >= 10 && hr < 13) || (hr >= 17 && hr < 21);
-    }
-
     const inr = (v) => '₹' + Number(v).toFixed(2);
 
     // Auto-sync city zone and pin when locality dropdown changes
@@ -1071,21 +1085,18 @@ if (sessionUser && runtime.DB) {
       let baseDeliveryFee = 0;
       let expressFee = 0;
       let lateNightFee = 0;
-      let surgeFee = 0;
 
       const isLateNight = checkLateNightIST();
-      const isSurge = checkSurgeIST();
 
       if (!isPickup) {
         const extraKm = Math.max(0, deliveryKm - 2.0);
         baseDeliveryFee = 20 + Math.round(extraKm * 6);
         if (mode === 'express') expressFee = 25;
         if (isLateNight) lateNightFee = 30;
-        if (isSurge) surgeFee = 15;
       }
 
       const deliveryTotal = baseDeliveryFee + expressFee;
-      const total = subtotal + deliveryTotal + lateNightFee + surgeFee;
+      const total = subtotal + deliveryTotal + lateNightFee;
 
       // Update UI elements
       const pagesLabelEl = document.getElementById('sum-pages-label');
@@ -1116,11 +1127,6 @@ if (sessionUser && runtime.DB) {
       if (lateNightRow) lateNightRow.classList.toggle('hidden', isPickup || lateNightFee <= 0);
       if (lateNightBadge) lateNightBadge.classList.toggle('hidden', isPickup || !isLateNight);
 
-      const surgeRow = document.getElementById('sum-surge-row');
-      const surgeBadge = document.getElementById('surge-badge');
-      if (surgeRow) surgeRow.classList.toggle('hidden', isPickup || surgeFee <= 0);
-      if (surgeBadge) surgeBadge.classList.toggle('hidden', isPickup || !isSurge);
-
       document.getElementById('sum-total').textContent = inr(total);
 
       const nudgeBox = document.getElementById('bulk-nudge-box');
@@ -1144,18 +1150,27 @@ if (sessionUser && runtime.DB) {
 
       updatePreviews(sel);
 
+      const payUpiOnlyBtn = document.getElementById('pay-upi-only-btn');
+
       if (!sel.valid) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Fix page selection';
+        if (payUpiOnlyBtn) payUpiOnlyBtn.disabled = true;
         errEl.textContent = sel.error;
         return;
+      }
+
+      if (payUpiOnlyBtn) {
+        payUpiOnlyBtn.disabled = false;
+        payUpiOnlyBtn.textContent = `Pay with UPI only (${inr(total)})`;
+        payUpiOnlyBtn.classList.toggle('hidden', pay === 'upi');
       }
 
       if (isWallet) {
         if (walletBalance < total) {
           submitBtn.textContent = `Wallet balance low (${inr(walletBalance)})`;
           submitBtn.disabled = true;
-          errEl.textContent = `Your wallet balance (${inr(walletBalance)}) is insufficient for this order (${inr(total)}). Please top up or choose UPI/Razorpay.`;
+          errEl.textContent = `Your wallet balance (${inr(walletBalance)}) is insufficient for this order (${inr(total)}). Please top up or choose Pay with UPI only.`;
         } else {
           submitBtn.disabled = false;
           submitBtn.textContent = `Pay ${inr(total)} from Wallet`;
@@ -1164,9 +1179,24 @@ if (sessionUser && runtime.DB) {
       } else {
         submitBtn.disabled = false;
         errEl.textContent = '';
-        submitBtn.textContent = isCod ? `Confirm order (${inr(total)})` : `Pay ${inr(total)}`;
+        if (pay === 'upi') {
+          submitBtn.textContent = `Pay with UPI only (${inr(total)})`;
+        } else if (isCod) {
+          submitBtn.textContent = `Confirm order (${inr(total)})`;
+        } else {
+          submitBtn.textContent = `Pay ${inr(total)} (Card / NetBanking)`;
+        }
       }
     }
+
+    document.getElementById('pay-upi-only-btn')?.addEventListener('click', () => {
+      const upiRadio = form.querySelector('input[name="payment_method"][value="upi"]');
+      if (upiRadio && !upiRadio.disabled) {
+        upiRadio.checked = true;
+        recalculate();
+        form.requestSubmit();
+      }
+    });
 
     form.addEventListener('input', recalculate);
     form.addEventListener('change', recalculate);
@@ -1229,6 +1259,20 @@ if (sessionUser && runtime.DB) {
         }
 
         if (data.mode === 'razorpay' && window.Razorpay) {
+          const rzpConfig = data.upiOnly
+            ? {
+                display: {
+                  blocks: {
+                    upi_only: {
+                      name: 'Pay via UPI only',
+                      instruments: [{ method: 'upi' }],
+                    },
+                  },
+                  sequence: ['block.upi_only'],
+                  preferences: { show_default_blocks: false },
+                },
+              }
+            : undefined;
           const rzp = new window.Razorpay({
             key: data.keyId,
             amount: data.amountPaise,
@@ -1237,6 +1281,7 @@ if (sessionUser && runtime.DB) {
             description: `Print Order ${data.orderId}`,
             order_id: data.razorpayOrderId,
             prefill: data.customer || {},
+            ...(rzpConfig ? { config: rzpConfig } : {}),
             theme: { color: '#14261A' },
             handler: async (resp) => {
               const vRes = await fetch('/api/order/create', {

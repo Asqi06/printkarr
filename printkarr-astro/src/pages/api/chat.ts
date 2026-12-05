@@ -31,14 +31,13 @@ KEY BUSINESS FACTS (Always cite these exact numbers):
 - Student Special: B&W from ₹2.00/side, Colour from ₹4.50/side for college students (ROFEL, GIDC Degree College, Daman colleges).
 - Paper Specs: Premium 75 GSM everyday copy paper (included free) or crisp 100 GSM executive bond paper (+₹1.50/sheet). Standard size is A4.
 - Binding Options: Corner staple (+₹5/copy), Spiral binding (+₹30/copy), Wiro binding (+₹45/copy), Hardcover thesis binding with golden embossing (+₹150/copy).
-- Central Pickup Hub: Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191. Free self-pickup is available (₹0 delivery fee, ₹0 surge).
+- Central Pickup Hub: Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191. Free self-pickup is available (₹0 delivery fee, ₹0 late-night fee).
 - Localities Covered:
   * Vapi: GIDC (Phase 1, 2, 3, 4), Gunjan, Chala, Chanod Colony, Morarji Circle, Koparli Road, Salvav, Dungra, Charwada.
   * Daman: Nani Daman (396210), Moti Daman (396220), Devka Beach, Kadaiya, Somnath.
   * Surrounding: Sarigam & Bhilad factories & campuses.
-- Delivery Charges: Calculated dynamically based on road distance from Chala hub: Base ₹20 up to 2.0 km + ₹6/km thereafter.
+- Delivery Charges: Calculated dynamically based on road distance from Chala hub: Base ₹20 up to 2.0 km + ₹6/km thereafter. No daytime surge charge.
 - Late-Night Fee: Flat ₹30 fee applied between 11:30 PM and 6:00 AM IST.
-- Rush Hour Surge Fee: Flat ₹15 applied during peak hours (10:00–13:00 IST and 17:30–20:30 IST). Free pickup has no surge.
 - How to Order:
   1. Visit https://printkarr.in/order and upload PDF, JPG, or PNG.
   2. Select print options (B&W or colour, single/double sided, binding, copies).
@@ -119,13 +118,13 @@ We have **zero minimum order**, so whether you need just 1 admit card or a 200-p
 Would you like to place an order or check delivery to a specific address?`;
   }
 
-  // Late night fee & surge charges
+  // Late night fee & delivery charges
   if (q.includes('night') || q.includes('late') || q.includes('surge') || q.includes('timing') || q.includes('time') || q.includes('24/7') || q.includes('24x7') || q.includes('fee') || q.includes('charge')) {
     return `We print and deliver **24x7 in 15-45 minutes** across Vapi & Daman (whether it is midnight or early morning). Here is how delivery fees work:
 
-• **Late-Night Fee**: A flat **₹30.00** delivery fee applies for orders placed between **11:30 PM and 6:00 AM IST**.
-• **Peak Surge Fee**: A flat **₹15.00** rush-hour fee applies during peak business hours (10:00 AM – 1:00 PM and 5:30 PM – 8:30 PM IST).
-• **Savings Tip**: Choosing **Free Self-Pickup** at our Chala hub completely waives the delivery and surge fees!
+• **Daytime Delivery**: Starts at **₹20** (up to 2 km from Chala hub) + **₹6/km** beyond, with **zero surge fee**.
+• **Late-Night Fee**: A flat **₹30.00** night-rider fee applies only for deliveries between **11:30 PM and 6:00 AM IST**.
+• **Savings Tip**: Choosing **Free Self-Pickup** at our Chala hub waives all delivery and late-night fees (₹0)!
 
 You can upload your files anytime at [printkarr.in/order](/order).`;
   }
@@ -135,7 +134,7 @@ You can upload your files anytime at [printkarr.in/order](/order).`;
     return `Our central pickup hub is located at:
 📍 **Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191**
 
-If you select **Self-Pickup** at checkout, you pay **₹0 delivery fee and ₹0 surge fee**. We'll notify you on WhatsApp/SMS the moment your order is printed and packed ready for collection!`;
+If you select **Self-Pickup** at checkout, you pay **₹0 delivery fee and ₹0 late-night fee**. We'll notify you on WhatsApp/SMS the moment your order is printed and packed ready for collection!`;
   }
 
   // Binding & Paper Specs

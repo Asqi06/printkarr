@@ -514,7 +514,7 @@ export const COPY: Record<Lang, SiteCopy> = {
         },
         {
           q: 'How much is the delivery charge?',
-          a: 'Self-pickup from Sarjan Residency, Chala is ₹0. Local doorstep delivery starts at ₹20 (up to 2 km from Chala) plus ₹6/km beyond. Peak rush hours (10 AM–1 PM, 5:30–8:30 PM) add ₹15, and late-night orders (11:30 PM–6 AM) add ₹30. You always see the exact total before paying.',
+          a: 'Self-pickup from Sarjan Residency, Chala is ₹0. Local doorstep delivery starts at ₹20 (up to 2 km from Chala) plus ₹6/km beyond. Late-night orders (11:30 PM to 6 AM IST) carry a flat ₹30 night-rider fee, with zero surge fee at any daytime hour. You always see the exact total before paying.',
         },
         {
           q: 'How do I save more on a print order?',
@@ -800,7 +800,7 @@ export const COPY: Record<Lang, SiteCopy> = {
         },
         {
           q: 'ડિલિવરી ચાર્જ કેટલો લાગે છે?',
-          a: 'ચાલા હબથી જાતે પિકઅપ કરવાનો ચાર્જ ₹0 છે. ઘરે ડિલિવરી 2 km સુધી ₹20 અને ત્યારબાદ ₹6/km છે. ભીડના સમયે ₹15 અને રાત્રે 11:30 થી 6:00 વચ્ચે ₹30 વધારાનો ચાર્જ લાગે છે, જે પેમેન્ટ પહેલા ચોખ્ખો દેખાય છે.',
+          a: 'ચાલા હબથી જાતે પિકઅપ કરવાનો ચાર્જ ₹0 છે. ઘરે ડિલિવરી 2 km સુધી ₹20 અને ત્યારબાદ ₹6/km છે. દિવસમાં કોઈ સર્જ ચાર્જ નથી; માત્ર રાત્રે 11:30 થી 6:00 વચ્ચે ₹30 નાઈટ-રાઈડર ચાર્જ લાગે છે, જે પેમેન્ટ પહેલા ચોખ્ખો દેખાય છે.',
         },
         {
           q: 'ઓર્ડરમાં વધુ બચત કેવી રીતે થાય?',
@@ -1086,7 +1086,7 @@ export const COPY: Record<Lang, SiteCopy> = {
         },
         {
           q: 'Delivery charge kitna lagta hai?',
-          a: 'Chala hub se self-pickup bilkul ₹0 hai. Ghar delivery 2 km tak ₹20 aur uske baad ₹6/km lagta hai. Rush hours mein ₹15 aur raat 11:30 PM se 6:00 AM ke beech ₹30 late-night charge judta hai. Payment se pehle pakka total dikhta hai.',
+          a: 'Chala hub se self-pickup bilkul ₹0 hai. Ghar delivery 2 km tak ₹20 aur uske baad ₹6/km lagta hai. Din mein koi surge charge nahi hai; sirf raat 11:30 PM se 6:00 AM ke beech ₹30 late-night fee judti hai. Payment se pehle pakka total dikhta hai.',
         },
         {
           q: 'Print par aur zyada paise kaise bachayein?',

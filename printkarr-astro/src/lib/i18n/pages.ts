@@ -185,7 +185,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       notes: [
         { title: 'Pages vs printed sides', body: 'A double-sided sheet has two printed sides. Ten pages printed in 2 copies equals 20 printed sides, which count together toward bulk savings.' },
         { title: 'Mix B&W and colour in one PDF', body: 'Keep text pages in B&W (₹3/side) and mark only diagrams or photos as colour (₹6/side) inside the same upload.' },
-        { title: 'Delivery fees & free Chala pickup', body: 'Self-pickup from Sarjan Residency, Chala is ₹0. Delivery starts at ₹20 (up to 2 km) plus ₹6/km beyond. Late night (11:30 PM to 6 AM) adds ₹30; rush hours add ₹15.' },
+        { title: 'Delivery fees & free Chala pickup', body: 'Self-pickup from Sarjan Residency, Chala is ₹0. Delivery starts at ₹20 (up to 2 km) plus ₹6/km beyond. Late night (11:30 PM to 6 AM IST) adds a flat ₹30 night-rider fee, with no daytime surge charge.' },
         { title: 'Wallet & GST invoices', body: 'Pay via UPI, cards, netbanking, wallet, or Cash on Delivery. Add your GSTIN during upload for a GST tax invoice.' },
       ],
     },
@@ -415,7 +415,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       notes: [
         { title: 'પેજ અને પ્રિન્ટ સાઈડ', body: 'એક કાગળની બંને બાજુ પ્રિન્ટ થાય તો 2 સાઈડ ગણાય છે. 10 પેજની 2 કોપી એટલે 20 સાઈડ, જે બધા મળીને બલ્ક ડિસ્કાઉન્ટમાં ગણાય છે.' },
         { title: 'એક જ PDF માં B&W અને કલર', body: 'લખાણવાળા પેજ B&W (₹3/સાઈડ) રાખો અને ફક્ત ચિત્ર કે ચાર્ટવાળા પેજ કલર (₹6/સાઈડ) પસંદ કરો.' },
-        { title: 'ડિલિવરી ચાર્જ અને ફ્રી ચાલા પિકઅપ', body: 'સર્જન રેસિડેન્સી, ચાલાથી જાતે પિકઅપ ₹0 છે. ઘરે ડિલિવરી 2 km સુધી ₹20 + ત્યારબાદ ₹6/km છે. રાત્રે (11:30 PM–6 AM) ₹30 અને ભીડના સમયે ₹15 લાગે છે.' },
+        { title: 'ડિલિવરી ચાર્જ અને ફ્રી ચાલા પિકઅપ', body: 'સર્જન રેસિડેન્સી, ચાલાથી જાતે પિકઅપ ₹0 છે. ઘરે ડિલિવરી 2 km સુધી ₹20 + ત્યારબાદ ₹6/km છે. દિવસમાં કોઈ સર્જ ચાર્જ નથી; માત્ર રાત્રે (11:30 PM–6 AM) ₹30 લાગે છે.' },
         { title: 'વોલેટ અને GST બિલ', body: 'UPI, કાર્ડ, નેટબેંકિંગ, વોલેટ કે કેશ ઓન ડિલિવરીથી ચૂકવણી કરો. અપલોડ સમયે GSTIN ઉમેરી GST બિલ મેળવો.' },
       ],
     },
@@ -645,7 +645,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       notes: [
         { title: 'Pages aur printed sides', body: 'Double-sided sheet par 2 sides print hoti hain. 10 pages ki 2 copies matlab 20 printed sides, jo sab bulk discount mein judti hain.' },
         { title: 'Ek hi PDF mein B&W aur colour', body: 'Text pages ko B&W (₹3/side) rakho aur sirf diagram ya photo wale pages par colour (₹6/side) select karo.' },
-        { title: 'Delivery charges aur ₹0 Chala pickup', body: 'Sarjan Residency, Chala hub se self-pickup ₹0 hai. Delivery 2 km tak ₹20 + uske baad ₹6/km hai. Late night (11:30 PM–6 AM) ₹30 aur rush hour ₹15 lagta hai.' },
+        { title: 'Delivery charges aur ₹0 Chala pickup', body: 'Sarjan Residency, Chala hub se self-pickup ₹0 hai. Delivery 2 km tak ₹20 + uske baad ₹6/km hai. Din mein koi surge fee nahi hai; sirf late night (11:30 PM–6 AM) ₹30 lagta hai.' },
         { title: 'Wallet aur GST invoices', body: 'UPI, card, netbanking, wallet ya Cash on Delivery se pay karo. Upload time par GSTIN daal kar GST bill pao.' },
       ],
     },
