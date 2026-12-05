@@ -1,0 +1,95 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+import CTA from '../marketing/CTA.astro';
+import { COPY, localizePath, type Lang } from '../../lib/i18n';
+import { INNER_COPY } from '../../lib/i18n/pages';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const p = INNER_COPY[lang].customPrinting;
+const homeHref = localizePath('/', lang);
+const selfHref = localizePath('/custom-printing-vapi', lang);
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `https://printkarr.in${homeHref}` },
+        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+      ]
+    },
+    {
+      "@type": "Service",
+      "name": "Custom Printing Shop Services in Vapi & Daman",
+      "areaServed": [
+        { "@type": "City", "name": "Vapi" },
+        { "@type": "City", "name": "Daman" },
+        { "@type": "City", "name": "Sarigam" }
+      ],
+      "provider": {
+        "@type": "LocalBusiness",
+        "name": "PrintKarr",
+        "telephone": "+91-90167-03180"
+      }
+    }
+  ]
+};
+---
+
+<MarketingLayout
+  title={p.metaTitle}
+  description={p.metaDesc}
+  canonical={selfHref}
+  lang={lang}
+  structuredData={structuredData}
+>
+  <section class="pt-10 pb-12 lg:pt-14 lg:pb-16">
+    <div class="container">
+      <Breadcrumbs items={[{ label: COPY[lang].nav.home, href: homeHref }, { label: p.breadcrumb, href: selfHref }]} />
+
+      <header class="max-w-3xl mb-12 pk-enter">
+        <p class="text-xs font-medium text-ink-muted">{p.eyebrow}</p>
+        <h1 class="pk-display mt-3 text-[clamp(2.3rem,5vw,4.1rem)] text-ink">
+          {p.h1}
+        </h1>
+        <p class="mt-4 mb-7 max-w-2xl text-sm sm:text-base leading-relaxed text-ink-2">
+          {p.subtitle}
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href={localizePath('/order', lang)} class="btn-accent px-6 py-3 text-base">{p.primaryCta}</a>
+          <a href={localizePath('/contact', lang)} class="btn-secondary px-5 py-3 text-sm">{p.secondaryCta}</a>
+        </div>
+      </header>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-12">
+        {p.services.map((s) => (
+          <article class="pk-card p-6 flex flex-col justify-between pk-reveal">
+            <div>
+              <p class="text-xs font-medium text-ink-muted mb-3">
+                {s.badge}
+              </p>
+              <h2 class="text-[1.05rem] font-medium tracking-[-0.02em] text-ink mb-2">{s.title}</h2>
+              <p class="text-sm text-ink-2 leading-relaxed mb-6">{s.desc}</p>
+            </div>
+            <a href={s.href} class="inline-flex items-center gap-1.5 border-t border-line pt-4 text-sm font-medium text-ink transition-colors hover:text-accent">
+              {s.ctaLabel}
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <div class="pk-card-tray p-6 sm:p-8 pk-reveal">
+        <h2 class="text-lg font-medium tracking-[-0.02em] text-ink mb-2">{p.areasTitle}</h2>
+        <p class="text-sm text-ink-2 leading-relaxed">{p.areasBody}</p>
+      </div>
+    </div>
+  </section>
+
+  <CTA lang={lang} />
+</MarketingLayout>

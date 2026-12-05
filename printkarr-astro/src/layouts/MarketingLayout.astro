@@ -2,17 +2,32 @@
 import BaseLayout from './BaseLayout.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
+import { parseLang, stripLangPrefix, type Lang } from '../lib/i18n';
 
 interface Props {
   title: string;
   description?: string;
   canonical?: string;
   ogImage?: string;
+  lang?: Lang;
   noIndex?: boolean;
   noFollow?: boolean;
   extraHead?: string;
   structuredData?: Record<string, unknown>;
 }
+
+const detected = stripLangPrefix(Astro.url.pathname);
+const queryLang = Astro.url.searchParams.get('lang');
+const cookieLang = Astro.cookies.get('pk_lang')?.value;
+const resolvedLang: Lang =
+  Astro.props.lang ||
+  (detected.lang !== 'en'
+    ? detected.lang
+    : queryLang
+      ? parseLang(queryLang)
+      : cookieLang
+        ? parseLang(cookieLang)
+        : 'en');
 
 const {
   title,
@@ -31,14 +46,17 @@ const {
   description={description}
   canonical={canonical}
   ogImage={ogImage}
+  lang={resolvedLang}
   noIndex={noIndex}
   noFollow={noFollow}
   extraHead={extraHead}
   structuredData={structuredData}
 >
-  <Header />
-  <main id="main" class="flex-1">
-    <slot />
-  </main>
-  <Footer />
+  <div class="pk-site relative overflow-x-clip" data-marketing>
+    <Header lang={resolvedLang} />
+    <main id="main" class="relative z-10 flex-1">
+      <slot />
+    </main>
+    <Footer lang={resolvedLang} />
+  </div>
 </BaseLayout>

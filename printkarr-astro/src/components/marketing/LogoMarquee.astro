@@ -1,0 +1,33 @@
+---
+import { COPY, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const t = COPY[lang].home;
+const services = t.marqueeItems;
+const marquee = [...services, ...services];
+---
+
+<section class="relative border-y border-ink/15 py-3.5" aria-label="What we print">
+  <ul class="sr-only">
+    {services.map((service) => <li>{service}</li>)}
+  </ul>
+
+  <div class="pk-marquee" aria-hidden="true">
+    <div class="pk-marquee-track">
+      {marquee.map((service) => (
+        <span class="flex shrink-0 items-center gap-5 px-5 text-xs font-medium text-ink-2 sm:gap-6 sm:px-6">
+          {service}
+          <span class="h-1 w-1 rounded-full bg-accent/70"></span>
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <p class="container mt-2.5 text-center text-xs font-medium text-ink-muted">
+    {t.marqueeCaption}
+  </p>
+</section>

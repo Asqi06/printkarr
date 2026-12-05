@@ -502,7 +502,7 @@ if (sessionUser && runtime.DB) {
 
               <div id="surge-badge" class="hidden p-3 rounded-xl bg-butter/60 border border-butter text-xs text-ink space-y-0.5">
                 <span class="font-bold flex items-center gap-1.5 text-butter-ink">
-                  <span>⚡</span> Peak Rush Hour Surge Active
+                  Peak Rush Hour Surge Active
                 </span>
                 <p class="text-[11px] text-ink-muted">High delivery demand in Vapi &amp; Daman (+₹15 surge).</p>
               </div>
@@ -543,6 +543,8 @@ if (sessionUser && runtime.DB) {
                 <label for="opt-coupon" class="block text-xs font-medium text-ink-muted mb-1">Coupon code (optional)</label>
                 <input id="opt-coupon" name="coupon_code" placeholder="e.g. VAPI20" class="pk-input py-2 text-xs uppercase pk-num" />
               </div>
+
+              <p id="bulk-nudge-box" class="hidden rounded-[8px] border border-line bg-tray/70 px-3.5 py-2.5 text-xs font-medium text-ink" aria-live="polite"></p>
 
               <hr class="pk-perforation" />
 
@@ -1120,6 +1122,26 @@ if (sessionUser && runtime.DB) {
       if (surgeBadge) surgeBadge.classList.toggle('hidden', isPickup || !isSurge);
 
       document.getElementById('sum-total').textContent = inr(total);
+
+      const nudgeBox = document.getElementById('bulk-nudge-box');
+      if (nudgeBox) {
+        const tierIdx = TIERS.indexOf(tier);
+        const nextTier = tierIdx >= 0 && tierIdx + 1 < TIERS.length ? TIERS[tierIdx + 1] : null;
+        if (nextTier && totalSides > 0) {
+          const needed = nextTier.min - totalSides;
+          const nextRate = colorSides > bwSides ? nextTier.color : nextTier.bw;
+          const extraCopiesNeeded = activePages > 0 ? Math.ceil(nextTier.min / activePages) - copies : 0;
+          const copyHint = extraCopiesNeeded > 0 && extraCopiesNeeded <= 3 ? ` (or ${copies + extraCopiesNeeded} copies)` : '';
+          nudgeBox.textContent = `Order ${needed} more sides${copyHint} to drop your rate to ₹${nextRate.toFixed(2)}/side.`;
+          nudgeBox.classList.remove('hidden');
+        } else if (totalSides >= 500) {
+          nudgeBox.textContent = 'Lowest bulk rate applied (50% off base rate).';
+          nudgeBox.classList.remove('hidden');
+        } else {
+          nudgeBox.classList.add('hidden');
+        }
+      }
+
       updatePreviews(sel);
 
       if (!sel.valid) {

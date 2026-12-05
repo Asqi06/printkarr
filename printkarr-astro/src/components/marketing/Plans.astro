@@ -1,0 +1,112 @@
+---
+import { COPY, localizePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const t = COPY[lang].home;
+---
+
+<section id="plans" class="py-16 sm:py-24" aria-labelledby="plans-title">
+  <div class="container">
+    <div class="flex flex-col gap-6 border-b border-ink/15 pb-8 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-medium text-ink-muted">{t.plansEyebrow}</p>
+        <h2 id="plans-title" class="pk-display mt-3 max-w-[18ch] text-[clamp(2rem,4.4vw,3.5rem)] text-ink">
+          {t.plansTitle}
+        </h2>
+      </div>
+      <p class="max-w-sm text-sm leading-relaxed text-ink-2">
+        {t.plansSubtitle}
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-5 md:grid-cols-2">
+      {t.plans.map((plan, idx) => {
+        const isDark = idx === 1;
+        return (
+          <article
+            class:list={[
+              'relative flex flex-col justify-between rounded-[14px] border p-6 sm:p-8',
+              isDark ? 'border-ink bg-ink text-paper' : 'border-ink/15 bg-sheet text-ink',
+            ]}
+          >
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <span class:list={['text-xs font-medium', isDark ? 'text-paper/75' : 'text-ink-muted']}>
+                  {plan.badge}
+                </span>
+                {plan.highlight && (
+                  <span class="rounded-[6px] bg-accent px-2.5 py-1 text-xs font-medium text-on-accent">
+                    {plan.highlight}
+                  </span>
+                )}
+              </div>
+
+              <h3 class:list={['mt-6 text-2xl font-medium tracking-[-0.025em]', isDark ? 'text-paper' : 'text-ink']}>
+                {plan.name}
+              </h3>
+              <p class:list={['mt-2 text-sm leading-relaxed', isDark ? 'text-paper/80' : 'text-ink-2']}>
+                {plan.blurb}
+              </p>
+
+              <div class:list={['mt-6 border-t pt-6', isDark ? 'border-paper/15' : 'border-ink/10']}>
+                <span class:list={['block text-xs font-medium', isDark ? 'text-paper/70' : 'text-ink-muted']}>
+                  {plan.prefix}
+                </span>
+                <div class="mt-1 flex items-baseline gap-1.5">
+                  <span class="pk-num text-[clamp(2.2rem,4vw,3rem)] font-medium leading-none tracking-[-0.04em]">
+                    {plan.price}
+                  </span>
+                  <span class:list={['text-xs', isDark ? 'text-paper/70' : 'text-ink-muted']}>
+                    {plan.suffix}
+                  </span>
+                </div>
+              </div>
+
+              <ul class="mt-6 space-y-2.5 text-sm leading-snug">
+                {plan.features.map((feature) => (
+                  <li class="flex items-start gap-2.5">
+                    <svg
+                      class:list={['mt-0.5 h-4 w-4 shrink-0', isDark ? 'text-paper/80' : 'text-ink-muted']}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span class={isDark ? 'text-paper/90' : 'text-ink-2'}>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="mt-8 pt-2">
+              <a
+                href={localizePath(plan.href, lang)}
+                class:list={[
+                  'w-full py-3.5 text-sm',
+                  isDark
+                    ? 'inline-flex items-center justify-center rounded-full bg-paper px-5 font-medium text-ink no-underline transition-colors hover:bg-accent hover:text-white'
+                    : 'btn-accent',
+                ]}
+              >
+                {plan.cta}
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <p class="mt-6 max-w-2xl text-xs leading-relaxed text-ink-muted">
+      {t.plansRateFootnote}
+    </p>
+  </div>
+</section>

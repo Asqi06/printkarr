@@ -2,6 +2,13 @@
 import '../styles/tokens.css';
 import CookieConsent from '../components/layout/CookieConsent.astro';
 import SupportWidget from '../components/layout/SupportWidget.astro';
+import {
+  getHreflangAlternates,
+  LANG_META,
+  parseLang,
+  stripLangPrefix,
+  type Lang,
+} from '../lib/i18n';
 
 interface Props {
   title: string;
@@ -9,6 +16,7 @@ interface Props {
   canonical?: string;
   ogImage?: string;
   ogType?: 'website' | 'article';
+  lang?: Lang;
   article?: {
     publishedTime?: string;
     modifiedTime?: string;
@@ -21,11 +29,24 @@ interface Props {
   structuredData?: Record<string, unknown>;
 }
 
+const detected = stripLangPrefix(Astro.url.pathname);
+const queryLang = Astro.url.searchParams.get('lang');
+const cookieLang = Astro.cookies.get('pk_lang')?.value;
+const resolvedLang: Lang =
+  Astro.props.lang ||
+  (detected.lang !== 'en'
+    ? detected.lang
+    : queryLang
+      ? parseLang(queryLang)
+      : cookieLang
+        ? parseLang(cookieLang)
+        : 'en');
+
 const {
   title,
   description = 'Online A4 document printing and doorstep delivery in Vapi & Daman. PDF, JPG, PNG up to 20 MB. No minimum order.',
   canonical,
-  ogImage = '/images/og-default.webp',
+  ogImage = '/images/og-default.png',
   ogType = 'website',
   article = false,
   noIndex = false,
@@ -40,18 +61,28 @@ const canonicalUrl = canonicalPath.startsWith('http') ? canonicalPath : `${siteU
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
 const robotsContent = [noIndex ? 'noindex' : '', noFollow ? 'nofollow' : ''].filter(Boolean).join(', ');
 const jsonLd = structuredData ? JSON.stringify(structuredData) : null;
+const langMeta = LANG_META[resolvedLang];
+const alternates = !noIndex ? getHreflangAlternates(detected.basePath, siteUrl) : [];
+const isHome = detected.basePath === '/';
+const fontsHref =
+  resolvedLang === 'gu'
+    ? 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap'
+    : 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Instrument+Serif:ital@0;1&display=swap';
 ---
 
 <!DOCTYPE html>
-<html lang="en-IN">
+<html lang={langMeta.htmlLang}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FBF9F4">
+  <meta name="theme-color" content="#F4F1EA">
 
-  <title>{title.includes('PrintKarr') ? title : `${title} — PrintKarr`}</title>
+  <title>{title.includes('PrintKarr') ? title : `${title} | PrintKarr`}</title>
   <meta name="description" content={description}>
   <link rel="canonical" href={canonicalUrl}>
+  {alternates.map((alt) => (
+    <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+  ))}
   {robotsContent && <meta name="robots" content={robotsContent}>}
 
   <!-- Open Graph -->
@@ -61,7 +92,7 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : null;
   <meta property="og:description" content={description}>
   <meta property="og:image" content={ogImageUrl}>
   <meta property="og:site_name" content="PrintKarr">
-  <meta property="og:locale" content="en_IN">
+  <meta property="og:locale" content={langMeta.ogLocale}>
 
   {article && article.publishedTime && <meta property="article:published_time" content={article.publishedTime}>}
   {article && article.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime}>}
@@ -83,69 +114,27 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : null;
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
 
-  <!-- Fonts: Plus Jakarta Sans + JetBrains Mono -->
+  <!-- Instrument Sans carries the print-desk voice; Instrument Serif italic gives one editorial accent. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href={fontsHref}>
 
   {extraHead}
   {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
 </head>
-<body class="min-h-dvh flex flex-col bg-paper text-ink antialiased">
-  <div class="pk-scroll-progress" id="pk-scroll-progress" aria-hidden="true"></div>
+<body
+  class="min-h-dvh flex flex-col bg-paper text-ink antialiased"
+  style={resolvedLang === 'gu' ? "font-family: 'Noto Sans Gujarati', 'Instrument Sans', system-ui, sans-serif;" : undefined}
+>
   <a href="#main" class="skip-link">Skip to main content</a>
 
   <slot />
 
   <div id="toast-container" class="fixed bottom-24 right-4 sm:bottom-24 sm:right-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-none" aria-live="polite" aria-atomic="true"></div>
-  <SupportWidget />
-  <CookieConsent />
+  <SupportWidget lang={resolvedLang} isHome={isHome} />
+  <CookieConsent lang={resolvedLang} />
 
   <script is:inline>
-    // Progressive-enhancement fallbacks for scroll-driven animations
-    (function () {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduced) return;
-
-      // Scroll progress ribbon fallback
-      if (!CSS.supports('animation-timeline', 'scroll()')) {
-        const bar = document.getElementById('pk-scroll-progress');
-        if (bar) {
-          let ticking = false;
-          const update = () => {
-            const max = document.documentElement.scrollHeight - window.innerHeight;
-            const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-            bar.style.transform = `scaleX(${ratio})`;
-            ticking = false;
-          };
-          window.addEventListener('scroll', () => {
-            if (!ticking) {
-              ticking = true;
-              requestAnimationFrame(update);
-            }
-          }, { passive: true });
-          update();
-        }
-      }
-
-      // View-timeline reveal fallback via IntersectionObserver
-      if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
-        const els = document.querySelectorAll('.pk-reveal');
-        if (els.length) {
-          els.forEach((el) => el.classList.add('pk-reveal-io'));
-          const io = new IntersectionObserver((entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                io.unobserve(entry.target);
-              }
-            }
-          }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-          els.forEach((el) => io.observe(el));
-        }
-      }
-    })();
-
     // Tactile toast utility
     window.showToast = function (message, type = 'info', duration = 4200) {
       const container = document.getElementById('toast-container');
@@ -169,6 +158,16 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : null;
         setTimeout(() => toast.remove(), 220);
       }, duration);
     };
+
+    document.querySelectorAll('[data-lang-switch]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var code = el.getAttribute('data-lang-switch');
+        if (code) {
+          document.cookie = 'pk_lang=' + code + '; path=/; max-age=31536000; SameSite=Lax';
+          try { localStorage.setItem('pk_lang', code); } catch {}
+        }
+      });
+    });
   </script>
 </body>
 </html>

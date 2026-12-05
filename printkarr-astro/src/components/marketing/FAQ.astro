@@ -1,83 +1,80 @@
 ---
-const faqs = [
-  {
-    q: 'How does PrintKarr compare to visiting a local xerox shop in Vapi or Daman?',
-    a: 'PrintKarr is an online-first xerox and printing shop designed to save you time and money. Instead of traveling, looking for parking, and waiting in crowded xerox queues, you upload your documents from your phone or laptop. We print on commercial high-speed laser equipment and deliver right to your doorstep across Vapi (GIDC, Gunjan, Chala, Chanod) and Daman.',
-  },
-  {
-    q: 'What is the color print price in Vapi on PrintKarr?',
-    a: 'Full colour printing in Vapi starts at ₹6.00 per side for single pages. For bulk orders or documents over 50 sides, our automatic volume tiers drop the price down to ₹3.20 – ₹5.00 per side. Eligible college students get colour prints from ₹4.50/side. You can see the exact, transparent price before placing your order.',
-  },
-  {
-    q: 'Can I get black-and-white Xerox and document printing in Vapi?',
-    a: 'Yes! Laser B&W printing starts at ₹3.00 per side and automatically discounts down to ₹1.50 per side for bulk volume (500+ sides). Eligible students get B&W from ₹2.00/side. Doorstep delivery is calculated dynamically by road distance from our Chala hub (Sarjan Residency, near Saga Casa).',
-  },
-  {
-    q: 'Can I print selected PDF pages in colour and the rest in B&W?',
-    a: 'Yes. Upload one file and mark only the pages that need colour. Every copy and colour page still counts together toward the automatic bulk discount ladder.',
-  },
-  {
-    q: 'Do you deliver to factories and offices in Vapi GIDC?',
-    a: 'Yes! We deliver across Vapi GIDC Phase 1, Phase 2, Phase 3, and Phase 4, as well as Sarigam GIDC. We provide GST invoices for companies and offer express 30–45 minute delivery windows.',
-  },
-  {
-    q: 'Can I print single-page urgent documents like admit cards or tickets?',
-    a: 'Absolutely. We have zero minimum order requirements. Whether you need a 1-page govt exam admit card, resume, or 300-page spiral-bound project report, we deliver it.',
-  },
-  {
-    q: 'Which areas in Vapi and Daman do you cover?',
-    a: 'We cover all major neighborhoods in Vapi (GIDC Phase 1-4, Gunjan, Chala, Chanod Colony, Morarji Circle, Koparli, Salvav, Dungra, Charwada) and Daman (Nani Daman, Moti Daman, Devka, Kadaiya, Kathiria).',
-  },
-];
+import { COPY, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const t = COPY[lang].home;
 ---
 
-<section id="faq" class="py-16 lg:py-24" aria-labelledby="faq-title">
+<section id="faq" class="py-16 sm:py-24" aria-labelledby="faq-title">
   <div class="container">
-    <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-      <div class="lg:col-span-5 lg:sticky lg:top-24 pk-reveal">
-        <span class="pk-pill mb-4">Questions</span>
-        <h2 id="faq-title" class="text-3xl sm:text-4xl font-bold text-ink mb-4">
-          Straight answers before you print.
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-4">
+        <p class="text-xs font-medium text-ink-muted">{t.faqEyebrow}</p>
+        <h2 id="faq-title" class="pk-display mt-3 max-w-[16ch] text-[clamp(2rem,4.2vw,3.3rem)] text-ink">
+          {t.faqTitle}
         </h2>
-        <p class="text-base text-ink-2 leading-relaxed mb-6">
-          Need to confirm a deadline, a campus batch, or an address outside Vapi? Reach our print desk directly.
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-ink-2">
+          {t.faqSubtitle}
         </p>
-        <div class="flex flex-wrap gap-3">
-          <a href="https://wa.me/919016703180" target="_blank" rel="noopener noreferrer" class="btn-secondary text-sm px-4 py-2.5">
-            WhatsApp +91 90167 03180
-          </a>
-          <a href="/contact" class="inline-flex items-center px-3 py-2.5 text-sm font-medium text-ink-2 hover:text-ink transition-colors">
-            Contact page
+
+        <div class="mt-8 border-t border-ink/15 pt-5">
+          <p class="text-sm text-ink-2">{t.faqHumanPrompt}</p>
+          <a
+            href="https://wa.me/919016703180"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-2 inline-flex items-center gap-2 text-sm font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+          >
+            {t.faqHumanCta}
           </a>
         </div>
       </div>
 
-      <div class="lg:col-span-7 pk-accordion space-y-3 pk-reveal" data-faq-accordion>
-        {faqs.map((item, idx) => (
-          <details open={idx === 0}>
-            <summary>
-              <span class="flex-1 text-[0.9375rem] sm:text-base font-semibold text-ink">{item.q}</span>
-              <span class="faq-plus flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tray text-ink-2 transition-transform duration-200" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                  <line x1="12" y1="5" x2="12" y2="19"/>
-                  <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-              </span>
-            </summary>
-            <div class="px-5 pb-5 text-sm sm:text-[0.9375rem] text-ink-2 leading-relaxed">
-              <p>{item.a}</p>
-            </div>
-          </details>
-        ))}
+      <div class="lg:col-span-8">
+        <div class="pk-accordion" data-faq-accordion>
+          {t.faqs.map((item, idx) => (
+            <details open={idx === 0}>
+              <summary>
+                <span class="flex-1 pr-2 text-[0.95rem] font-medium text-ink">{item.q}</span>
+                <span
+                  class="faq-plus flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors duration-200"
+                  aria-hidden="true"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </span>
+              </summary>
+              <div class="max-w-2xl pb-5 pr-10 text-sm leading-relaxed text-ink-2">
+                <p>{item.a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <style>
+  [data-faq-accordion] .faq-plus svg line:first-child {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 180ms var(--ease-out);
+  }
+
   [data-faq-accordion] details[open] .faq-plus {
-    transform: rotate(45deg);
     background-color: var(--color-ink);
     color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+
+  [data-faq-accordion] details[open] .faq-plus svg line:first-child {
+    transform: scaleY(0);
   }
 </style>

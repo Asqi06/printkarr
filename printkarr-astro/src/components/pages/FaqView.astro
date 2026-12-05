@@ -1,0 +1,102 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+import CTA from '../marketing/CTA.astro';
+import { COPY, localizePath, type Lang } from '../../lib/i18n';
+import { INNER_COPY } from '../../lib/i18n/pages';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const p = INNER_COPY[lang].faqPage;
+const homeHref = localizePath('/', lang);
+const selfHref = localizePath('/faq', lang);
+const allFaqs = p.groups.flatMap((g) => g.items);
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `https://printkarr.in${homeHref}` },
+        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": allFaqs.map((item) => ({
+        "@type": "Question",
+        "name": item.q,
+        "acceptedAnswer": { "@type": "Answer", "text": item.a }
+      }))
+    }
+  ]
+};
+---
+
+<MarketingLayout
+  title={p.metaTitle}
+  description={p.metaDesc}
+  canonical={selfHref}
+  lang={lang}
+  structuredData={structuredData}
+>
+  <section class="pt-10 pb-12 lg:pt-14 lg:pb-16">
+    <div class="container">
+      <div class="max-w-3xl mx-auto">
+        <Breadcrumbs items={[{ label: COPY[lang].nav.home, href: homeHref }, { label: p.breadcrumb, href: selfHref }]} />
+
+        <header class="mb-10 pk-enter">
+          <p class="text-xs font-medium text-ink-muted">{p.eyebrow}</p>
+          <h1 class="pk-display mt-3 text-[clamp(2.3rem,5vw,4.1rem)] text-ink">
+            {p.h1}
+          </h1>
+          <p class="mt-4 text-sm sm:text-base leading-relaxed text-ink-2">
+            {p.subtitle}
+          </p>
+        </header>
+
+        <div class="space-y-10">
+          {p.groups.map((group) => (
+            <section class="pk-reveal">
+              <h2 class="text-lg font-semibold text-ink mb-3.5">{group.category}</h2>
+              <div class="pk-accordion">
+                {group.items.map((item) => (
+                  <details>
+                    <summary>
+                      <span class="flex-1 text-[0.95rem] font-semibold text-ink">{item.q}</span>
+                      <span class="faq-plus flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tray text-ink-2 transition-colors duration-200" aria-hidden="true"></span>
+                    </summary>
+                    <div class="px-2 pb-5 text-sm sm:text-[0.9375rem] text-ink-2 leading-relaxed">
+                      <p>{item.a}</p>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CTA lang={lang} />
+</MarketingLayout>
+
+<style>
+  details[open] .faq-plus {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .faq-plus::before {
+    content: '+';
+  }
+
+  details[open] .faq-plus::before {
+    content: '−';
+  }
+</style>

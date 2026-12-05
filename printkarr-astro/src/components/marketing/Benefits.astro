@@ -1,0 +1,71 @@
+---
+import { COPY, localizePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const t = COPY[lang].home;
+const icons = ['tag', 'clock', 'repeat'];
+---
+
+<section id="benefits" class="py-16 sm:py-24" aria-labelledby="benefits-title">
+  <div class="container">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="text-xs font-medium text-ink-muted">{t.benefitsEyebrow}</p>
+      <h2
+        id="benefits-title"
+        class="pk-display mx-auto mt-3 max-w-[22ch] text-[clamp(2rem,4.6vw,3.8rem)] text-ink"
+      >
+        {t.benefitsTitle}
+      </h2>
+      <p class="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-ink-2 sm:text-base">
+        {t.benefitsSubtitle}
+      </p>
+    </div>
+
+    <div class="mt-12 grid border-t border-ink/15 sm:mt-16 sm:grid-cols-3">
+      {t.benefits.map((item, idx) => (
+        <article class="flex flex-col border-b border-ink/15 py-7 sm:border-b-0 sm:border-r sm:px-8 sm:py-9 sm:first:pl-0 sm:last:border-r-0 sm:last:pr-0">
+          <div class="flex items-center justify-between">
+            <span class="pk-num text-sm font-medium text-ink-muted">{item.num}</span>
+            <span class="text-ink-2" aria-hidden="true">
+              {icons[idx] === 'tag' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                  <line x1="7" y1="7" x2="7.01" y2="7" />
+                </svg>
+              )}
+              {icons[idx] === 'clock' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3.5 2" />
+                </svg>
+              )}
+              {icons[idx] === 'repeat' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 10a7 7 0 0 1 12-4l3 3" />
+                  <path d="M19 4v5h-5" />
+                  <path d="M20 14a7 7 0 0 1-12 4l-3-3" />
+                  <path d="M5 20v-5h5" />
+                </svg>
+              )}
+            </span>
+          </div>
+          <h3 class="mt-7 text-[1.05rem] font-medium tracking-[-0.02em] text-ink">{item.title}</h3>
+          <p class="mt-2 max-w-[22rem] text-sm leading-relaxed text-ink-2">{item.body}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="mt-8 flex justify-center">
+      <a
+        href={localizePath('/how-it-works', lang)}
+        class="inline-flex items-center gap-2 text-sm font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+      >
+        {t.benefitsLink}
+      </a>
+    </div>
+  </div>
+</section>

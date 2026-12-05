@@ -1,0 +1,107 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Hero from '../marketing/Hero.astro';
+import LogoMarquee from '../marketing/LogoMarquee.astro';
+import PrintGallery from '../marketing/PrintGallery.astro';
+import Benefits from '../marketing/Benefits.astro';
+import Features from '../marketing/Features.astro';
+import Plans from '../marketing/Plans.astro';
+import Testimonial from '../marketing/Testimonial.astro';
+import LocalCoverage from '../marketing/LocalCoverage.astro';
+import FAQ from '../marketing/FAQ.astro';
+import ClosingCta from '../marketing/ClosingCta.astro';
+import { COPY, LANG_META, localizePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const t = COPY[lang].home;
+const canonicalPath = localizePath('/', lang);
+const canonicalUrl = `https://printkarr.in${canonicalPath === '/' ? '' : canonicalPath}`;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://printkarr.in/#organization",
+      "name": "PrintKarr Technologies Private Limited",
+      "alternateName": ["PrintKarr", "PrintKarr Vapi", "PrintKarr Daman"],
+      "url": "https://printkarr.in",
+      "logo": "https://printkarr.in/android-chrome-512x512.png",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+91-90167-03180",
+        "email": "team@printkarr.in",
+        "contactType": "customer service",
+        "areaServed": ["Vapi", "Daman", "Sarigam", "Bhilad"],
+        "availableLanguage": ["English", "Hindi", "Gujarati"]
+      },
+      "sameAs": ["https://wa.me/919016703180"]
+    },
+    {
+      "@type": ["LocalBusiness", "PrintShop"],
+      "@id": "https://printkarr.in/#localbusiness",
+      "name": "PrintKarr - Online Xerox & Printing Shop in Vapi & Daman",
+      "description": t.metaDescription,
+      "inLanguage": LANG_META[lang].htmlLang,
+      "url": canonicalUrl || "https://printkarr.in",
+      "telephone": "+91-90167-03180",
+      "email": "team@printkarr.in",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Sarjan Residency, near Saga Casa, Chala",
+        "addressLocality": "Vapi",
+        "addressRegion": "Gujarat",
+        "postalCode": "396191",
+        "addressCountry": "IN"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 20.3872,
+        "longitude": 72.8885
+      },
+      "priceRange": "₹1.50 - ₹6.00 per side",
+      "currenciesAccepted": "INR",
+      "paymentAccepted": "Cash on Delivery, UPI, Cards, NetBanking, Wallet",
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "00:00",
+          "closes": "23:59"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": t.faqs.map((item) => ({
+        "@type": "Question",
+        "name": item.q,
+        "acceptedAnswer": { "@type": "Answer", "text": item.a }
+      }))
+    }
+  ]
+};
+---
+
+<MarketingLayout
+  title={t.metaTitle}
+  description={t.metaDescription}
+  canonical={canonicalPath}
+  lang={lang}
+  structuredData={structuredData}
+>
+  <Hero signedIn={false} maxMb={20} lang={lang} />
+  <LogoMarquee lang={lang} />
+  <PrintGallery lang={lang} />
+  <Benefits lang={lang} />
+  <Features lang={lang} />
+  <Plans lang={lang} />
+  <Testimonial lang={lang} />
+  <LocalCoverage lang={lang} />
+  <FAQ lang={lang} />
+  <ClosingCta lang={lang} />
+</MarketingLayout>

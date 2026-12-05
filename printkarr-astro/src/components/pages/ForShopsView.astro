@@ -1,0 +1,377 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+import { SHOP_PLANS, TRIAL_DAYS } from '../../lib/shops';
+import { COPY, localizePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const plans = Object.values(SHOP_PLANS);
+const homeHref = localizePath('/', lang);
+const selfHref = localizePath('/for-shops', lang);
+
+const copy: Record<
+  Lang,
+  {
+    title: string;
+    desc: string;
+    breadcrumb: string;
+    eyebrow: string;
+    h1: string;
+    sub: string;
+  }
+> = {
+  en: {
+    title: `PrintKarr for Print & Xerox Shops | ${TRIAL_DAYS}-Day Free Trial`,
+    desc: `Automate your print & xerox shop with PrintKarr QR-to-AutoPrint. First ${TRIAL_DAYS} days free, then ₹199, ₹399, or ₹699/month.`,
+    breadcrumb: 'For print shops',
+    eyebrow: `PrintKarr Partner · ${TRIAL_DAYS} days free`,
+    h1: 'No more WhatsApp file chaos at your shop counter.',
+    sub: `Give walk-in customers a counter QR link, auto-print on your Windows PC, and track daily totals in one place. Free for ${TRIAL_DAYS} days.`,
+  },
+  gu: {
+    title: `પ્રિન્ટ અને ઝેરોક્ષ દુકાનો માટે PrintKarr | ${TRIAL_DAYS}-દિવસ ફ્રી ટ્રાયલ`,
+    desc: `તમારી ઝેરોક્ષ દુકાન માટે QR-ટુ-ઓટોપ્રિન્ટ. પહેલા ${TRIAL_DAYS} દિવસ 100% ફ્રી.`,
+    breadcrumb: 'દુકાનો માટે',
+    eyebrow: `PrintKarr પાર્ટનર · ${TRIAL_DAYS} દિવસ ફ્રી`,
+    h1: 'તમારી દુકાનના કાઉન્ટર પર WhatsApp ફાઇલની ઝંઝટ બંધ કરો.',
+    sub: `ગ્રાહકો માટે કાઉન્ટર QR લિંક, Windows PC પર ઓટો-પ્રિન્ટ અને રોજનો હિસાબ એક જ જગ્યાએ. પહેલા ${TRIAL_DAYS} દિવસ બિલકુલ ફ્રી.`,
+  },
+  hinglish: {
+    title: `Print & Xerox Shops Ke Liye PrintKarr | ${TRIAL_DAYS}-Day Free Trial`,
+    desc: `Apni print ya xerox shop ko QR-to-AutoPrint se automate karo. Pehle ${TRIAL_DAYS} din 100% free.`,
+    breadcrumb: 'Shops ke liye',
+    eyebrow: `PrintKarr Partner · ${TRIAL_DAYS} din free`,
+    h1: 'Dukaan ke counter par WhatsApp files ki bheed khatam karo.',
+    sub: `Walk-in customers ke liye counter QR link, Windows PC par auto-print aur roz ka hisaab ek jagah. Pehle ${TRIAL_DAYS} din bilkul free.`,
+  },
+};
+
+const t = copy[lang];
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `https://printkarr.in${homeHref}` },
+    { "@type": "ListItem", "position": 2, "name": t.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+  ]
+};
+---
+
+<MarketingLayout
+  title={t.title}
+  description={t.desc}
+  canonical={selfHref}
+  lang={lang}
+  structuredData={structuredData}
+>
+  <section class="pt-10 pb-16 sm:pt-14 sm:pb-24">
+    <div class="container">
+      <Breadcrumbs items={[{ label: COPY[lang].nav.home, href: homeHref }, { label: t.breadcrumb, href: selfHref }]} />
+
+      <header class="max-w-4xl border-b border-ink/15 pb-10 sm:pb-14">
+        <p class="text-xs font-medium text-ink-muted">
+          {t.eyebrow}
+        </p>
+        <h1 class="pk-display mt-3 text-[clamp(2.3rem,5vw,4.1rem)] text-ink">
+          {t.h1}
+        </h1>
+        <p class="mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-ink-2">
+          {t.sub}
+        </p>
+      </header>
+
+      <div class="mt-12 grid gap-4 md:grid-cols-3 lg:gap-5">
+        {plans.map((plan) => (
+          <article
+            class:list={[
+              'flex flex-col rounded-[12px] border p-6 sm:p-7',
+              plan.recommended
+                ? 'border-ink bg-ink text-paper'
+                : 'border-ink/15 bg-sheet text-ink',
+            ]}
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h2 class:list={['text-xl font-medium tracking-[-0.025em]', plan.recommended ? 'text-paper' : 'text-ink']}>
+                  {plan.name}
+                </h2>
+                {plan.recommended && (
+                  <span class="rounded-[6px] bg-accent px-2 py-0.5 text-xs font-medium text-on-accent">Recommended</span>
+                )}
+              </div>
+              <p class:list={['mt-1 text-sm leading-relaxed', plan.recommended ? 'text-paper/75' : 'text-ink-muted']}>
+                {plan.tagline}
+              </p>
+              <p class="mt-6 flex items-baseline gap-1.5">
+                <span class="pk-num text-[clamp(2.2rem,4vw,3rem)] font-medium leading-none tracking-[-0.045em]">₹{plan.monthlyPrice}</span>
+                <span class:list={['text-xs', plan.recommended ? 'text-paper/70' : 'text-ink-muted']}>/ month</span>
+              </p>
+              <p class:list={['mt-2 text-xs', plan.recommended ? 'text-paper/70' : 'text-ink-muted']}>
+                First {TRIAL_DAYS} days ₹0, all features open
+              </p>
+              <ul class:list={['mt-6 space-y-2.5 border-t pt-5 text-sm leading-snug', plan.recommended ? 'border-paper/15' : 'border-ink/10']}>
+                {plan.features.map((f) => (
+                  <li class="flex items-start gap-2.5">
+                    <span class:list={['mt-[0.55rem] h-px w-3 shrink-0', plan.recommended ? 'bg-paper/45' : 'bg-ink/35']} aria-hidden="true"></span>
+                    <span class={plan.recommended ? 'text-paper/85' : 'text-ink-2'}>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <a
+              href="#register"
+              class:list={[
+                'mt-8 w-full py-3 text-center text-sm',
+                plan.recommended ? 'inline-flex items-center justify-center rounded-full bg-paper font-medium text-ink transition-colors duration-200 hover:bg-accent hover:text-white' : 'btn-secondary font-medium',
+              ]}
+            >
+              Start {TRIAL_DAYS}-day free trial
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <div id="register" class="mt-14 grid items-start gap-5 border-t border-ink/15 pt-12 sm:mt-20 sm:pt-16 lg:grid-cols-12">
+        <div class="rounded-[12px] border border-ink/15 bg-sheet p-6 sm:p-8 lg:col-span-7">
+          <p class="text-xs font-medium text-accent">Instant activation</p>
+          <h2 class="pk-display mt-3 text-[clamp(1.8rem,3vw,2.6rem)] text-ink">
+            Set up your shop in 60 seconds.
+          </h2>
+          <p class="mt-2 max-w-md text-sm leading-relaxed text-ink-2">
+            Get your counter QR link, Partner Dashboard, and Windows PC Auto-Print token right away.
+          </p>
+
+          <form id="self-onboard-form" class="mt-7 space-y-4">
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="reg-name" class="mb-1.5 block text-xs font-medium text-ink-muted">Shop name *</label>
+                <input id="reg-name" name="name" required placeholder="e.g. Sharma Xerox & Print" class="pk-input text-sm" />
+              </div>
+              <div>
+                <label for="reg-slug" class="mb-1.5 block text-xs font-medium text-ink-muted">Shop link ID *</label>
+                <input id="reg-slug" name="slug" required placeholder="e.g. sharma-xerox" class="pk-input pk-num text-sm" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="reg-owner" class="mb-1.5 block text-xs font-medium text-ink-muted">Owner name *</label>
+                <input id="reg-owner" name="owner_name" required placeholder="Your full name" class="pk-input text-sm" />
+              </div>
+              <div>
+                <label for="reg-phone" class="mb-1.5 block text-xs font-medium text-ink-muted">10-digit mobile *</label>
+                <input id="reg-phone" name="phone" type="tel" inputmode="numeric" required placeholder="9876543210" class="pk-input pk-num text-sm" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label for="reg-address" class="mb-1.5 block text-xs font-medium text-ink-muted">Shop address / landmark *</label>
+                <input id="reg-address" name="address" required placeholder="Near College Gate, Gunjan, Vapi" class="pk-input text-sm" />
+              </div>
+              <div>
+                <label for="reg-area" class="mb-1.5 block text-xs font-medium text-ink-muted">City / area</label>
+                <input id="reg-area" name="area" value="Vapi" class="pk-input text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label for="reg-bw" class="mb-1.5 block text-xs font-medium text-ink-muted">B&amp;W ₹/pg</label>
+                <input id="reg-bw" name="bw_price" type="number" step="0.5" value="2" class="pk-input pk-num text-sm" />
+              </div>
+              <div>
+                <label for="reg-color" class="mb-1.5 block text-xs font-medium text-ink-muted">Colour ₹/pg</label>
+                <input id="reg-color" name="color_price" type="number" step="0.5" value="5" class="pk-input pk-num text-sm" />
+              </div>
+              <div>
+                <label for="reg-pin" class="mb-1.5 block text-xs font-medium text-ink-muted">Partner PIN *</label>
+                <input id="reg-pin" name="login_pin" type="password" minlength="4" required placeholder="4+ digits" class="pk-input text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label for="reg-upi" class="mb-1.5 block text-xs font-medium text-ink-muted">Shop UPI ID (optional)</label>
+              <input id="reg-upi" name="upi_id" placeholder="e.g. sharmaxerox@okicici" class="pk-input pk-num text-sm" />
+            </div>
+
+            <p id="reg-error" class="text-xs font-medium text-error hidden" role="alert"></p>
+
+            <button type="submit" id="reg-btn" class="btn-primary w-full py-3.5 text-sm">
+              Create my free shop ({TRIAL_DAYS} days free)
+            </button>
+          </form>
+
+          <div id="reg-success" class="hidden mt-6 rounded-[10px] border border-ink/20 bg-tray p-5 space-y-3">
+            <p class="text-sm font-medium text-ink">
+              Your PrintKarr shop is live ({TRIAL_DAYS}-day trial active)
+            </p>
+            <div class="space-y-1.5 text-xs text-ink">
+              <p><strong class="font-medium">Customer QR page:</strong> <a id="rs-qr" href="#" target="_blank" class="underline decoration-ink/25 underline-offset-4"></a></p>
+              <p><strong class="font-medium">PC agent token (copy now):</strong></p>
+              <p id="rs-token" class="pk-num break-all rounded-[6px] border border-line bg-paper p-2 select-all"></p>
+            </div>
+            <a href="/partner" class="btn-primary mt-1 inline-flex px-5 py-2.5 text-xs">
+              Open Partner Dashboard
+            </a>
+          </div>
+        </div>
+
+        <div class="rounded-[12px] border border-ink/15 bg-tray/50 p-6 sm:p-8 lg:col-span-5">
+          <p class="text-xs font-medium text-ink-muted">Need help setting up?</p>
+          <h2 class="pk-display mt-3 text-[clamp(1.6rem,2.6vw,2.2rem)] text-ink">
+            Request a callback.
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-ink-2">
+            Leave your number and our team will call you to help connect your shop printer.
+          </p>
+
+          <form id="page-lead-form" class="mt-7 space-y-3">
+            <label class="block">
+              <span class="sr-only">Your name</span>
+              <input name="owner_name" required placeholder="Your name *" class="pk-input text-sm" />
+            </label>
+            <label class="block">
+              <span class="sr-only">Your shop name</span>
+              <input name="shop_name" required placeholder="Your shop name *" class="pk-input text-sm" />
+            </label>
+            <label class="block">
+              <span class="sr-only">10-digit mobile number</span>
+              <input name="phone" type="tel" inputmode="numeric" required placeholder="10-digit mobile number *" class="pk-input pk-num text-sm" />
+            </label>
+            <label class="block">
+              <span class="sr-only">City or area</span>
+              <input name="city" value="Vapi" placeholder="City / area" class="pk-input text-sm" />
+            </label>
+            <label class="block">
+              <span class="sr-only">Approximate daily print customers</span>
+              <select name="daily_volume" class="pk-input text-sm">
+                <option value="">Approx. daily print customers (optional)</option>
+                <option value="Under 25/day">Under 25 customers / day</option>
+                <option value="25-75/day">25 to 75 customers / day</option>
+                <option value="75+/day">75+ customers / day (busy counter)</option>
+              </select>
+            </label>
+
+            <p id="page-lead-msg" class="min-h-[1rem] text-xs font-medium" role="status"></p>
+
+            <button type="submit" id="page-lead-btn" class="btn-secondary w-full py-3 text-sm">
+              Call me back
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>
+
+<script is:inline>
+  (function () {
+    const nameInput = document.getElementById('reg-name');
+    const slugInput = document.getElementById('reg-slug');
+    let slugEdited = false;
+    slugInput?.addEventListener('input', () => { slugEdited = true; });
+    nameInput?.addEventListener('input', () => {
+      if (!slugEdited && slugInput) {
+        slugInput.value = nameInput.value
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 36);
+      }
+    });
+
+    const regForm = document.getElementById('self-onboard-form');
+    const regErr = document.getElementById('reg-error');
+    const regBtn = document.getElementById('reg-btn');
+    const regSuccess = document.getElementById('reg-success');
+
+    regForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      regErr.classList.add('hidden');
+      regBtn.disabled = true;
+      regBtn.textContent = 'Creating your shop...';
+      try {
+        const fd = new FormData(regForm);
+        const res = await fetch('/api/shops/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: fd.get('name'),
+            slug: fd.get('slug'),
+            owner_name: fd.get('owner_name'),
+            phone: fd.get('phone'),
+            address: fd.get('address'),
+            area: fd.get('area'),
+            bw_price: Number(fd.get('bw_price') || 2),
+            color_price: Number(fd.get('color_price') || 5),
+            login_pin: fd.get('login_pin'),
+            upi_id: fd.get('upi_id') || '',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          regErr.textContent = data.error || 'Could not create shop.';
+          regErr.classList.remove('hidden');
+          return;
+        }
+        regForm.classList.add('hidden');
+        const qrLink = document.getElementById('rs-qr');
+        qrLink.href = data.qrUrl;
+        qrLink.textContent = data.qrUrl;
+        document.getElementById('rs-token').textContent = data.agentToken;
+        regSuccess.classList.remove('hidden');
+      } catch {
+        regErr.textContent = 'Network error. Please retry.';
+        regErr.classList.remove('hidden');
+      } finally {
+        regBtn.disabled = false;
+        regBtn.textContent = 'Create my free shop (15 days free)';
+      }
+    });
+
+    const leadForm = document.getElementById('page-lead-form');
+    const leadMsg = document.getElementById('page-lead-msg');
+    const leadBtn = document.getElementById('page-lead-btn');
+    leadForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      leadMsg.textContent = '';
+      leadBtn.disabled = true;
+      leadBtn.textContent = 'Submitting...';
+      try {
+        const fd = new FormData(leadForm);
+        const res = await fetch('/api/shops/lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            owner_name: fd.get('owner_name'),
+            shop_name: fd.get('shop_name'),
+            phone: fd.get('phone'),
+            city: fd.get('city'),
+            daily_volume: fd.get('daily_volume'),
+            source: 'for_shops',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          leadMsg.className = 'text-xs font-semibold text-error min-h-[1rem]';
+          leadMsg.textContent = data.error || 'Could not submit.';
+          return;
+        }
+        leadMsg.className = 'text-xs font-semibold text-success min-h-[1rem]';
+        leadMsg.textContent = data.message;
+        leadForm.reset();
+      } catch {
+        leadMsg.className = 'text-xs font-semibold text-error min-h-[1rem]';
+        leadMsg.textContent = 'Network error. Please retry.';
+      } finally {
+        leadBtn.disabled = false;
+        leadBtn.textContent = 'Call me back';
+      }
+    });
+  })();
+</script>

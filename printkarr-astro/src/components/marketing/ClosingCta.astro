@@ -1,0 +1,95 @@
+---
+import { COPY, localizePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const t = COPY[lang].home;
+const shareText = encodeURIComponent(t.shareMessage);
+const shareUrl = `https://printkarr.in${localizePath('/', lang)}`;
+---
+
+<section class="pb-16 pt-10 sm:pb-24 sm:pt-14" aria-labelledby="closing-title">
+  <div class="container">
+    <div class="border-t border-ink/15 pt-14 text-center sm:pt-20">
+      <p class="text-xs font-medium text-ink-muted">{t.closingEyebrow}</p>
+
+      <h2 id="closing-title" class="pk-display mx-auto mt-4 max-w-[18ch] text-[clamp(2.3rem,5.4vw,4.5rem)] text-ink">
+        {t.closingTitle}
+      </h2>
+
+      <p class="mx-auto mt-5 max-w-md text-sm leading-relaxed text-ink-2 sm:text-base">
+        {t.closingSubtitle}
+      </p>
+
+      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href={localizePath('/order', lang)} class="btn-accent min-w-[12rem] px-6 py-3.5 text-sm">
+          {t.closingPrimaryCta}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+        <a href={localizePath('/printing-prices', lang)} class="btn-secondary px-6 py-3.5 text-sm">
+          {t.closingSecondaryCta}
+        </a>
+      </div>
+
+      <p class="mt-4 text-xs text-ink-muted">{t.closingNote}</p>
+
+      <div class="mx-auto mt-10 max-w-xl rounded-[12px] border border-line bg-sheet p-5 text-center">
+        <p class="text-sm text-ink-2">{t.sharePrompt}</p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+          <a
+            href={`https://wa.me/?text=${shareText}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[40px] items-center justify-center rounded-full border border-ink bg-ink px-4 py-2 text-xs font-medium text-paper no-underline transition-colors hover:bg-primary-hover"
+          >
+            {t.shareWhatsappCta}
+          </a>
+          <button
+            type="button"
+            class="inline-flex min-h-[40px] items-center justify-center rounded-full border border-line-strong bg-paper px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-ink"
+            data-copy-share-url={shareUrl}
+            data-copy-default={t.shareCopyCta}
+            data-copy-done={t.shareCopiedText}
+            data-share-message={t.shareMessage}
+          >
+            {t.shareCopyCta}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-copy-share-url]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var url = btn.getAttribute('data-copy-share-url') || window.location.origin;
+        var msg = btn.getAttribute('data-share-message') || url;
+        var doneLabel = btn.getAttribute('data-copy-done') || 'Link copied';
+        var defaultLabel = btn.getAttribute('data-copy-default') || 'Copy link';
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'PrintKarr', text: msg, url: url });
+            return;
+          } catch {}
+        }
+
+        try {
+          await navigator.clipboard.writeText(url);
+          btn.textContent = doneLabel;
+          if (window.showToast) window.showToast(doneLabel, 'success', 2600);
+          setTimeout(function () { btn.textContent = defaultLabel; }, 2400);
+        } catch {
+          if (window.showToast) window.showToast(url, 'info', 4000);
+        }
+      });
+    });
+  })();
+</script>

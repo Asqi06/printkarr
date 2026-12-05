@@ -1,0 +1,18 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import OrderUpload from '../../components/islands/OrderUpload.astro';
+import { INNER_COPY } from '../../lib/i18n/pages';
+
+const p = INNER_COPY.gu.order;
+---
+
+<MarketingLayout
+  title={p.metaTitle}
+  description={p.metaDesc}
+  canonical="/gu/order"
+  lang="gu"
+  noIndex={true}
+  noFollow={true}
+>
+  <OrderUpload lang="gu" />
+</MarketingLayout>

@@ -1,0 +1,1144 @@
+export type Lang = 'en' | 'gu' | 'hinglish';
+
+export const SUPPORTED_LANGS: Lang[] = ['en', 'gu', 'hinglish'];
+
+export const LANG_META: Record<
+  Lang,
+  {
+    code: Lang;
+    label: string;
+    shortLabel: string;
+    htmlLang: string;
+    hreflang: string;
+    ogLocale: string;
+    prefix: string;
+  }
+> = {
+  en: {
+    code: 'en',
+    label: 'English',
+    shortLabel: 'EN',
+    htmlLang: 'en-IN',
+    hreflang: 'en-IN',
+    ogLocale: 'en_IN',
+    prefix: '',
+  },
+  gu: {
+    code: 'gu',
+    label: 'ગુજરાતી',
+    shortLabel: 'ગુજ',
+    htmlLang: 'gu-IN',
+    hreflang: 'gu-IN',
+    ogLocale: 'gu_IN',
+    prefix: '/gu',
+  },
+  hinglish: {
+    code: 'hinglish',
+    label: 'Hinglish',
+    shortLabel: 'Hinglish',
+    htmlLang: 'hi-Latn-IN',
+    hreflang: 'hi-Latn-IN',
+    ogLocale: 'en_IN',
+    prefix: '/hinglish',
+  },
+};
+
+const LOCALIZED_BASE_PATHS = new Set([
+  '/',
+  '/printing-prices',
+  '/how-it-works',
+  '/printing-in-vapi',
+  '/printing-in-daman',
+  '/admit-card-printing',
+  '/custom-printing-vapi',
+  '/faq',
+  '/about',
+  '/contact',
+  '/for-shops',
+  '/order',
+  '/track',
+]);
+
+export function parseLang(raw?: string | null): Lang {
+  if (raw === 'gu' || raw === 'hinglish') return raw;
+  return 'en';
+}
+
+export function stripLangPrefix(pathname: string): { lang: Lang; basePath: string } {
+  const clean = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+  if (clean === '/gu' || clean.startsWith('/gu/')) {
+    const rest = clean.slice(3) || '/';
+    return { lang: 'gu', basePath: rest };
+  }
+  if (clean === '/hinglish' || clean.startsWith('/hinglish/')) {
+    const rest = clean.slice(9) || '/';
+    return { lang: 'hinglish', basePath: rest };
+  }
+  return { lang: 'en', basePath: clean };
+}
+
+export function localizePath(path: string, lang: Lang): string {
+  const [rawPath, hashPart] = path.split('#');
+  const [cleanOnly, queryPart] = rawPath.split('?');
+  const { basePath } = stripLangPrefix(cleanOnly || '/');
+  const suffix = (queryPart ? `?${queryPart}` : '') + (hashPart ? `#${hashPart}` : '');
+
+  if (!LOCALIZED_BASE_PATHS.has(basePath)) {
+    return `${basePath}${suffix}`;
+  }
+  if (lang === 'en') {
+    return `${basePath}${suffix}`;
+  }
+  const prefix = LANG_META[lang].prefix;
+  return basePath === '/' ? `${prefix}${suffix}` : `${prefix}${basePath}${suffix}`;
+}
+
+export function isLocalizedPagePath(basePath: string): boolean {
+  return LOCALIZED_BASE_PATHS.has(basePath);
+}
+
+export function getHreflangAlternates(basePath: string, siteUrl: string): Array<{ hreflang: string; href: string }> {
+  if (!LOCALIZED_BASE_PATHS.has(basePath)) return [];
+  const root = siteUrl.replace(/\/$/, '');
+  const enHref = `${root}${basePath === '/' ? '/' : basePath}`;
+  const guHref = `${root}${basePath === '/' ? '/gu' : `/gu${basePath}`}`;
+  const hiHref = `${root}${basePath === '/' ? '/hinglish' : `/hinglish${basePath}`}`;
+  return [
+    { hreflang: 'en-IN', href: enHref },
+    { hreflang: 'gu-IN', href: guHref },
+    { hreflang: 'hi-Latn-IN', href: hiHref },
+    { hreflang: 'x-default', href: enHref },
+  ];
+}
+
+export interface SiteCopy {
+  nav: {
+    home: string;
+    howItWorks: string;
+    howShort: string;
+    prices: string;
+    forShops: string;
+    shopsShort: string;
+    faq: string;
+    about: string;
+    contact: string;
+    track: string;
+    login: string;
+    account: string;
+    menu: string;
+    startPrint: string;
+    backToSite: string;
+    languageLabel: string;
+    regionLabel: string;
+  };
+  footer: {
+    taglineStart: string;
+    taglineEnd: string;
+    blurb: string;
+    colPrint: string;
+    colExplore: string;
+    colLegal: string;
+    admitCards: string;
+    customPrints: string;
+    walletLogin: string;
+    printingVapi: string;
+    printingDaman: string;
+    forPrintShops: string;
+    trackOrder: string;
+    aboutLink: string;
+    contactLink: string;
+    privacy: string;
+    terms: string;
+    refunds: string;
+    shipping: string;
+    cookies: string;
+    seoLineTitle: string;
+    seoLineBody: string;
+    top: string;
+  };
+  home: {
+    metaTitle: string;
+    metaDescription: string;
+    heroEyebrow: string;
+    heroTitleLine1: string;
+    heroTitleLine2: string;
+    heroSubtitle: string;
+    heroPrimaryCta: string;
+    heroSecondaryCta: string;
+    heroProofLine: string;
+    heroVisualAlt: string;
+    heroVisualCaption: string;
+    marqueeItems: string[];
+    marqueeCaption: string;
+    galleryEyebrow: string;
+    galleryTitle: string;
+    gallerySubtitle: string;
+    galleryLink: string;
+    galleryItems: Array<{
+      title: string;
+      meta: string;
+      price: string;
+      image: string;
+      alt: string;
+      ariaLabel: string;
+    }>;
+    benefitsEyebrow: string;
+    benefitsTitle: string;
+    benefitsSubtitle: string;
+    benefitsLink: string;
+    benefits: Array<{ num: string; title: string; body: string }>;
+    featuresEyebrow: string;
+    featuresTitle: string;
+    featuresSubtitle: string;
+    featureMixedLabel: string;
+    featureMixedTitle: string;
+    featureMixedBody: string;
+    featureMixedImgAlt: string;
+    featureMixedCaption: string;
+    featureBindingLabel: string;
+    featureBindingTitle: string;
+    featureBindingBody: string;
+    featureBindingTags: string[];
+    featureDeliveryLabel: string;
+    featureDeliveryTitle: string;
+    featureDeliveryBody: string;
+    featureMilestones: Array<{ step: string; label: string }>;
+    plansEyebrow: string;
+    plansTitle: string;
+    plansSubtitle: string;
+    plansRateFootnote: string;
+    plans: Array<{
+      badge: string;
+      highlight?: string;
+      name: string;
+      blurb: string;
+      prefix: string;
+      price: string;
+      suffix: string;
+      features: string[];
+      cta: string;
+      href: string;
+    }>;
+    guaranteeEyebrow: string;
+    guaranteeQuote: string;
+    guaranteeCaption: string;
+    guaranteeNote: string;
+    coverageEyebrow: string;
+    coverageTitle: string;
+    coverageSubtitle: string;
+    vapiTitle: string;
+    vapiSub: string;
+    vapiNote: string;
+    vapiLink: string;
+    damanTitle: string;
+    damanSub: string;
+    damanNote: string;
+    damanLink: string;
+    popularTitle: string;
+    popularItems: string[];
+    popularLink: string;
+    faqEyebrow: string;
+    faqTitle: string;
+    faqSubtitle: string;
+    faqHumanPrompt: string;
+    faqHumanCta: string;
+    faqs: Array<{ q: string; a: string }>;
+    closingEyebrow: string;
+    closingTitle: string;
+    closingSubtitle: string;
+    closingPrimaryCta: string;
+    closingSecondaryCta: string;
+    closingNote: string;
+    sharePrompt: string;
+    shareWhatsappCta: string;
+    shareCopyCta: string;
+    shareCopiedText: string;
+    shareMessage: string;
+  };
+  pricingCalc: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    hubNote: string;
+    calcTitle: string;
+    calcSubtitle: string;
+    presets: string[];
+    bwPagesLabel: string;
+    bwSidesLabel: string;
+    colorSidesLabel: string;
+    copiesLabel: string;
+    bwSidesPrefix: string;
+    colorSidesPrefix: string;
+    perSide: string;
+    estimateLabel: string;
+    standardRateLabel: string;
+    savePrefix: string;
+    nextTierHintPrefix: string;
+    nextTierHintSuffix: string;
+    bestRateUnlocked: string;
+    uploadCta: string;
+    recalcNote: string;
+    tiers: Array<{ id: number; range: string; bw: string; color: string; badge: string; width: string }>;
+  };
+}
+
+export const COPY: Record<Lang, SiteCopy> = {
+  en: {
+    nav: {
+      home: 'Home',
+      howItWorks: 'How it works',
+      howShort: 'How',
+      prices: 'Prices',
+      forShops: 'For shops',
+      shopsShort: 'Shops',
+      faq: 'FAQ',
+      about: 'About',
+      contact: 'Contact',
+      track: 'Track order',
+      login: 'Login',
+      account: 'Account',
+      menu: 'Menu',
+      startPrint: 'Upload & print',
+      backToSite: 'Back to site',
+      languageLabel: 'Language',
+      regionLabel: 'Vapi & Daman',
+    },
+    footer: {
+      taglineStart: 'Print for less.',
+      taglineEnd: 'Delivered to your door.',
+      blurb: 'Online xerox, colour printing, binding, and doorstep delivery across Vapi and Daman. Upload from anywhere, anytime, and check the exact bill before you pay.',
+      colPrint: 'Print',
+      colExplore: 'Explore',
+      colLegal: 'Policies',
+      admitCards: 'Admit cards',
+      customPrints: 'Custom prints',
+      walletLogin: 'Wallet & login',
+      printingVapi: 'Printing in Vapi',
+      printingDaman: 'Printing in Daman',
+      forPrintShops: 'For print shops',
+      trackOrder: 'Track an order',
+      aboutLink: 'About PrintKarr',
+      contactLink: 'Contact & support',
+      privacy: 'Privacy',
+      terms: 'Terms',
+      refunds: 'Refunds',
+      shipping: 'Shipping',
+      cookies: 'Cookies',
+      seoLineTitle: 'Online xerox & printing in Vapi & Daman:',
+      seoLineBody: 'B&W xerox from ₹1.50/side · Colour prints from ₹3.20/side · Order 24/7 from anywhere · Chala, Gunjan, Vapi GIDC (Phases 1-4), Chanod, ROFEL, Nani Daman & Moti Daman · Free self-pickup at Sarjan Residency, Chala.',
+      top: 'Top',
+    },
+    home: {
+      metaTitle: 'PrintKarr Vapi & Daman | Prints Less Than Market Rates | Anywhere, Anytime',
+      metaDescription: 'Order online xerox and colour prints in Vapi & Daman at less than local market rates. B&W from ₹1.50/side, Colour from ₹3.20/side. Order from anywhere, anytime (24/7) with doorstep delivery.',
+      heroEyebrow: 'Online xerox and print delivery · Vapi & Daman',
+      heroTitleLine1: 'Prints at less than market rates.',
+      heroTitleLine2: 'Order from anywhere, anytime.',
+      heroSubtitle: 'Upload your PDF, photo, or assignment from your phone or laptop, day or night. Choose your paper and binding, check the exact price upfront, and get doorstep delivery in Vapi and Daman.',
+      heroPrimaryCta: 'Upload PDF & order',
+      heroSecondaryCta: 'See all print rates',
+      heroProofLine: 'B&W from ₹1.50/side (base ₹3) · Colour from ₹3.20/side (base ₹6) · No minimum order · Free pickup in Chala',
+      heroVisualAlt: 'Stack of freshly printed study notes, colour chart page, spiral-bound project report, and kraft delivery parcel on a warm cream table',
+      heroVisualCaption: 'Real paper, clear ink, exact bill before you pay',
+      marqueeItems: [
+        'B&W xerox from ₹1.50/side',
+        'Colour prints from ₹3.20/side',
+        'Order 24/7 from anywhere',
+        'Spiral & thesis binding',
+        'Admit cards (even 1 page)',
+        'Free Chala hub pickup',
+        'Vapi GIDC & Daman delivery',
+        'GST invoice available',
+      ],
+      marqueeCaption: 'Printed in Vapi · Delivered across Vapi & Daman',
+      galleryEyebrow: 'What we print',
+      galleryTitle: 'Everyday papers to bound reports.',
+      gallerySubtitle: 'Send a 1-page admit card or a 300-page project file. Same clear rates, packed neatly for delivery.',
+      galleryLink: 'Start your print order',
+      galleryItems: [
+        {
+          title: 'Thesis & reports',
+          meta: 'Spiral or hardcover · 75 / 100 GSM',
+          price: 'B&W ₹1.50–₹3/side',
+          image: '/images/gallery-thesis.png',
+          alt: 'Spiral-bound A4 academic thesis book with clear cover and printed pages',
+          ariaLabel: 'Order thesis and project report printing',
+        },
+        {
+          title: 'Invitation cards',
+          meta: 'Thick matte cards · Vapi & Daman',
+          price: 'Custom quote',
+          image: '/images/gallery-invitation.png',
+          alt: 'Thick matte cream invitation cards beside an envelope with a vermilion seal',
+          ariaLabel: 'Order invitation and greeting card printing',
+        },
+        {
+          title: 'Colour posters',
+          meta: 'Rich full-colour print · Custom sizes',
+          price: 'From ₹20',
+          image: '/images/gallery-poster.png',
+          alt: 'Vibrant full-colour geometric art poster printed on matte paper',
+          ariaLabel: 'Order colour poster printing',
+        },
+        {
+          title: 'Staff ID cards',
+          meta: 'Durable PVC cards · Lanyards',
+          price: 'Custom quote',
+          image: '/images/gallery-idcards.png',
+          alt: 'Two glossy PVC staff ID badges with black and orange lanyards',
+          ariaLabel: 'Order staff ID card printing',
+        },
+      ],
+      benefitsEyebrow: 'What you get with PrintKarr',
+      benefitsTitle: 'Lower rates than the market, with zero counter wait.',
+      benefitsSubtitle: 'No driving in traffic, no parking hassle, and no standing in line with a pen drive.',
+      benefitsLink: 'See step-by-step how it works',
+      benefits: [
+        {
+          num: '01',
+          title: 'Pay less than local shop rates',
+          body: 'B&W starts at ₹3/side and drops to ₹1.50/side on 500+ sides. Colour starts at ₹6/side and drops to ₹3.20/side. Students get B&W at ₹2/side.',
+        },
+        {
+          num: '02',
+          title: 'Order from anywhere, 24/7',
+          body: 'Send your PDF, JPG, or PNG from home, hostel, or office at any hour. Even a single admit card page is accepted with zero minimum order.',
+        },
+        {
+          num: '03',
+          title: 'Free reprint if anything is wrong',
+          body: 'Missing page, smudged ink, or wrong binding? Report it within 48 hours of delivery and we reprint or refund it free.',
+        },
+      ],
+      featuresEyebrow: 'Smart print controls',
+      featuresTitle: 'Print only what you need, the way you want.',
+      featuresSubtitle: 'Save money by marking only diagram pages as colour while keeping the rest in black and white.',
+      featureMixedLabel: 'Mix B&W + colour in 1 PDF',
+      featureMixedTitle: 'Stop paying colour rates for black-and-white pages',
+      featureMixedBody: 'Upload one PDF and pick which specific page numbers need colour (₹6/side). Every remaining text page prints in B&W (₹3/side), and all pages count together toward bulk discounts.',
+      featureMixedImgAlt: 'Fanned A4 printed sheets showing black-and-white pages mixed with two full-colour chart pages',
+      featureMixedCaption: 'Example: 8 B&W pages + 2 colour pages in one upload',
+      featureBindingLabel: 'Paper & finishing',
+      featureBindingTitle: 'Paper and binding that last',
+      featureBindingBody: 'Pick 75 GSM everyday copy paper or thicker 100 GSM bond paper, with loose sheets, corner staple, spiral, wiro, or hardcover binding.',
+      featureBindingTags: ['75 GSM Copy', '100 GSM Bond', 'Loose sheets', 'Corner staple', 'Spiral bind', 'Wiro bind', 'Hardcover thesis'],
+      featureDeliveryLabel: 'Order tracking',
+      featureDeliveryTitle: 'Delivered to your gate in Vapi & Daman, or pick up free',
+      featureDeliveryBody: 'See your exact delivery charge by distance from our Chala hub before paying, or pick up yourself at ₹0 delivery fee.',
+      featureMilestones: [
+        { step: '01 · Done', label: 'Order confirmed' },
+        { step: '02 · Done', label: 'Printed & bound' },
+        { step: '03 · Live', label: 'Out for delivery' },
+        { step: '04 · Next', label: 'At your door' },
+      ],
+      plansEyebrow: 'Clear rates for everyone',
+      plansTitle: 'Pay less as you print more.',
+      plansSubtitle: 'No hidden fees and no coupon codes needed. Your discount applies automatically at checkout.',
+      plansRateFootnote: 'Delivery starts at ₹20 (up to 2 km from Sarjan Residency, Chala) + ₹6/km beyond, or ₹0 for self-pickup. All prices include taxes.',
+      plans: [
+        {
+          badge: 'Everyday & urgent',
+          name: 'Pay per print',
+          blurb: 'For admit cards, forms, resumes, or full study sets. Zero minimum pages.',
+          prefix: 'B&W starts ₹3, drops to',
+          price: '₹1.50',
+          suffix: '/ side',
+          features: [
+            'B&W ₹3/side (drops to ₹1.50 on 500+ sides)',
+            'Colour ₹6/side (drops to ₹3.20 on 500+ sides)',
+            'Mix colour & B&W pages in one PDF',
+            'Doorstep delivery or ₹0 Chala pickup',
+          ],
+          cta: 'Upload PDF & print',
+          href: '/order',
+        },
+        {
+          badge: 'Students & offices',
+          highlight: 'Save up to 50%',
+          name: 'Student & bulk batches',
+          blurb: 'Share an order with classmates or print office manuals together to get lower rates.',
+          prefix: 'Student B&W rate',
+          price: '₹2.00',
+          suffix: '/ side',
+          features: [
+            'Confirmed student rate: ₹2.00 B&W / ₹4.50 Colour',
+            'Automatic bulk tiers start at just 50 sides (₹2.50)',
+            'Spiral (+₹30), Wiro (+₹45) & Hardcover (+₹120)',
+            'GST invoice with CGST/SGST split for companies',
+          ],
+          cta: 'Calculate your bill',
+          href: '/printing-prices',
+        },
+      ],
+      guaranteeEyebrow: 'Our promise',
+      guaranteeQuote: '“Missing pages, a smudged sheet, or the wrong binding? We reprint it free.”',
+      guaranteeCaption: 'PrintKarr Vapi & Daman',
+      guaranteeNote: 'Report any print defect within 48 hours of delivery for a free reprint or full refund.',
+      coverageEyebrow: 'Where we deliver',
+      coverageTitle: 'Across Vapi and Daman.',
+      coverageSubtitle: 'Printed at our Chala hub (Sarjan Residency, near Saga Casa) and delivered straight to your home, hostel, or factory gate.',
+      vapiTitle: 'Vapi delivery zones',
+      vapiSub: 'PIN 396191, 396193, 396195, 396145',
+      vapiNote: 'Printing for a Vapi GIDC company?',
+      vapiLink: 'See Vapi print guide',
+      damanTitle: 'Daman delivery zones',
+      damanSub: 'PIN 396210 & 396220',
+      damanNote: 'Ordering from Nani or Moti Daman?',
+      damanLink: 'See Daman print guide',
+      popularTitle: 'Quick links & rates',
+      popularItems: [
+        'B&W prints from ₹1.50/side',
+        'Colour prints from ₹3.20/side',
+        'Spiral, wiro & thesis binding',
+        'Exam admit card checklist',
+        'GST tax invoices included',
+      ],
+      popularLink: 'See full rate list & calculator',
+      faqEyebrow: 'Common questions',
+      faqTitle: 'Clear answers before you order.',
+      faqSubtitle: 'Everything a first-time buyer wants to know about prices, delivery, and file safety.',
+      faqHumanPrompt: 'Need help with a big batch or urgent deadline?',
+      faqHumanCta: 'Call or message our print desk',
+      faqs: [
+        {
+          q: 'Why is PrintKarr cheaper and easier than a local xerox shop?',
+          a: 'Our rates drop automatically when you print 50, 100, 200, or 500+ sides (down to ₹1.50/side for B&W and ₹3.20/side for colour), and you can mix B&W and colour pages inside one PDF so you never overpay. Plus you upload from your phone anytime instead of travelling and waiting in line.',
+        },
+        {
+          q: 'Can I order just 1 or 2 pages like an admit card?',
+          a: 'Yes. There is zero minimum order. Upload a 1-page admit card, resume, or ticket at any hour and get it delivered, or pick it up for ₹0 delivery fee from our Chala hub.',
+        },
+        {
+          q: 'Can I order at night or on Sundays?',
+          a: 'Yes. The website accepts uploads 24/7, anywhere and anytime. Checkout shows your exact delivery window before you pay.',
+        },
+        {
+          q: 'How much is the delivery charge?',
+          a: 'Self-pickup from Sarjan Residency, Chala is ₹0. Local doorstep delivery starts at ₹20 (up to 2 km from Chala) plus ₹6/km beyond. Peak rush hours (10 AM–1 PM, 5:30–8:30 PM) add ₹15, and late-night orders (11:30 PM–6 AM) add ₹30. You always see the exact total before paying.',
+        },
+        {
+          q: 'How do I save more on a print order?',
+          a: 'Combine your notes with a friend or order 2 copies together: hitting 50 sides drops B&W from ₹3.00 to ₹2.50/side, and 500 sides drops it to ₹1.50/side. Picking up at Chala also saves the delivery fee.',
+        },
+        {
+          q: 'Are my PDF files safe after printing?',
+          a: 'Yes. Files are used only to print your order and are automatically deleted after the retention window.',
+        },
+      ],
+      closingEyebrow: 'Ready in 2 minutes',
+      closingTitle: 'Upload your file. Get lower rates.',
+      closingSubtitle: 'Order from anywhere, anytime. See your exact bill and delivery time before you pay a single rupee.',
+      closingPrimaryCta: 'Upload PDF & order',
+      closingSecondaryCta: 'Check price calculator',
+      closingNote: 'No minimum order · Exact price before payment · Free reprint guarantee',
+      sharePrompt: 'Printing notes with friends or classmates? Share PrintKarr to bundle 50+ or 500+ pages and pay up to 50% less per page:',
+      shareWhatsappCta: 'Share on WhatsApp',
+      shareCopyCta: 'Copy link',
+      shareCopiedText: 'Link copied',
+      shareMessage: 'PrintKarr Vapi & Daman: B&W prints from ₹1.50/side & Colour from ₹3.20/side (less than market rates). Upload PDF anytime, delivered to your door: https://printkarr.in/',
+    },
+    pricingCalc: {
+      eyebrow: 'Automatic volume savings',
+      title: 'Print more, pay less per side.',
+      subtitle: 'Bulk rates apply automatically across all pages and copies. No coupon code needed.',
+      hubNote: 'Delivery is calculated by road distance from Sarjan Residency, near Saga Casa, Chala, Vapi. Self-pickup is ₹0.',
+      calcTitle: 'Quick price calculator',
+      calcSubtitle: 'Move the slider or type your pages to see your exact printing cost.',
+      presets: ['25 sides', '100 sides', '250 sides', '500 sides'],
+      bwPagesLabel: 'B&W pages',
+      bwSidesLabel: 'B&W sides',
+      colorSidesLabel: 'Colour sides',
+      copiesLabel: 'Copies',
+      bwSidesPrefix: 'B&W',
+      colorSidesPrefix: 'Colour',
+      perSide: '/ side',
+      estimateLabel: 'Printing estimate',
+      standardRateLabel: 'Base rate',
+      savePrefix: 'Save',
+      nextTierHintPrefix: 'Add',
+      nextTierHintSuffix: 'more sides to drop your rate to',
+      bestRateUnlocked: 'Lowest rate active (50% off base rate)',
+      uploadCta: 'Upload your file & order',
+      recalcNote: 'Final total updates automatically from your uploaded PDF pages before payment.',
+      tiers: [
+        { id: 0, range: '1–49 sides', bw: '₹3.00', color: '₹6.00', badge: 'Base', width: '100%' },
+        { id: 1, range: '50–99 sides', bw: '₹2.50', color: '₹5.00', badge: '17% off', width: '83%' },
+        { id: 2, range: '100–199 sides', bw: '₹2.20', color: '₹4.50', badge: '27% off', width: '73%' },
+        { id: 3, range: '200–499 sides', bw: '₹1.90', color: '₹3.80', badge: '37% off', width: '63%' },
+        { id: 4, range: '500+ sides', bw: '₹1.50', color: '₹3.20', badge: '50% off', width: '50%' },
+      ],
+    },
+  },
+  gu: {
+    nav: {
+      home: 'હોમ',
+      howItWorks: 'કેવી રીતે કામ કરે છે',
+      howShort: 'રીત',
+      prices: 'ભાવ લિસ્ટ',
+      forShops: 'દુકાનો માટે',
+      shopsShort: 'દુકાન',
+      faq: 'પ્રશ્નો',
+      about: 'અમારા વિશે',
+      contact: 'સંપર્ક',
+      track: 'ઓર્ડર ટ્રેક',
+      login: 'લોગિન',
+      account: 'એકાઉન્ટ',
+      menu: 'મેનૂ',
+      startPrint: 'અપલોડ અને પ્રિન્ટ',
+      backToSite: 'સાઇટ પર જાઓ',
+      languageLabel: 'ભાષા',
+      regionLabel: 'વાપી અને દમણ',
+    },
+    footer: {
+      taglineStart: 'ઓછા ભાવે પ્રિન્ટ.',
+      taglineEnd: 'સીધી ઘરે ડિલિવરી.',
+      blurb: 'વાપી અને દમણમાં ઓનલાઇન ઝેરોક્ષ, કલર પ્રિન્ટ, બાઈન્ડિંગ અને ઘરે બેઠા ડિલિવરી. ગમે ત્યાંથી, ગમે ત્યારે અપલોડ કરો અને પેમેન્ટ પહેલા પાક્કો ભાવ જુઓ.',
+      colPrint: 'પ્રિન્ટ',
+      colExplore: 'માહિતી',
+      colLegal: 'નિયમો',
+      admitCards: 'એડમિટ કાર્ડ',
+      customPrints: 'કસ્ટમ પ્રિન્ટ',
+      walletLogin: 'વોલેટ અને લોગિન',
+      printingVapi: 'વાપીમાં પ્રિન્ટિંગ',
+      printingDaman: 'દમણમાં પ્રિન્ટિંગ',
+      forPrintShops: 'પ્રિન્ટ દુકાનો માટે',
+      trackOrder: 'ઓર્ડર ટ્રેક કરો',
+      aboutLink: 'PrintKarr વિશે',
+      contactLink: 'સંપર્ક અને મદદ',
+      privacy: 'પ્રાઇવસી',
+      terms: 'શરતો',
+      refunds: 'રિફંડ',
+      shipping: 'ડિલિવરી',
+      cookies: 'કુકીઝ',
+      seoLineTitle: 'વાપી અને દમણમાં ઓનલાઇન ઝેરોક્ષ અને પ્રિન્ટ:',
+      seoLineBody: 'B&W ઝેરોક્ષ ₹1.50/સાઈડથી · કલર પ્રિન્ટ ₹3.20/સાઈડથી · 24/7 ગમે ત્યાંથી ઓર્ડર · ચાલા, ગુંજન, વાપી GIDC, ચણોદ, ROFEL, નાની દમણ અને મોટી દમણ · ચાલા હબ પર ₹0 પિકઅપ.',
+      top: 'ઉપર જાઓ',
+    },
+    home: {
+      metaTitle: 'PrintKarr વાપી અને દમણ | બજાર કરતા ઓછા ભાવે પ્રિન્ટ | ગમે ત્યાં, ગમે ત્યારે',
+      metaDescription: 'વાપી અને દમણમાં બજાર કરતા ઓછા ભાવે ઓનલાઇન ઝેરોક્ષ અને કલર પ્રિન્ટ મેળવો. B&W ₹1.50/સાઈડથી, કલર ₹3.20/સાઈડથી. 24/7 ગમે ત્યાંથી ઓર્ડર કરો.',
+      heroEyebrow: 'ઓનલાઇન ઝેરોક્ષ અને પ્રિન્ટ ડિલિવરી · વાપી અને દમણ',
+      heroTitleLine1: 'બજાર કરતા ઓછા ભાવે પ્રિન્ટ.',
+      heroTitleLine2: 'ગમે ત્યાંથી, ગમે ત્યારે ઓર્ડર કરો.',
+      heroSubtitle: 'તમારા ફોન કે લેપટોપથી દિવસ કે રાત ગમે ત્યારે PDF કે ફોટો અપલોડ કરો. કાગળ અને બાઈન્ડિંગ પસંદ કરો, પેમેન્ટ પહેલા પાક્કું બિલ જુઓ, અને ઘરે બેઠા ડિલિવરી મેળવો.',
+      heroPrimaryCta: 'PDF અપલોડ અને ઓર્ડર કરો',
+      heroSecondaryCta: 'બધા પ્રિન્ટ ભાવ જુઓ',
+      heroProofLine: 'B&W ₹1.50/સાઈડથી (બેઝ ₹3) · કલર ₹3.20/સાઈડથી (બેઝ ₹6) · કોઈ મિનિમમ ઓર્ડર નહીં · ચાલામાં ફ્રી પિકઅપ',
+      heroVisualAlt: 'ક્રીમ ટેબલ પર તાજી પ્રિન્ટ થયેલી નોટ્સ, કલર ચાર્ટ પેજ, સ્પાયરલ પ્રોજેક્ટ રિપોર્ટ અને ડિલિવરી પાર્સલ',
+      heroVisualCaption: 'સારો કાગળ, ચોખ્ખી પ્રિન્ટ અને પેમેન્ટ પહેલા પાક્કું બિલ',
+      marqueeItems: [
+        'B&W ઝેરોક્ષ ₹1.50/સાઈડથી',
+        'કલર પ્રિન્ટ ₹3.20/સાઈડથી',
+        '24/7 ગમે ત્યાંથી ઓર્ડર',
+        'સ્પાયરલ અને થીસીસ બાઈન્ડિંગ',
+        'એડમિટ કાર્ડ (1 પેજ પણ ચાલે)',
+        'ચાલા હબ પર ₹0 પિકઅપ',
+        'વાપી GIDC અને દમણ ડિલિવરી',
+        'GST બિલ ઉપલબ્ધ',
+      ],
+      marqueeCaption: 'વાપીમાં પ્રિન્ટ · વાપી અને દમણમાં ઘરે ડિલિવરી',
+      galleryEyebrow: 'અમે શું પ્રિન્ટ કરીએ છીએ',
+      galleryTitle: 'રોજિંદા કાગળથી લઈને બાઉન્ડ રિપોર્ટ સુધી.',
+      gallerySubtitle: '1 પેજનું એડમિટ કાર્ડ હોય કે 300 પેજની પ્રોજેક્ટ ફાઇલ, સરળ ભાવ અને સાચવીને પેકિંગ.',
+      galleryLink: 'તમારો પ્રિન્ટ ઓર્ડર શરૂ કરો',
+      galleryItems: [
+        {
+          title: 'થીસીસ અને રિપોર્ટ',
+          meta: 'સ્પાયરલ કે હાર્ડકવર · 75 / 100 GSM',
+          price: 'B&W ₹1.50–₹3/સાઈડ',
+          image: '/images/gallery-thesis.png',
+          alt: 'સ્પાયરલ બાઈન્ડિંગ કરેલો A4 કોલેજ પ્રોજેક્ટ રિપોર્ટ',
+          ariaLabel: 'થીસીસ અને પ્રોજેક્ટ રિપોર્ટ પ્રિન્ટ ઓર્ડર કરો',
+        },
+        {
+          title: 'આમંત્રણ કાર્ડ',
+          meta: 'જાડું મેટ કાર્ડ · વાપી અને દમણ',
+          price: 'કસ્ટમ ભાવ',
+          image: '/images/gallery-invitation.png',
+          alt: 'નારંગી સીલવાળા કવર સાથે જાડા મેટ આમંત્રણ કાર્ડ',
+          ariaLabel: 'આમંત્રણ કાર્ડ પ્રિન્ટ ઓર્ડર કરો',
+        },
+        {
+          title: 'કલર પોસ્ટર',
+          meta: 'ફુલ કલર પ્રિન્ટ · મનપસંદ સાઈઝ',
+          price: '₹20 થી શરૂ',
+          image: '/images/gallery-poster.png',
+          alt: 'મેટ પેપર પર પ્રિન્ટ કરેલું કલર પોસ્ટર',
+          ariaLabel: 'કલર પોસ્ટર પ્રિન્ટ ઓર્ડર કરો',
+        },
+        {
+          title: 'સ્ટાફ ID કાર્ડ',
+          meta: 'મજબૂત PVC કાર્ડ · લેનયાર્ડ સાથે',
+          price: 'કસ્ટમ ભાવ',
+          image: '/images/gallery-idcards.png',
+          alt: 'કાળી અને નારંગી પટ્ટી સાથે બે PVC સ્ટાફ ID કાર્ડ',
+          ariaLabel: 'સ્ટાફ ID કાર્ડ પ્રિન્ટ ઓર્ડર કરો',
+        },
+      ],
+      benefitsEyebrow: 'PrintKarr થી તમને શું મળે છે',
+      benefitsTitle: 'બજાર કરતા ઓછો ભાવ, અને લાઈનમાં ઊભા રહેવાની ઝંઝટ નહીં.',
+      benefitsSubtitle: 'ટ્રાફિકમાં ધક્કા નહીં, પાર્કિંગની ચિંતા નહીં, અને પેનડ્રાઈવ લઈને રાહ જોવાની જરૂર નહીં.',
+      benefitsLink: 'ઓર્ડર કેવી રીતે કરવો તે જુઓ',
+      benefits: [
+        {
+          num: '01',
+          title: 'દુકાન કરતા ઓછા ભાવે પ્રિન્ટ',
+          body: 'B&W ₹3/સાઈડથી શરૂ થાય છે અને 500+ સાઈડ પર ₹1.50/સાઈડ થાય છે. કલર ₹6/સાઈડથી ₹3.20/સાઈડ સુધી ઘટે છે. વિદ્યાર્થીઓ માટે B&W ₹2/સાઈડ.',
+        },
+        {
+          num: '02',
+          title: 'ગમે ત્યાંથી, 24/7 ઓર્ડર કરો',
+          body: 'ઘર, હોસ્ટેલ કે ઓફિસથી ગમે તે સમયે PDF, JPG કે PNG મોકલો. માત્ર 1 પેજનું એડમિટ કાર્ડ પણ ઓર્ડર કરી શકો છો.',
+        },
+        {
+          num: '03',
+          title: 'પ્રિન્ટ ખરાબ હોય તો ફ્રી રિપ્રિન્ટ',
+          body: 'પેજ ખૂટે, શાહી ફેલાય કે બાઈન્ડિંગ ખોટું હોય? ડિલિવરીના 48 કલાકમાં જણાવો, અમે ફ્રીમાં ફરી પ્રિન્ટ કે રિફંડ આપીશું.',
+        },
+      ],
+      featuresEyebrow: 'સરળ પ્રિન્ટ કંટ્રોલ',
+      featuresTitle: 'જેટલું જરૂરી હોય તેટલું જ કલર પ્રિન્ટ કરાવો.',
+      featuresSubtitle: 'એક જ PDF માં ફક્ત ચાર્ટ કે ફોટાના પેજ કલર રાખો અને બાકીના બધા પેજ B&W માં પ્રિન્ટ કરાવી પૈસા બચાવો.',
+      featureMixedLabel: '1 PDF માં B&W + કલર બંને',
+      featureMixedTitle: 'બ્લેક-એન્ડ-વ્હાઇટ પેજ માટે કલરનો ભાવ ન ચૂકવો',
+      featureMixedBody: 'એક PDF અપલોડ કરો અને ફક્ત કલર પેજ નંબર પસંદ કરો (₹6/સાઈડ). બાકીના પેજ ₹3/સાઈડમાં પ્રિન્ટ થશે, અને બધા પેજ મળીને બલ્ક ડિસ્કાઉન્ટ મળશે.',
+      featureMixedImgAlt: 'બ્લેક-એન્ડ-વ્હાઇટ પેજ સાથે બે કલર ચાર્ટ પેજવાળી પ્રિન્ટેડ શીટ્સ',
+      featureMixedCaption: 'ઉદાહરણ: એક જ ફાઇલમાં 8 B&W પેજ + 2 કલર પેજ',
+      featureBindingLabel: 'કાગળ અને બાઈન્ડિંગ',
+      featureBindingTitle: 'મજબૂત કાગળ અને સાફ બાઈન્ડિંગ',
+      featureBindingBody: 'રોજિંદા 75 GSM કાગળ અથવા જાડા 100 GSM બોન્ડ પેપર સાથે લૂઝ શીટ, સ્ટેપલ, સ્પાયરલ, વાયરો કે હાર્ડકવર બાઈન્ડિંગ પસંદ કરો.',
+      featureBindingTags: ['75 GSM કોપી', '100 GSM બોન્ડ', 'લૂઝ શીટ', 'કોર્નર સ્ટેપલ', 'સ્પાયરલ બાઈન્ડ', 'વાયરો બાઈન્ડ', 'હાર્ડકવર થીસીસ'],
+      featureDeliveryLabel: 'લાઈવ ટ્રેકિંગ',
+      featureDeliveryTitle: 'વાપી અને દમણમાં ઘરે ડિલિવરી, અથવા ફ્રી પિકઅપ',
+      featureDeliveryBody: 'પેમેન્ટ કરતા પહેલા ચાલા હબથી તમારા સરનામા સુધીનો પાક્કો ડિલિવરી ચાર્જ જુઓ, અથવા ₹0 ચાર્જમાં જાતે લઈ જાઓ.',
+      featureMilestones: [
+        { step: '01 · પૂર્ણ', label: 'ઓર્ડર કન્ફર્મ' },
+        { step: '02 · પૂર્ણ', label: 'પ્રિન્ટ અને બાઈન્ડ' },
+        { step: '03 · લાઈવ', label: 'ડિલિવરી માટે રવાના' },
+        { step: '04 · આગળ', label: 'તમારા દરવાજે' },
+      ],
+      plansEyebrow: 'બધા માટે સરળ ભાવ',
+      plansTitle: 'જેટલા વધુ પેજ, એટલો ઓછો ભાવ.',
+      plansSubtitle: 'કોઈ છુપો ચાર્જ કે કૂપન કોડની ઝંઝટ નહીં. ચેકઆઉટ પર ડિસ્કાઉન્ટ આપોઆપ લાગુ થાય છે.',
+      plansRateFootnote: 'ડિલિવરી ચાલા હબથી 2 km સુધી ₹20 + ત્યારબાદ ₹6/km, અથવા સેલ્ફ-પિકઅપ ₹0. બધા ભાવમાં ટેક્સ સામેલ છે.',
+      plans: [
+        {
+          badge: 'રોજિંદા અને તાત્કાલિક',
+          name: 'પ્રિન્ટ મુજબ ચૂકવો',
+          blurb: 'એડમિટ કાર્ડ, ફોર્મ, રિઝ્યુમે કે નોટ્સ માટે. મિનિમમ પેજની કોઈ શરત નહીં.',
+          prefix: 'B&W ₹3 થી ઘટીને',
+          price: '₹1.50',
+          suffix: '/ સાઈડ',
+          features: [
+            'B&W ₹3/સાઈડ (500+ સાઈડ પર ₹1.50)',
+            'કલર ₹6/સાઈડ (500+ સાઈડ પર ₹3.20)',
+            'એક PDF માં B&W અને કલર અલગ પસંદ કરો',
+            'ઘરે ડિલિવરી અથવા ₹0 ચાલા પિકઅપ',
+          ],
+          cta: 'PDF અપલોડ કરો',
+          href: '/gu/order',
+        },
+        {
+          badge: 'વિદ્યાર્થીઓ અને ઓફિસ',
+          highlight: '50% સુધી બચત',
+          name: 'વિદ્યાર્થી અને બલ્ક ઓર્ડર',
+          blurb: 'મિત્રો સાથે મળીને નોટ્સ પ્રિન્ટ કરાવો અથવા ઓફિસ ફાઈલો એકસાથે આપી વધુ બચત મેળવો.',
+          prefix: 'વિદ્યાર્થી B&W ભાવ',
+          price: '₹2.00',
+          suffix: '/ સાઈડ',
+          features: [
+            'વિદ્યાર્થી દર: B&W ₹2.00 / કલર ₹4.50',
+            'માત્ર 50 સાઈડથી જ બલ્ક ડિસ્કાઉન્ટ શરૂ (₹2.50)',
+            'સ્પાયરલ (+₹30), વાયરો (+₹45), હાર્ડકવર (+₹120)',
+            'કંપનીઓ માટે CGST/SGST સાથે પાક્કું GST બિલ',
+          ],
+          cta: 'બિલ કેલ્ક્યુલેટર જુઓ',
+          href: '/gu/printing-prices',
+        },
+      ],
+      guaranteeEyebrow: 'અમારી ખાતરી',
+      guaranteeQuote: '“પેજ ખૂટતું હોય, પ્રિન્ટ ઝાંખી હોય કે બાઈન્ડિંગ ખોટું હોય તો અમે ફ્રીમાં ફરી પ્રિન્ટ કરી આપીએ છીએ.”',
+      guaranteeCaption: 'PrintKarr વાપી અને દમણ',
+      guaranteeNote: 'ડિલિવરીના 48 કલાકમાં ખામી જણાવો અને ફ્રી રિપ્રિન્ટ અથવા પૂરું રિફંડ મેળવો.',
+      coverageEyebrow: 'ડિલિવરી વિસ્તારો',
+      coverageTitle: 'વાપી થી દમણ સુધી.',
+      coverageSubtitle: 'ચાલા હબ (સર્જન રેસિડેન્સી, સાગા કાસા પાસે) થી પ્રિન્ટ થઈને સીધું તમારા ઘર, હોસ્ટેલ કે ફેક્ટરી ગેટ પર.',
+      vapiTitle: 'વાપી ડિલિવરી વિસ્તારો',
+      vapiSub: 'પિનકોડ 396191, 396193, 396195, 396145',
+      vapiNote: 'વાપી GIDC કંપની માટે પ્રિન્ટિંગ જોઈએ છે?',
+      vapiLink: 'વાપી માહિતી જુઓ',
+      damanTitle: 'દમણ ડિલિવરી વિસ્તારો',
+      damanSub: 'પિનકોડ 396210 અને 396220',
+      damanNote: 'નાની કે મોટી દમણમાં ડિલિવરી જોઈએ છે?',
+      damanLink: 'દમણ માહિતી જુઓ',
+      popularTitle: 'મુખ્ય ભાવ અને સુવિધા',
+      popularItems: [
+        'B&W પ્રિન્ટ ₹1.50/સાઈડથી',
+        'કલર પ્રિન્ટ ₹3.20/સાઈડથી',
+        'સ્પાયરલ, વાયરો અને થીસીસ બાઈન્ડિંગ',
+        'પરીક્ષાના એડમિટ કાર્ડ પ્રિન્ટ',
+        'GST ટેક્સ બિલ ઉપલબ્ધ',
+      ],
+      popularLink: 'પૂરું ભાવ લિસ્ટ અને કેલ્ક્યુલેટર જુઓ',
+      faqEyebrow: 'સામાન્ય પ્રશ્નો',
+      faqTitle: 'ઓર્ડર કરતા પહેલા સ્પષ્ટ જવાબો.',
+      faqSubtitle: 'ભાવ, ડિલિવરી અને ફાઈલ સુરક્ષા વિશે નવા ગ્રાહકોના મુખ્ય સવાલો.',
+      faqHumanPrompt: 'મોટા ઓર્ડર કે તાત્કાલિક કામ માટે મદદ જોઈએ છે?',
+      faqHumanCta: 'અમારી ટીમને ફોન કે મેસેજ કરો',
+      faqs: [
+        {
+          q: 'PrintKarr સ્થાનિક ઝેરોક્ષ દુકાન કરતા સસ્તું અને સરળ કેમ છે?',
+          a: 'અહીં 50, 100, 200 કે 500+ સાઈડ પર ભાવ આપોઆપ ઘટીને B&W ₹1.50 અને કલર ₹3.20 સુધી થઈ જાય છે. ઉપરાંત એક જ PDF માં જરૂરી પેજ જ કલર રાખી શકાય છે, અને દુકાને ગયા વગર ઘરે બેઠા ઓર્ડર થાય છે.',
+        },
+        {
+          q: 'શું હું માત્ર 1 કે 2 પેજ (જેમ કે એડમિટ કાર્ડ) પ્રિન્ટ કરાવી શકું?',
+          a: 'હા, કોઈ મિનિમમ ઓર્ડર નથી. 1 પેજનું એડમિટ કાર્ડ કે રિઝ્યુમે પણ ઓર્ડર કરી શકો છો અને ચાલા હબ પરથી ₹0 ડિલિવરી ફી માં લઈ શકો છો.',
+        },
+        {
+          q: 'શું રાત્રે કે રવિવારે ઓર્ડર કરી શકાય?',
+          a: 'હા, વેબસાઇટ 24/7 ચાલુ છે. તમે ગમે ત્યારે અને ગમે ત્યાંથી ફાઇલ અપલોડ કરી શકો છો. પેમેન્ટ પહેલા ડિલિવરીનો સમય દેખાશે.',
+        },
+        {
+          q: 'ડિલિવરી ચાર્જ કેટલો લાગે છે?',
+          a: 'ચાલા હબથી જાતે પિકઅપ કરવાનો ચાર્જ ₹0 છે. ઘરે ડિલિવરી 2 km સુધી ₹20 અને ત્યારબાદ ₹6/km છે. ભીડના સમયે ₹15 અને રાત્રે 11:30 થી 6:00 વચ્ચે ₹30 વધારાનો ચાર્જ લાગે છે, જે પેમેન્ટ પહેલા ચોખ્ખો દેખાય છે.',
+        },
+        {
+          q: 'ઓર્ડરમાં વધુ બચત કેવી રીતે થાય?',
+          a: 'મિત્રોની નોટ્સ સાથે મળીને પ્રિન્ટ કરાવો અથવા 2 કોપી ઓર્ડર કરો: 50 સાઈડ થતા જ B&W ₹3 થી ઘટીને ₹2.50 અને 500 સાઈડ પર ₹1.50 થઈ જાય છે.',
+        },
+        {
+          q: 'શું મારી અપલોડ કરેલી PDF ફાઇલ સુરક્ષિત રહે છે?',
+          a: 'હા. તમારી ફાઇલ ફક્ત પ્રિન્ટિંગ માટે વપરાય છે અને ઓર્ડર પૂર્ણ થયા પછી આપોઆપ ડિલીટ થઈ જાય છે.',
+        },
+      ],
+      closingEyebrow: 'માત્ર 2 મિનિટમાં ઓર્ડર',
+      closingTitle: 'ફાઇલ અપલોડ કરો. ઓછા ભાવે પ્રિન્ટ મેળવો.',
+      closingSubtitle: 'ગમે ત્યાંથી, ગમે ત્યારે ઓર્ડર કરો. એક રૂપિયો ચૂકવતા પહેલા પાક્કું બિલ અને ડિલિવરી સમય જુઓ.',
+      closingPrimaryCta: 'PDF અપલોડ અને ઓર્ડર કરો',
+      closingSecondaryCta: 'ભાવ કેલ્ક્યુલેટર જુઓ',
+      closingNote: 'મિનિમમ ઓર્ડર નહીં · પેમેન્ટ પહેલા પાક્કો ભાવ · ફ્રી રિપ્રિન્ટ ગેરંટી',
+      sharePrompt: 'મિત્રો કે ક્લાસમેટ્સ સાથે નોટ્સ પ્રિન્ટ કરાવો છો? PrintKarr શેર કરો અને 50+ કે 500+ પેજ પર 50% સુધી બચત કરો:',
+      shareWhatsappCta: 'WhatsApp પર શેર કરો',
+      shareCopyCta: 'લિંક કોપી કરો',
+      shareCopiedText: 'લિંક કોપી થઈ ગઈ',
+      shareMessage: 'PrintKarr વાપી અને દમણ: બજાર કરતા ઓછા ભાવે B&W ₹1.50/સાઈડથી અને કલર ₹3.20/સાઈડથી. 24/7 ગમે ત્યાંથી PDF અપલોડ કરો અને ઘરે ડિલિવરી મેળવો: https://printkarr.in/gu',
+    },
+    pricingCalc: {
+      eyebrow: 'વધુ પેજ પર આપોઆપ બચત',
+      title: 'વધુ પ્રિન્ટ કરાવો, પેજ દીઠ ઓછું ચૂકવો.',
+      subtitle: 'પેજ અને કોપી વધતા બલ્ક ભાવ આપોઆપ લાગુ થાય છે. કોઈ કૂપન કોડની જરૂર નથી.',
+      hubNote: 'ડિલિવરી ચાર્જ સર્જન રેસિડેન્સી, સાગા કાસા પાસે, ચાલા, વાપીથી અંતર મુજબ ગણાય છે. જાતે પિકઅપ ₹0.',
+      calcTitle: 'ઝડપી ભાવ કેલ્ક્યુલેટર',
+      calcSubtitle: 'સ્લાઇડર ફેરવો અથવા પેજ લખીને તરત અંદાજિત બિલ જુઓ.',
+      presets: ['25 સાઈડ', '100 સાઈડ', '250 સાઈડ', '500 સાઈડ'],
+      bwPagesLabel: 'B&W પેજ',
+      bwSidesLabel: 'B&W સાઈડ',
+      colorSidesLabel: 'કલર સાઈડ',
+      copiesLabel: 'કોપી',
+      bwSidesPrefix: 'B&W',
+      colorSidesPrefix: 'કલર',
+      perSide: '/ સાઈડ',
+      estimateLabel: 'અંદાજિત પ્રિન્ટ ખર્ચ',
+      standardRateLabel: 'બેઝ ભાવ',
+      savePrefix: 'બચત',
+      nextTierHintPrefix: 'વધુ',
+      nextTierHintSuffix: 'સાઈડ ઉમેરો તો ભાવ ઘટીને થશે',
+      bestRateUnlocked: 'સૌથી ઓછો ભાવ ચાલુ છે (50% બચત)',
+      uploadCta: 'ફાઇલ અપલોડ કરી ઓર્ડર કરો',
+      recalcNote: 'અપલોડ કરેલી PDF ના સાચા પેજ મુજબ ફાઈનલ બિલ પેમેન્ટ પહેલા દેખાશે.',
+      tiers: [
+        { id: 0, range: '1–49 સાઈડ', bw: '₹3.00', color: '₹6.00', badge: 'બેઝ', width: '100%' },
+        { id: 1, range: '50–99 સાઈડ', bw: '₹2.50', color: '₹5.00', badge: '17% બચત', width: '83%' },
+        { id: 2, range: '100–199 સાઈડ', bw: '₹2.20', color: '₹4.50', badge: '27% બચત', width: '73%' },
+        { id: 3, range: '200–499 સાઈડ', bw: '₹1.90', color: '₹3.80', badge: '37% બચત', width: '63%' },
+        { id: 4, range: '500+ સાઈડ', bw: '₹1.50', color: '₹3.20', badge: '50% બચત', width: '50%' },
+      ],
+    },
+  },
+  hinglish: {
+    nav: {
+      home: 'Home',
+      howItWorks: 'Kaise kaam karta hai',
+      howShort: 'Kaise',
+      prices: 'Rates',
+      forShops: 'Shops ke liye',
+      shopsShort: 'Shops',
+      faq: 'FAQ',
+      about: 'Hamare baare mein',
+      contact: 'Contact',
+      track: 'Order track',
+      login: 'Login',
+      account: 'Account',
+      menu: 'Menu',
+      startPrint: 'Upload & print',
+      backToSite: 'Site par wapas',
+      languageLabel: 'Bhasha',
+      regionLabel: 'Vapi aur Daman',
+    },
+    footer: {
+      taglineStart: 'Market se kam rate.',
+      taglineEnd: 'Seedha ghar par delivery.',
+      blurb: 'Vapi aur Daman mein online xerox, colour print, binding aur ghar baithe delivery. Kahin se bhi, kabhi bhi file upload karo aur payment se pehle pakka total dekho.',
+      colPrint: 'Print',
+      colExplore: 'Dekhein',
+      colLegal: 'Rules',
+      admitCards: 'Admit card',
+      customPrints: 'Custom print',
+      walletLogin: 'Wallet aur login',
+      printingVapi: 'Vapi mein printing',
+      printingDaman: 'Daman mein printing',
+      forPrintShops: 'Print shops ke liye',
+      trackOrder: 'Order track karo',
+      aboutLink: 'PrintKarr ke baare mein',
+      contactLink: 'Contact aur help',
+      privacy: 'Privacy',
+      terms: 'Terms',
+      refunds: 'Refunds',
+      shipping: 'Delivery',
+      cookies: 'Cookies',
+      seoLineTitle: 'Vapi aur Daman mein online xerox aur printing:',
+      seoLineBody: 'B&W xerox ₹1.50/side se · Colour print ₹3.20/side se · 24/7 kahin se bhi order · Chala, Gunjan, Vapi GIDC, Chanod, ROFEL, Nani Daman aur Moti Daman · Chala hub se ₹0 self-pickup.',
+      top: 'Upar jao',
+    },
+    home: {
+      metaTitle: 'PrintKarr Vapi & Daman | Market Se Kam Rate Par Print | Kahin Se Bhi, Kabhi Bhi',
+      metaDescription: 'Vapi aur Daman mein local market se kam rate par online xerox aur colour print pao. B&W ₹1.50/side se, Colour ₹3.20/side se. 24/7 kahin se bhi order karo, seedha ghar delivery.',
+      heroEyebrow: 'Online xerox aur print delivery · Vapi & Daman',
+      heroTitleLine1: 'Market se kam rate par print.',
+      heroTitleLine2: 'Kahin se bhi, kabhi bhi order karo.',
+      heroSubtitle: 'Apne phone ya laptop se din ya raat kabhi bhi PDF ya photo upload karo. Paper aur binding chuno, payment se pehle pakka bill dekho, aur ghar ya hostel par delivery pao.',
+      heroPrimaryCta: 'PDF upload aur order karo',
+      heroSecondaryCta: 'Saare print rates dekho',
+      heroProofLine: 'B&W ₹1.50/side se (base ₹3) · Colour ₹3.20/side se (base ₹6) · Koi minimum order nahi · Chala mein free pickup',
+      heroVisualAlt: 'Cream desk par fresh print kiye gaye study notes, colour chart page, spiral project report aur kraft delivery parcel',
+      heroVisualCaption: 'Clean print, sahi rate, aur payment se pehle pakka total',
+      marqueeItems: [
+        'B&W xerox ₹1.50/side se',
+        'Colour print ₹3.20/side se',
+        '24/7 kahin se bhi order',
+        'Spiral aur thesis binding',
+        'Admit card (1 page bhi chalega)',
+        'Chala hub se ₹0 pickup',
+        'Vapi GIDC aur Daman delivery',
+        'GST bill milta hai',
+      ],
+      marqueeCaption: 'Vapi mein print · Poore Vapi aur Daman mein delivery',
+      galleryEyebrow: 'Hum kya print karte hain',
+      galleryTitle: 'Roz ke notes se lekar bound reports tak.',
+      gallerySubtitle: 'Chahe 1 page ka admit card ho ya 300 page ki project file, wahi saaf rate aur neat packing.',
+      galleryLink: 'Apna print order shuru karo',
+      galleryItems: [
+        {
+          title: 'Thesis aur reports',
+          meta: 'Spiral ya hardcover · 75 / 100 GSM',
+          price: 'B&W ₹1.50–₹3/side',
+          image: '/images/gallery-thesis.png',
+          alt: 'Spiral binding wali A4 academic thesis book aur printed pages',
+          ariaLabel: 'Thesis aur project report print order karo',
+        },
+        {
+          title: 'Invitation cards',
+          meta: 'Thick matte cards · Vapi & Daman',
+          price: 'Custom quote',
+          image: '/images/gallery-invitation.png',
+          alt: 'Orange seal wale envelope ke saath thick matte cream invitation cards',
+          ariaLabel: 'Invitation card print order karo',
+        },
+        {
+          title: 'Colour posters',
+          meta: 'Full colour print · Custom sizes',
+          price: '₹20 se shuru',
+          image: '/images/gallery-poster.png',
+          alt: 'Matte paper par print hua bright full-colour poster',
+          ariaLabel: 'Colour poster print order karo',
+        },
+        {
+          title: 'Staff ID cards',
+          meta: 'Strong PVC cards · Lanyards ke saath',
+          price: 'Custom quote',
+          image: '/images/gallery-idcards.png',
+          alt: 'Black aur orange lanyard ke saath do glossy PVC staff ID cards',
+          ariaLabel: 'Staff ID card print order karo',
+        },
+      ],
+      benefitsEyebrow: 'PrintKarr se aapko kya milta hai',
+      benefitsTitle: 'Market se kam rate, aur dukaan ki line se chhutkara.',
+      benefitsSubtitle: 'Na traffic mein jaana, na parking ki tension, na pen drive lekar counter par wait karna.',
+      benefitsLink: 'Order kaise hota hai dekho',
+      benefits: [
+        {
+          num: '01',
+          title: 'Local market se kam print rates',
+          body: 'B&W ₹3/side se shuru hokar 500+ sides par ₹1.50/side ho jata hai. Colour ₹6/side se ₹3.20/side tak ghat-ta hai. Students ke liye B&W ₹2/side.',
+        },
+        {
+          num: '02',
+          title: 'Kahin se bhi, 24/7 order karo',
+          body: 'Ghar, hostel ya office se din ya raat kabhi bhi PDF, JPG ya PNG bhejo. 1 page ka admit card bhi bina kisi minimum limit ke print hota hai.',
+        },
+        {
+          num: '03',
+          title: 'Print galat aaye toh free reprint',
+          body: 'Page missing ho, ink faili ho ya binding galat ho? Delivery ke 48 hours mein batao, hum free mein dubara print ya full refund denge.',
+        },
+      ],
+      featuresEyebrow: 'Smart print controls',
+      featuresTitle: 'Jitna zaroori ho sirf utna hi colour print karvao.',
+      featuresSubtitle: 'Ek hi PDF mein sirf diagram ya photo wale pages colour select karo, baaki sab B&W mein print karva ke paise bachao.',
+      featureMixedLabel: '1 PDF mein B&W + colour dono',
+      featureMixedTitle: 'Black-and-white pages par colour ka paisa mat do',
+      featureMixedBody: 'Ek PDF upload karo aur sirf jo page colour chahiye woh number daalo (₹6/side). Baaki saare text pages ₹3/side B&W mein print honge aur sab mila kar bulk discount bhi milega.',
+      featureMixedImgAlt: 'Black-and-white pages ke beech do colour chart pages wali printed A4 sheets',
+      featureMixedCaption: 'Example: Ek hi upload mein 8 B&W pages + 2 colour pages',
+      featureBindingLabel: 'Paper aur binding',
+      featureBindingTitle: 'Achha paper aur pakki binding',
+      featureBindingBody: '75 GSM normal copy paper ya mota 100 GSM bond paper chuno. Loose sheets, corner staple, spiral, wiro ya hardcover thesis binding sab available hai.',
+      featureBindingTags: ['75 GSM Copy', '100 GSM Bond', 'Loose sheets', 'Corner staple', 'Spiral bind', 'Wiro bind', 'Hardcover thesis'],
+      featureDeliveryLabel: 'Order tracking',
+      featureDeliveryTitle: 'Vapi aur Daman mein ghar tak delivery, ya free pickup',
+      featureDeliveryBody: 'Payment se pehle Chala hub se apne address tak ka exact delivery charge dekho, ya ₹0 delivery charge mein khud pickup kar lo.',
+      featureMilestones: [
+        { step: '01 · Done', label: 'Order confirm' },
+        { step: '02 · Done', label: 'Print & bind ready' },
+        { step: '03 · Live', label: 'Delivery par nikla' },
+        { step: '04 · Next', label: 'Aapke darwaze par' },
+      ],
+      plansEyebrow: 'Sabke liye seedhe rates',
+      plansTitle: 'Jitne zyada pages, utna kam rate.',
+      plansSubtitle: 'Koi hidden charge nahi, koi coupon dhundhne ki zaroorat nahi. Checkout par discount apne aap lag jata hai.',
+      plansRateFootnote: 'Delivery Chala hub se 2 km tak ₹20 + uske baad ₹6/km, ya self-pickup ₹0. Saare rates mein tax included hai.',
+      plans: [
+        {
+          badge: 'Rozana aur urgent',
+          name: 'Jitna print, utna pay',
+          blurb: 'Admit card, form, resume ya poore study notes ke liye. Koi minimum page rule nahi.',
+          prefix: 'B&W ₹3 se ghat kar',
+          price: '₹1.50',
+          suffix: '/ side',
+          features: [
+            'B&W ₹3/side (500+ sides par ₹1.50)',
+            'Colour ₹6/side (500+ sides par ₹3.20)',
+            'Ek hi PDF mein B&W aur colour alag chuno',
+            'Ghar delivery ya ₹0 Chala pickup',
+          ],
+          cta: 'PDF upload aur print karo',
+          href: '/hinglish/order',
+        },
+        {
+          badge: 'Students aur offices',
+          highlight: '50% tak bachat',
+          name: 'Student aur bulk batches',
+          blurb: 'Friends ke saath milkar notes print karvao ya office ka kaam ek saath do aur kam rate pao.',
+          prefix: 'Student B&W rate',
+          price: '₹2.00',
+          suffix: '/ side',
+          features: [
+            'Verified student rate: B&W ₹2.00 / Colour ₹4.50',
+            'Sirf 50 sides se hi bulk discount shuru (₹2.50)',
+            'Spiral (+₹30), Wiro (+₹45) aur Hardcover (+₹120)',
+            'Companies ke liye CGST/SGST ke saath GST bill',
+          ],
+          cta: 'Apna bill calculate karo',
+          href: '/hinglish/printing-prices',
+        },
+      ],
+      guaranteeEyebrow: 'Hamari guarantee',
+      guaranteeQuote: '“Page kam ho, print dhundhla ho, ya binding galat ho? Hum free mein dubara print karke dete hain.”',
+      guaranteeCaption: 'PrintKarr Vapi & Daman',
+      guaranteeNote: 'Delivery ke 48 hours ke andar photo bhejo aur free reprint ya full refund pao.',
+      coverageEyebrow: 'Kahan delivery hoti hai',
+      coverageTitle: 'Poore Vapi aur Daman mein.',
+      coverageSubtitle: 'Hamare Chala hub (Sarjan Residency, Saga Casa ke paas) se print hokar seedha aapke ghar, hostel ya factory gate tak.',
+      vapiTitle: 'Vapi delivery areas',
+      vapiSub: 'PIN 396191, 396193, 396195, 396145',
+      vapiNote: 'Vapi GIDC company ke liye print chahiye?',
+      vapiLink: 'Vapi guide dekho',
+      damanTitle: 'Daman delivery areas',
+      damanSub: 'PIN 396210 aur 396220',
+      damanNote: 'Nani ya Moti Daman mein order karna hai?',
+      damanLink: 'Daman guide dekho',
+      popularTitle: 'Main rates aur services',
+      popularItems: [
+        'B&W print ₹1.50/side se',
+        'Colour print ₹3.20/side se',
+        'Spiral, wiro aur thesis binding',
+        'Exam admit card checklist',
+        'GST tax invoice included',
+      ],
+      popularLink: 'Poori rate list aur calculator dekho',
+      faqEyebrow: 'Aam sawal',
+      faqTitle: 'Order karne se pehle seedhe jawab.',
+      faqSubtitle: 'Rate, delivery aur file safety ke baare mein har naye user ke zaroori sawal.',
+      faqHumanPrompt: 'Bade order ya urgent deadline ke liye baat karni hai?',
+      faqHumanCta: 'Print desk par call ya message karo',
+      faqs: [
+        {
+          q: 'PrintKarr local xerox dukaan se sasta aur aasaan kaise hai?',
+          a: '50, 100, 200 ya 500+ sides par rate apne aap gir kar B&W ₹1.50 aur Colour ₹3.20/side tak aa jata hai. Saath hi aap ek hi PDF mein sirf zaroori pages ko colour aur baaki ko B&W rakh sakte ho, aur bina dukaan jaaye ghar baithe mangwa sakte ho.',
+        },
+        {
+          q: 'Kya sirf 1 ya 2 page (jaise admit card) print karwa sakte hain?',
+          a: 'Haan, koi minimum order nahi hai. 1 page ka admit card, resume ya ticket bhi kabhi bhi order kar sakte ho, ya Chala hub se ₹0 delivery fee par le sakte ho.',
+        },
+        {
+          q: 'Kya raat mein ya Sunday ko bhi order kar sakte hain?',
+          a: 'Haan, website 24/7 khuli hai. Aap kahin se bhi aur kabhi bhi file upload kar sakte ho. Payment se pehle aapko exact delivery time slot dikhega.',
+        },
+        {
+          q: 'Delivery charge kitna lagta hai?',
+          a: 'Chala hub se self-pickup bilkul ₹0 hai. Ghar delivery 2 km tak ₹20 aur uske baad ₹6/km lagta hai. Rush hours mein ₹15 aur raat 11:30 PM se 6:00 AM ke beech ₹30 late-night charge judta hai. Payment se pehle pakka total dikhta hai.',
+        },
+        {
+          q: 'Print par aur zyada paise kaise bachayein?',
+          a: 'Doston ke notes ya 2 copies ek saath order karo: 50 sides hote hi B&W ₹3.00 se ₹2.50/side ho jata hai, aur 500 sides par ₹1.50/side. Chala se pickup karne par delivery fee bhi bach jati hai.',
+        },
+        {
+          q: 'Kya meri PDF file print hone ke baad safe rehti hai?',
+          a: 'Haan. Aapki file sirf aapka order print karne ke liye use hoti hai aur retention window ke baad automatically delete ho jati hai.',
+        },
+      ],
+      closingEyebrow: '2 minute mein order ready',
+      closingTitle: 'File upload karo. Kam rate par print pao.',
+      closingSubtitle: 'Kahin se bhi, kabhi bhi order karo. Ek rupya pay karne se pehle pakka bill aur delivery slot dekho.',
+      closingPrimaryCta: 'PDF upload aur order karo',
+      closingSecondaryCta: 'Price calculator dekho',
+      closingNote: 'No minimum order · Payment se pehle pakka total · Free reprint guarantee',
+      sharePrompt: 'Friends ya classmates ke saath notes print kar rahe ho? PrintKarr share karo, 50+ ya 500+ pages milakar 50% tak kam rate pao:',
+      shareWhatsappCta: 'WhatsApp par share karo',
+      shareCopyCta: 'Link copy karo',
+      shareCopiedText: 'Link copy ho gaya',
+      shareMessage: 'PrintKarr Vapi & Daman: Market se kam rate par B&W ₹1.50/side se aur Colour ₹3.20/side se. 24/7 kahin se bhi PDF upload karo aur ghar delivery pao: https://printkarr.in/hinglish',
+    },
+    pricingCalc: {
+      eyebrow: 'Zyada pages par apne aap bachat',
+      title: 'Zyada print karo, per side kam do.',
+      subtitle: 'Saare pages aur copies milakar bulk discount apne aap lagta hai. Koi coupon nahi chahiye.',
+      hubNote: 'Delivery Sarjan Residency, Saga Casa ke paas, Chala, Vapi se road distance ke hisaab se calculate hoti hai. Self-pickup ₹0 hai.',
+      calcTitle: 'Quick price calculator',
+      calcSubtitle: 'Slider ghumao ya pages type karke turant printing cost dekho.',
+      presets: ['25 sides', '100 sides', '250 sides', '500 sides'],
+      bwPagesLabel: 'B&W pages',
+      bwSidesLabel: 'B&W sides',
+      colorSidesLabel: 'Colour sides',
+      copiesLabel: 'Copies',
+      bwSidesPrefix: 'B&W',
+      colorSidesPrefix: 'Colour',
+      perSide: '/ side',
+      estimateLabel: 'Printing estimate',
+      standardRateLabel: 'Base rate',
+      savePrefix: 'Bachat',
+      nextTierHintPrefix: 'Bas',
+      nextTierHintSuffix: 'aur sides jodo toh rate ho jayega',
+      bestRateUnlocked: 'Sabse kam rate active hai (50% off)',
+      uploadCta: 'File upload karke order karo',
+      recalcNote: 'Uploaded PDF ke exact pages ke hisaab se final bill payment se pehle dikhega.',
+      tiers: [
+        { id: 0, range: '1–49 sides', bw: '₹3.00', color: '₹6.00', badge: 'Base', width: '100%' },
+        { id: 1, range: '50–99 sides', bw: '₹2.50', color: '₹5.00', badge: '17% off', width: '83%' },
+        { id: 2, range: '100–199 sides', bw: '₹2.20', color: '₹4.50', badge: '27% off', width: '73%' },
+        { id: 3, range: '200–499 sides', bw: '₹1.90', color: '₹3.80', badge: '37% off', width: '63%' },
+        { id: 4, range: '500+ sides', bw: '₹1.50', color: '₹3.20', badge: '50% off', width: '50%' },
+      ],
+    },
+  },
+};

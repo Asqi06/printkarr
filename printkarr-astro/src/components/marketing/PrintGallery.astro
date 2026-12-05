@@ -1,0 +1,71 @@
+---
+import { COPY, localizePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const t = COPY[lang].home;
+
+const hrefs = [
+  localizePath('/order', lang),
+  localizePath('/custom-printing-vapi', lang),
+  localizePath('/custom-printing-vapi', lang),
+  localizePath('/custom-printing-vapi', lang),
+];
+---
+
+<section class="py-16 sm:py-24" aria-labelledby="recent-work-title">
+  <div class="container">
+    <div class="flex flex-col gap-6 border-b border-ink/15 pb-8 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-medium text-ink-muted">{t.galleryEyebrow}</p>
+        <h2 id="recent-work-title" class="pk-display mt-3 max-w-[18ch] text-[clamp(2rem,4.4vw,3.5rem)] text-ink">
+          {t.galleryTitle}
+        </h2>
+      </div>
+      <div class="max-w-xs text-sm leading-relaxed text-ink-2">
+        <p>{t.gallerySubtitle}</p>
+        <a
+          href={localizePath('/order', lang)}
+          class="mt-3 inline-flex items-center gap-1.5 font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+        >
+          {t.galleryLink}
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
+      {t.galleryItems.map((work, idx) => {
+        const webpSrc = work.image.replace(/\.png$/, '.webp');
+        return (
+          <a href={hrefs[idx] || localizePath('/order', lang)} class="group block no-underline" aria-label={work.ariaLabel}>
+            <div class="relative aspect-[3/4] overflow-hidden rounded-[10px] border border-ink/10 bg-tray transition-colors duration-200 group-hover:border-ink/30">
+              <picture>
+                <source srcset={webpSrc} type="image/webp" />
+                <img
+                  src={work.image}
+                  alt={work.alt}
+                  width="720"
+                  height="960"
+                  loading="lazy"
+                  decoding="async"
+                  class="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </picture>
+            </div>
+
+            <div class="mt-3 flex items-baseline justify-between gap-2">
+              <div class="min-w-0">
+                <p class="truncate text-sm font-medium text-ink">{work.title}</p>
+                <p class="mt-0.5 truncate text-xs text-ink-muted">{work.meta}</p>
+              </div>
+              <span class="pk-num shrink-0 text-xs font-medium text-ink-2">{work.price}</span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</section>

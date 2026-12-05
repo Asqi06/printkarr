@@ -1,17 +1,25 @@
 ---
+import { localizePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+
 const groups = [
   {
     tag: 'ROFEL & College Students',
     tagClass: 'bg-butter text-butter-ink',
     title: 'Assignments, lab records & final year projects',
-    desc: 'Skip the xerox queue near campus. Mix crisp B&W notes with HD colour diagrams in one upload, plus spiral or hardcover project binding.',
+    desc: 'Skip the xerox queue near campus. Mix crisp B&W notes with colour diagrams in one upload, plus spiral or hardcover project binding.',
     points: [
-      'Student B&W rate from ₹1.50/side for Vapi & Daman colleges',
+      'Student B&W rate ₹2.00/side (drops to ₹1.50/side on 500+ sides)',
       'Spiral, wiro & golden-embossed hardcover binding',
       'Direct delivery to ROFEL, GIDC Degree & Daman college hostels',
     ],
     ctaLabel: 'Start student print',
-    ctaHref: '/order',
+    ctaHref: localizePath('/order', lang),
   },
   {
     tag: 'Vapi GIDC & Industrial Units',
@@ -21,23 +29,23 @@ const groups = [
     points: [
       'Automatic volume discount up to 50% off (from ₹1.50/side)',
       '100 GSM executive bond paper option for client documentation',
-      'Express delivery to Vapi GIDC (Phase 1–4) & Sarigam factories',
+      'Express delivery to Vapi GIDC (Phase 1-4) & Sarigam factories',
     ],
     ctaLabel: 'Check GIDC bulk rates',
-    ctaHref: '/printing-prices',
+    ctaHref: localizePath('/printing-prices', lang),
   },
   {
     tag: 'Homes & Local Offices',
     tagClass: 'bg-sky text-sky-ink',
     title: 'Admit cards, resumes, legal forms & everyday xerox',
-    desc: 'Need a quick 2-page print for a govt exam, interview, passport photo copy, or rent deed? Zero minimum order with doorstep delivery in 30–45 mins.',
+    desc: 'Need a quick 2-page print for a govt exam, interview, or rent deed? Zero minimum order with doorstep delivery across Vapi & Daman.',
     points: [
-      'Zero minimum order — even a single page delivered',
+      'Zero minimum order, even a single page delivered',
       'Doorstep delivery in Gunjan, Chala, Chanod, Vapi & Daman',
       'Pay via UPI, Wallet, Cards, or Cash on Delivery',
     ],
     ctaLabel: 'See Vapi & Daman coverage',
-    ctaHref: '/printing-in-vapi',
+    ctaHref: localizePath('/printing-in-vapi', lang),
   },
 ];
 ---
@@ -46,8 +54,8 @@ const groups = [
   <div class="container">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 pk-reveal">
       <div class="max-w-xl">
-        <span class="pk-pill mb-4">Built for everyday printing</span>
-        <h2 id="audiences-title" class="text-3xl sm:text-4xl font-bold text-ink">
+        <p class="text-xs font-medium text-ink-muted mb-3">Built for everyday printing</p>
+        <h2 id="audiences-title" class="text-3xl sm:text-4xl font-semibold text-ink">
           One print desk for a single sheet or a whole batch.
         </h2>
       </div>
@@ -60,7 +68,7 @@ const groups = [
       {groups.map((g) => (
         <article class="pk-card pk-card-interactive p-6 sm:p-7 flex flex-col justify-between pk-reveal">
           <div>
-            <span class={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold mb-5 ${g.tagClass}`}>
+            <span class={`inline-flex items-center px-3 py-1 rounded-[8px] text-xs font-semibold mb-5 ${g.tagClass}`}>
               {g.tag}
             </span>
             <h3 class="text-xl font-semibold text-ink mb-2.5">{g.title}</h3>
@@ -83,9 +91,6 @@ const groups = [
             class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-accent transition-colors pt-4 border-t border-line"
           >
             {g.ctaLabel}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6"/>
-            </svg>
           </a>
         </article>
       ))}

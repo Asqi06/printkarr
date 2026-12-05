@@ -1,0 +1,75 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+import Process from '../marketing/Process.astro';
+import Features from '../marketing/Features.astro';
+import PricingPreview from '../marketing/PricingPreview.astro';
+import CTA from '../marketing/CTA.astro';
+import { COPY, localizePath, type Lang } from '../../lib/i18n';
+import { INNER_COPY } from '../../lib/i18n/pages';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const p = INNER_COPY[lang].howItWorks;
+const homeHref = localizePath('/', lang);
+const selfHref = localizePath('/how-it-works', lang);
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `https://printkarr.in${homeHref}` },
+        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "name": p.h1,
+      "description": p.metaDesc,
+      "url": `https://printkarr.in${selfHref}`
+    }
+  ]
+};
+---
+
+<MarketingLayout
+  title={p.metaTitle}
+  description={p.metaDesc}
+  canonical={selfHref}
+  lang={lang}
+  structuredData={structuredData}
+>
+  <section class="pt-10 pb-4 lg:pt-14">
+    <div class="container">
+      <Breadcrumbs items={[{ label: COPY[lang].nav.home, href: homeHref }, { label: p.breadcrumb, href: selfHref }]} />
+
+      <div class="max-w-3xl pk-enter">
+        <p class="text-xs font-medium text-ink-muted">{p.eyebrow}</p>
+        <h1 class="pk-display mt-3 text-[clamp(2.3rem,5vw,4.1rem)] text-ink">
+          {p.h1}
+        </h1>
+        <p class="mt-4 mb-7 text-sm sm:text-base leading-relaxed text-ink-2">
+          {p.subtitle}
+        </p>
+
+        <div class="flex flex-wrap gap-2" role="list" aria-label="Highlights">
+          {p.pills.map((pill) => (
+            <span class="rounded-[8px] border border-line-strong bg-sheet px-3 py-1.5 text-xs font-medium text-ink-2" role="listitem">
+              {pill}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Process lang={lang} />
+  <Features lang={lang} />
+  <PricingPreview lang={lang} />
+  <CTA lang={lang} />
+</MarketingLayout>

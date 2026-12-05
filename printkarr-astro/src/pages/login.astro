@@ -37,16 +37,15 @@ const errMsg = errCode ? (errMap[errCode] || 'Sign-in could not be completed. Pl
     <div class="container">
       <div class="max-w-md mx-auto">
         <div class="pk-card p-6 sm:p-8 relative overflow-hidden pk-enter">
-          <span class="absolute top-0 right-0 w-8 h-8 rounded-bl-2xl bg-tray border-l border-b border-line" aria-hidden="true"></span>
 
           <span class="pk-pill mb-4">Customer portal</span>
-          <h1 class="text-2xl sm:text-3xl font-bold text-ink mb-2">Sign in to PrintKarr</h1>
+          <h1 class="pk-display text-[2rem] sm:text-[2.3rem] text-ink mb-2">Sign in <span class="pk-serif italic">to PrintKarr.</span></h1>
           <p class="text-sm text-ink-2 mb-6">
             Track orders, download GST invoices, and manage your wallet balance.
           </p>
 
           {errMsg && (
-            <div class="mb-5 rounded-2xl bg-error-light border border-error/30 px-4 py-3 text-xs font-medium text-error" role="alert">
+            <div class="mb-5 rounded-[10px] bg-error-light border border-error/30 px-4 py-3 text-xs font-medium text-error" role="alert">
               {errMsg}
             </div>
           )}

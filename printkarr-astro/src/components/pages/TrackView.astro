@@ -1,0 +1,205 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import { type DbEnv, type Order } from '../../lib/db';
+import { formatINR } from '../../lib/compliance';
+import { COPY, localizePath, type Lang } from '../../lib/i18n';
+import { INNER_COPY } from '../../lib/i18n/pages';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const p = INNER_COPY[lang].track;
+const homeHref = localizePath('/', lang);
+const selfHref = localizePath('/track', lang);
+
+interface TrackedOrder extends Order {
+  rider_lat?: number | null;
+  rider_lng?: number | null;
+  rider_updated_at?: string | null;
+}
+
+const rawQuery = (Astro.url.searchParams.get('order') || Astro.url.searchParams.get('q') || '').trim();
+let foundOrders: TrackedOrder[] = [];
+let lookupError = '';
+
+if (rawQuery) {
+  try {
+    const env = cfEnv as unknown as DbEnv;
+    if (env?.DB) {
+      const digitsOnly = rawQuery.replace(/\D/g, '');
+      const looksLikePhone = digitsOnly.length >= 10 && !/^PK-/i.test(rawQuery);
+      if (looksLikePhone) {
+        const last10 = digitsOnly.slice(-10);
+        const res = await env.DB.prepare(
+          `SELECT DISTINCT o.*
+           FROM orders o
+           LEFT JOIN addresses a ON a.id = o.address_id
+           LEFT JOIN users u ON u.id = o.customer_id
+           WHERE o.is_deleted = 0
+             AND (
+               REPLACE(REPLACE(REPLACE(COALESCE(a.phone, ''), ' ', ''), '-', ''), '+', '') LIKE ?
+               OR REPLACE(REPLACE(REPLACE(COALESCE(u.phone, ''), ' ', ''), '-', ''), '+', '') LIKE ?
+             )
+           ORDER BY o.created_at DESC
+           LIMIT 12`
+        )
+          .bind(`%${last10}`, `%${last10}`)
+          .all();
+        foundOrders = (res.results || []) as unknown as TrackedOrder[];
+        if (!foundOrders.length) {
+          lookupError = `No orders found for mobile number ending in ${last10}. Check the number used during checkout.`;
+        }
+      } else {
+        const row = await env.DB.prepare('SELECT * FROM orders WHERE UPPER(id) = UPPER(?) AND is_deleted = 0 LIMIT 1')
+          .bind(rawQuery)
+          .first<TrackedOrder>();
+        if (row) {
+          foundOrders = [row];
+        } else {
+          lookupError = `No order found matching "${rawQuery}". Enter your 10-digit mobile number or check your Order ID.`;
+        }
+      }
+    } else {
+      lookupError = 'Order lookup database is not connected in local preview. Call or WhatsApp +91 90167 03180 with your Order ID.';
+    }
+  } catch {
+    lookupError = 'Could not look up that order right now. Try again or WhatsApp +91 90167 03180.';
+  }
+}
+
+const timelineSteps = [
+  { key: 'CONFIRMED', label: 'Confirmed', matches: ['CREATED', 'PAYMENT_PENDING', 'CONFIRMED'] },
+  { key: 'PRINTING', label: 'Printing', matches: ['PRINT_QUEUE', 'PRINTING', 'PRINTED', 'READY_FOR_PICKUP'] },
+  { key: 'OUT_FOR_DELIVERY', label: 'On the way', matches: ['RIDER_ASSIGNED', 'OUT_FOR_DELIVERY'] },
+  { key: 'DELIVERED', label: 'Delivered', matches: ['DELIVERED'] },
+];
+
+function stepIndex(status: string): number {
+  const idx = timelineSteps.findIndex((s) => s.matches.includes(status));
+  return idx >= 0 ? idx : 0;
+}
+---
+
+<MarketingLayout
+  title={p.metaTitle}
+  description={p.metaDesc}
+  canonical={selfHref}
+  lang={lang}
+  noIndex={true}
+  noFollow={true}
+>
+  <section class="pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <div class="container">
+      <div class="max-w-2xl mx-auto">
+        <Breadcrumbs items={[{ label: COPY[lang].nav.home, href: homeHref }, { label: p.breadcrumb, href: selfHref }]} />
+
+        <header class="text-center mb-8 pk-enter">
+          <p class="text-xs font-medium text-ink-muted mb-3">{p.eyebrow}</p>
+          <h1 class="pk-display text-[clamp(2rem,4.5vw,3.1rem)] text-ink mb-3">{p.h1}</h1>
+          <p class="text-sm sm:text-base text-ink-2">
+            {p.subtitle}
+          </p>
+        </header>
+
+        <form method="GET" action={selfHref} class="pk-card p-6 sm:p-7 mb-6 pk-enter pk-enter-d1">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <label class="flex-1">
+              <span class="sr-only">Order ID or 10-digit Mobile Number</span>
+              <input
+                type="text"
+                name="order"
+                value={rawQuery}
+                required
+                placeholder={p.placeholder}
+                class="pk-input pk-num"
+              />
+            </label>
+            <button type="submit" class="btn-primary px-6 py-3 shrink-0">{p.submitCta}</button>
+          </div>
+          {lookupError && (
+            <p class="mt-3 text-sm text-error font-medium" role="alert">{lookupError}</p>
+          )}
+        </form>
+
+        {!rawQuery && (
+          <p class="text-center text-xs text-ink-muted">
+            <a href={localizePath('/order', lang)} class="font-medium text-ink underline decoration-ink/25 underline-offset-4 hover:text-accent">
+              {p.emptyHint}
+            </a>
+          </p>
+        )}
+
+        {foundOrders.length > 0 && (
+          <div class="space-y-4">
+            {foundOrders.map((o) => {
+              const activeIdx = stepIndex(o.status);
+              const isCancelled = o.status === 'CANCELLED' || o.status === 'PAYMENT_FAILED';
+              const hasRiderCoords =
+                o.status === 'OUT_FOR_DELIVERY' &&
+                typeof o.rider_lat === 'number' &&
+                typeof o.rider_lng === 'number';
+              return (
+                <article class="pk-card p-6 sm:p-7 pk-enter">
+                  <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div>
+                      <span class="text-xs text-ink-muted block">Order ID</span>
+                      <strong class="pk-num text-lg text-ink">{o.id}</strong>
+                      <p class="text-xs text-ink-2 mt-0.5 break-all">{o.document} · {o.pages}p × {o.copies} ({o.print_type.toUpperCase()})</p>
+                    </div>
+                    <span class:list={[
+                      'px-3 py-1 rounded-full text-xs font-semibold pk-num',
+                      isCancelled ? 'bg-error-light text-error' : 'bg-mint text-mint-ink',
+                    ]}>
+                      {o.status.replace(/_/g, ' ')}
+                    </span>
+                  </div>
+
+                  {!isCancelled && (
+                    <ol class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5" role="list">
+                      {timelineSteps.map((s, idx) => (
+                        <li class:list={[
+                          'rounded-xl border p-3 text-xs font-medium',
+                          idx === activeIdx
+                            ? 'bg-ink text-paper border-ink'
+                            : idx < activeIdx
+                              ? 'bg-mint/60 text-mint-ink border-mint'
+                              : 'bg-paper text-ink-2 border-line',
+                        ]}>
+                          <span class="pk-num block text-[11px] opacity-75">0{idx + 1}</span>
+                          {s.label}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+
+                  {hasRiderCoords && (
+                    <div class="mb-4 rounded-xl bg-mint/50 border border-line p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span class="font-medium text-mint-ink">Rider is on the way</span>
+                      <a
+                        href={`https://maps.google.com/?q=${o.rider_lat},${o.rider_lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-semibold text-ink underline"
+                      >
+                        Open live location
+                      </a>
+                    </div>
+                  )}
+
+                  <div class="flex items-center justify-between pt-3 border-t border-line text-sm">
+                    <span class="text-ink-muted">Total paid</span>
+                    <strong class="pk-num text-ink">{formatINR(o.total, true)}</strong>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

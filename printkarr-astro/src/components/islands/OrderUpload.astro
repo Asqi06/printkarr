@@ -1,59 +1,70 @@
 ---
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+import { COPY, localizePath, type Lang } from '../../lib/i18n';
+import { INNER_COPY } from '../../lib/i18n/pages';
+
 interface Props {
   maxMb?: number;
+  lang?: Lang;
 }
 
-const { maxMb = 20 } = Astro.props;
+const { maxMb = 20, lang = 'en' } = Astro.props;
+const p = INNER_COPY[lang].order;
+const homeHref = localizePath('/', lang);
+const selfHref = localizePath('/order', lang);
+
 const errorParam = Astro.url.searchParams.get('error');
 const errorMessages: Record<string, string> = {
   no_file: 'Please choose a PDF, JPG, or PNG file before continuing.',
   file_too_large: `That file exceeds the ${maxMb} MB upload limit.`,
-  invalid_file_type: 'Unsupported format — please upload a PDF, JPG, or PNG file.',
+  invalid_file_type: 'Unsupported format. Please upload a PDF, JPG, or PNG file.',
   invalid_file_signature: 'File contents did not match a valid PDF, JPG, or PNG signature.',
   invalid_gstin: 'Please enter a valid 15-character Indian GSTIN (e.g. 24ABCDE1234F1Z5).',
   too_many_pages: 'Online orders support up to 1,000 pages per document.',
   storage_unavailable: 'Local Cloudflare R2/D1 storage bindings (UPLOADS / DB) are not configured in wrangler.toml yet.',
-  session_expired: 'Your upload session expired — please select your file again to continue.',
-  upload_failed: 'Upload failed — please try again.',
+  session_expired: 'Your upload session expired. Please select your file again to continue.',
+  upload_failed: 'Upload failed. Please try again.',
 };
 const initialError = errorParam ? (errorMessages[errorParam] || 'Could not process that file. Please try again.') : '';
 ---
 
-<section class="py-10 sm:py-14 lg:py-20 pb-28 sm:pb-20" id="order-upload" aria-labelledby="upload-title">
+<section class="py-10 pb-28 sm:py-14 sm:pb-20 lg:py-16" id="order-upload" aria-labelledby="upload-title">
   <div class="container">
     <div class="max-w-2xl mx-auto">
-      <!-- Clean 4-step progress pills -->
-      <nav aria-label="Order progress" class="mb-8 pk-enter">
-        <ol class="grid grid-cols-4 gap-2" role="list">
-          <li class="rounded-2xl bg-ink text-paper px-3 py-2.5 text-center" aria-current="step">
-            <span class="pk-num text-[11px] opacity-75 block">01</span>
-            <span class="text-xs sm:text-sm font-semibold">Upload</span>
+      <Breadcrumbs items={[{ label: COPY[lang].nav.home, href: homeHref }, { label: p.breadcrumb, href: selfHref }]} />
+
+      <!-- 3-step order progress -->
+      <nav aria-label="Order progress" class="mb-10 pk-enter">
+        <ol class="grid grid-cols-3 border-t border-ink/15" role="list">
+          <li class="-mt-px border-t-2 border-ink pt-3 pr-3" aria-current="step">
+            <span class="pk-num block text-[11px] text-ink-muted">01</span>
+            <span class="mt-1 block text-xs font-medium text-ink sm:text-sm">{p.steps[0]}</span>
           </li>
-          <li class="rounded-2xl bg-tray text-ink-muted border border-line px-3 py-2.5 text-center">
-            <span class="pk-num text-[11px] opacity-75 block">02</span>
-            <span class="text-xs sm:text-sm font-medium">Options</span>
+          <li class="pt-3 pr-3">
+            <span class="pk-num block text-[11px] text-ink-muted">02</span>
+            <span class="mt-1 block text-xs text-ink-muted sm:text-sm">{p.steps[1]}</span>
           </li>
-          <li class="rounded-2xl bg-tray text-ink-muted border border-line px-3 py-2.5 text-center">
-            <span class="pk-num text-[11px] opacity-75 block">03</span>
-            <span class="text-xs sm:text-sm font-medium">Summary</span>
-          </li>
-          <li class="rounded-2xl bg-tray text-ink-muted border border-line px-3 py-2.5 text-center">
-            <span class="pk-num text-[11px] opacity-75 block">04</span>
-            <span class="text-xs sm:text-sm font-medium">Pay</span>
+          <li class="pt-3">
+            <span class="pk-num block text-[11px] text-ink-muted">03</span>
+            <span class="mt-1 block text-xs text-ink-muted sm:text-sm">{p.steps[2]}</span>
           </li>
         </ol>
       </nav>
 
-      <div class="text-center mb-8 pk-enter pk-enter-d1">
-        <h1 id="upload-title" class="text-3xl sm:text-4xl font-bold text-ink mb-2.5">
-          Upload your file
+      <header class="mb-8 pk-enter pk-enter-d1">
+        <p class="text-xs font-medium text-ink-muted">{p.stepLabel}</p>
+        <h1 id="upload-title" class="pk-display mt-3 text-[clamp(2.1rem,4.6vw,3.3rem)] text-ink">
+          {p.h1}
         </h1>
-        <p class="text-base text-ink-2">
-          PDF, JPG, or PNG up to {maxMb} MB. Guest checkout supported — no forced signup.
+        <p class="mt-4 max-w-lg text-sm leading-relaxed text-ink-2 sm:text-base">
+          {p.subtitle}
         </p>
-      </div>
+      </header>
 
-      <!-- Tactile Upload Sheet -->
+      <p class="mb-5 rounded-[10px] border border-line bg-tray/70 px-4 py-3 text-xs font-medium text-ink pk-enter pk-enter-d1">
+        {p.bulkTip}
+      </p>
+
       <form
         method="POST"
         action="/api/order/upload"
@@ -62,13 +73,12 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
         class="pk-card p-6 sm:p-8 relative overflow-hidden pk-enter pk-enter-d2"
         id="upload-form"
       >
-        <span class="absolute top-0 right-0 w-8 h-8 rounded-bl-2xl bg-tray border-l border-b border-line" aria-hidden="true"></span>
         <input type="hidden" name="idempotency_key" id="pk-idempotency-key" />
 
         <label
           for="doc"
           id="upload-dropzone"
-          class="group block rounded-2xl border-2 border-dashed border-line-strong bg-paper/80 p-10 sm:p-14 text-center hover:border-accent hover:bg-accent-light/30 transition-colors cursor-pointer"
+          class="group block rounded-[12px] border-2 border-dashed border-line-strong bg-paper/80 p-8 sm:p-12 text-center hover:border-accent hover:bg-accent-light/30 transition-colors cursor-pointer"
         >
           <input
             type="file"
@@ -80,7 +90,7 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
             class="sr-only"
           />
 
-          <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-sheet border border-line text-ink group-hover:bg-accent group-hover:text-white group-hover:border-accent transition-colors">
+          <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-[12px] bg-sheet border border-line text-ink group-hover:bg-accent group-hover:text-white group-hover:border-accent transition-colors">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="17 8 12 3 7 8"/>
@@ -88,16 +98,15 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
             </svg>
           </span>
 
-          <p class="text-lg font-semibold text-ink mb-1">Drag &amp; drop your file here</p>
-          <p class="text-sm text-ink-muted mb-3">or click anywhere in this tray to browse</p>
-          <span class="pk-pill pk-num text-xs" id="upload-hint">PDF · JPG · PNG · Max {maxMb} MB</span>
+          <p class="text-lg font-semibold text-ink mb-1">{p.dropTitle}</p>
+          <p class="text-sm text-ink-muted mb-3">{p.dropSub}</p>
+          <span class="inline-flex rounded-[6px] border border-line-strong bg-sheet px-3 py-1 pk-num text-xs font-medium text-ink-2" id="upload-hint">{p.dropHint}</span>
         </label>
 
-        <!-- File preview chip -->
-        <div id="file-preview" class="hidden mt-4 rounded-2xl bg-tray border border-line p-4">
+        <div id="file-preview" class="hidden mt-4 rounded-[12px] bg-tray border border-line p-4">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <span id="file-badge" class="pk-num px-2.5 py-1.5 rounded-xl bg-sheet border border-line text-xs font-semibold text-accent shrink-0">
+              <span id="file-badge" class="pk-num px-2.5 py-1.5 rounded-[8px] bg-sheet border border-line text-xs font-semibold text-accent shrink-0">
                 PDF
               </span>
               <div class="min-w-0">
@@ -108,7 +117,7 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
             <button
               type="button"
               id="remove-file"
-              class="w-8 h-8 rounded-full bg-sheet border border-line flex items-center justify-center text-ink-muted hover:text-ink hover:border-line-strong transition-colors shrink-0"
+              class="w-9 h-9 rounded-full bg-sheet border border-line flex items-center justify-center text-ink-muted hover:text-ink hover:border-line-strong transition-colors shrink-0"
               aria-label="Remove selected file"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
@@ -128,13 +137,11 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
           {initialError}
         </p>
 
-        <!-- Legal Checkboxes (CCPA Dark Patterns & DPDP Act 2023 compliant: ALL UNCHECKED by default) -->
-        <div class="mt-5 space-y-3 rounded-2xl bg-paper border border-line p-4">
-          <!-- Optional B2B GST Input Tax Credit (ITC) -->
+        <div class="mt-5 space-y-3 rounded-[12px] bg-paper border border-line p-4">
           <div>
             <label class="flex items-start gap-2.5 text-xs sm:text-sm text-ink-2 cursor-pointer">
               <input type="checkbox" id="wants-gst" name="wants_gst_invoice" class="mt-0.5 accent-ink" />
-              <span>Claim GST Input Tax Credit (B2B invoice — optional)</span>
+              <span>{p.gstCheckbox}</span>
             </label>
             <div id="gst-fields" class="hidden mt-3 grid sm:grid-cols-2 gap-3 pl-6">
               <div>
@@ -158,36 +165,33 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
 
           <hr class="pk-perforation" />
 
-          <!-- Mandatory explicit checkout consent (UNCHECKED by default) -->
           <label class="flex items-start gap-2.5 text-xs sm:text-sm text-ink cursor-pointer">
             <input type="checkbox" id="accept-terms" name="accept_terms" required class="mt-0.5 accent-ink" />
             <span>
-              I confirm I am 18+ (or have parental consent) and agree to the
-              <a href="/terms" class="text-accent font-medium hover:underline">Terms &amp; Conditions</a>,
-              <a href="/privacy" class="text-accent font-medium hover:underline">Privacy Policy</a>, and
-              <a href="/refund-policy" class="text-accent font-medium hover:underline">Refund &amp; Cancellation Policy</a>.
+              {p.termsPrefix}{' '}
+              <a href="/terms" class="text-accent font-medium underline underline-offset-2">Terms &amp; Conditions</a>,{' '}
+              <a href="/privacy" class="text-accent font-medium underline underline-offset-2">Privacy Policy</a>{' '}
+              {p.termsAnd}{' '}
+              <a href="/refund-policy" class="text-accent font-medium underline underline-offset-2">Refund Policy</a>{p.termsSuffix}
               <span class="text-accent" aria-hidden="true">*</span>
             </span>
           </label>
 
-          <!-- Separate optional marketing consent (NEVER bundled, UNCHECKED by default) -->
           <label class="flex items-start gap-2.5 text-xs text-ink-muted cursor-pointer">
             <input type="checkbox" id="marketing-opt-in" name="marketing_opt_in" class="mt-0.5 accent-ink" />
-            <span>Send me occasional PrintKarr bulk offers via WhatsApp or email (optional — unsubscribe anytime).</span>
+            <span>{p.marketingCheckbox}</span>
           </label>
         </div>
 
         <hr class="pk-perforation my-5" />
 
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-ink-2">
-            <span>B&amp;W <strong class="pk-num text-ink">₹3/side</strong></span>
-            <span>Colour <strong class="pk-num text-ink">₹6/side</strong></span>
-            <span class="text-xs text-ink-muted">Incl. of all taxes · No hidden fees</span>
+          <div class="text-xs sm:text-sm text-ink-2 pk-num">
+            {p.rateSummary}
           </div>
 
-          <button type="submit" id="upload-submit" class="btn-accent w-full sm:w-auto px-7 py-3 text-base" disabled>
-            <span>Continue to options</span>
+          <button type="submit" id="upload-submit" class="btn-accent w-full sm:w-auto px-7 py-3.5 text-base" disabled>
+            <span>{p.submitCta}</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14M13 6l6 6-6 6"/>
             </svg>
@@ -198,13 +202,13 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
   </div>
 
   <!-- Mobile sticky checkout bar -->
-  <div class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-paper/95 backdrop-blur-md border-t border-line px-4 py-3 flex items-center justify-between gap-3">
+  <div class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-paper border-t border-line px-4 py-3 flex items-center justify-between gap-3">
     <div class="text-xs">
       <span class="block text-ink-muted">A4 Print (incl. taxes)</span>
-      <strong class="pk-num text-sm text-ink">₹3 B&amp;W · ₹6 Colour</strong>
+      <strong class="pk-num text-sm text-ink">B&amp;W ₹1.50–₹3 · Col ₹3.20–₹6</strong>
     </div>
-    <button type="button" id="mobile-sticky-submit" class="btn-accent px-5 py-2.5 text-sm">
-      Continue
+    <button type="button" id="mobile-sticky-submit" class="btn-accent px-5 py-2.5 text-sm opacity-60">
+      {p.mobileCta}
     </button>
   </div>
 </section>
@@ -236,7 +240,9 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
     function syncSubmitState() {
       const hasFile = Boolean(fileInput?.files?.[0]);
       const consented = Boolean(acceptTerms?.checked);
-      if (submitBtn) submitBtn.disabled = !(hasFile && consented);
+      const ready = hasFile && consented;
+      if (submitBtn) submitBtn.disabled = !ready;
+      if (mobileSubmit) mobileSubmit.classList.toggle('opacity-60', !ready);
     }
 
     wantsGst?.addEventListener('change', () => {
@@ -254,6 +260,14 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
     mobileSubmit?.addEventListener('click', () => {
       if (!fileInput?.files?.[0]) {
         fileInput?.click();
+        return;
+      }
+      if (!acceptTerms?.checked) {
+        acceptTerms?.focus();
+        if (uploadStatus) {
+          uploadStatus.textContent = 'Please tick the Terms & Privacy checkbox above to continue.';
+          uploadStatus.className = 'mt-3 text-sm text-error font-medium min-h-[1.25rem]';
+        }
         return;
       }
       form?.requestSubmit();
@@ -305,7 +319,7 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
       filePreview?.classList.remove('hidden');
       syncSubmitState();
       if (uploadStatus) {
-        uploadStatus.textContent = 'File ready — tick the policy consent box below and continue.';
+        uploadStatus.textContent = 'File ready. Tick the consent box below and continue.';
         uploadStatus.className = 'mt-3 text-sm text-success font-medium min-h-[1.25rem]';
       }
     }
@@ -369,7 +383,7 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
       submitting = true;
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span>Uploading…</span>';
+        submitBtn.textContent = 'Uploading...';
       }
     });
   })();

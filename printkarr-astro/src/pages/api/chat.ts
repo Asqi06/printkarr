@@ -15,7 +15,7 @@ function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
 
-const SYSTEM_PROMPT = `You are "PrintKarr Assistant", the friendly, knowledgeable AI helper for PrintKarr (https://printkarr.in) — Vapi & Daman's #1 hyperlocal online xerox and printing delivery service.
+const SYSTEM_PROMPT = `You are "PrintKarr Assistant", the friendly, helpful AI assistant for PrintKarr (https://printkarr.in), an online xerox and printing delivery service in Vapi & Daman.
 
 KEY BUSINESS FACTS (Always cite these exact numbers):
 - Base Rates: Laser B&W is ₹3.00 per side. HD Colour is ₹6.00 per side.
@@ -102,12 +102,12 @@ You can check our [Full Price List](/printing-prices) or upload your PDF at [Pri
 • **HD Colour Printing**: Base **₹6.00 per side** (drops down to ₹3.20/side for bulk).
 • **Student Special**: B&W from ₹2.00 and Colour from ₹4.50 per side.
 
-We have **zero minimum order** — so whether you need just 1 admit card or a 200-page project report, you can [Upload Your File Here](/order) and get it delivered!`;
+We have **zero minimum order**, so whether you need just 1 admit card or a 200-page project report, you can [Upload Your File Here](/order) and get it delivered.`;
   }
 
   // Delivery areas & distance charges
   if (q.includes('deliver') || q.includes('area') || q.includes('where') || q.includes('vapi') || q.includes('daman') || q.includes('chala') || q.includes('gunjan') || q.includes('gidc') || q.includes('chanod')) {
-    return `Yes, we provide hyperlocal doorstep delivery across all of Vapi and Daman!
+    return `Yes, we provide doorstep delivery across Vapi and Daman!
 
 • **Our Hub**: We print and dispatch from **Sarjan Residency, near Saga Casa, Chala, Vapi**.
 • **Delivery Areas**:
@@ -162,7 +162,7 @@ Just enter your Order ID (such as PK-XXXX). If you need an immediate rider updat
 
   // How to order
   if (q.includes('order') || q.includes('how') || q.includes('kaise') || q.includes('upload') || q.includes('pdf')) {
-    return `Ordering on PrintKarr is quick and seamless:
+    return `Ordering on PrintKarr is quick and simple:
 
 1. Visit [printkarr.in/order](/order) and upload your PDF, JPG, or Word doc.
 2. Select whether you want B&W or Colour, single or double-sided, binding, and copies.

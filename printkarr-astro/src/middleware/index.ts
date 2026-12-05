@@ -15,7 +15,11 @@ const NO_INDEX_PATHS = [
   '/c/',
   '/account',
   '/order',
+  '/gu/order',
+  '/hinglish/order',
   '/track',
+  '/gu/track',
+  '/hinglish/track',
   ADMIN_LOGIN_PATH,
 ];
 
@@ -56,9 +60,25 @@ const securityHeaders = defineMiddleware(async (context, next) => {
   if (!import.meta.env.DEV) {
     if (pathname.match(/\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?)$/)) {
       response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
-    } else if (pathname === '/' || pathname.startsWith('/printing-') || pathname.startsWith('/about') || pathname.startsWith('/faq') || pathname.startsWith('/blogs')) {
-      // Allow Cloudflare Edge CDN to cache public pages for 24h to avoid Worker request exhaustion
-      response.headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
+    } else if (
+      pathname === '/' ||
+      pathname === '/gu' ||
+      pathname === '/hinglish' ||
+      pathname.startsWith('/gu/') ||
+      pathname.startsWith('/hinglish/') ||
+      pathname.startsWith('/printing-') ||
+      pathname.startsWith('/how-it-works') ||
+      pathname.startsWith('/admit-card-printing') ||
+      pathname.startsWith('/custom-printing-vapi') ||
+      pathname.startsWith('/for-shops') ||
+      pathname.startsWith('/about') ||
+      pathname.startsWith('/faq') ||
+      pathname.startsWith('/contact')
+    ) {
+      if (!NO_INDEX_PATHS.some((p) => pathname.startsWith(p))) {
+        // Allow Cloudflare Edge CDN to cache public marketing pages for 24h
+        response.headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
+      }
     }
   }
 

@@ -1,0 +1,120 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+import PricingPreview from '../marketing/PricingPreview.astro';
+import CTA from '../marketing/CTA.astro';
+import { COPY, localizePath, type Lang } from '../../lib/i18n';
+import { INNER_COPY } from '../../lib/i18n/pages';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const p = INNER_COPY[lang].prices;
+const homeHref = localizePath('/', lang);
+const selfHref = localizePath('/printing-prices', lang);
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `https://printkarr.in${homeHref}` },
+        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+      ]
+    },
+    {
+      "@type": "Product",
+      "name": "A4 Document Printing & Binding (Vapi & Daman)",
+      "description": p.metaDesc,
+      "brand": { "@type": "Brand", "name": "PrintKarr" },
+      "sku": "PK-A4-PRINT",
+      "countryOfOrigin": { "@type": "Country", "name": "India" },
+      "offers": {
+        "@type": "AggregateOffer",
+        "priceCurrency": "INR",
+        "lowPrice": "1.50",
+        "highPrice": "6.00",
+        "offerCount": "3",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@type": "Organization",
+          "name": "PrintKarr Technologies Private Limited"
+        }
+      }
+    }
+  ]
+};
+---
+
+<MarketingLayout
+  title={p.metaTitle}
+  description={p.metaDesc}
+  canonical={selfHref}
+  lang={lang}
+  structuredData={structuredData}
+>
+  <section class="pt-10 pb-8 lg:pt-14 lg:pb-12">
+    <div class="container">
+      <Breadcrumbs items={[{ label: COPY[lang].nav.home, href: homeHref }, { label: p.breadcrumb, href: selfHref }]} />
+
+      <div class="max-w-3xl mb-12 pk-enter">
+        <p class="text-xs font-medium text-ink-muted">{p.eyebrow}</p>
+        <h1 class="pk-display mt-3 text-[clamp(2.3rem,5vw,4.1rem)] text-ink">
+          {p.h1}
+        </h1>
+        <p class="mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-ink-2">
+          {p.subtitle}
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 mb-8 pk-enter pk-enter-d1">
+        {p.cards.map((c, idx) => (
+          <div class:list={['pk-card p-6 sm:p-7', idx === 1 ? 'border-ink' : '']}>
+            <div class="flex items-center justify-between gap-2 mb-5">
+              <span class:list={['text-xs font-medium', idx === 1 ? 'text-accent' : 'text-ink-muted']}>{c.tag}</span>
+              <span class="text-xs font-medium text-ink-muted pk-num">{c.note}</span>
+            </div>
+            <h2 class="text-sm font-medium text-ink-2 mb-2">{c.title}</h2>
+            <p class="pk-num text-4xl font-medium tracking-[-0.03em] text-ink">
+              {c.price}<span class="text-sm font-normal text-ink-muted"> {c.suffix}</span>
+            </p>
+            <p class="text-xs text-ink-muted mt-2">{c.sub}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="pk-card-tray p-4 sm:p-5 mb-6 text-xs text-ink-2 flex flex-wrap items-center justify-between gap-3 pk-enter pk-enter-d2">
+        <span><strong class="text-ink">Seller &amp; Packer:</strong> PrintKarr Technologies Private Limited, Vapi, Gujarat 396191</span>
+        <span><strong class="text-ink">Country of Origin:</strong> India</span>
+        <span class="pk-num"><strong class="text-ink">HSN / SAC:</strong> 4911 / 998912 · Taxes included</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pk-enter pk-enter-d2">
+        <span class="text-xs font-medium text-ink-muted mr-1">{p.finishesLabel}</span>
+        {p.finishes.map((item) => (
+          <span class="px-3 py-1.5 rounded-[6px] bg-sheet border border-line text-xs font-medium text-ink-2">{item}</span>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <PricingPreview lang={lang} />
+
+  <section class="py-12 lg:py-16">
+    <div class="container">
+      <div class="grid md:grid-cols-2 gap-5">
+        {p.notes.map((n) => (
+          <article class="pk-card p-6 sm:p-7 pk-reveal">
+            <h2 class="text-lg font-semibold text-ink mb-2">{n.title}</h2>
+            <p class="text-sm sm:text-base text-ink-2 leading-relaxed">{n.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTA lang={lang} />
+</MarketingLayout>
