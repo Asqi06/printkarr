@@ -8,8 +8,12 @@ Disallow: /account/
 Disallow: /cart/
 Disallow: /order$
 Disallow: /order/
+Disallow: /gu/order
+Disallow: /hinglish/order
 Disallow: /track$
 Disallow: /track/
+Disallow: /gu/track
+Disallow: /hinglish/track
 Disallow: /api/
 Disallow: /share/
 Disallow: /login$
@@ -23,17 +27,36 @@ Disallow: /admin/
 Disallow: /customer/
 Disallow: /rider/
 Disallow: /account/
-Disallow: /cart/
+Disallow: /api/
 Disallow: /order$
 Disallow: /order/
 Disallow: /track$
 Disallow: /track/
-Disallow: /api/
-Disallow: /share/
-Disallow: /login$
-Disallow: /logout$
-Disallow: /auth/
 
-# Sitemaps
-Sitemap: https://printkarr.in/sitemap-index.xml
+# AI Search & Answer Engine Crawlers (AEO / GEO)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+# AI Knowledge Base & Sitemaps
+# LLM guide: https://printkarr.in/llms.txt
+# Full reference: https://printkarr.in/llms-full.txt
 Sitemap: https://printkarr.in/sitemap.xml
+Sitemap: https://printkarr.in/sitemap-index.xml

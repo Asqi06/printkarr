@@ -329,8 +329,8 @@ export const COPY: Record<Lang, SiteCopy> = {
       top: 'Top',
     },
     home: {
-      metaTitle: 'PrintKarr Vapi & Daman | 24x7 Delivery in 15-45 Mins | Prints Less Than Market Rates',
-      metaDescription: 'Prints at less than local market rates in Vapi & Daman, delivered 24x7 in 15-45 mins (midnight or morning). B&W from ₹1.50/side, Colour from ₹3.20/side. Order anytime.',
+      metaTitle: 'Xerox & Print Shop Open 24x7 (₹1.50/Side) | PrintKarr Vapi & Daman',
+      metaDescription: 'Need xerox or PDF printing open right now? Upload 24x7 in Vapi & Daman. B&W ₹1.50/side, Colour ₹3.20/side (below market rates), delivered in 15-45 mins.',
       heroEyebrow: '24x7 delivery in 15-45 mins · Even midnight or morning · Vapi & Daman',
       heroTitleLine1: 'Prints at less than market rates.',
       heroTitleLine2: 'Delivered 24x7 in 15-45 mins.',
@@ -615,8 +615,8 @@ export const COPY: Record<Lang, SiteCopy> = {
       top: 'ઉપર જાઓ',
     },
     home: {
-      metaTitle: 'PrintKarr વાપી અને દમણ | 15-45 મિનિટમાં 24x7 ડિલિવરી | બજાર કરતા ઓછા ભાવે પ્રિન્ટ',
-      metaDescription: 'વાપી અને દમણમાં બજાર કરતા ઓછા ભાવે પ્રિન્ટ અને અડધી રાતે કે સવારે પણ 15-45 મિનિટમાં 24x7 ઘરે ડિલિવરી. B&W ₹1.50/સાઈડથી, કલર ₹3.20/સાઈડથી.',
+      metaTitle: '24x7 ખુલ્લી ઝેરોક્ષ અને પ્રિન્ટ શોપ (₹1.50/સાઈડ) | PrintKarr વાપી અને દમણ',
+      metaDescription: 'વાપી અને દમણમાં 24x7 ખુલ્લી ઓનલાઇન ઝેરોક્ષ અને પ્રિન્ટ શોપ. B&W ₹1.50/સાઈડ, કલર ₹3.20/સાઈડ (બજાર કરતા ઓછો ભાવ), અડધી રાતે કે સવારે 15-45 મિનિટમાં ડિલિવરી.',
       heroEyebrow: '24x7 ડિલિવરી 15-45 મિનિટમાં · અડધી રાત હોય કે સવાર · વાપી અને દમણ',
       heroTitleLine1: 'બજાર કરતા ઓછા ભાવે પ્રિન્ટ.',
       heroTitleLine2: '24x7 માત્ર 15-45 મિનિટમાં ડિલિવરી.',
@@ -901,8 +901,8 @@ export const COPY: Record<Lang, SiteCopy> = {
       top: 'Upar jao',
     },
     home: {
-      metaTitle: 'PrintKarr Vapi & Daman | 15-45 Mins mein 24x7 Delivery | Market Se Kam Rate',
-      metaDescription: 'Vapi aur Daman mein market se kam rate par print pao aur 24x7 sirf 15-45 mins mein doorstep delivery, chahe aadhi raat ho ya subah. B&W ₹1.50/side se, Colour ₹3.20/side se.',
+      metaTitle: '24x7 Open Xerox & Print Shop (₹1.50/Side) | PrintKarr Vapi & Daman',
+      metaDescription: 'Abhi open xerox ya PDF print chahiye? Vapi & Daman mein 24x7 order karo. B&W ₹1.50/side, Colour ₹3.20/side, aadhi raat ya subah 15-45 mins mein delivery.',
       heroEyebrow: '24x7 delivery 15-45 mins mein · Chahe aadhi raat ho ya subah · Vapi & Daman',
       heroTitleLine1: 'Market se kam rate par print.',
       heroTitleLine2: '24x7 delivery, 15-45 mins mein.',

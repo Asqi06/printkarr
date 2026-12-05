@@ -23,9 +23,35 @@ const NO_INDEX_PATHS = [
   ADMIN_LOGIN_PATH,
 ];
 
+const LEGACY_REDIRECTS: Record<string, string> = {
+  '/blogs/admit-card-printing-checklist': '/admit-card-printing',
+  '/blogs/colleges-24-7-print': '/printing-in-vapi',
+  '/blogs/prepare-documents-for-printing-vapi': '/how-it-works',
+  '/blogs/replacing-xerox-queues': '/how-it-works',
+  '/blogs/running-a-printkarr-kiosk': '/for-shops',
+  '/blogs': '/faq',
+  '/xerox': '/printing-in-vapi',
+  '/collections/trending-decor': '/custom-printing-vapi',
+  '/franchise': '/for-shops',
+  '/kiosks': '/for-shops',
+};
+
 const securityHeaders = defineMiddleware(async (context, next) => {
   const { url } = context;
   const pathname = url.pathname;
+  const normalizedPath = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  const redirectTarget = LEGACY_REDIRECTS[normalizedPath];
+
+  if (!import.meta.env.DEV) {
+    const host = url.hostname.toLowerCase();
+    if (host === 'www.printkarr.in' || (host === 'printkarr.in' && url.protocol === 'http:')) {
+      return Response.redirect(`https://printkarr.in${redirectTarget || pathname}${url.search}`, 301);
+    }
+  }
+  if (redirectTarget) {
+    return Response.redirect(new URL(`${redirectTarget}${url.search}`, url.origin).toString(), 301);
+  }
+
   const response = await next();
 
   response.headers.set('X-Content-Type-Options', 'nosniff');

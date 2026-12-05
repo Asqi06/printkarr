@@ -42,12 +42,23 @@ const structuredData = {
       "sameAs": ["https://wa.me/919016703180"]
     },
     {
+      "@type": "WebSite",
+      "@id": "https://printkarr.in/#website",
+      "url": "https://printkarr.in",
+      "name": "PrintKarr",
+      "description": t.metaDescription,
+      "inLanguage": ["en-IN", "gu-IN", "hi-Latn-IN"],
+      "publisher": { "@id": "https://printkarr.in/#organization" }
+    },
+    {
       "@type": ["LocalBusiness", "PrintShop"],
       "@id": "https://printkarr.in/#localbusiness",
-      "name": "PrintKarr - Online Xerox & Printing Shop in Vapi & Daman",
+      "name": "PrintKarr - 24x7 Online Xerox & Printing Shop in Vapi & Daman",
       "description": t.metaDescription,
       "inLanguage": LANG_META[lang].htmlLang,
       "url": canonicalUrl || "https://printkarr.in",
+      "image": "https://printkarr.in/images/hero-prints.png",
+      "hasMap": "https://maps.google.com/?q=20.3872,72.8885",
       "telephone": "+91-90167-03180",
       "email": "team@printkarr.in",
       "address": {
@@ -63,9 +74,19 @@ const structuredData = {
         "latitude": 20.3872,
         "longitude": 72.8885
       },
+      "areaServed": [
+        { "@type": "Place", "name": "Chala, Vapi 396145" },
+        { "@type": "Place", "name": "Gunjan, Vapi 396191" },
+        { "@type": "Place", "name": "Vapi GIDC Phases 1-4 396195" },
+        { "@type": "Place", "name": "Chanod & Salvav, Vapi" },
+        { "@type": "Place", "name": "ROFEL Campus, Vapi" },
+        { "@type": "City", "name": "Nani Daman 396210" },
+        { "@type": "City", "name": "Moti Daman 396220" },
+        { "@type": "City", "name": "Sarigam" }
+      ],
       "priceRange": "₹1.50 - ₹6.00 per side",
       "currenciesAccepted": "INR",
-      "paymentAccepted": "Cash on Delivery, UPI, Cards, NetBanking, Wallet",
+      "paymentAccepted": "UPI, Cards, NetBanking, Wallet, Cash on Delivery",
       "openingHoursSpecification": [
         {
           "@type": "OpeningHoursSpecification",
@@ -73,7 +94,37 @@ const structuredData = {
           "opens": "00:00",
           "closes": "23:59"
         }
-      ]
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "24x7 Document Printing, Xerox & Binding Services",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": { "@type": "Service", "name": "A4 Black & White Xerox / PDF Print" },
+            "price": "1.50",
+            "priceCurrency": "INR"
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": { "@type": "Service", "name": "A4 Full Colour Document Print" },
+            "price": "3.20",
+            "priceCurrency": "INR"
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": { "@type": "Service", "name": "Student B&W A4 Print" },
+            "price": "2.00",
+            "priceCurrency": "INR"
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": { "@type": "Service", "name": "Spiral, Wiro & Hardcover Thesis Binding" },
+            "price": "30.00",
+            "priceCurrency": "INR"
+          }
+        ]
+      }
     },
     {
       "@type": "FAQPage",

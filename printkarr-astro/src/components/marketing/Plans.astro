@@ -7,6 +7,50 @@ interface Props {
 
 const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].home;
+
+const compareCopy: Record<Lang, { caption: string; colFeature: string; colPk: string; colShop: string; rows: Array<[string, string, string]> }> = {
+  en: {
+    caption: 'PrintKarr 24x7 vs local xerox shops in Vapi & Daman',
+    colFeature: 'What matters',
+    colPk: 'PrintKarr (Vapi & Daman)',
+    colShop: 'Typical local shop',
+    rows: [
+      ['Hours & delivery speed', 'Open 24x7 · 15-45 min doorstep delivery', 'Closes ~9 PM · Visit counter'],
+      ['B&W xerox / print rate', '₹1.50–₹3.00/side (Student ₹2.00)', '₹3.00–₹5.00/page flat'],
+      ['Mix B&W + Colour in 1 PDF', 'Colour only on pages you choose', 'Often charges full PDF at colour rate'],
+      ['Minimum order', 'Zero minimum (even 1 page admit card)', 'Wait in line even for 1 page'],
+      ['Payment & pickup', 'Pay with UPI only, Cards, Wallet, COD · ₹0 Chala pickup', 'Cash / pen drive at shop counter'],
+    ],
+  },
+  gu: {
+    caption: 'PrintKarr 24x7 અને વાપી-દમણની સામાન્ય ઝેરોક્ષ દુકાન વચ્ચે તફાવત',
+    colFeature: 'સુવિધા',
+    colPk: 'PrintKarr (વાપી અને દમણ)',
+    colShop: 'સામાન્ય દુકાન',
+    rows: [
+      ['સમય અને ડિલિવરી', '24x7 ચાલુ · 15-45 મિનિટમાં ઘરે ડિલિવરી', 'રાત્રે 9 વાગ્યે બંધ · દુકાને જવું પડે'],
+      ['B&W પ્રિન્ટ ભાવ', '₹1.50–₹3.00/સાઈડ (વિદ્યાર્થી ₹2.00)', '₹3.00–₹5.00/પેજ'],
+      ['એક PDF માં B&W + કલર', 'માત્ર પસંદ કરેલા પેજ જ કલર ભાવમાં', 'આખી ફાઇલ કલર ભાવે ગણાય'],
+      ['મિનિમમ ઓર્ડર', 'કોઈ મિનિમમ નહીં (1 પેજ પણ)', '1 પેજ માટે પણ લાઈન'],
+      ['પેમેન્ટ અને પિકઅપ', 'UPI-only, કાર્ડ, COD · ચાલા ₹0 પિકઅપ', 'દુકાન કાઉન્ટર પર'],
+    ],
+  },
+  hinglish: {
+    caption: 'PrintKarr 24x7 vs Vapi aur Daman ki normal xerox dukaanein',
+    colFeature: 'Comparison',
+    colPk: 'PrintKarr (Vapi & Daman)',
+    colShop: 'Normal local shop',
+    rows: [
+      ['Timing & delivery speed', '24x7 open · 15-45 mins mein ghar delivery', 'Raat 9 PM band · Counter wait'],
+      ['B&W print rate', '₹1.50–₹3.00/side (Student ₹2.00)', '₹3.00–₹5.00/page'],
+      ['1 PDF mein B&W + Colour', 'Sirf chune huye pages par colour rate', 'Poori file par colour charge'],
+      ['Minimum order', 'Zero minimum (1 page bhi order)', '1 page ke liye bhi line'],
+      ['Payment & pickup', 'UPI-only, Card, COD · ₹0 Chala pickup', 'Shop par jaakar cash/UPI'],
+    ],
+  },
+};
+
+const cmp = compareCopy[lang];
 ---
 
 <section id="plans" class="py-16 sm:py-24" aria-labelledby="plans-title">
@@ -108,5 +152,29 @@ const t = COPY[lang].home;
     <p class="mt-6 max-w-2xl text-xs leading-relaxed text-ink-muted">
       {t.plansRateFootnote}
     </p>
+
+    <div class="mt-10 overflow-x-auto rounded-[12px] border border-line bg-sheet">
+      <table class="w-full text-left text-xs sm:text-sm border-collapse">
+        <caption class="px-5 py-3 text-left text-xs font-medium text-ink-muted border-b border-line bg-tray/60">
+          {cmp.caption}
+        </caption>
+        <thead>
+          <tr class="border-b border-line text-ink">
+            <th scope="col" class="px-5 py-3 font-medium">{cmp.colFeature}</th>
+            <th scope="col" class="px-5 py-3 font-semibold text-accent">{cmp.colPk}</th>
+            <th scope="col" class="px-5 py-3 font-medium text-ink-muted">{cmp.colShop}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {cmp.rows.map(([feat, pk, shop]) => (
+            <tr>
+              <th scope="row" class="px-5 py-3 font-medium text-ink">{feat}</th>
+              <td class="px-5 py-3 text-ink">{pk}</td>
+              <td class="px-5 py-3 text-ink-muted">{shop}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>

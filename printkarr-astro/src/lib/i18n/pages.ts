@@ -169,8 +169,8 @@ export interface InnerPagesCopy {
 export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
   en: {
     prices: {
-      metaTitle: 'Print & Xerox Rates in Vapi & Daman | B&W from ₹1.50, Colour from ₹3.20',
-      metaDesc: 'Transparent A4 print and xerox prices in Vapi & Daman. Less than local market rates: B&W ₹1.50 to ₹3/side, Colour ₹3.20 to ₹6/side, Student B&W ₹2/side.',
+      metaTitle: 'Xerox & Print Rates: B&W ₹1.50–₹3, Colour ₹3.20–₹6/Side | PrintKarr',
+      metaDesc: 'Check exact B&W (₹1.50–₹3/side) and colour xerox price per page (₹3.20–₹6/side) in Vapi & Daman. Student rate ₹2/side, zero daytime surge, 15-45 min 24x7 delivery.',
       breadcrumb: 'Printing prices',
       eyebrow: 'Vapi & Daman · Clear rates',
       h1: 'Print and xerox prices in Vapi and Daman.',
@@ -199,8 +199,8 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       pills: ['Delivered 24x7 in 15-45 mins', 'Exact bill before payment', 'Free pickup in Chala', 'PDF, JPG, PNG up to 20 MB'],
     },
     vapi: {
-      metaTitle: '24x7 Online Xerox & Printing in Vapi | 15-45 Min Delivery | PrintKarr',
-      metaDesc: '24x7 online xerox and colour prints in Vapi delivered in 15-45 mins (midnight or morning). B&W from ₹1.50/side, Colour from ₹3.20/side.',
+      metaTitle: 'Xerox & PDF Print Shop in Vapi (Open 24x7, ₹1.50/Side) | PrintKarr',
+      metaDesc: 'Need a xerox or PDF printing shop open now in Vapi (Chala, Gunjan, GIDC Phases 1-4, ROFEL, Chanod)? B&W from ₹1.50/side, 15-45 min delivery day or night.',
       breadcrumb: 'Printing in Vapi',
       eyebrow: 'Vapi, Gujarat 396191 · 24x7 delivery in 15-45 mins',
       h1: '24x7 online xerox and printing in Vapi.',
@@ -218,8 +218,8 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       ],
     },
     daman: {
-      metaTitle: 'Online Xerox & Printing in Daman | Nani & Moti Daman | PrintKarr',
-      metaDesc: 'Order online printing and xerox in Nani Daman (396210) & Moti Daman (396220). B&W from ₹1.50/side, Colour from ₹3.20/side. Order anytime, doorstep delivery.',
+      metaTitle: 'Xerox & Print Shop in Daman (Open 24x7, ₹1.50/Side Delivery)',
+      metaDesc: 'Online xerox & PDF printing in Nani Daman (396210) & Moti Daman (396220) delivered 24x7 in 15-45 mins. B&W ₹1.50/side, Colour ₹3.20/side.',
       breadcrumb: 'Printing in Daman',
       eyebrow: 'Nani & Moti Daman · 396210 & 396220',
       h1: 'Online xerox and printing in Daman.',
@@ -237,8 +237,8 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       ],
     },
     admitCard: {
-      metaTitle: 'Admit Card Printing Online in Vapi & Daman | No Minimum Order',
-      metaDesc: 'Print your UGC NET, IGNOU, NEET, JEE, SSC or board exam admit card on crisp A4 paper in Vapi & Daman. Even 1 page delivered, or ₹0 pickup.',
+      metaTitle: 'How to Print Admit Card: A4 Paper Size & ₹3 24x7 Delivery',
+      metaDesc: 'Official admit card paper size is A4 (210×297 mm) at 100% scale. Print 1-page CAT, UGC NET, IGNOU, NEET or board hall ticket from ₹3 in Vapi & Daman (24x7 delivery).',
       breadcrumb: 'Admit card printing',
       eyebrow: 'Exam hall tickets · Zero minimum order',
       h1: 'Admit card printing online in Vapi and Daman.',
@@ -268,21 +268,21 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       shareMessage: 'Print your exam admit card online in Vapi & Daman (even 1 page, no minimum order): https://printkarr.in/admit-card-printing',
     },
     customPrinting: {
-      metaTitle: 'Custom Printing in Vapi & Daman | Cards, Posters, Stickers, Envelopes',
-      metaDesc: 'Order A4 document printouts instantly online or request fast local quotes for visiting cards, posters, vinyl stickers, ID cards, and office printing in Vapi & Daman.',
+      metaTitle: 'Visiting Cards, Stickers, Posters & Name Plates in Vapi | PrintKarr',
+      metaDesc: 'Order A4 PDF prints online 24x7 or request custom quotes for visiting cards, vinyl/cutout stickers, name plates, bill books, posters, and staff ID cards in Vapi & Daman.',
       breadcrumb: 'Custom printing',
       eyebrow: 'Vapi GIDC · Chala · Gunjan · Daman',
       h1: 'Custom printing in Vapi and Daman.',
-      subtitle: 'Order everyday A4 printouts online right away, or request a fast quote for business cards, invitation cards, posters, vinyl stickers, ID cards, and bulk office runs.',
+      subtitle: 'Order everyday A4 printouts online 24x7, or get fast local quotes for visiting cards, vinyl stickers, name plates, invitation cards, posters, bill books, and staff ID cards.',
       primaryCta: 'Instant A4 PDF upload',
       secondaryCta: 'Request custom quote',
       services: [
-        { badge: 'Instant online', title: 'Laser B&W & colour documents', desc: 'B&W from ₹1.50/side and colour from ₹3.20/side with automatic bulk discounts and spiral, wiro, or hardcover binding.', ctaLabel: 'Upload PDF now', href: '/order' },
-        { badge: 'Custom quote', title: 'Visiting & invitation cards', desc: 'Thick 300 GSM matte or gloss visiting cards and invitation cards for shops, offices, clinics, and family events.', ctaLabel: 'Request card quote', href: '/contact' },
-        { badge: 'Custom quote', title: 'Stickers, labels & decals', desc: 'Product packaging stickers, vinyl labels, and custom cutout sheets for local businesses and events.', ctaLabel: 'Ask for sticker rates', href: '/contact' },
-        { badge: 'Custom quote', title: 'Posters & flyers', desc: 'Full-colour A2/A3 posters, flyers, and presentation sheets printed to order.', ctaLabel: 'Request poster quote', href: '/contact' },
-        { badge: 'Custom quote', title: 'Office envelopes & letterheads', desc: 'Branded office envelopes, bill books, letterheads, and training manuals for Vapi GIDC & Sarigam companies.', ctaLabel: 'Ask for office rates', href: '/contact' },
-        { badge: 'Custom quote', title: 'Staff & student ID cards', desc: 'Glossy PVC ID cards with lanyards for factories, schools, clinics, and college events.', ctaLabel: 'Request ID card quote', href: '/contact' },
+        { badge: 'Instant 24x7 online', title: 'Laser B&W & colour documents', desc: 'B&W from ₹1.50/side and colour from ₹3.20/side with automatic bulk discounts and spiral, wiro, or hardcover binding in 15-45 mins.', ctaLabel: 'Upload PDF now', href: '/order' },
+        { badge: 'Custom quote', title: 'Visiting & invitation cards', desc: 'Thick 300 GSM matte or gloss business visiting cards and wedding/event invitation cards for shops, clinics, and homes.', ctaLabel: 'Request card quote', href: '/contact' },
+        { badge: 'Custom quote', title: 'Vinyl stickers, labels & cutouts', desc: 'Product packaging stickers, car & shop vinyl decals, and custom plotter-cutout sticker sheets for Vapi businesses.', ctaLabel: 'Ask for sticker rates', href: '/contact' },
+        { badge: 'Custom quote', title: 'Posters, flyers & name plates', desc: 'Full-colour A2/A3 posters, flyers, and custom office/door name plates printed to order across Vapi & Daman.', ctaLabel: 'Request poster or plate quote', href: '/contact' },
+        { badge: 'Custom quote', title: 'Office envelopes & bill books', desc: 'Branded office envelopes, GST bill books, letterheads, and training manuals for Vapi GIDC & Sarigam factories.', ctaLabel: 'Ask for office rates', href: '/contact' },
+        { badge: 'Custom quote', title: 'Staff & student ID cards', desc: 'Glossy PVC ID cards with printed lanyards for factories, schools, clinics, and college events.', ctaLabel: 'Request ID card quote', href: '/contact' },
       ],
       areasTitle: 'Local delivery across Vapi & Daman',
       areasBody: 'Serving Vapi GIDC (396195), Vapi Station & Town (396191), Chala (396145), Gunjan, Chanod, Dungra, Nani Daman (396210), Moti Daman (396220), and Sarigam.',
@@ -399,8 +399,8 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
   },
   gu: {
     prices: {
-      metaTitle: 'વાપી અને દમણમાં પ્રિન્ટ અને ઝેરોક્ષના ભાવ | B&W ₹1.50 થી, કલર ₹3.20 થી',
-      metaDesc: 'વાપી અને દમણમાં બજાર કરતા ઓછા પ્રિન્ટ અને ઝેરોક્ષ ભાવ. B&W ₹1.50 થી ₹3/સાઈડ, કલર ₹3.20 થી ₹6/સાઈડ, વિદ્યાર્થી B&W ₹2/સાઈડ.',
+      metaTitle: 'ઝેરોક્ષ અને પ્રિન્ટ ભાવ: B&W ₹1.50–₹3, કલર ₹3.20–₹6 | PrintKarr વાપી અને દમણ',
+      metaDesc: 'વાપી અને દમણમાં B&W (₹1.50–₹3/સાઈડ) અને કલર પ્રિન્ટ ભાવ (₹3.20–₹6/સાઈડ) જુઓ. વિદ્યાર્થી ₹2/સાઈડ, દિવસમાં કોઈ સર્જ નહીં, 15-45 મિનિટમાં 24x7 ડિલિવરી.',
       breadcrumb: 'પ્રિન્ટિંગ ભાવ',
       eyebrow: 'વાપી અને દમણ · સ્પષ્ટ ભાવ',
       h1: 'વાપી અને દમણમાં પ્રિન્ટ અને ઝેરોક્ષના ભાવ.',
@@ -467,8 +467,8 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       ],
     },
     admitCard: {
-      metaTitle: 'વાપી અને દમણમાં ઓનલાઇન એડમિટ કાર્ડ પ્રિન્ટિંગ | મિનિમમ ઓર્ડર નહીં',
-      metaDesc: 'UGC NET, IGNOU, NEET, JEE, SSC કે બોર્ડ પરીક્ષાનું એડમિટ કાર્ડ A4 કાગળ પર પ્રિન્ટ કરાવો. માત્ર 1 પેજ પણ ઘરે પહોંચાડીએ.',
+      metaTitle: 'એડમિટ કાર્ડ પ્રિન્ટ કેવી રીતે કરવું: A4 સાઈઝ અને ₹3 24x7 ડિલિવરી',
+      metaDesc: 'પરીક્ષા એડમિટ કાર્ડ માટે A4 (210×297 mm) 100% સ્કેલ કાગળ જોઈએ. વાપી અને દમણમાં 1 પેજ પણ ₹3 થી 24x7 15-45 મિનિટમાં મંગાવો.',
       breadcrumb: 'એડમિટ કાર્ડ પ્રિન્ટિંગ',
       eyebrow: 'પરીક્ષા હોલ ટિકિટ · કોઈ મિનિમમ ઓર્ડર નહીં',
       h1: 'વાપી અને દમણમાં એડમિટ કાર્ડ પ્રિન્ટિંગ.',
@@ -629,8 +629,8 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
   },
   hinglish: {
     prices: {
-      metaTitle: 'Vapi & Daman Print aur Xerox Rates | B&W ₹1.50 se, Colour ₹3.20 se',
-      metaDesc: 'Vapi aur Daman mein market se kam rate par print aur xerox. B&W ₹1.50 se ₹3/side, Colour ₹3.20 se ₹6/side, Student B&W ₹2/side.',
+      metaTitle: 'Xerox & Print Price Kya Rehta Hai: B&W ₹1.50–₹3, Colour ₹3.20–₹6 | PrintKarr',
+      metaDesc: 'Vapi & Daman mein B&W (₹1.50–₹3/side) aur colour xerox price per page (₹3.20–₹6/side) dekho. Student ₹2/side, din mein zero surge, 24x7 15-45 mins delivery.',
       breadcrumb: 'Rate list',
       eyebrow: 'Vapi & Daman · Seedhe rates',
       h1: 'Vapi aur Daman mein print aur xerox ke rates.',
@@ -697,8 +697,8 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       ],
     },
     admitCard: {
-      metaTitle: 'Vapi & Daman Mein Admit Card Printing Online | Koi Minimum Order Nahi',
-      metaDesc: 'UGC NET, IGNOU, NEET, JEE, SSC ya board exam ka admit card A4 paper par print karvao. Sirf 1 page bhi ghar delivery, ya ₹0 pickup.',
+      metaTitle: 'Admit Card Print Kaise Karein: A4 Paper Size & ₹3 24x7 Delivery',
+      metaDesc: 'Exam admit card paper size A4 (210×297 mm) 100% scale hota hai. Vapi & Daman mein CAT, NET, IGNOU ka 1 page bhi ₹3 se 24x7 15-45 mins mein mangwao.',
       breadcrumb: 'Admit card printing',
       eyebrow: 'Exam hall tickets · Zero minimum order',
       h1: 'Vapi aur Daman mein admit card printing.',

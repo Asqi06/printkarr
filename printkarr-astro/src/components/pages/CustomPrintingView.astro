@@ -26,16 +26,21 @@ const structuredData = {
     },
     {
       "@type": "Service",
-      "name": "Custom Printing Shop Services in Vapi & Daman",
+      "name": "Custom Printing Shop Services in Vapi & Daman (Cards, Stickers, Posters, Name Plates)",
+      "description": p.metaDesc,
       "areaServed": [
         { "@type": "City", "name": "Vapi" },
         { "@type": "City", "name": "Daman" },
         { "@type": "City", "name": "Sarigam" }
       ],
       "provider": {
-        "@type": "LocalBusiness",
+        "@type": ["LocalBusiness", "PrintShop"],
         "name": "PrintKarr",
-        "telephone": "+91-90167-03180"
+        "telephone": "+91-90167-03180",
+        "priceRange": "₹1.50 - ₹6.00 per side",
+        "openingHoursSpecification": [
+          { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "00:00", "closes": "23:59" }
+        ]
       }
     }
   ]

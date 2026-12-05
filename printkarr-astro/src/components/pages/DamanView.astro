@@ -26,26 +26,50 @@ const structuredData = {
     },
     {
       "@type": "Service",
-      "name": "Online Printing in Daman",
+      "name": "24x7 Online Xerox & Printing Delivery in Daman",
       "description": p.metaDesc,
       "url": `https://printkarr.in${selfHref}`,
       "provider": {
-        "@type": "LocalBusiness",
+        "@type": ["LocalBusiness", "PrintShop"],
         "name": "PrintKarr",
         "telephone": "+91-90167-03180",
         "email": "team@printkarr.in",
+        "hasMap": "https://maps.google.com/?q=20.3872,72.8885",
+        "priceRange": "₹1.50 - ₹6.00 per side",
+        "openingHoursSpecification": [
+          { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "00:00", "closes": "23:59" }
+        ],
         "address": {
           "@type": "PostalAddress",
+          "streetAddress": "Sarjan Residency, near Saga Casa, Chala",
           "addressLocality": "Vapi",
           "addressRegion": "Gujarat",
           "postalCode": "396191",
           "addressCountry": "IN"
         }
       },
-      "areaServed": { "@type": "City", "name": "Daman" }
+      "areaServed": [
+        { "@type": "Place", "name": "Kachigam, Dabhel & Somnath, Daman 396210" },
+        { "@type": "Place", "name": "Nani Daman, Seaface & Kathiria 396210" },
+        { "@type": "Place", "name": "Moti Daman, Fort & Secretariat 396220" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": p.sections.map((s) => ({
+        "@type": "Question",
+        "name": s.title,
+        "acceptedAnswer": { "@type": "Answer", "text": s.body }
+      }))
     }
   ]
 };
+
+const damanZones = [
+  ['Kachigam / Dabhel / Somnath', '396210', '~7.8 km', '₹55', '25-40 mins (24x7)'],
+  ['Nani Daman / Tin Batti / Seaface / Kathiria', '396210', '~11.5 km', '₹77', '30-45 mins (24x7)'],
+  ['Moti Daman / Fort / Govt College / Collectorate', '396220', '~14.0 km', '₹92', '35-45 mins (24x7)'],
+];
 ---
 
 <MarketingLayout
@@ -110,6 +134,34 @@ const structuredData = {
               <p class="text-sm sm:text-base text-ink-2 leading-relaxed">{s.body}</p>
             </section>
           ))}
+
+          <div class="overflow-x-auto rounded-[12px] border border-line bg-sheet pk-reveal">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+              <caption class="px-5 py-3 text-left text-xs font-medium text-ink-muted border-b border-line bg-tray/60">
+                Daman delivery zones from Vapi Chala Hub (24x7 delivery, ₹30 night fee 11:30 PM–6 AM)
+              </caption>
+              <thead>
+                <tr class="border-b border-line text-ink">
+                  <th scope="col" class="px-4 py-2.5 font-medium">Locality</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">PIN</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">Distance</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">Fee</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">ETA</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                {damanZones.map(([area, pin, km, fee, eta]) => (
+                  <tr>
+                    <th scope="row" class="px-4 py-2.5 font-medium text-ink">{area}</th>
+                    <td class="px-4 py-2.5 pk-num text-ink-muted">{pin}</td>
+                    <td class="px-4 py-2.5 pk-num text-ink-2">{km}</td>
+                    <td class="px-4 py-2.5 pk-num font-medium text-ink">{fee}</td>
+                    <td class="px-4 py-2.5 text-ink-2">{eta}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

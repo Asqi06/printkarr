@@ -25,27 +25,56 @@ const structuredData = {
       ]
     },
     {
-      "@type": "Service",
-      "name": "Online Printing in Vapi",
+      "@type": ["LocalBusiness", "PrintShop"],
+      "name": "PrintKarr - 24x7 Xerox & PDF Printing Shop in Vapi",
       "description": p.metaDesc,
       "url": `https://printkarr.in${selfHref}`,
-      "provider": {
-        "@type": "LocalBusiness",
-        "name": "PrintKarr",
-        "telephone": "+91-90167-03180",
-        "email": "team@printkarr.in",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Vapi",
-          "addressRegion": "Gujarat",
-          "postalCode": "396191",
-          "addressCountry": "IN"
-        }
+      "image": "https://printkarr.in/images/hero-prints.png",
+      "hasMap": "https://maps.google.com/?q=20.3872,72.8885",
+      "telephone": "+91-90167-03180",
+      "email": "team@printkarr.in",
+      "priceRange": "₹1.50 - ₹6.00 per side",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Sarjan Residency, near Saga Casa, Chala",
+        "addressLocality": "Vapi",
+        "addressRegion": "Gujarat",
+        "postalCode": "396191",
+        "addressCountry": "IN"
       },
-      "areaServed": { "@type": "City", "name": "Vapi" }
+      "geo": { "@type": "GeoCoordinates", "latitude": 20.3872, "longitude": 72.8885 },
+      "openingHoursSpecification": [
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "00:00", "closes": "23:59" }
+      ],
+      "areaServed": [
+        { "@type": "Place", "name": "Chala, Vapi 396145" },
+        { "@type": "Place", "name": "Gunjan, Vapi 396191" },
+        { "@type": "Place", "name": "Vapi GIDC Phases 1-4 396195" },
+        { "@type": "Place", "name": "Vapi Railway Station & Bazar 396191" },
+        { "@type": "Place", "name": "ROFEL Campus & Namdha, Vapi" },
+        { "@type": "Place", "name": "Chanod & Salvav, Vapi" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": p.sections.map((s) => ({
+        "@type": "Question",
+        "name": s.title,
+        "acceptedAnswer": { "@type": "Answer", "text": s.body }
+      }))
     }
   ]
 };
+
+const vapiZones = [
+  ['Chala / Saga Casa / Sarjan Residency', '396191 / 396145', '~1.0 km', '₹20 (or ₹0 pickup)', '15-25 mins (24x7)'],
+  ['ROFEL Campus / Namdha / Hostels', '396191', '~2.2 km', '₹21', '15-30 mins (24x7)'],
+  ['Gunjan / Koparli Road / Galaxy High St', '396191', '~2.8 km', '₹25', '20-30 mins (24x7)'],
+  ['Vapi Railway Station / Bazar / Imran Nagar', '396191', '~3.6 km', '₹30', '20-35 mins (24x7)'],
+  ['Vapi GIDC Phases 1, 2 & 3 / VIA Club', '396195', '~4.5 km', '₹35', '25-40 mins (24x7)'],
+  ['Morarji Circle / NH-48 / CM Circle', '396195', '~5.2 km', '₹39', '25-40 mins (24x7)'],
+  ['Chanod Colony / Dungra / Salvav / GIDC Ph 4', '396195 / 396193', '~6.2–7.5 km', '₹45–₹53', '30-45 mins (24x7)'],
+];
 ---
 
 <MarketingLayout
@@ -110,6 +139,34 @@ const structuredData = {
               <p class="text-sm sm:text-base text-ink-2 leading-relaxed">{s.body}</p>
             </section>
           ))}
+
+          <div class="overflow-x-auto rounded-[12px] border border-line bg-sheet pk-reveal">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+              <caption class="px-5 py-3 text-left text-xs font-medium text-ink-muted border-b border-line bg-tray/60">
+                Vapi delivery zones from Chala Hub (Sarjan Residency · 24x7 delivery, ₹30 night fee 11:30 PM–6 AM)
+              </caption>
+              <thead>
+                <tr class="border-b border-line text-ink">
+                  <th scope="col" class="px-4 py-2.5 font-medium">Locality</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">PIN</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">Distance</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">Fee</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">ETA</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                {vapiZones.map(([area, pin, km, fee, eta]) => (
+                  <tr>
+                    <th scope="row" class="px-4 py-2.5 font-medium text-ink">{area}</th>
+                    <td class="px-4 py-2.5 pk-num text-ink-muted">{pin}</td>
+                    <td class="px-4 py-2.5 pk-num text-ink-2">{km}</td>
+                    <td class="px-4 py-2.5 pk-num font-medium text-ink">{fee}</td>
+                    <td class="px-4 py-2.5 text-ink-2">{eta}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

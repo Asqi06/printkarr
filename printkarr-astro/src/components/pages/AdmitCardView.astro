@@ -31,9 +31,37 @@ const structuredData = {
         "name": item.q,
         "acceptedAnswer": { "@type": "Answer", "text": item.a }
       }))
+    },
+    {
+      "@type": "HowTo",
+      "name": p.h1,
+      "description": p.metaDesc,
+      "totalTime": "PT30M",
+      "step": p.checklist.map((c, idx) => ({
+        "@type": "HowToStep",
+        "position": idx + 1,
+        "name": c.step,
+        "text": c.body
+      }))
     }
   ]
 };
+
+const aeoSummary: Record<Lang, { q: string; a: string }> = {
+  en: {
+    q: 'Admit card paper size & print rule (CAT, UGC NET, IGNOU, NEET, SSC)',
+    a: 'Print official admit cards on A4 (210 × 297 mm) portrait paper at 100% ("Actual size") scale so barcodes, QR codes, and candidate photos scan cleanly. Most exams require only 1 to 2 pages printed; PrintKarr accepts 1-page orders 24x7 with 15-45 min delivery across Vapi & Daman (₹3 B&W / ₹6 Colour).',
+  },
+  gu: {
+    q: 'એડમિટ કાર્ડ પેપર સાઈઝ અને પ્રિન્ટ નિયમ (CAT, UGC NET, IGNOU, NEET)',
+    a: 'પરીક્ષાનું ઓફિશિયલ એડમિટ કાર્ડ હંમેશા A4 (210 × 297 mm) પોટ્રેટ કાગળ પર 100% સ્કેલથી પ્રિન્ટ કરવું જોઈએ જેથી ફોટો, QR અને બારકોડ સાફ સ્કેન થાય. PrintKarr પર 1 પેજ પણ 24x7 (15-45 મિનિટમાં ડિલિવરી, ₹3 B&W / ₹6 કલર) મંગાવી શકો.',
+  },
+  hinglish: {
+    q: 'Admit card paper size aur print rule (CAT, UGC NET, IGNOU, NEET, SSC)',
+    a: 'Official admit card hamesha A4 (210 × 297 mm) portrait paper par 100% ("Actual size") scale mein print hona chahiye taaki photo aur barcode clearly scan hon. Zyadatar exams mein sirf 1-2 page lagte hain; PrintKarr par 24x7 (15-45 mins delivery) 1 page bhi ₹3 B&W / ₹6 Colour mein order hota hai.',
+  },
+};
+const quickAnswer = aeoSummary[lang];
 ---
 
 <MarketingLayout
@@ -68,6 +96,11 @@ const structuredData = {
             </a>
           </div>
         </header>
+
+        <aside class="mb-8 rounded-[12px] border border-line-strong bg-sheet p-5 pk-enter">
+          <p class="text-xs font-semibold text-accent mb-1">{quickAnswer.q}</p>
+          <p class="text-sm text-ink leading-relaxed">{quickAnswer.a}</p>
+        </aside>
 
         <div class="grid sm:grid-cols-3 gap-4 mb-10 pk-enter pk-enter-d1">
           {p.specs.map((sp) => (
