@@ -329,8 +329,8 @@ export const COPY: Record<Lang, SiteCopy> = {
       top: 'Top',
     },
     home: {
-      metaTitle: 'Xerox & Print Shop Open 24x7 (₹1.50/Side) | PrintKarr Vapi & Daman',
-      metaDescription: 'Need xerox or PDF printing open right now? Upload 24x7 in Vapi & Daman. B&W ₹1.50/side, Colour ₹3.20/side (below market rates), delivered in 15-45 mins.',
+      metaTitle: '24x7 Xerox & Print Vapi, Daman | From ₹1.5 | PrintKarr',
+      metaDescription: 'Open 24x7 near Chala, Gunjan, GIDC & Daman. Upload PDF in 30s for 15-45 min delivery or ₹0 pickup. B&W ₹1.50–₹3, Colour ₹3.20–₹6. Even 1 page.',
       heroEyebrow: '24x7 delivery in 15-45 mins · Even midnight or morning · Vapi & Daman',
       heroTitleLine1: 'Prints at less than market rates.',
       heroTitleLine2: 'Delivered 24x7 in 15-45 mins.',
@@ -615,8 +615,8 @@ export const COPY: Record<Lang, SiteCopy> = {
       top: 'ઉપર જાઓ',
     },
     home: {
-      metaTitle: '24x7 ખુલ્લી ઝેરોક્ષ અને પ્રિન્ટ શોપ (₹1.50/સાઈડ) | PrintKarr વાપી અને દમણ',
-      metaDescription: 'વાપી અને દમણમાં 24x7 ખુલ્લી ઓનલાઇન ઝેરોક્ષ અને પ્રિન્ટ શોપ. B&W ₹1.50/સાઈડ, કલર ₹3.20/સાઈડ (બજાર કરતા ઓછો ભાવ), અડધી રાતે કે સવારે 15-45 મિનિટમાં ડિલિવરી.',
+      metaTitle: 'વાપી & દમણ 24x7 ઝેરોક્ષ અને પ્રિન્ટ | ₹1.5 થી | PrintKarr',
+      metaDescription: 'વાપી (ચાલા, ગુંજન, GIDC) અને દમણમાં 24x7 ઓપન. 30 સેકન્ડમાં PDF અપલોડ કરો — 15-45 મિનિટમાં ડિલિવરી કે ₹0 પિકઅપ. B&W ₹1.50–₹3, કલર ₹3.20–₹6.',
       heroEyebrow: '24x7 ડિલિવરી 15-45 મિનિટમાં · અડધી રાત હોય કે સવાર · વાપી અને દમણ',
       heroTitleLine1: 'બજાર કરતા ઓછા ભાવે પ્રિન્ટ.',
       heroTitleLine2: '24x7 માત્ર 15-45 મિનિટમાં ડિલિવરી.',
@@ -901,8 +901,8 @@ export const COPY: Record<Lang, SiteCopy> = {
       top: 'Upar jao',
     },
     home: {
-      metaTitle: '24x7 Open Xerox & Print Shop (₹1.50/Side) | PrintKarr Vapi & Daman',
-      metaDescription: 'Abhi open xerox ya PDF print chahiye? Vapi & Daman mein 24x7 order karo. B&W ₹1.50/side, Colour ₹3.20/side, aadhi raat ya subah 15-45 mins mein delivery.',
+      metaTitle: '24x7 Xerox & Print Vapi, Daman | ₹1.50 Se | PrintKarr',
+      metaDescription: 'Vapi (Chala, Gunjan, GIDC) & Daman mein 24x7 open. 30s mein PDF upload karo — 15-45 mins delivery ya ₹0 pickup. B&W ₹1.50–₹3, Colour ₹3.20–₹6.',
       heroEyebrow: '24x7 delivery 15-45 mins mein · Chahe aadhi raat ho ya subah · Vapi & Daman',
       heroTitleLine1: 'Market se kam rate par print.',
       heroTitleLine2: '24x7 delivery, 15-45 mins mein.',

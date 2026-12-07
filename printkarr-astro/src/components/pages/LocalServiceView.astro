@@ -1,0 +1,205 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+import CTA from '../marketing/CTA.astro';
+import { LOCAL_SERVICES, LOCAL_SERVICE_LIST, type LocalServicePageData } from '../../lib/seo/local-services';
+
+interface Props {
+  slug: LocalServicePageData['slug'];
+}
+
+const { slug } = Astro.props;
+const service = LOCAL_SERVICES[slug];
+const selfHref = `/${service.slug}`;
+const otherServices = LOCAL_SERVICE_LIST.filter((s) => s.slug !== slug);
+
+const graph: Record<string, unknown>[] = [
+  {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://printkarr.in/" },
+      { "@type": "ListItem", "position": 2, "name": "Print rates", "item": "https://printkarr.in/printing-prices" },
+      { "@type": "ListItem", "position": 3, "name": service.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+    ]
+  },
+  {
+    "@type": "Service",
+    "name": service.serviceName,
+    "description": service.metaDesc,
+    "url": `https://printkarr.in${selfHref}`,
+    "areaServed": [
+      { "@type": "City", "name": "Vapi" },
+      { "@type": "City", "name": "Daman" },
+      { "@type": "City", "name": "Sarigam" }
+    ],
+    "provider": {
+      "@type": ["LocalBusiness", "PrintShop"],
+      "name": "PrintKarr",
+      "telephone": "+91-90167-03180",
+      "email": "team@printkarr.in",
+      "hasMap": "https://maps.google.com/?q=20.3872,72.8885",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Sarjan Residency, near Saga Casa, Chala",
+        "addressLocality": "Vapi",
+        "addressRegion": "Gujarat",
+        "postalCode": "396191",
+        "addressCountry": "IN"
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "00:00",
+          "closes": "23:59"
+        }
+      ]
+    }
+  },
+  {
+    "@type": "FAQPage",
+    "mainEntity": service.faqs.map((item) => ({
+      "@type": "Question",
+      "name": item.q,
+      "acceptedAnswer": { "@type": "Answer", "text": item.a }
+    }))
+  }
+];
+
+if (service.productOffer) {
+  graph.push({
+    "@type": "Product",
+    "name": service.productOffer.name,
+    "description": service.metaDesc,
+    "brand": { "@type": "Brand", "name": "PrintKarr" },
+    "sku": service.productOffer.sku,
+    "countryOfOrigin": { "@type": "Country", "name": "India" },
+    "offers": {
+      "@type": "AggregateOffer",
+      "priceCurrency": "INR",
+      "lowPrice": service.productOffer.lowPrice,
+      "highPrice": service.productOffer.highPrice,
+      "offerCount": service.productOffer.offerCount,
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@type": "Organization",
+        "name": "PrintKarr Technologies Private Limited"
+      }
+    }
+  });
+}
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": graph,
+};
+---
+
+<MarketingLayout
+  title={service.metaTitle}
+  description={service.metaDesc}
+  canonical={selfHref}
+  lang="en"
+  structuredData={structuredData}
+>
+  <section class="pt-10 pb-12 lg:pt-14 lg:pb-16">
+    <div class="container">
+      <div class="max-w-4xl mx-auto">
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Print rates', href: '/printing-prices' },
+            { label: service.breadcrumb, href: selfHref },
+          ]}
+        />
+
+        <header class="mb-10 pk-enter">
+          <p class="text-xs font-medium text-ink-muted">{service.eyebrow}</p>
+          <h1 class="pk-display mt-3 text-[clamp(2.2rem,5vw,3.9rem)] text-ink">
+            {service.h1}
+          </h1>
+          <p class="mt-4 mb-7 text-sm sm:text-base leading-relaxed text-ink-2">
+            {service.subtitle}
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href={service.primaryCtaHref} class="btn-accent px-6 py-3 text-base">
+              {service.primaryCtaLabel}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </a>
+            <a href={service.secondaryCtaHref} class="btn-secondary px-5 py-3 text-sm">
+              {service.secondaryCtaLabel}
+            </a>
+          </div>
+        </header>
+
+        <div class="grid sm:grid-cols-3 gap-4 mb-10 pk-enter pk-enter-d1">
+          {service.specs.map((sp) => (
+            <div class="pk-card p-5">
+              <span class="text-xs font-medium text-ink-muted block mb-2">{sp.label}</span>
+              <strong class="pk-num text-lg font-medium text-ink block">{sp.value}</strong>
+              <p class="text-xs text-ink-muted mt-1">{sp.sub}</p>
+            </div>
+          ))}
+        </div>
+
+        <section class="mb-10 pk-reveal" aria-labelledby="options-title">
+          <h2 id="options-title" class="text-2xl font-medium tracking-[-0.03em] text-ink mb-5">
+            {service.optionsTitle}
+          </h2>
+          <div class="grid md:grid-cols-3 gap-4">
+            {service.options.map((opt) => (
+              <article class="pk-card p-6 flex flex-col justify-between">
+                <div>
+                  <p class="text-xs font-medium text-ink-muted mb-2">{opt.meta}</p>
+                  <h3 class="text-base font-semibold text-ink mb-2">{opt.title}</h3>
+                  <p class="text-sm text-ink-2 leading-relaxed">{opt.desc}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <div class="pk-card-tray p-6 sm:p-7 mb-10 pk-reveal">
+          <h2 class="text-lg font-medium tracking-[-0.02em] text-ink mb-2">
+            Local delivery &amp; ₹0 pickup across Vapi &amp; Daman
+          </h2>
+          <p class="text-sm text-ink-2 leading-relaxed mb-4">
+            Serving Chala (396145), Gunjan, Vapi GIDC Phases 1–4 (396195), Vapi Station (396191), Chanod, ROFEL Campus, Nani Daman (396210), Moti Daman (396220), and Sarigam. Free self-pickup at Sarjan Residency, Chala or doorstep delivery.
+          </p>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <a href="/printing-in-vapi" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Printing in Vapi</a>
+            <a href="/printing-in-daman" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Printing in Daman</a>
+            <a href="/printing-prices" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Print rates (₹1.50–₹6)</a>
+            <a href="/admit-card-printing" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Admit card printing</a>
+            {otherServices.map((o) => (
+              <a href={`/${o.slug}`} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">
+                {o.breadcrumb}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <section class="pk-reveal" aria-labelledby="service-faq-title">
+          <h2 id="service-faq-title" class="text-2xl font-medium tracking-[-0.03em] text-ink mb-5">{service.faqTitle}</h2>
+          <div class="pk-accordion">
+            {service.faqs.map((item, idx) => (
+              <details open={idx === 0}>
+                <summary>
+                  <span class="flex-1 text-[0.95rem] font-medium text-ink">{item.q}</span>
+                  <span class="text-ink-muted text-lg leading-none" aria-hidden="true">+</span>
+                </summary>
+                <div class="px-2 pb-5 text-sm text-ink-2 leading-relaxed">
+                  <p>{item.a}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <CTA lang="en" />
+</MarketingLayout>

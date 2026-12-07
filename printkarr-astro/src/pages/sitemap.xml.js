@@ -21,6 +21,10 @@ const LEGAL_ROUTES = [
   { path: '/terms', priority: '0.4', changefreq: 'yearly' },
 ];
 
+const LOCAL_SERVICE_ROUTES = [
+  { path: '/spiral-binding-vapi', priority: '0.8', changefreq: 'weekly' },
+];
+
 export async function GET() {
   const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://printkarr.in').replace(/\/$/, '');
   const lastmod = new Date().toISOString().slice(0, 10);
@@ -46,7 +50,7 @@ ${alternates}
     );
   });
 
-  const legalEntries = LEGAL_ROUTES.map(
+  const legalEntries = [...LOCAL_SERVICE_ROUTES, ...LEGAL_ROUTES].map(
     (r) => `  <url>
     <loc>${siteUrl}${r.path}</loc>
     <lastmod>${lastmod}</lastmod>
