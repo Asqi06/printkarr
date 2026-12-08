@@ -38,7 +38,16 @@ interface AdminEnquiryRow {
   created_at: string;
 }
 
-let orders: Order[] = [];
+interface AdminOrderRow extends Order {
+  customer_name?: string | null;
+  customer_phone?: string | null;
+  customer_address?: string | null;
+  customer_area?: string | null;
+  customer_pin?: string | null;
+  shop_name?: string | null;
+}
+
+let orders: AdminOrderRow[] = [];
 let coupons: Coupon[] = [];
 let packs: Pack[] = [];
 let users: AdminUserRow[] = [];
@@ -63,7 +72,22 @@ if (env?.DB) {
   try {
     dbConnected = true;
     const [orderRes, couponRes, packRes, userRes, enqRes, consentRes, livePricing, liveSettings, loadedShops, loadedLeads] = await Promise.all([
-      env.DB.prepare('SELECT * FROM orders WHERE is_deleted = 0 ORDER BY created_at DESC LIMIT 60').all(),
+      env.DB.prepare(
+        `SELECT o.*,
+                COALESCE(a.name, u.name, 'Customer') AS customer_name,
+                COALESCE(a.phone, u.phone, '') AS customer_phone,
+                a.address AS customer_address,
+                a.area AS customer_area,
+                a.pin AS customer_pin,
+                s.name AS shop_name
+         FROM orders o
+         LEFT JOIN addresses a ON a.id = o.address_id
+         LEFT JOIN users u ON u.id = o.customer_id
+         LEFT JOIN shops s ON s.id = o.shop_id
+         WHERE o.is_deleted = 0
+         ORDER BY o.created_at DESC
+         LIMIT 100`
+      ).all(),
       env.DB.prepare('SELECT * FROM coupons ORDER BY created_at DESC LIMIT 60').all(),
       env.DB.prepare('SELECT * FROM packs ORDER BY created_at DESC LIMIT 40').all(),
       env.DB.prepare(
@@ -80,7 +104,7 @@ if (env?.DB) {
       listShops(env).catch(() => []),
       listShopLeads(env).catch(() => []),
     ]);
-    orders = (orderRes.results || []) as Order[];
+    orders = (orderRes.results || []) as AdminOrderRow[];
     coupons = ((couponRes.results || []) as any[]).map((c) => ({ ...c, active: Boolean(c.active) }));
     packs = ((packRes.results || []) as any[]).map((p) => ({ ...p, active: Boolean(p.active) }));
     users = (userRes.results || []) as AdminUserRow[];
@@ -96,9 +120,46 @@ if (env?.DB) {
   }
 }
 
+const ACTION_STATUSES = new Set([
+  'CONFIRMED',
+  'PRINT_QUEUE',
+  'PRINTING',
+  'PRINTED',
+  'READY_FOR_PICKUP',
+  'RIDER_ASSIGNED',
+  'OUT_FOR_DELIVERY',
+]);
+const PENDING_PAY_STATUSES = new Set(['CREATED', 'PAYMENT_PENDING']);
+const FAILED_STATUSES = new Set(['CANCELLED', 'PAYMENT_FAILED', 'PRINT_FAILED', 'DELIVERY_FAILED', 'REFUNDED']);
+
+const actionCount = orders.filter((o) => ACTION_STATUSES.has(o.status)).length;
+const pendingPayCount = orders.filter((o) => PENDING_PAY_STATUSES.has(o.status)).length;
 const queuedCount = orders.filter((o) => ['CONFIRMED', 'PRINT_QUEUE', 'PRINTING'].includes(o.status)).length;
 const outCount = orders.filter((o) => o.status === 'OUT_FOR_DELIVERY').length;
 const paidRevenue = orders.filter((o) => o.payment_status === 'paid').reduce((sum, o) => sum + Number(o.total || 0), 0);
+
+function formatOrderTime(iso?: string | null): string {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Asia/Kolkata',
+    });
+  } catch {
+    return String(iso).slice(0, 16);
+  }
+}
+
+function orderFilterGroup(status: string): 'active' | 'pending' | 'delivered' | 'failed' {
+  if (ACTION_STATUSES.has(status)) return 'active';
+  if (PENDING_PAY_STATUSES.has(status)) return 'pending';
+  if (status === 'DELIVERED') return 'delivered';
+  return 'failed';
+}
 
 const STATUS_OPTIONS = [
   'CREATED',
@@ -112,6 +173,7 @@ const STATUS_OPTIONS = [
   'OUT_FOR_DELIVERY',
   'DELIVERED',
   'CANCELLED',
+  'PAYMENT_FAILED',
   'REFUNDED',
 ];
 
@@ -237,15 +299,39 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
             <div class="flex flex-wrap items-center gap-2">
               <input
                 type="search"
-                placeholder="Filter by ID, doc, zone…"
-                class="pk-input py-1.5 text-xs w-48 sm:w-56"
+                placeholder="Filter by ID, customer, phone, doc…"
+                class="pk-input py-1.5 text-xs w-48 sm:w-64"
                 data-filter-table="orders-tbody"
                 aria-label="Filter orders"
               />
+              <button type="button" onclick="location.reload()" class="btn-secondary py-2 px-3 text-xs">
+                ↻ Refresh
+              </button>
               <button type="button" class="btn-primary py-2 px-3.5 text-xs" data-toggle-box="add-order-box">
                 + Add desk order
               </button>
             </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 mb-4" role="group" aria-label="Filter orders by status">
+            {[
+              { key: 'all', label: `All (${orders.length})` },
+              { key: 'active', label: `Action Needed (${actionCount})` },
+              { key: 'pending', label: `Payment Pending (${pendingPayCount})` },
+              { key: 'delivered', label: `Delivered (${orders.filter((o) => o.status === 'DELIVERED').length})` },
+              { key: 'failed', label: `Cancelled / Failed (${orders.filter((o) => FAILED_STATUSES.has(o.status)).length})` },
+            ].map((f, idx) => (
+              <button
+                type="button"
+                data-order-group-btn={f.key}
+                class:list={[
+                  'px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer',
+                  idx === 0 ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink-2 border-line hover:border-ink',
+                ]}
+              >
+                {f.label}
+              </button>
+            ))}
           </div>
 
           <!-- Add Manual Order Form -->
@@ -327,8 +413,9 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
               <table class="w-full text-xs text-left border-collapse">
                 <thead>
                   <tr class="border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
-                    <th class="pb-2.5 pr-3">Order</th>
-                    <th class="pb-2.5 pr-3">Document &amp; notes</th>
+                    <th class="pb-2.5 pr-3">Order &amp; Time</th>
+                    <th class="pb-2.5 pr-3">Customer &amp; Delivery</th>
+                    <th class="pb-2.5 pr-3">Document &amp; Specs</th>
                     <th class="pb-2.5 pr-3">Zone</th>
                     <th class="pb-2.5 pr-3">Total (₹)</th>
                     <th class="pb-2.5 pr-3">Payment</th>
@@ -337,25 +424,80 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
                   </tr>
                 </thead>
                 <tbody id="orders-tbody" class="divide-y divide-line">
-                  {orders.map((o) => (
-                    <tr data-row-resource="orders" data-row-id={o.id} data-search={`${o.id} ${o.document} ${o.delivery_zone} ${o.status} ${o.notes || ''}`.toLowerCase()}>
-                      <td class="py-3 pr-3 align-top">
+                  {orders.map((o) => {
+                    const phoneDigits = String(o.customer_phone || '').replace(/\D/g, '');
+                    const waDigits = phoneDigits.length === 10 ? `91${phoneDigits}` : phoneDigits;
+                    const group = orderFilterGroup(o.status);
+                    return (
+                    <tr
+                      data-row-resource="orders"
+                      data-row-id={o.id}
+                      data-order-group={group}
+                      data-search={`${o.id} ${o.document} ${o.customer_name || ''} ${o.customer_phone || ''} ${o.customer_area || ''} ${o.customer_pin || ''} ${o.delivery_zone} ${o.status} ${o.payment_method || ''} ${o.notes || ''}`.toLowerCase()}
+                      class={group === 'active' ? 'bg-accent/5' : ''}
+                    >
+                      <td class="py-3 pr-3 align-top min-w-[135px]">
                         <strong class="pk-num text-ink block">{o.id}</strong>
-                        <span class="text-[11px] text-ink-subtle pk-num block">{o.pages}p × {o.copies} · {o.print_type}</span>
-                        <a
-                          href={`/api/admin/orders/file/${encodeURIComponent(o.id)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="inline-block mt-1 text-[11px] font-semibold text-accent hover:underline"
-                        >
-                          PDF ↗
-                        </a>
+                        <span class="text-[11px] text-ink-muted pk-num block">{formatOrderTime(o.created_at)}</span>
+                        <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                          <span class="px-1.5 py-0.5 rounded bg-tray text-[10px] font-semibold uppercase text-ink-2">
+                            {o.payment_method || 'cod'}
+                          </span>
+                          {o.shop_name && (
+                            <span class="px-1.5 py-0.5 rounded bg-butter/70 text-[10px] font-semibold text-ink">
+                              {o.shop_name}
+                            </span>
+                          )}
+                          <a
+                            href={`/api/admin/orders/file/${encodeURIComponent(o.id)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-[11px] font-semibold text-accent hover:underline"
+                          >
+                            PDF ↗
+                          </a>
+                        </div>
                       </td>
-                      <td class="py-3 pr-3 align-top space-y-1.5 min-w-[180px]">
+                      <td class="py-3 pr-3 align-top min-w-[180px] space-y-1">
+                        <strong class="text-ink block">{o.customer_name || 'Customer'}</strong>
+                        {o.customer_phone && (
+                          <div class="flex items-center gap-2 pk-num text-[11px]">
+                            <a href={`tel:${o.customer_phone}`} class="text-ink-2 underline decoration-line-strong hover:text-ink">
+                              {o.customer_phone}
+                            </a>
+                            {waDigits.length >= 10 && (
+                              <a
+                                href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hi ${o.customer_name || ''}, update for your PrintKarr order ${o.id}:`)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-success font-semibold hover:underline"
+                              >
+                                WA ↗
+                              </a>
+                            )}
+                          </div>
+                        )}
+                        {(o.customer_address || o.customer_area || o.customer_pin) && (
+                          <p class="text-[11px] text-ink-muted leading-snug">
+                            {[o.customer_address, o.customer_area, o.customer_pin].filter(Boolean).join(', ')}
+                          </p>
+                        )}
+                        {o.gstin && (
+                          <span class="inline-block text-[10px] pk-num text-ink-2 bg-tray px-1.5 py-0.5 rounded">
+                            GST: {o.gstin}
+                          </span>
+                        )}
+                      </td>
+                      <td class="py-3 pr-3 align-top space-y-1.5 min-w-[200px]">
                         <input data-field="document" value={o.document} class="pk-input py-1 px-2 text-xs font-medium" aria-label={`Document for ${o.id}`} />
+                        <span class="text-[11px] text-ink-muted pk-num block">
+                          {o.pages}p × {o.copies} · {o.print_type.toUpperCase()} · {o.sides} · {o.paper_gsm}
+                          {o.binding && o.binding !== 'none' ? ` · ${o.binding}` : ''}
+                          {o.delivery_mode ? ` · ${o.delivery_mode}` : ''}
+                        </span>
                         <input data-field="notes" value={o.notes || ''} placeholder="Add desk note…" class="pk-input py-1 px-2 text-[11px] text-ink-2" aria-label={`Notes for ${o.id}`} />
                       </td>
-                      <td class="py-3 pr-3 align-top min-w-[130px]">
+                      <td class="py-3 pr-3 align-top min-w-[120px]">
                         <input data-field="delivery_zone" value={o.delivery_zone} class="pk-input py-1 px-2 text-xs" aria-label={`Zone for ${o.id}`} />
                       </td>
                       <td class="py-3 pr-3 align-top w-24">
@@ -380,7 +522,8 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
                         </button>
                       </td>
                     </tr>
-                  ))}
+                  );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -976,11 +1119,45 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
       });
     });
 
-    // 3. Live table search filters
+    // 3. Live table search & status group filters
+    let activeOrderGroup = 'all';
+    const orderFilterInput = document.querySelector('[data-filter-table="orders-tbody"]');
+    function applyOrderFilters() {
+      const tbody = document.getElementById('orders-tbody');
+      if (!tbody) return;
+      const q = orderFilterInput ? orderFilterInput.value.trim().toLowerCase() : '';
+      tbody.querySelectorAll('tr').forEach((tr) => {
+        const hay = tr.getAttribute('data-search') || '';
+        const grp = tr.getAttribute('data-order-group') || 'all';
+        const matchSearch = !q || hay.includes(q);
+        const matchGroup = activeOrderGroup === 'all' || grp === activeOrderGroup;
+        tr.classList.toggle('hidden', !(matchSearch && matchGroup));
+      });
+    }
+    document.querySelectorAll('[data-order-group-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeOrderGroup = btn.getAttribute('data-order-group-btn') || 'all';
+        document.querySelectorAll('[data-order-group-btn]').forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('bg-ink', on);
+          b.classList.toggle('text-paper', on);
+          b.classList.toggle('border-ink', on);
+          b.classList.toggle('bg-paper', !on);
+          b.classList.toggle('text-ink-2', !on);
+          b.classList.toggle('border-line', !on);
+        });
+        applyOrderFilters();
+      });
+    });
     document.querySelectorAll('[data-filter-table]').forEach((input) => {
-      const tbody = document.getElementById(input.getAttribute('data-filter-table'));
+      const targetId = input.getAttribute('data-filter-table');
+      const tbody = document.getElementById(targetId);
       if (!tbody) return;
       input.addEventListener('input', () => {
+        if (targetId === 'orders-tbody') {
+          applyOrderFilters();
+          return;
+        }
         const q = input.value.trim().toLowerCase();
         tbody.querySelectorAll('tr').forEach((tr) => {
           const hay = tr.getAttribute('data-search') || '';

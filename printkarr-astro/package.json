@@ -21,6 +21,7 @@
     "test:coverage": "vitest run --coverage",
     "db:migrate": "wrangler d1 execute printkarr-prod --file=./src/lib/db/schema.sql",
     "db:migrate:local": "wrangler d1 execute printkarr-prod --local --file=./src/lib/db/schema.sql",
+    "db:sync-local": "node scripts/sync-local-db.mjs",
     "db:seed": "node scripts/seed.js",
     "deploy": "wrangler deploy",
     "deploy:preview": "wrangler deploy --env preview",
