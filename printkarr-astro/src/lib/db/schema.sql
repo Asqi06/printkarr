@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS orders (
   copies INTEGER NOT NULL,
   print_type TEXT NOT NULL CHECK (print_type IN ('bw', 'color', 'mixed')),
   sides TEXT NOT NULL CHECK (sides IN ('single', 'double')),
-  paper_gsm TEXT NOT NULL CHECK (paper_gsm IN ('75gsm', '100gsm')),
+  paper_gsm TEXT NOT NULL CHECK (paper_gsm IN ('75gsm', '100gsm', 'glossy')),
   orientation TEXT NOT NULL CHECK (orientation IN ('portrait', 'landscape', 'auto')),
   binding TEXT NOT NULL CHECK (binding IN ('none', 'staple', 'spiral', 'wiro', 'hardcover')),
   notes TEXT,
@@ -494,7 +494,48 @@ CREATE TABLE IF NOT EXISTS analytics_events (
 
 CREATE INDEX IF NOT EXISTS idx_analytics_type ON analytics_events(event_type);
 CREATE INDEX IF NOT EXISTS idx_analytics_user ON analytics_events(user_id);
+CREATE INDEX IF NOT EXISTS idx_analytics_session ON analytics_events(session_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics_events(created_at);
+
+-- First-party funnel, attribution & drop-off sessions
+CREATE TABLE IF NOT EXISTS funnel_sessions (
+  session_id TEXT PRIMARY KEY,
+  channel TEXT NOT NULL,
+  source_name TEXT NOT NULL,
+  referrer_host TEXT,
+  referrer_url TEXT,
+  utm_source TEXT,
+  utm_medium TEXT,
+  utm_campaign TEXT,
+  utm_term TEXT,
+  keyword TEXT,
+  intent_topic TEXT NOT NULL,
+  landing_page TEXT NOT NULL,
+  last_page TEXT NOT NULL,
+  pages_visited TEXT NOT NULL DEFAULT '[]',
+  max_stage INTEGER NOT NULL DEFAULT 1,
+  stage_label TEXT NOT NULL DEFAULT 'Landed',
+  last_event TEXT NOT NULL DEFAULT 'page_view',
+  last_click_label TEXT,
+  last_click_page TEXT,
+  device_type TEXT NOT NULL DEFAULT 'desktop',
+  lang TEXT NOT NULL DEFAULT 'en',
+  chat_used INTEGER NOT NULL DEFAULT 0,
+  whatsapp_clicked INTEGER NOT NULL DEFAULT 0,
+  lead_submitted INTEGER NOT NULL DEFAULT 0,
+  order_id TEXT,
+  revenue REAL NOT NULL DEFAULT 0,
+  page_views INTEGER NOT NULL DEFAULT 1,
+  click_count INTEGER NOT NULL DEFAULT 0,
+  duration_sec INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_funnel_created ON funnel_sessions(created_at);
+CREATE INDEX IF NOT EXISTS idx_funnel_channel ON funnel_sessions(channel, created_at);
+CREATE INDEX IF NOT EXISTS idx_funnel_stage ON funnel_sessions(max_stage, created_at);
+CREATE INDEX IF NOT EXISTS idx_funnel_landing ON funnel_sessions(landing_page, created_at);
 
 -- Contact enquiries table (used by /api/contact)
 CREATE TABLE IF NOT EXISTS contact_enquiries (

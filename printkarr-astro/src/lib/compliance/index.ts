@@ -238,3 +238,43 @@ export function normalizeIdempotencyKey(raw: string | null | undefined): string 
   }
   return trimmed;
 }
+
+const HTML_TAG_RE = /<\s*\/?\s*[a-z][^>]*>/i;
+const URL_RE = /(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+const SPAM_TRACKER_RE = /\bhs=[0-9a-f]{16,}\b|\b(scam service|free crypto|casino|viagra|cialis|porn|xxx)\b/i;
+
+export function isValidContactPhone(raw: string): boolean {
+  if (validateIndianPhone(raw).valid) return true;
+  const digits = String(raw || '').replace(/[\s\-()+]/g, '');
+  // Allow Indian landline STD numbers (0 + 10 digits) alongside 10-digit Indian mobile numbers
+  return /^0[1-9][0-9]{9}$/.test(digits);
+}
+
+export function isSpamOrHtmlProbe(input: {
+  name?: string;
+  topic?: string;
+  email?: string;
+  message?: string;
+}): boolean {
+  const name = String(input.name || '');
+  const topic = String(input.topic || '');
+  const email = String(input.email || '');
+  const message = String(input.message || '');
+
+  // Reject HTML injection / URLs in name or topic fields (classic spam-bot probe signature)
+  if (HTML_TAG_RE.test(name) || HTML_TAG_RE.test(topic) || HTML_TAG_RE.test(message)) return true;
+  if (/javascript:/i.test(`${name} ${topic} ${message}`)) return true;
+  if (URL_RE.test(name) || URL_RE.test(topic)) return true;
+  URL_RE.lastIndex = 0;
+
+  if (SPAM_TRACKER_RE.test(`${name} ${message}`)) return true;
+
+  // Reject spam messages stuffed with 2+ external URLs
+  const msgUrls = message.match(URL_RE);
+  if (msgUrls && msgUrls.length >= 2) return true;
+
+  // Reject header injection characters in email/name
+  if (/[\r\n]/.test(email) || /[\r\n]/.test(name)) return true;
+
+  return false;
+}

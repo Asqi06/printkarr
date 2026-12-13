@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createMobileToken, getMobileAuth, sendFcmPushToTokens, verifyMobileToken } from './index';
+import { createMobileToken, getMobileAuth, notifyContactEnquiryCreated, sendFcmPushToTokens, verifyMobileToken } from './index';
 
 describe('mobile auth & push helpers', () => {
   const env = { SESSION_SECRET: 'test-printkarr-mobile-secret-key-32-chars!!' };
@@ -48,5 +48,19 @@ describe('mobile auth & push helpers', () => {
       body: '₹42',
     });
     expect(res).toEqual({ sent: 0, skipped: true });
+  });
+
+  it('safely handles notifyContactEnquiryCreated when no admin push tokens exist', async () => {
+    const fakeDb = {
+      prepare: () => ({ all: async () => ({ results: [] }) }),
+    } as any;
+    await expect(
+      notifyContactEnquiryCreated({ DB: fakeDb }, {
+        enquiryId: 'CTC-TEST1',
+        topic: 'Brochures quote',
+        name: 'Test Buyer',
+        phone: '+919016703180',
+      })
+    ).resolves.toBeUndefined();
   });
 });

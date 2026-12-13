@@ -29,8 +29,10 @@ KEY BUSINESS FACTS (Always cite these exact numbers):
   * 200–499 sides: B&W ₹1.90, Colour ₹3.80
   * 500+ sides: B&W ₹1.50, Colour ₹3.20 (up to 50% off!)
 - Student Special: B&W from ₹2.00/side, Colour from ₹4.50/side for college students (ROFEL, GIDC Degree College, Daman colleges).
-- Paper Specs: Premium 75 GSM everyday copy paper (included free) or crisp 100 GSM executive bond paper (+₹1.50/sheet). Standard size is A4.
-- Binding Options: Corner staple (+₹5/copy), Spiral binding (+₹30/copy), Wiro binding (+₹45/copy), Hardcover thesis binding with golden embossing (+₹150/copy).
+- Paper Specs: Premium 75 GSM everyday copy paper (included free), crisp 100 GSM executive bond paper (+₹0.50/side), and Glossy Photo Paper (₹17/page flat, best for photos & images, strictly single-sided only). Standard size is A4.
+- Brochures & Catalogues: We print custom Tri-Fold, Bi-Fold, Z-Fold brochures & catalogues — exact quote must be asked via Call (+91 90167 03180) or WhatsApp (https://wa.me/919016703180). Note: PrintKarr does NOT print PVC / staff ID cards.
+- PrintKarr Wallet: Customers can top up wallet balance anytime automatically via Razorpay (UPI, GPay, PhonePe, Cards) from /customer/wallet and pay seamlessly at checkout.
+- Binding Options: Corner staple (+₹5/copy), Spiral binding (+₹30/copy), Wiro binding (+₹45/copy), Hardcover thesis binding (+₹120/copy).
 - Central Pickup Hub: Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191. Free self-pickup is available (₹0 delivery fee, ₹0 late-night fee).
 - Localities Covered:
   * Vapi: GIDC (Phase 1, 2, 3, 4), Gunjan, Chala, Chanod Colony, Morarji Circle, Koparli Road, Salvav, Dungra, Charwada.
@@ -78,7 +80,7 @@ What are you looking to print today?`;
 
 • **Black & White Xerox**: Starts at **₹2.00 / side**
 • **HD Colour Print**: Starts at **₹4.50 / side**
-• **Project Binding**: Spiral (+₹30) and Hardcover Thesis Binding with golden embossing (+₹150) are available.
+• **Project Binding**: Spiral (+₹30), Wiro (+₹45), and Hardcover Thesis Binding (+₹120) are available.
 
 You can upload your notes, practical journals, or assignments directly on our [Order Page](/order) and we'll deliver right to your hostel or campus!`;
     }
@@ -137,17 +139,30 @@ You can upload your files anytime at [printkarr.in/order](/order).`;
 If you select **Self-Pickup** at checkout, you pay **₹0 delivery fee and ₹0 late-night fee**. We'll notify you on WhatsApp/SMS the moment your order is printed and packed ready for collection!`;
   }
 
-  // Binding & Paper Specs
-  if (q.includes('bind') || q.includes('spiral') || q.includes('hardcover') || q.includes('staple') || q.includes('paper') || q.includes('gsm')) {
-    return `We offer several professional paper and finishing options:
+  // Brochures / ID Card inquiry
+  if (q.includes('brochure') || q.includes('catalogue') || q.includes('catalog') || q.includes('id card') || q.includes('pvc card')) {
+    if (q.includes('id card') || q.includes('pvc card')) {
+      return `PrintKarr does **not** print PVC or ID cards.
 
-• **Paper Types**: Premium 75 GSM copy paper (included free) or crisp 100 GSM executive bond paper (+₹1.50/sheet) for official submissions.
-• **Corner Staple**: +₹5 per copy
-• **Spiral Binding**: +₹30 per copy (includes protective transparent front & black matte back sheets)
-• **Wiro Binding**: +₹45 per copy
-• **Hardcover Thesis Binding**: +₹150 per copy (black or maroon cover with embossed golden lettering)
+Instead, we specialize in **A4 document printing, Glossy Photo Paper prints (₹17/page, single-sided only), and custom Brochures & Catalogues**.
 
-You can select your preferred binding when configuring your file on our [Order Page](/order).`;
+For a custom Brochures quote, call [+91 90167 03180](tel:+919016703180) or [Ask Quote on WhatsApp](https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20a%20quote%20for%20Brochures%20printing).`;
+    }
+    return `We print crisp custom **Tri-Fold, Bi-Fold, Z-Fold brochures, flyers & catalogues**!
+
+Pricing depends on paper stock, fold style & quantity — ask directly for an instant quote on [WhatsApp (+91 90167 03180)](https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20a%20quote%20for%20Brochures%20printing) or call [+91 90167 03180](tel:+919016703180).`;
+  }
+
+  // Binding & Paper Specs (includes Glossy Photo Paper ₹17/page single-sided only)
+  if (q.includes('glossy') || q.includes('photo paper') || q.includes('bind') || q.includes('spiral') || q.includes('hardcover') || q.includes('staple') || q.includes('paper') || q.includes('gsm')) {
+    return `We offer three paper grades and finishing options:
+
+• **75 GSM Everyday Copy Paper**: Included free with all B&W/Colour prints
+• **100 GSM Thick Executive Bond**: +₹0.50/side for formal reports & resumes
+• **Glossy Photo Paper**: **₹17 per page** (best for photos & vibrant images · **single-sided only**)
+• **Binding**: Corner Staple (+₹5), Spiral (+₹30), Wiro (+₹45), Hardcover Thesis (+₹120)
+
+You can pick your paper grade and binding right on the [Order Options Page](/order).`;
   }
 
   // Tracking

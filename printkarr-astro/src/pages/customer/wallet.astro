@@ -1,37 +1,29 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import { env as cfEnv } from 'cloudflare:workers';
-import { getWallet, getSettings, type DbEnv } from '../../lib/db';
+import { getWallet, type DbEnv } from '../../lib/db';
+import { getActiveWalletOffers, getRazorpayCreds } from '../../lib/razorpay';
 import { formatINR } from '../../lib/compliance';
 
 export const prerender = false;
 
 const user = Astro.locals.user!;
-const env = cfEnv as unknown as DbEnv;
+const env = cfEnv as unknown as DbEnv & Record<string, any>;
+const { ready: razorpayReady } = getRazorpayCreds(env);
 
 let balance = 0;
-let walletOffers = [
-  { id: 'w1', name: 'Starter', amount: 49, bonus: 10, validity_days: 90, free_files: 0 },
-  { id: 'w2', name: 'Regular', amount: 99, bonus: 11, validity_days: 90, free_files: 0 },
-  { id: 'w3', name: 'Popular', amount: 199, bonus: 26, validity_days: 90, free_files: 0 },
-  { id: 'w4', name: 'Pro', amount: 499, bonus: 76, validity_days: 90, free_files: 2 },
-  { id: 'w5', name: 'Max', amount: 799, bonus: 151, validity_days: 90, free_files: 5 },
-];
+let walletOffers = await getActiveWalletOffers(env).catch(() => []);
 let transactions: Array<{ id: string; type: string; amount: number; description: string; created_at: string }> = [];
 
 if (env?.DB) {
   try {
-    const [wallet, settings, txRes] = await Promise.all([
+    const [wallet, txRes] = await Promise.all([
       getWallet(env, user.id),
-      getSettings(env),
       env.DB.prepare('SELECT id, type, amount, description, created_at FROM wallet_transactions WHERE customer_id = ? ORDER BY created_at DESC LIMIT 25')
         .bind(user.id)
         .all(),
     ]);
     balance = wallet?.balance ?? 0;
-    if (settings?.campaign?.wallets?.length) {
-      walletOffers = settings.campaign.wallets.filter((w) => w.enabled);
-    }
     transactions = (txRes.results || []) as any[];
   } catch {
     // Graceful fallback when local D1 is not bound
@@ -41,7 +33,7 @@ if (env?.DB) {
 
 <MarketingLayout
   title="PrintKarr Wallet"
-  description="View your PrintKarr wallet balance, prepaid top-up bonus offers, and transaction ledger."
+  description="Add PrintKarr wallet balance automatically via Razorpay (UPI, GPay, PhonePe, Cards), claim top-up bonus credits, and view your transaction ledger."
   canonical="/customer/wallet"
   noIndex={true}
   noFollow={true}
@@ -55,32 +47,50 @@ if (env?.DB) {
       </nav>
 
       <!-- Balance Hero Card -->
-      <div class="rounded-[24px] bg-ink text-paper p-6 sm:p-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 pk-enter">
+      <div class="rounded-[14px] bg-ink text-paper p-6 sm:p-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 pk-enter">
         <div>
           <span class="text-xs font-medium text-paper/70 block mb-1">Available PrintKarr wallet balance</span>
-          <strong class="pk-num text-4xl sm:text-5xl font-bold text-paper block">{formatINR(balance, true)}</strong>
+          <strong id="wallet-hero-balance" class="pk-num text-4xl sm:text-5xl font-bold text-paper block">{formatINR(balance, true)}</strong>
           <p class="text-xs text-paper/70 mt-2">
-            Use wallet balance at checkout for instant 1-tap print payments with zero gateway friction.
+            Instant automated Razorpay credit. Use balance at checkout for 1-tap print payments with zero gateway friction.
           </p>
         </div>
         <div class="flex flex-wrap gap-2.5">
-          <a href="/order" class="btn-accent px-5 py-3 text-sm">Use on a print order</a>
+          <a href="#topup-section" class="btn-accent px-5 py-3 text-sm">+ Add money via Razorpay</a>
+          <a href="/order" class="inline-flex items-center px-4 py-3 rounded-full bg-paper text-ink text-sm font-semibold hover:opacity-90 transition-opacity">
+            Use on a print order
+          </a>
           <a href="/customer" class="inline-flex items-center px-4 py-3 rounded-full border border-paper/25 text-paper text-sm font-medium hover:bg-paper/10 transition-colors">
             Back to dashboard
           </a>
         </div>
       </div>
 
+      <!-- Status Banner -->
+      <div
+        id="wallet-status-banner"
+        class="hidden mb-6 rounded-2xl border px-5 py-3.5 text-sm font-medium"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      {!razorpayReady && (
+        <div class="mb-6 rounded-2xl bg-butter/70 border border-line-strong px-5 py-3.5 text-xs sm:text-sm text-ink">
+          <strong>Razorpay gateway pending configuration:</strong> Set <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> in Wrangler secrets to process live top-ups.
+        </div>
+      )}
+
       <!-- Top-Up Bonus Offers -->
-      <div class="mb-10 pk-enter pk-enter-d1">
+      <div id="topup-section" class="mb-8 pk-enter pk-enter-d1">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
           <div>
-            <h1 class="text-2xl font-bold text-ink">Prepaid wallet top-up packs</h1>
-            <p class="text-sm text-ink-2">Transparent bonus credits usable on PrintKarr orders. Promotional bonus credit is non-withdrawable.</p>
+            <h1 class="text-2xl font-bold text-ink">Add wallet balance via Razorpay</h1>
+            <p class="text-sm text-ink-2">Pick a bonus pack or enter a custom amount. Money &amp; promotional credits add to your account automatically.</p>
           </div>
+          <span class="px-3 py-1 rounded-full bg-mint text-mint-ink text-xs font-semibold">UPI · GPay · PhonePe · Cards</span>
         </div>
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-5">
           {walletOffers.map((pack) => (
             <div class="pk-card p-5 flex flex-col justify-between">
               <div>
@@ -98,13 +108,50 @@ if (env?.DB) {
               </div>
               <div class="mt-4 pt-3 border-t border-line">
                 <p class="text-[11px] text-ink-subtle mb-3">Bonus valid {pack.validity_days} days</p>
-                <a href={`/contact?topic=Wallet+Topup+${pack.name}`} class="btn-secondary w-full py-2 text-xs">
-                  Top up {formatINR(pack.amount)}
-                </a>
+                <button
+                  type="button"
+                  data-pack-topup
+                  data-offer-id={pack.id}
+                  data-amount={pack.amount}
+                  data-bonus={pack.bonus}
+                  disabled={!razorpayReady}
+                  class="btn-accent w-full py-2.5 text-xs disabled:opacity-50"
+                >
+                  Pay {formatINR(pack.amount)} via Razorpay
+                </button>
               </div>
             </div>
           ))}
         </div>
+
+        <!-- Custom Top-Up Form -->
+        <form id="custom-topup-form" class="pk-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end gap-4">
+          <div class="flex-1">
+            <label for="custom-topup-amount" class="block text-xs font-semibold text-ink mb-1.5">
+              Or enter custom recharge amount (₹10 to ₹25,000)
+            </label>
+            <input
+              id="custom-topup-amount"
+              name="amount"
+              type="number"
+              min="10"
+              max="25000"
+              step="1"
+              value="250"
+              required
+              class="pk-input pk-num"
+              placeholder="e.g. 250"
+            />
+          </div>
+          <button
+            type="submit"
+            id="custom-topup-btn"
+            disabled={!razorpayReady}
+            class="btn-primary px-6 py-3 text-sm shrink-0 disabled:opacity-50"
+          >
+            Add custom amount via Razorpay
+          </button>
+        </form>
       </div>
 
       <!-- Ledger -->
@@ -125,7 +172,7 @@ if (env?.DB) {
               </thead>
               <tbody class="divide-y divide-line">
                 {transactions.map((tx) => (
-                  <tr>
+                  <tr class="transition-colors hover:bg-tray/45">
                     <td class="py-3 pr-4 pk-num text-xs font-semibold text-ink uppercase">{tx.type}</td>
                     <td class="py-3 pr-4 text-ink-2">{tx.description}</td>
                     <td class="py-3 pr-4 pk-num text-xs text-ink-muted">{tx.created_at.slice(0, 10)}</td>
@@ -141,4 +188,122 @@ if (env?.DB) {
       </div>
     </div>
   </section>
+
+  {razorpayReady && <script is:inline src="https://checkout.razorpay.com/v1/checkout.js"></script>}
+  <script is:inline>
+    (function () {
+      const banner = document.getElementById('wallet-status-banner');
+      const heroBal = document.getElementById('wallet-hero-balance');
+      const customForm = document.getElementById('custom-topup-form');
+      const customAmt = document.getElementById('custom-topup-amount');
+      const customBtn = document.getElementById('custom-topup-btn');
+      const packBtns = Array.from(document.querySelectorAll('[data-pack-topup]'));
+
+      function showBanner(msg, tone) {
+        if (!banner) return;
+        banner.textContent = msg;
+        banner.className = 'mb-6 rounded-2xl border px-5 py-3.5 text-sm font-medium ' + (
+          tone === 'error'
+            ? 'bg-error-light border-error/30 text-error'
+            : tone === 'success'
+              ? 'bg-mint border-mint-ink/25 text-mint-ink'
+              : 'bg-tray border-line-strong text-ink'
+        );
+      }
+
+      function setBusy(busy) {
+        packBtns.forEach((b) => { b.disabled = busy; });
+        if (customBtn) customBtn.disabled = busy;
+      }
+
+      async function startRazorpayTopup(amount, offerId) {
+        if (!window.Razorpay) {
+          showBanner('Razorpay checkout script failed to load. Please refresh and try again.', 'error');
+          return;
+        }
+        setBusy(true);
+        showBanner('Starting secure Razorpay wallet checkout…', 'info');
+        try {
+          const res = await fetch('/api/customer/wallet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount, offerId: offerId || undefined }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'Could not initiate wallet recharge.');
+          }
+
+          const rzp = new window.Razorpay({
+            key: data.keyId,
+            amount: data.amountPaise,
+            currency: 'INR',
+            name: 'PrintKarr Wallet',
+            description: data.bonusAmount > 0
+              ? `Add ₹${data.topupAmount} (+₹${data.bonusAmount} bonus)`
+              : `Wallet Recharge ₹${data.topupAmount}`,
+            order_id: data.razorpayOrderId,
+            prefill: data.prefill || {},
+            theme: { color: '#C2410C' },
+            handler: async (resp) => {
+              showBanner('Payment received! Verifying & crediting your wallet…', 'info');
+              try {
+                const vRes = await fetch('/api/customer/wallet', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    action: 'verify_topup',
+                    razorpay_order_id: resp.razorpay_order_id,
+                    razorpay_payment_id: resp.razorpay_payment_id,
+                    razorpay_signature: resp.razorpay_signature,
+                  }),
+                });
+                const vData = await vRes.json();
+                if (!vRes.ok || !vData.ok) {
+                  throw new Error(vData.error || 'Payment verification failed.');
+                }
+                if (heroBal) heroBal.textContent = '₹' + Number(vData.balance || 0).toFixed(2);
+                showBanner(
+                  `Wallet credited automatically! New balance: ₹${Number(vData.balance || 0).toFixed(2)}. Updating ledger…`,
+                  'success'
+                );
+                setTimeout(() => window.location.reload(), 1200);
+              } catch (err) {
+                showBanner(err.message || 'Verification failed. Contact support with your payment ID.', 'error');
+                setBusy(false);
+              }
+            },
+            modal: {
+              ondismiss: () => {
+                showBanner('Razorpay popup closed before payment.', 'info');
+                setBusy(false);
+              },
+            },
+          });
+          rzp.open();
+        } catch (err) {
+          showBanner(err.message || 'Something went wrong.', 'error');
+          setBusy(false);
+        }
+      }
+
+      packBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const amount = Number(btn.getAttribute('data-amount') || 0);
+          const offerId = btn.getAttribute('data-offer-id') || undefined;
+          if (amount >= 10) startRazorpayTopup(amount, offerId);
+        });
+      });
+
+      customForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = Math.round(Number(customAmt?.value || 0));
+        if (!Number.isFinite(amount) || amount < 10 || amount > 25000) {
+          showBanner('Please enter an amount between ₹10 and ₹25,000.', 'error');
+          return;
+        }
+        startRazorpayTopup(amount);
+      });
+    })();
+  </script>
 </MarketingLayout>

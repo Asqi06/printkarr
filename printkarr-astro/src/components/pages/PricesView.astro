@@ -5,6 +5,7 @@ import PricingPreview from '../marketing/PricingPreview.astro';
 import CTA from '../marketing/CTA.astro';
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
 import { INNER_COPY } from '../../lib/i18n/pages';
+import { SITE_URL, buildProductOfferNode } from '../../lib/seo/schema';
 
 interface Props {
   lang?: Lang;
@@ -14,6 +15,7 @@ const lang: Lang = Astro.props.lang || 'en';
 const p = INNER_COPY[lang].prices;
 const homeHref = localizePath('/', lang);
 const selfHref = localizePath('/printing-prices', lang);
+const selfUrl = `${SITE_URL}${selfHref}`;
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -21,29 +23,26 @@ const structuredData = {
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `https://printkarr.in${homeHref}` },
-        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `${SITE_URL}${homeHref}` },
+        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": selfUrl }
       ]
     },
+    buildProductOfferNode({
+      name: "A4 Document Printing & Binding (Vapi & Daman)",
+      description: p.metaDesc,
+      sku: "PK-A4-PRINT",
+      url: selfUrl,
+      lowPrice: "1.50",
+      highPrice: "17.00",
+      offerCount: "4",
+    }),
     {
-      "@type": "Product",
-      "name": "A4 Document Printing & Binding (Vapi & Daman)",
-      "description": p.metaDesc,
-      "brand": { "@type": "Brand", "name": "PrintKarr" },
-      "sku": "PK-A4-PRINT",
-      "countryOfOrigin": { "@type": "Country", "name": "India" },
-      "offers": {
-        "@type": "AggregateOffer",
-        "priceCurrency": "INR",
-        "lowPrice": "1.50",
-        "highPrice": "6.00",
-        "offerCount": "3",
-        "availability": "https://schema.org/InStock",
-        "seller": {
-          "@type": "Organization",
-          "name": "PrintKarr Technologies Private Limited"
-        }
-      }
+      "@type": "FAQPage",
+      "mainEntity": p.notes.map((n) => ({
+        "@type": "Question",
+        "name": n.title,
+        "acceptedAnswer": { "@type": "Answer", "text": n.body }
+      }))
     }
   ]
 };
@@ -70,11 +69,11 @@ const structuredData = {
         </p>
       </div>
 
-      <div class="grid md:grid-cols-3 gap-4 mb-8 pk-enter pk-enter-d1">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 pk-enter pk-enter-d1">
         {p.cards.map((c, idx) => (
-          <div class:list={['pk-card p-6 sm:p-7', idx === 1 ? 'border-ink' : '']}>
+          <div class:list={['pk-card p-6 sm:p-7', idx === 1 ? 'border-ink' : idx === 3 ? 'border-accent/50 bg-accent-light/25' : '']}>
             <div class="flex items-center justify-between gap-2 mb-5">
-              <span class:list={['text-xs font-medium', idx === 1 ? 'text-accent' : 'text-ink-muted']}>{c.tag}</span>
+              <span class:list={['text-xs font-medium', (idx === 1 || idx === 3) ? 'text-accent' : 'text-ink-muted']}>{c.tag}</span>
               <span class="text-xs font-medium text-ink-muted pk-num">{c.note}</span>
             </div>
             <h2 class="text-sm font-medium text-ink-2 mb-2">{c.title}</h2>
@@ -84,6 +83,17 @@ const structuredData = {
             <p class="text-xs text-ink-muted mt-2">{c.sub}</p>
           </div>
         ))}
+      </div>
+
+      <div class="pk-card p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4 border-accent/35 bg-accent-light/20 pk-enter pk-enter-d2">
+        <div>
+          <p class="text-sm font-semibold text-ink">Brochures, Flyers &amp; Catalogues Printing</p>
+          <p class="text-xs text-ink-2 mt-0.5">Tri-Fold, Bi-Fold &amp; multi-panel brochures. Custom quote available on Call or WhatsApp.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="tel:+919016703180" class="btn-secondary px-4 py-2 text-xs">Call +91 90167 03180</a>
+          <a href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20please%20share%20a%20quote%20for%20Brochures%20printing" target="_blank" rel="noopener noreferrer" class="btn-accent px-4 py-2 text-xs">WhatsApp for Quote</a>
+        </div>
       </div>
 
       <div class="pk-card-tray p-4 sm:p-5 mb-6 text-xs text-ink-2 flex flex-wrap items-center justify-between gap-3 pk-enter pk-enter-d2">

@@ -55,7 +55,7 @@ const groups = [
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 pk-reveal">
       <div class="max-w-xl">
         <p class="text-xs font-medium text-ink-muted mb-3">Built for everyday printing</p>
-        <h2 id="audiences-title" class="text-3xl sm:text-4xl font-semibold text-ink">
+        <h2 id="audiences-title" class="pk-display text-3xl sm:text-4xl text-ink">
           One print desk for a single sheet or a whole batch.
         </h2>
       </div>
@@ -64,7 +64,7 @@ const groups = [
       </p>
     </div>
 
-    <div class="grid md:grid-cols-3 gap-5">
+    <div class="grid md:grid-cols-3 gap-5" data-pk-stagger>
       {groups.map((g) => (
         <article class="pk-card pk-card-interactive p-6 sm:p-7 flex flex-col justify-between pk-reveal">
           <div>

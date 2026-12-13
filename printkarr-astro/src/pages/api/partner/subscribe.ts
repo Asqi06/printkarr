@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import type { DbEnv } from '../../../lib/db';
 import { toPaise } from '../../../lib/compliance';
+import { verifyRazorpayOrderPayment } from '../../../lib/razorpay';
 import {
   SHOP_PLANS,
   activateShopPlan,
@@ -15,31 +16,6 @@ export const prerender = false;
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
-
-async function verifyRazorpaySignature(
-  razorpayOrderId: string,
-  razorpayPaymentId: string,
-  signature: string,
-  secret: string
-): Promise<boolean> {
-  const key = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  const mac = await crypto.subtle.sign(
-    'HMAC',
-    key,
-    new TextEncoder().encode(`${razorpayOrderId}|${razorpayPaymentId}`)
-  );
-  const expected = Array.from(new Uint8Array(mac), (b) => b.toString(16).padStart(2, '0')).join('');
-  if (expected.length !== signature.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
-  return diff === 0;
-}
 
 export const POST: APIRoute = async ({ request }) => {
   const env = cfEnv as unknown as DbEnv & Record<string, string | undefined>;
@@ -71,29 +47,59 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ error: 'Incomplete payment verification data.' }, 400);
     }
 
-    const ok = await verifyRazorpaySignature(rzOrderId, rzPaymentId, rzSignature, keySecret);
-    if (!ok) {
-      await env.DB.prepare(`UPDATE shop_subscription_payments SET status = 'failed' WHERE id = ? AND shop_id = ?`)
-        .bind(paymentRowId, shop.id)
-        .run();
-      return json({ error: 'Payment signature verification failed.' }, 400);
-    }
-
     const row = await env.DB.prepare(
-      `SELECT id, plan, amount FROM shop_subscription_payments WHERE id = ? AND shop_id = ? AND razorpay_order_id = ? LIMIT 1`
+      `SELECT id, plan, amount, status FROM shop_subscription_payments WHERE id = ? AND shop_id = ? AND razorpay_order_id = ? LIMIT 1`
     )
       .bind(paymentRowId, shop.id, rzOrderId)
-      .first<{ id: string; plan: PaidShopPlanKey; amount: number }>();
+      .first<{ id: string; plan: PaidShopPlanKey; amount: number; status: string }>();
 
     if (!row) return json({ error: 'Subscription order record not found.' }, 404);
+    if (row.status === 'paid') {
+      return json({
+        ok: true,
+        alreadyActivated: true,
+        plan: row.plan,
+        message: `${SHOP_PLANS[row.plan].name} plan is already active.`,
+      });
+    }
+
+    const payCheck = await verifyRazorpayOrderPayment(env, {
+      razorpayOrderId: rzOrderId,
+      razorpayPaymentId: rzPaymentId,
+      razorpaySignature: rzSignature,
+      expectedReceipt: paymentRowId,
+      minAmountPaise: toPaise(row.amount),
+    });
+
+    if (!payCheck.ok) {
+      await env.DB.prepare(`UPDATE shop_subscription_payments SET status = 'failed' WHERE id = ? AND shop_id = ? AND status = 'pending'`)
+        .bind(paymentRowId, shop.id)
+        .run();
+      return json({ error: payCheck.error }, payCheck.status);
+    }
+
+    const claimed = await env.DB.prepare(
+      `UPDATE shop_subscription_payments
+       SET status = 'paid', razorpay_payment_id = ?
+       WHERE id = ? AND shop_id = ? AND status = 'pending'`
+    )
+      .bind(rzPaymentId, row.id, shop.id)
+      .run();
+
+    if (!(claimed.meta?.changes)) {
+      return json({
+        ok: true,
+        alreadyActivated: true,
+        plan: row.plan,
+        message: `${SHOP_PLANS[row.plan].name} plan is already active.`,
+      });
+    }
 
     const { periodStartsAt, periodEndsAt } = await activateShopPlan(env, shop.id, row.plan, 30);
     await env.DB.prepare(
-      `UPDATE shop_subscription_payments
-       SET status = 'paid', razorpay_payment_id = ?, period_starts_at = ?, period_ends_at = ?
-       WHERE id = ?`
+      `UPDATE shop_subscription_payments SET period_starts_at = ?, period_ends_at = ? WHERE id = ?`
     )
-      .bind(rzPaymentId, periodStartsAt, periodEndsAt, row.id)
+      .bind(periodStartsAt, periodEndsAt, row.id)
       .run();
 
     return json({

@@ -12,6 +12,8 @@ import {
   canTransitionOrderStatus,
   isVerifiedBuyer,
   verifyUploadMagicBytes,
+  isValidContactPhone,
+  isSpamOrHtmlProbe,
 } from './index';
 
 describe('Indian compliance & e-commerce utilities', () => {
@@ -65,5 +67,38 @@ describe('Indian compliance & e-commerce utilities', () => {
 
     expect(verifyUploadMagicBytes(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]), 'application/pdf')).toBe(true);
     expect(verifyUploadMagicBytes(new Uint8Array([0x3c, 0x73, 0x76, 0x67]), 'application/pdf')).toBe(false);
+  });
+
+  it('blocks HTML injection probes, spam URLs, and invalid bot phone numbers while allowing genuine enquiries', () => {
+    expect(isValidContactPhone('+91 90167 03180')).toBe(true);
+    expect(isValidContactPhone('02602401234')).toBe(true);
+    expect(isValidContactPhone('290335542766')).toBe(false);
+
+    expect(
+      isSpamOrHtmlProbe({
+        topic: 'GENERAL QUESTION',
+        name: '*** <a href="https://myxa.cc/">SCAM SERVICE 24/7</a> *** hs=fa86fba9c43e4c461d2195c5978f0ca6* xxx*',
+        email: '2ry-e95v0d4d2y@merepost.com',
+        message: 'ueeolk',
+      })
+    ).toBe(true);
+
+    expect(
+      isSpamOrHtmlProbe({
+        topic: 'GENERAL QUESTION',
+        name: '*** SCAM SERVICE 24/7: https://myxa.cc/ ***',
+        email: 'bot@example.com',
+        message: 'hello',
+      })
+    ).toBe(true);
+
+    expect(
+      isSpamOrHtmlProbe({
+        topic: 'BROCHURES PRINTING QUOTE (CALL / WHATSAPP)',
+        name: 'Anirudh Patel',
+        email: 'anirudh@gmail.com',
+        message: 'Need 500 tri-fold brochures delivered in Vapi GIDC tomorrow.',
+      })
+    ).toBe(false);
   });
 });

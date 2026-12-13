@@ -3,14 +3,23 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Hero from '../marketing/Hero.astro';
 import LogoMarquee from '../marketing/LogoMarquee.astro';
 import PrintGallery from '../marketing/PrintGallery.astro';
+import ScrollBand from '../marketing/ScrollBand.astro';
+import Process from '../marketing/Process.astro';
+import PricingPreview from '../marketing/PricingPreview.astro';
+import Statement from '../marketing/Statement.astro';
+import Audiences from '../marketing/Audiences.astro';
 import Benefits from '../marketing/Benefits.astro';
 import Features from '../marketing/Features.astro';
 import Plans from '../marketing/Plans.astro';
 import Testimonial from '../marketing/Testimonial.astro';
+import GoogleReviews from '../marketing/GoogleReviews.astro';
 import LocalCoverage from '../marketing/LocalCoverage.astro';
 import FAQ from '../marketing/FAQ.astro';
 import ClosingCta from '../marketing/ClosingCta.astro';
+import { env as cfEnv } from 'cloudflare:workers';
 import { COPY, LANG_META, localizePath, type Lang } from '../../lib/i18n';
+import { SITE_URL, buildLocalBusinessNode, buildOrganizationNode } from '../../lib/seo/schema';
+import { getGoogleReviewsSnapshot } from '../../lib/google-reviews';
 
 interface Props {
   lang?: Lang;
@@ -19,83 +28,27 @@ interface Props {
 const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].home;
 const canonicalPath = localizePath('/', lang);
-const canonicalUrl = `https://printkarr.in${canonicalPath === '/' ? '' : canonicalPath}`;
+const canonicalUrl = `${SITE_URL}${canonicalPath === '/' ? '' : canonicalPath}`;
+const googleSnap = await getGoogleReviewsSnapshot(cfEnv as any);
 
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://printkarr.in/#organization",
-      "name": "PrintKarr Technologies Private Limited",
-      "alternateName": ["PrintKarr", "PrintKarr Vapi", "PrintKarr Daman"],
-      "url": "https://printkarr.in",
-      "logo": "https://printkarr.in/android-chrome-512x512.png",
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "telephone": "+91-90167-03180",
-        "email": "team@printkarr.in",
-        "contactType": "customer service",
-        "areaServed": ["Vapi", "Daman", "Sarigam", "Bhilad"],
-        "availableLanguage": ["English", "Hindi", "Gujarati"]
-      },
-      "sameAs": ["https://wa.me/919016703180"]
-    },
+    buildOrganizationNode(),
     {
       "@type": "WebSite",
-      "@id": "https://printkarr.in/#website",
-      "url": "https://printkarr.in",
+      "@id": `${SITE_URL}/#website`,
+      "url": SITE_URL,
       "name": "PrintKarr",
       "description": t.metaDescription,
       "inLanguage": ["en-IN", "gu-IN", "hi-Latn-IN"],
-      "publisher": { "@id": "https://printkarr.in/#organization" }
+      "publisher": { "@id": `${SITE_URL}/#organization` }
     },
-    {
-      "@type": ["LocalBusiness", "PrintShop"],
-      "@id": "https://printkarr.in/#localbusiness",
-      "name": "PrintKarr - 24x7 Online Xerox & Printing Shop in Vapi & Daman",
-      "description": t.metaDescription,
-      "inLanguage": LANG_META[lang].htmlLang,
-      "url": canonicalUrl || "https://printkarr.in",
-      "image": "https://printkarr.in/images/hero-prints.png",
-      "hasMap": "https://maps.google.com/?q=20.3872,72.8885",
-      "telephone": "+91-90167-03180",
-      "email": "team@printkarr.in",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Sarjan Residency, near Saga Casa, Chala",
-        "addressLocality": "Vapi",
-        "addressRegion": "Gujarat",
-        "postalCode": "396191",
-        "addressCountry": "IN"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 20.3872,
-        "longitude": 72.8885
-      },
-      "areaServed": [
-        { "@type": "Place", "name": "Chala, Vapi 396145" },
-        { "@type": "Place", "name": "Gunjan, Vapi 396191" },
-        { "@type": "Place", "name": "Vapi GIDC Phases 1-4 396195" },
-        { "@type": "Place", "name": "Chanod & Salvav, Vapi" },
-        { "@type": "Place", "name": "ROFEL Campus, Vapi" },
-        { "@type": "City", "name": "Nani Daman 396210" },
-        { "@type": "City", "name": "Moti Daman 396220" },
-        { "@type": "City", "name": "Sarigam" }
-      ],
-      "priceRange": "₹1.50 - ₹6.00 per side",
-      "currenciesAccepted": "INR",
-      "paymentAccepted": "UPI, Cards, NetBanking, Wallet, Cash on Delivery",
-      "openingHoursSpecification": [
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-          "opens": "00:00",
-          "closes": "23:59"
-        }
-      ],
-      "hasOfferCatalog": {
+    buildLocalBusinessNode({
+      description: t.metaDescription,
+      inLanguage: LANG_META[lang].htmlLang,
+      url: canonicalUrl || SITE_URL,
+      hasOfferCatalog: {
         "@type": "OfferCatalog",
         "name": "24x7 Document Printing, Xerox & Binding Services",
         "itemListElement": [
@@ -125,7 +78,7 @@ const structuredData = {
           }
         ]
       }
-    },
+    }),
     {
       "@type": "FAQPage",
       "mainEntity": t.faqs.map((item) => ({
@@ -148,10 +101,16 @@ const structuredData = {
   <Hero signedIn={false} maxMb={20} lang={lang} />
   <LogoMarquee lang={lang} />
   <PrintGallery lang={lang} />
+  <ScrollBand lang={lang} />
+  <Process lang={lang} />
+  <PricingPreview lang={lang} />
   <Benefits lang={lang} />
+  <Statement lang={lang} />
+  <Audiences lang={lang} />
   <Features lang={lang} />
   <Plans lang={lang} />
   <Testimonial lang={lang} />
+  <GoogleReviews snapshot={googleSnap} lang={lang} />
   <LocalCoverage lang={lang} />
   <FAQ lang={lang} />
   <ClosingCta lang={lang} />

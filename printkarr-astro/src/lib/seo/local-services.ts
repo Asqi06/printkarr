@@ -16,7 +16,7 @@ export interface LocalServiceFaq {
 }
 
 export interface LocalServicePageData {
-  slug: 'spiral-binding-vapi';
+  slug: 'spiral-binding-vapi' | 'printing-services-vapi';
   metaTitle: string;
   metaDesc: string;
   breadcrumb: string;
@@ -101,6 +101,65 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
       offerCount: '4',
     },
     serviceName: '24x7 A4 Printing, Spiral Binding & Thesis Binding in Vapi & Daman',
+  },
+  'printing-services-vapi': {
+    slug: 'printing-services-vapi',
+    metaTitle: 'Printing Services in Vapi (GIDC, Chala, 24x7) | PrintKarr',
+    metaDesc: '24x7 printing services in Vapi & Vapi GIDC: A4 B&W (₹1.50+), colour, spiral binding, brochures & printout delivery in 15-45 mins or ₹0 Chala pickup.',
+    breadcrumb: 'Printing services in Vapi',
+    eyebrow: 'Vapi GIDC · Chala · Gunjan · Char Rasta · Chanod · Open 24x7',
+    h1: '24x7 printing services & printout delivery in Vapi.',
+    subtitle: 'From 1-page exam admit cards to bulk Vapi GIDC office manuals, glossy photo sheets, spiral-bound reports, and custom brochures — upload online or WhatsApp for a fast quote with 15–45 min doorstep delivery.',
+    primaryCtaLabel: 'Upload PDF & order',
+    primaryCtaHref: '/order',
+    secondaryCtaLabel: 'See all print rates',
+    secondaryCtaHref: '/printing-prices',
+    specs: [
+      { label: 'B&W & colour A4', value: '₹1.50–₹3 · ₹3.20–₹6', sub: 'Automatic bulk discounts from 50+ sides' },
+      { label: 'Binding & photos', value: 'Spiral ₹30 · Glossy ₹17', sub: 'Wiro ₹45 · Hardcover ₹120 · 75/100 GSM' },
+      { label: 'Vapi delivery', value: '15–45 mins (24x7)', sub: 'From ₹20 doorstep or ₹0 Chala hub pickup' },
+    ],
+    optionsTitle: 'Printing services available across Vapi & Vapi GIDC',
+    options: [
+      {
+        title: 'Document & printout delivery (B&W + Colour)',
+        meta: 'Zero minimum · Admit cards, resumes, forms & notes',
+        desc: 'Upload PDF, JPG, or PNG anytime and pay only for the exact pages you select — including mixed colour + B&W splitting inside one PDF.',
+      },
+      {
+        title: 'Vapi GIDC commercial, office & GST bulk printing',
+        meta: 'Phases 1–4, Sarigam & Bhilad · GST tax invoice included',
+        desc: 'High-volume SOPs, MSDS sheets, training manuals, and compliance sets on 75 GSM or 100 GSM executive bond paper with automatic volume discounts.',
+      },
+      {
+        title: 'Brochures, catalogues, photo prints & binding',
+        meta: 'Tri-fold/Bi-fold quotes · Spiral, Wiro & Hardcover',
+        desc: 'Ask a direct Call/WhatsApp quote for brochures and catalogues, or order Glossy Photo Paper (₹17/pg) and bound project books online 24x7.',
+      },
+    ],
+    faqTitle: 'Vapi printing & delivery questions',
+    faqs: [
+      {
+        q: 'Which areas of Vapi do you cover for printout delivery?',
+        a: 'We deliver 24x7 within 15–45 minutes across Chala, Gunjan, Vapi GIDC (Phases 1–4), Char Rasta, Imran Nagar, Vapi Railway Station, ROFEL Campus, Chanod, Dungra, and Salvav — plus ₹0 pickup at Sarjan Residency, Chala.',
+      },
+      {
+        q: 'Do you handle bulk commercial or factory printing for Vapi GIDC offices?',
+        a: 'Yes. Bulk orders automatically drop to ₹1.50/side (B&W) and ₹3.20/side (colour) at 500+ sides, and you can enter your 15-digit GSTIN during upload for a GST Input Tax Credit invoice.',
+      },
+      {
+        q: 'How can I get a custom quote for brochures or urgent bulk batches?',
+        a: 'Upload your PDF on /order for instant A4 pricing, or call/WhatsApp +91 90167 03180 for Tri-Fold/Bi-Fold brochures, catalogues, or custom bulk schedules.',
+      },
+    ],
+    productOffer: {
+      name: '24x7 Document, Office & Bulk Printing Services in Vapi',
+      sku: 'PK-VAPI-SERVICES',
+      lowPrice: '1.50',
+      highPrice: '120.00',
+      offerCount: '6',
+    },
+    serviceName: '24x7 Document, Office & Bulk Printing Services in Vapi',
   },
 };
 

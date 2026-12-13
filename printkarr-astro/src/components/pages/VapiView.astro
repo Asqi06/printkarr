@@ -2,8 +2,12 @@
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Breadcrumbs from '../ui/Breadcrumbs.astro';
 import CTA from '../marketing/CTA.astro';
+import GoogleReviews from '../marketing/GoogleReviews.astro';
+import { env as cfEnv } from 'cloudflare:workers';
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
 import { INNER_COPY } from '../../lib/i18n/pages';
+import { SITE_URL, buildLocalBusinessNode, buildProductOfferNode } from '../../lib/seo/schema';
+import { getGoogleReviewsSnapshot } from '../../lib/google-reviews';
 
 interface Props {
   lang?: Lang;
@@ -13,6 +17,8 @@ const lang: Lang = Astro.props.lang || 'en';
 const p = INNER_COPY[lang].vapi;
 const homeHref = localizePath('/', lang);
 const selfHref = localizePath('/printing-in-vapi', lang);
+const selfUrl = `${SITE_URL}${selfHref}`;
+const googleSnap = await getGoogleReviewsSnapshot(cfEnv as any);
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -20,41 +26,23 @@ const structuredData = {
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `https://printkarr.in${homeHref}` },
-        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `${SITE_URL}${homeHref}` },
+        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": selfUrl }
       ]
     },
-    {
-      "@type": ["LocalBusiness", "PrintShop"],
-      "name": "PrintKarr - 24x7 Xerox & PDF Printing Shop in Vapi",
-      "description": p.metaDesc,
-      "url": `https://printkarr.in${selfHref}`,
-      "image": "https://printkarr.in/images/hero-prints.png",
-      "hasMap": "https://maps.google.com/?q=20.3872,72.8885",
-      "telephone": "+91-90167-03180",
-      "email": "team@printkarr.in",
-      "priceRange": "₹1.50 - ₹6.00 per side",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Sarjan Residency, near Saga Casa, Chala",
-        "addressLocality": "Vapi",
-        "addressRegion": "Gujarat",
-        "postalCode": "396191",
-        "addressCountry": "IN"
-      },
-      "geo": { "@type": "GeoCoordinates", "latitude": 20.3872, "longitude": 72.8885 },
-      "openingHoursSpecification": [
-        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "00:00", "closes": "23:59" }
-      ],
-      "areaServed": [
+    buildLocalBusinessNode({
+      name: "PrintKarr - 24x7 Xerox & PDF Printing Shop in Vapi",
+      description: p.metaDesc,
+      url: selfUrl,
+      areaServed: [
         { "@type": "Place", "name": "Chala, Vapi 396145" },
         { "@type": "Place", "name": "Gunjan, Vapi 396191" },
         { "@type": "Place", "name": "Vapi GIDC Phases 1-4 396195" },
         { "@type": "Place", "name": "Vapi Railway Station & Bazar 396191" },
         { "@type": "Place", "name": "ROFEL Campus & Namdha, Vapi" },
         { "@type": "Place", "name": "Chanod & Salvav, Vapi" }
-      ]
-    },
+      ],
+    }),
     {
       "@type": "FAQPage",
       "mainEntity": p.sections.map((s) => ({
@@ -63,28 +51,33 @@ const structuredData = {
         "acceptedAnswer": { "@type": "Answer", "text": s.body }
       }))
     },
-    {
-      "@type": "Product",
-      "name": "24x7 Xerox & A4 Document Printing in Vapi",
-      "description": p.metaDesc,
-      "brand": { "@type": "Brand", "name": "PrintKarr" },
-      "sku": "PK-VAPI-PRINT",
-      "countryOfOrigin": { "@type": "Country", "name": "India" },
-      "offers": {
-        "@type": "AggregateOffer",
-        "priceCurrency": "INR",
-        "lowPrice": "1.50",
-        "highPrice": "6.00",
-        "offerCount": "3",
-        "availability": "https://schema.org/InStock",
-        "seller": {
-          "@type": "Organization",
-          "name": "PrintKarr Technologies Private Limited"
-        }
-      }
-    }
+    buildProductOfferNode({
+      name: "24x7 Xerox & A4 Document Printing in Vapi",
+      description: p.metaDesc,
+      sku: "PK-VAPI-PRINT",
+      url: selfUrl,
+      lowPrice: "1.50",
+      highPrice: "6.00",
+      offerCount: "3",
+    }),
   ]
 };
+
+const aeoVapiQuick: Record<Lang, { q: string; a: string }> = {
+  en: {
+    q: '24x7 Xerox & Printout Delivery Summary — Vapi (PIN 396191, 396193, 396195, 396145)',
+    a: 'PrintKarr operates 24x7 from Sarjan Residency, Chala, Vapi with 15–45 minute doorstep delivery (₹20 base up to 2 km + ₹6/km) and ₹0 self-pickup. A4 B&W starts at ₹3/side (₹1.50/side for 500+, Student ₹2/side) and Colour at ₹6/side (₹3.20/side for 500+). Zero minimum order.',
+  },
+  gu: {
+    q: 'વાપી 24x7 ઝેરોક્ષ અને પ્રિન્ટ ડિલિવરી સારાંશ (PIN 396191, 396195, 396145)',
+    a: 'PrintKarr સરજન રેસીડેન્સી, ચાલા, વાપીથી 24x7 ચાલે છે: 15–45 મિનિટમાં ઘરે ડિલિવરી (₹20 થી શરૂ) અથવા ચાલા હબથી ₹0 ફ્રી પિકઅપ. B&W ₹3/સાઈડથી શરૂ (500+ માં ₹1.50, વિદ્યાર્થી ₹2) અને કલર ₹6/સાઈડથી શરૂ (500+ માં ₹3.20).',
+  },
+  hinglish: {
+    q: 'Vapi 24x7 Xerox & Printout Delivery Summary (PIN 396191, 396195, 396145)',
+    a: 'PrintKarr Sarjan Residency, Chala, Vapi se 24x7 chalta hai — 15–45 mins mein doorstep delivery (₹20 se shuru) ya Chala hub se ₹0 free pickup. A4 B&W ₹3/side (500+ par ₹1.50, Student ₹2) aur Colour ₹6/side (500+ par ₹3.20). Zero minimum order.',
+  },
+};
+const quickVapi = aeoVapiQuick[lang];
 
 const vapiZones = [
   ['Chala / Saga Casa / Sarjan Residency', '396191 / 396145', '~1.0 km', '₹20 (or ₹0 pickup)', '15-25 mins (24x7)'],
@@ -129,11 +122,16 @@ const vapiZones = [
         </div>
       </header>
 
+      <aside class="mb-8 pk-card border-line-strong p-5 pk-enter">
+        <p class="text-xs font-semibold text-accent mb-1">{quickVapi.q}</p>
+        <p class="text-sm text-ink leading-relaxed">{quickVapi.a}</p>
+      </aside>
+
       <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         <aside class="lg:col-span-4 lg:sticky lg:top-24">
           <nav class="pk-card-tray p-5" aria-label={p.tocTitle}>
             <h2 class="text-xs font-semibold text-ink-muted mb-3">{p.tocTitle}</h2>
-            <ul class="space-y-1.5 text-sm">
+            <ul class="space-y-1.5 text-sm" data-pk-stagger>
               {p.sections.map((s) => (
                 <li>
                   <a href={`#${s.id}`} class="block px-3 py-1.5 rounded-[8px] text-ink-2 hover:bg-sheet hover:text-ink transition-colors">
@@ -160,7 +158,7 @@ const vapiZones = [
             </section>
           ))}
 
-          <div class="overflow-x-auto rounded-[12px] border border-line bg-sheet pk-reveal">
+          <div class="overflow-x-auto pk-card pk-reveal">
             <table class="w-full text-left text-xs sm:text-sm border-collapse">
               <caption class="px-5 py-3 text-left text-xs font-medium text-ink-muted border-b border-line bg-tray/60">
                 Vapi delivery zones from Chala Hub (Sarjan Residency · 24x7 delivery, ₹30 night fee 11:30 PM–6 AM)
@@ -176,7 +174,7 @@ const vapiZones = [
               </thead>
               <tbody class="divide-y divide-line">
                 {vapiZones.map(([area, pin, km, fee, eta]) => (
-                  <tr>
+                  <tr class="transition-colors hover:bg-tray/45">
                     <th scope="row" class="px-4 py-2.5 font-medium text-ink">{area}</th>
                     <td class="px-4 py-2.5 pk-num text-ink-muted">{pin}</td>
                     <td class="px-4 py-2.5 pk-num text-ink-2">{km}</td>
@@ -188,13 +186,25 @@ const vapiZones = [
             </table>
           </div>
 
+          <div class="pk-card p-5 sm:p-6 border-accent/35 bg-accent-light/20 flex flex-wrap items-center justify-between gap-4 pk-reveal">
+            <div>
+              <p class="text-sm font-semibold text-ink">Need bulk Vapi GIDC printing or brochures?</p>
+              <p class="text-xs text-ink-2 mt-0.5">Get instant 500+ side bulk rates (₹1.50/side B&amp;W) with GST invoices or ask a custom quote.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="tel:+919016703180" class="btn-secondary px-4 py-2 text-xs">Call +91 90167 03180</a>
+              <a href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20a%20bulk%20printing%20quote%20in%20Vapi" target="_blank" rel="noopener noreferrer" class="btn-accent px-4 py-2 text-xs">WhatsApp Quote</a>
+            </div>
+          </div>
+
           <div class="pk-card-tray p-5 pk-reveal">
             <p class="text-xs font-semibold text-ink-muted mb-3">More local print services in Vapi</p>
             <div class="flex flex-wrap gap-2 text-xs">
+              <a href="/printing-services-vapi" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Printing services in Vapi</a>
               <a href={localizePath('/printing-prices', lang)} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Print rates (₹1.50–₹6)</a>
               <a href={localizePath('/admit-card-printing', lang)} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Admit card printing</a>
               <a href="/spiral-binding-vapi" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Spiral &amp; thesis binding</a>
-              <a href={localizePath('/how-it-works', lang)} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">How 24x7 delivery works</a>
+              <a href={localizePath('/custom-printing-vapi', lang)} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Bulk &amp; brochures</a>
               <a href={localizePath('/order', lang)} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Upload A4 PDF</a>
             </div>
           </div>
@@ -202,6 +212,8 @@ const vapiZones = [
       </div>
     </div>
   </section>
+
+  <GoogleReviews snapshot={googleSnap} lang={lang} />
 
   <CTA lang={lang} />
 </MarketingLayout>

@@ -113,10 +113,10 @@ const t = copy[lang];
   id="pk-cookie-dialog"
   aria-labelledby="pk-cookie-title"
   closedby="any"
-  class="pk-cookie-dialog m-auto w-[min(92vw,28rem)] rounded-[20px] border border-line bg-sheet p-6 text-ink shadow-[var(--shadow-desk)]"
+  class="pk-cookie-dialog pk-dialog-sheet m-auto w-[min(92vw,28rem)] rounded-[16px] border border-line bg-sheet p-6 text-ink shadow-[var(--shadow-desk)]"
 >
   <div class="flex items-start justify-between gap-3 mb-3">
-    <h1 id="pk-cookie-title" class="text-lg font-semibold text-ink">{t.modalTitle}</h1>
+    <h2 id="pk-cookie-title" class="text-lg font-semibold text-ink">{t.modalTitle}</h2>
     <button
       type="button"
       data-cookie-close
@@ -241,7 +241,19 @@ const t = copy[lang];
       savePrefs({ analytics: false, marketing: false });
     });
     banner?.querySelector('[data-cookie-manage]')?.addEventListener('click', openDialog);
-    dialog?.querySelector('[data-cookie-close]')?.addEventListener('click', () => dialog.close(''));
+    function closeCookieDialog(val) {
+      if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return;
+      if (typeof window.pkCloseDialog === 'function') {
+        window.pkCloseDialog(dialog, val || '');
+      } else {
+        dialog.close(val || '');
+      }
+    }
+    dialog?.querySelector('[data-cookie-close]')?.addEventListener('click', () => closeCookieDialog(''));
+    dialog?.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      closeCookieDialog('');
+    });
 
     dialog?.addEventListener('close', () => {
       const action = dialog.returnValue;

@@ -37,6 +37,9 @@ export const POST: APIRoute = async ({ request, url }) => {
   const area = String(body.area || body.city || 'Vapi').trim().slice(0, 80);
   const pin = String(body.pin || '396191').trim().replace(/\D/g, '').slice(0, 6) || '396191';
   const upiId = String(body.upi_id || '').trim().slice(0, 80) || null;
+  if (upiId && !/^[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9.-]{2,32}$/.test(upiId)) {
+    return json({ error: 'Enter a valid UPI ID (for example: yourshop@okaxis).' }, 400);
+  }
   const loginPin = String(body.login_pin || '').trim();
   const rawSlug = String(body.slug || shopName);
   const slug = normalizeShopSlug(rawSlug);

@@ -23,7 +23,7 @@ if (!shop) {
 
 <BaseLayout
   title={shop ? `${shop.name} — Quick Print` : 'Shop Not Found'}
-  description={shop ? `Upload PDF, photos, ID card or passport photo and print instantly at ${shop.name}, ${shop.area}. Zero delivery fee, instant counter token.` : 'Print shop not found.'}
+  description={shop ? `Upload PDF, photos or passport photo and print instantly at ${shop.name}, ${shop.area}. Glossy Photo Paper ₹17/pg available. Zero delivery fee.` : 'Print shop not found.'}
   noIndex={true}
   noFollow={true}
 >
@@ -103,7 +103,7 @@ if (!shop) {
                   </li>
                 </ol>
 
-                <div class="rounded-xl bg-tray/70 p-4 text-sm space-y-1.5" id="tok-meta">
+                <div class="rounded-[10px] bg-tray/70 p-4 text-sm space-y-1.5" id="tok-meta">
                   <div class="flex justify-between gap-2">
                     <span class="text-ink-muted">File</span>
                     <span id="tok-doc" class="font-medium text-ink truncate max-w-[65%]">—</span>
@@ -118,24 +118,24 @@ if (!shop) {
                   </div>
                 </div>
 
-                <div id="tok-upi-box" class="hidden mt-4 rounded-xl bg-mint/70 border border-mint-ink/20 p-4 text-center">
+                <div id="tok-upi-box" class="hidden mt-4 rounded-[10px] bg-mint/70 border border-mint-ink/20 p-4 text-center">
                   <p class="text-xs font-semibold text-mint-ink mb-2">Pay directly to {shop.name} via UPI</p>
                   <a
                     id="tok-upi-btn"
                     href="#"
-                    class="inline-flex w-full items-center justify-center rounded-xl bg-primary text-on-primary px-4 py-3 text-sm font-semibold"
+                    class="inline-flex w-full items-center justify-center rounded-[10px] bg-primary text-on-primary px-4 py-3 text-sm font-semibold"
                   >
                     Open UPI App (GPay / PhonePe / Paytm)
                   </a>
                   <p id="tok-upi-id" class="text-xs font-mono text-ink-2 mt-2"></p>
                 </div>
 
-                <div id="tok-error-box" class="hidden mt-4 rounded-xl bg-error-light border border-error/30 p-3.5 text-xs text-error"></div>
+                <div id="tok-error-box" class="hidden mt-4 rounded-[10px] bg-error-light border border-error/30 p-3.5 text-xs text-error"></div>
 
                 <button
                   type="button"
                   id="self-collect-btn"
-                  class="hidden mt-4 w-full rounded-xl bg-success hover:opacity-95 text-white py-3.5 text-sm font-bold shadow-sm transition disabled:opacity-50"
+                  class="hidden mt-4 w-full rounded-[10px] bg-success hover:opacity-95 text-white py-3.5 text-sm font-bold shadow-sm transition-opacity disabled:opacity-50"
                 >
                   ✓ I Collected My Prints
                 </button>
@@ -143,7 +143,7 @@ if (!shop) {
                 <button
                   type="button"
                   id="new-print-btn"
-                  class="mt-3 w-full rounded-xl border border-line-strong bg-paper hover:bg-tray py-3 text-sm font-semibold text-ink transition"
+                  class="mt-3 w-full rounded-[10px] border border-line-strong bg-paper hover:bg-tray py-3 text-sm font-semibold text-ink transition-colors"
                 >
                   + Print Another Document
                 </button>
@@ -152,43 +152,44 @@ if (!shop) {
               <!-- 1-Screen Quick Upload & Print Form -->
               <form
                 id="qr-print-form"
-                class:list={['rounded-2xl bg-sheet border border-line p-5 sm:p-6 shadow-[var(--shadow-sheet)] space-y-5', activeOrderParam && 'hidden']}
+                class:list={['pk-card p-5 sm:p-6 space-y-5 pk-enter', activeOrderParam && 'hidden']}
                 novalidate
               >
                 <input type="hidden" name="job_mode" id="job-mode-input" value="document" />
 
-                <!-- Mode Selector: Document / ID Card / Passport Photos -->
+                <!-- Mode Selector: PDF / Passport Photos -->
                 {ent?.canPhotoStudio && (
-                  <div class="grid grid-cols-3 gap-2" role="tablist" aria-label="Print mode">
+                  <div class="grid grid-cols-2 gap-2" role="tablist" aria-label="Print mode">
                     <button
                       type="button"
                       data-mode="document"
-                      class="mode-btn rounded-xl bg-primary text-on-primary px-2.5 py-2.5 text-xs font-bold text-center transition"
+                      class="mode-btn rounded-[10px] bg-primary text-on-primary px-2.5 py-2.5 text-xs font-bold text-center transition-colors"
                     >
-                      📄 PDF / Files
-                    </button>
-                    <button
-                      type="button"
-                      data-mode="id_card"
-                      class="mode-btn rounded-xl bg-paper border border-line-strong text-ink px-2.5 py-2.5 text-xs font-semibold text-center transition"
-                    >
-                      🪪 ID Card ({formatINR(shop.id_card_price)})
+                      PDF / Files
                     </button>
                     <button
                       type="button"
                       data-mode="passport"
-                      class="mode-btn rounded-xl bg-paper border border-line-strong text-ink px-2.5 py-2.5 text-xs font-semibold text-center transition"
+                      class="mode-btn rounded-[10px] bg-paper border border-line-strong text-ink px-2.5 py-2.5 text-xs font-semibold text-center transition-colors"
                     >
-                      📸 Passport Photos
+                      Passport Photos
                     </button>
                   </div>
                 )}
+
+                <div class="rounded-[10px] bg-accent-light/25 border border-accent/30 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="text-ink-2"><strong class="text-ink">Need Brochures printing?</strong> Custom Tri-Fold &amp; Bi-Fold quote:</span>
+                  <span class="flex items-center gap-2.5 font-semibold">
+                    <a href="tel:+919016703180" class="text-ink underline">Call</a>
+                    <a href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20a%20quote%20for%20Brochures%20printing" target="_blank" rel="noopener noreferrer" class="text-accent underline">WhatsApp</a>
+                  </span>
+                </div>
 
                 <!-- MODE A: Document / Multi-File Upload -->
                 <div id="mode-document-box" class="space-y-3">
                   <label
                     for="doc-input"
-                    class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-strong bg-paper hover:bg-tray/70 px-4 py-6 text-center cursor-pointer transition"
+                    class="pk-dropzone flex flex-col items-center justify-center rounded-[12px] border-2 border-dashed border-line-strong bg-paper hover:bg-tray/70 px-4 py-6 text-center cursor-pointer"
                   >
                     <input
                       id="doc-input"
@@ -212,34 +213,15 @@ if (!shop) {
                       name="page_range"
                       type="text"
                       placeholder="All pages (or e.g. 1-3, 5)"
-                      class="w-full rounded-xl border border-line-strong bg-paper px-3.5 py-2 text-sm font-mono text-ink"
+                      class="w-full rounded-[10px] border border-line-strong bg-paper px-3.5 py-2 text-sm font-mono text-ink"
                     />
                     <p id="page-range-hint" class="text-[11px] text-ink-muted mt-1">Leave blank to print every page.</p>
                   </div>
                 </div>
 
-                <!-- MODE B: Auto ID Card Front + Back Maker -->
-                <div id="mode-id-box" class="hidden space-y-3">
-                  <p class="text-xs text-ink-2 bg-tray/70 rounded-xl px-3.5 py-2.5">
-                    Upload Aadhaar / PAN / License front &amp; back photos — PrintKarr automatically fits both on 1 crisp A4 sheet!
-                  </p>
-                  <div class="grid grid-cols-2 gap-2.5">
-                    <label class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-strong bg-paper hover:bg-tray/70 p-4 text-center cursor-pointer">
-                      <input id="id-front-input" name="id_front" type="file" accept="image/jpeg,image/png" class="sr-only" />
-                      <span id="id-front-label" class="text-xs font-bold text-ink">Front Photo *</span>
-                      <span class="text-[11px] text-ink-muted mt-0.5">JPG / PNG</span>
-                    </label>
-                    <label class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-strong bg-paper hover:bg-tray/70 p-4 text-center cursor-pointer">
-                      <input id="id-back-input" name="id_back" type="file" accept="image/jpeg,image/png" class="sr-only" />
-                      <span id="id-back-label" class="text-xs font-bold text-ink">Back Photo</span>
-                      <span class="text-[11px] text-ink-muted mt-0.5">Optional</span>
-                    </label>
-                  </div>
-                </div>
-
                 <!-- MODE C: Flexible Passport Photo Sheet (4..20 photos on A4) -->
                 <div id="mode-passport-box" class="hidden space-y-3">
-                  <p class="text-xs text-ink-2 bg-tray/70 rounded-xl px-3.5 py-2.5">
+                  <p class="text-xs text-ink-2 bg-tray/70 rounded-[10px] px-3.5 py-2.5">
                     Upload 1 clear face photo — automatically arranged into <strong>standard 35×45mm color passport photos</strong> with cut guides.
                   </p>
                   <div>
@@ -248,14 +230,14 @@ if (!shop) {
                       {[4, 6, 8, 12, 16, 20].map((cnt) => (
                         <label class="cursor-pointer">
                           <input type="radio" name="passport_count" value={cnt} checked={cnt === 8} class="peer sr-only" />
-                          <div class="rounded-xl border border-line-strong bg-paper py-2 text-center font-mono text-xs font-bold text-ink peer-checked:border-primary peer-checked:bg-primary-light transition">
+                          <div class="rounded-[10px] border border-line-strong bg-paper py-2 text-center font-mono text-xs font-bold text-ink peer-checked:border-primary peer-checked:bg-primary-light transition-colors">
                             {cnt}
                           </div>
                         </label>
                       ))}
                     </div>
                   </div>
-                  <label class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-strong bg-paper hover:bg-tray/70 px-4 py-6 text-center cursor-pointer">
+                  <label class="pk-dropzone flex flex-col items-center justify-center rounded-[12px] border-2 border-dashed border-line-strong bg-paper hover:bg-tray/70 px-4 py-6 text-center cursor-pointer">
                     <input id="passport-input" name="passport_photo" type="file" accept="image/jpeg,image/png" class="sr-only" />
                     <span id="passport-label" class="text-sm font-semibold text-ink">Tap to choose Portrait Photo</span>
                     <span class="text-xs text-ink-muted mt-1">JPG or PNG · Printed in Full Color</span>
@@ -267,18 +249,26 @@ if (!shop) {
                   <div id="color-options-row" class="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Color mode">
                     <label class="cursor-pointer">
                       <input type="radio" name="print_type" value="bw" checked class="peer sr-only" />
-                      <div class="rounded-xl border border-line-strong bg-paper p-3 text-center peer-checked:border-primary peer-checked:bg-primary-light transition">
+                      <div class="rounded-[10px] border border-line-strong bg-paper p-3 text-center peer-checked:border-primary peer-checked:bg-primary-light transition-colors">
                         <div class="text-sm font-bold text-ink">Black &amp; White</div>
                         <div class="text-xs text-ink-2">{formatINR(shop.bw_price)} / page</div>
                       </div>
                     </label>
                     <label class="cursor-pointer">
                       <input type="radio" name="print_type" value="color" class="peer sr-only" />
-                      <div class="rounded-xl border border-line-strong bg-paper p-3 text-center peer-checked:border-accent peer-checked:bg-accent-light transition">
+                      <div class="rounded-[10px] border border-line-strong bg-paper p-3 text-center peer-checked:border-accent peer-checked:bg-accent-light transition-colors">
                         <div class="text-sm font-bold text-ink">Full Color</div>
                         <div class="text-xs text-ink-2">{formatINR(shop.color_price)} / page</div>
                       </div>
                     </label>
+                  </div>
+
+                  <div id="paper-options-row" class="space-y-1.5">
+                    <label for="shop-paper-select" class="block text-xs font-semibold text-ink-2">Paper Quality</label>
+                    <select id="shop-paper-select" name="paper_gsm" class="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-xs font-semibold text-ink">
+                      <option value="75gsm" selected>75 GSM Standard A4 (Included)</option>
+                      <option value="glossy">Glossy Photo Paper — ₹17/pg (Best for photos · Single-sided only)</option>
+                    </select>
                   </div>
 
                   <div id="sides-options-row" class="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Print sides">
@@ -288,9 +278,9 @@ if (!shop) {
                         Single-sided
                       </div>
                     </label>
-                    <label class="cursor-pointer">
-                      <input type="radio" name="sides" value="double" class="peer sr-only" />
-                      <div class="rounded-xl border border-line-strong bg-paper py-2.5 px-3 text-center text-sm font-semibold text-ink peer-checked:border-primary peer-checked:bg-primary-light transition">
+                    <label class="cursor-pointer" id="shop-double-label">
+                      <input type="radio" name="sides" value="double" id="shop-sides-double" class="peer sr-only" />
+                      <div class="rounded-xl border border-line-strong bg-paper py-2.5 px-3 text-center text-sm font-semibold text-ink peer-checked:border-primary peer-checked:bg-primary-light peer-disabled:opacity-45 peer-disabled:cursor-not-allowed transition">
                         Back-to-back
                       </div>
                     </label>
@@ -454,7 +444,6 @@ if (!shop) {
         bwPrice: shop.bw_price,
         colorPrice: shop.color_price,
         duplexDiscount: shop.duplex_discount,
-        idCardPrice: shop.id_card_price,
         passportPrice: shop.passport_sheet_price,
         bindingFees: SHOP_BINDING_FEES,
         initialOrderId: activeOrderParam,
@@ -464,9 +453,8 @@ if (!shop) {
         const form = document.getElementById('qr-print-form');
         const tokenPanel = document.getElementById('token-panel');
         const docInput = document.getElementById('doc-input');
-        const idFrontInput = document.getElementById('id-front-input');
-        const idBackInput = document.getElementById('id-back-input');
         const passportInput = document.getElementById('passport-input');
+        const paperSelect = document.getElementById('shop-paper-select');
         const jobModeInput = document.getElementById('job-mode-input');
         const pageRangeWrap = document.getElementById('page-range-wrap');
         const pageRangeInput = document.getElementById('page-range-input');
@@ -522,8 +510,8 @@ if (!shop) {
           jobMode = next;
           jobModeInput.value = next;
           document.getElementById('mode-document-box').classList.toggle('hidden', next !== 'document');
-          document.getElementById('mode-id-box').classList.toggle('hidden', next !== 'id_card');
           document.getElementById('mode-passport-box').classList.toggle('hidden', next !== 'passport');
+          document.getElementById('paper-options-row')?.classList.toggle('hidden', next !== 'document');
           document.getElementById('sides-options-row').classList.toggle('hidden', next !== 'document');
           document.getElementById('binding-wrap').classList.toggle('hidden', next !== 'document');
           document.getElementById('color-options-row').classList.toggle('hidden', next === 'passport');
@@ -583,19 +571,6 @@ if (!shop) {
             addonsTotal += Number(cb.getAttribute('data-price') || 0);
           });
 
-          if (jobMode === 'id_card') {
-            const hasFront = Boolean(idFrontInput?.files?.[0]);
-            if (!hasFront) {
-              quoteBreakdown.textContent = 'Upload ID front photo';
-              quoteTotal.textContent = formatRupees(idCardPrice + addonsTotal);
-              return;
-            }
-            const total = idCardPrice * copies + addonsTotal;
-            quoteBreakdown.textContent = `ID Card A4 × ${copies}${addonsTotal ? ` + ₹${addonsTotal} extras` : ''}`;
-            quoteTotal.textContent = formatRupees(total);
-            return;
-          }
-
           if (jobMode === 'passport') {
             const pCount = parseInt(form.querySelector('input[name="passport_count"]:checked')?.value || '8', 10) || 8;
             const sheetPrice = Math.max(10, Math.round((passportPrice / 8) * pCount));
@@ -633,19 +608,29 @@ if (!shop) {
             pageRangeHint.className = 'text-[11px] text-ink-muted mt-1';
           }
 
-          const printType = form.querySelector('input[name="print_type"]:checked')?.value || 'bw';
-          const sides = form.querySelector('input[name="sides"]:checked')?.value || 'single';
+          const isGlossy = paperSelect?.value === 'glossy';
+          const singleRadio = form.querySelector('input[name="sides"][value="single"]');
+          const doubleRadio = document.getElementById('shop-sides-double');
+          if (isGlossy) {
+            if (singleRadio) singleRadio.checked = true;
+            if (doubleRadio) doubleRadio.disabled = true;
+          } else {
+            if (doubleRadio) doubleRadio.disabled = false;
+          }
+
+          const printType = isGlossy ? 'color' : (form.querySelector('input[name="print_type"]:checked')?.value || 'bw');
+          const sides = isGlossy ? 'single' : (form.querySelector('input[name="sides"]:checked')?.value || 'single');
           const binding = bindingSelect.value || 'none';
           const baseRate = printType === 'color' ? colorPrice : bwPrice;
-          const rate = Math.max(0.25, baseRate - (sides === 'double' ? duplexDiscount : 0));
+          const rate = isGlossy ? 17 : Math.max(0.25, baseRate - (sides === 'double' ? duplexDiscount : 0));
           const bindFee = (bindingFees[binding] || 0) * copies;
-          const usingPass = form.querySelector('input[name="payment_mode"]:checked')?.value === 'pass';
+          const usingPass = !isGlossy && form.querySelector('input[name="payment_mode"]:checked')?.value === 'pass';
           const printCost = usingPass ? 0 : billPages * copies * rate;
           const total = printCost + bindFee + addonsTotal;
 
           quoteBreakdown.textContent = usingPass
             ? `${billPages * copies} pgs from Print Pass${bindFee + addonsTotal ? ` + ${formatRupees(bindFee + addonsTotal)} extras` : ''}`
-            : `${billPages} pg × ${copies} · ${formatRupees(rate)}/pg` +
+            : `${billPages} pg × ${copies} · ${formatRupees(rate)}/pg${isGlossy ? ' (Glossy Photo)' : ''}` +
               (bindFee ? ` + ₹${bindFee} bind` : '') +
               (addonsTotal ? ` + ₹${addonsTotal} extras` : '');
           quoteTotal.textContent = formatRupees(total);
@@ -724,16 +709,6 @@ if (!shop) {
           updateQuote();
         });
 
-        idFrontInput?.addEventListener('change', () => {
-          const f = idFrontInput.files?.[0];
-          document.getElementById('id-front-label').textContent = f ? `✓ ${f.name.slice(0, 18)}` : 'Front Photo *';
-          updateQuote();
-        });
-        idBackInput?.addEventListener('change', () => {
-          const f = idBackInput.files?.[0];
-          document.getElementById('id-back-label').textContent = f ? `✓ ${f.name.slice(0, 18)}` : 'Back Photo';
-          updateQuote();
-        });
         passportInput?.addEventListener('change', () => {
           const f = passportInput.files?.[0];
           document.getElementById('passport-label').textContent = f ? `✓ ${f.name}` : 'Tap to choose Portrait Photo';
@@ -847,9 +822,6 @@ if (!shop) {
           formError.classList.add('hidden');
           if (jobMode === 'document' && !docInput?.files?.length) {
             return showError('Please choose at least one PDF or photo first.');
-          }
-          if (jobMode === 'id_card' && !idFrontInput?.files?.[0]) {
-            return showError('Please upload the front photo of your ID card.');
           }
           if (jobMode === 'passport' && !passportInput?.files?.[0]) {
             return showError('Please upload a portrait photo for the passport sheet.');

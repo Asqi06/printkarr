@@ -2,8 +2,12 @@
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Breadcrumbs from '../ui/Breadcrumbs.astro';
 import CTA from '../marketing/CTA.astro';
+import GoogleReviews from '../marketing/GoogleReviews.astro';
+import { env as cfEnv } from 'cloudflare:workers';
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
 import { INNER_COPY } from '../../lib/i18n/pages';
+import { SITE_URL, buildLocalBusinessNode, buildProductOfferNode } from '../../lib/seo/schema';
+import { getGoogleReviewsSnapshot } from '../../lib/google-reviews';
 
 interface Props {
   lang?: Lang;
@@ -13,6 +17,8 @@ const lang: Lang = Astro.props.lang || 'en';
 const p = INNER_COPY[lang].daman;
 const homeHref = localizePath('/', lang);
 const selfHref = localizePath('/printing-in-daman', lang);
+const selfUrl = `${SITE_URL}${selfHref}`;
+const googleSnap = await getGoogleReviewsSnapshot(cfEnv as any);
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -20,34 +26,16 @@ const structuredData = {
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `https://printkarr.in${homeHref}` },
-        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `${SITE_URL}${homeHref}` },
+        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": selfUrl }
       ]
     },
     {
       "@type": "Service",
       "name": "24x7 Online Xerox & Printing Delivery in Daman",
       "description": p.metaDesc,
-      "url": `https://printkarr.in${selfHref}`,
-      "provider": {
-        "@type": ["LocalBusiness", "PrintShop"],
-        "name": "PrintKarr",
-        "telephone": "+91-90167-03180",
-        "email": "team@printkarr.in",
-        "hasMap": "https://maps.google.com/?q=20.3872,72.8885",
-        "priceRange": "₹1.50 - ₹6.00 per side",
-        "openingHoursSpecification": [
-          { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "00:00", "closes": "23:59" }
-        ],
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Sarjan Residency, near Saga Casa, Chala",
-          "addressLocality": "Vapi",
-          "addressRegion": "Gujarat",
-          "postalCode": "396191",
-          "addressCountry": "IN"
-        }
-      },
+      "url": selfUrl,
+      "provider": buildLocalBusinessNode({ url: SITE_URL }),
       "areaServed": [
         { "@type": "Place", "name": "Kachigam, Dabhel & Somnath, Daman 396210" },
         { "@type": "Place", "name": "Nani Daman, Seaface & Kathiria 396210" },
@@ -62,28 +50,33 @@ const structuredData = {
         "acceptedAnswer": { "@type": "Answer", "text": s.body }
       }))
     },
-    {
-      "@type": "Product",
-      "name": "24x7 Xerox & A4 Document Printing in Daman",
-      "description": p.metaDesc,
-      "brand": { "@type": "Brand", "name": "PrintKarr" },
-      "sku": "PK-DAMAN-PRINT",
-      "countryOfOrigin": { "@type": "Country", "name": "India" },
-      "offers": {
-        "@type": "AggregateOffer",
-        "priceCurrency": "INR",
-        "lowPrice": "1.50",
-        "highPrice": "6.00",
-        "offerCount": "3",
-        "availability": "https://schema.org/InStock",
-        "seller": {
-          "@type": "Organization",
-          "name": "PrintKarr Technologies Private Limited"
-        }
-      }
-    }
+    buildProductOfferNode({
+      name: "24x7 Xerox & A4 Document Printing in Daman",
+      description: p.metaDesc,
+      sku: "PK-DAMAN-PRINT",
+      url: selfUrl,
+      lowPrice: "1.50",
+      highPrice: "6.00",
+      offerCount: "3",
+    }),
   ]
 };
+
+const aeoDamanQuick: Record<Lang, { q: string; a: string }> = {
+  en: {
+    q: '24x7 Xerox & Printout Delivery Summary — Nani Daman (396210) & Moti Daman (396220)',
+    a: 'PrintKarr prints from Chala, Vapi and dispatches 24x7 across Dabhel, Kachigam, Nani Daman, Devka, Kadaiya, and Moti Daman in 25–45 minutes. A4 B&W starts at ₹3/side (₹1.50/side bulk) and Colour at ₹6/side (₹3.20/side bulk), with upfront delivery calculation before payment.',
+  },
+  gu: {
+    q: 'દમણ 24x7 ઝેરોક્ષ અને પ્રિન્ટ ડિલિવરી સારાંશ (નાની દમણ 396210, મોટી દમણ 396220)',
+    a: 'PrintKarr ડાભેલ, કચીગામ, નાની દમણ, દેવકા અને મોટી દમણમાં 24x7 25–45 મિનિટમાં ડોરસ્ટેપ ડિલિવરી આપે છે. A4 B&W ₹3/સાઈડથી (બલ્ક ₹1.50) અને કલર ₹6/સાઈડથી (બલ્ક ₹3.20) ઉપલબ્ધ.',
+  },
+  hinglish: {
+    q: 'Daman 24x7 Xerox & Printout Delivery Summary (396210 & 396220)',
+    a: 'PrintKarr Dabhel, Kachigam, Nani Daman, Devka aur Moti Daman mein 24x7 25–45 mins mein doorstep delivery deta hai. A4 B&W ₹3/side (bulk ₹1.50) aur Colour ₹6/side (bulk ₹3.20) se shuru, exact delivery charge checkout par pehle dikhta hai.',
+  },
+};
+const quickDaman = aeoDamanQuick[lang];
 
 const damanZones = [
   ['Kachigam / Dabhel / Somnath', '396210', '~7.8 km', '₹55', '25-40 mins (24x7)'],
@@ -124,11 +117,16 @@ const damanZones = [
         </div>
       </header>
 
+      <aside class="mb-8 pk-card border-line-strong p-5 pk-enter">
+        <p class="text-xs font-semibold text-accent mb-1">{quickDaman.q}</p>
+        <p class="text-sm text-ink leading-relaxed">{quickDaman.a}</p>
+      </aside>
+
       <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         <aside class="lg:col-span-4 lg:sticky lg:top-24">
           <nav class="pk-card-tray p-5" aria-label={p.tocTitle}>
             <h2 class="text-xs font-semibold text-ink-muted mb-3">{p.tocTitle}</h2>
-            <ul class="space-y-1.5 text-sm">
+            <ul class="space-y-1.5 text-sm" data-pk-stagger>
               {p.sections.map((s) => (
                 <li>
                   <a href={`#${s.id}`} class="block px-3 py-1.5 rounded-[8px] text-ink-2 hover:bg-sheet hover:text-ink transition-colors">
@@ -155,7 +153,7 @@ const damanZones = [
             </section>
           ))}
 
-          <div class="overflow-x-auto rounded-[12px] border border-line bg-sheet pk-reveal">
+          <div class="overflow-x-auto pk-card pk-reveal">
             <table class="w-full text-left text-xs sm:text-sm border-collapse">
               <caption class="px-5 py-3 text-left text-xs font-medium text-ink-muted border-b border-line bg-tray/60">
                 Daman delivery zones from Vapi Chala Hub (24x7 delivery, ₹30 night fee 11:30 PM–6 AM)
@@ -171,7 +169,7 @@ const damanZones = [
               </thead>
               <tbody class="divide-y divide-line">
                 {damanZones.map(([area, pin, km, fee, eta]) => (
-                  <tr>
+                  <tr class="transition-colors hover:bg-tray/45">
                     <th scope="row" class="px-4 py-2.5 font-medium text-ink">{area}</th>
                     <td class="px-4 py-2.5 pk-num text-ink-muted">{pin}</td>
                     <td class="px-4 py-2.5 pk-num text-ink-2">{km}</td>
@@ -183,12 +181,25 @@ const damanZones = [
             </table>
           </div>
 
+          <div class="pk-card p-5 sm:p-6 border-accent/35 bg-accent-light/20 flex flex-wrap items-center justify-between gap-4 pk-reveal">
+            <div>
+              <p class="text-sm font-semibold text-ink">Need bulk office printing or brochures in Daman?</p>
+              <p class="text-xs text-ink-2 mt-0.5">Get automatic 500+ side bulk rates (₹1.50/side B&amp;W) with GST invoices or ask a custom quote.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="tel:+919016703180" class="btn-secondary px-4 py-2 text-xs">Call +91 90167 03180</a>
+              <a href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20a%20printing%20quote%20for%20Daman" target="_blank" rel="noopener noreferrer" class="btn-accent px-4 py-2 text-xs">WhatsApp Quote</a>
+            </div>
+          </div>
+
           <div class="pk-card-tray p-5 pk-reveal">
             <p class="text-xs font-semibold text-ink-muted mb-3">More print &amp; binding services in Daman</p>
             <div class="flex flex-wrap gap-2 text-xs">
               <a href={localizePath('/printing-prices', lang)} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Print rates (₹1.50–₹6)</a>
               <a href={localizePath('/admit-card-printing', lang)} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Admit card printing</a>
               <a href="/spiral-binding-vapi" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Spiral &amp; thesis binding</a>
+              <a href="/printing-services-vapi" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Printing services in Vapi</a>
+              <a href={localizePath('/custom-printing-vapi', lang)} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Bulk &amp; brochures</a>
               <a href={localizePath('/how-it-works', lang)} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">How 24x7 delivery works</a>
               <a href={localizePath('/order', lang)} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Upload A4 PDF</a>
             </div>
@@ -197,6 +208,8 @@ const damanZones = [
       </div>
     </div>
   </section>
+
+  <GoogleReviews snapshot={googleSnap} lang={lang} />
 
   <CTA lang={lang} />
 </MarketingLayout>

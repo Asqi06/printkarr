@@ -212,29 +212,36 @@ const steps = t.steps;
               </span>
             </div>
 
-            <h3 class="text-xl font-medium tracking-[-0.02em] text-ink mb-2" data-ticket-title>{steps[0].title}</h3>
-            <p class="text-sm text-ink-2 mb-5" data-ticket-tag>{steps[0].tag}</p>
+            <div class="pk-stage-swap" data-ticket-stage>
+              <h3 class="text-xl font-medium tracking-[-0.02em] text-ink mb-2" data-ticket-title>{steps[0].title}</h3>
+              <p class="text-sm text-ink-2 mb-5" data-ticket-tag>{steps[0].tag}</p>
+            </div>
 
             <hr class="pk-perforation my-5" />
 
-            <div class="flex items-center justify-between gap-2 mb-5" aria-hidden="true">
+            <div class="flex items-center justify-between gap-2 mb-5" role="group" aria-label="Jump to step">
               {steps.map((s, i) => (
-                <div class="flex-1 flex flex-col gap-1.5">
-                  <div
+                <button
+                  type="button"
+                  data-ticket-jump={i}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                  class="flex-1 flex flex-col gap-1.5 text-left group cursor-pointer focus-visible:outline-2"
+                >
+                  <span
                     class:list={[
-                      'h-1.5 rounded-full transition-colors duration-200',
-                      i === 0 ? 'bg-accent' : 'bg-line',
+                      'block h-1.5 w-full rounded-full transition-colors duration-200',
+                      i === 0 ? 'bg-accent' : 'bg-line group-hover:bg-line-strong',
                     ]}
                     data-ticket-bar={i}
-                  ></div>
-                  <span class="pk-num text-[11px] text-ink-muted">{s.num}</span>
-                </div>
+                  ></span>
+                  <span class:list={['pk-num text-[11px] transition-colors', i === 0 ? 'text-ink font-semibold' : 'text-ink-muted group-hover:text-ink']} data-ticket-num={i}>{s.num}</span>
+                </button>
               ))}
             </div>
 
-            <div class="rounded-[8px] bg-paper border border-line px-4 py-3 flex items-center justify-between">
+            <div class="rounded-[10px] bg-paper border border-line px-4 py-3 flex items-center justify-between">
               <span class="text-xs text-ink-muted">{t.liveLabel}</span>
-              <strong class="pk-num text-sm text-ink" data-ticket-metric>{steps[0].metric}</strong>
+              <strong class="pk-num text-sm text-ink pk-stage-swap" data-ticket-metric>{steps[0].metric}</strong>
             </div>
           </div>
         </div>
@@ -250,29 +257,73 @@ const steps = t.steps;
 
     const stepEl = document.querySelector('[data-ticket-step]');
     const badgeEl = document.querySelector('[data-ticket-badge]');
+    const stageEl = document.querySelector('[data-ticket-stage]');
     const titleEl = document.querySelector('[data-ticket-title]');
     const tagEl = document.querySelector('[data-ticket-tag]');
     const metricEl = document.querySelector('[data-ticket-metric]');
+    let swapTimer = null;
 
-    root.addEventListener('toggle', (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLDetailsElement) || !target.open) return;
-      const idx = Number(target.getAttribute('data-step-index') || '0');
+    function updateStage(idx) {
       const s = steps[idx];
       if (!s) return;
 
       if (stepEl) stepEl.textContent = `STEP ${s.num} OF 04`;
       if (badgeEl) badgeEl.textContent = s.summary;
-      if (titleEl) titleEl.textContent = s.title;
-      if (tagEl) tagEl.textContent = s.tag;
-      if (metricEl) metricEl.textContent = s.metric;
+
+      const applyText = () => {
+        if (titleEl) titleEl.textContent = s.title;
+        if (tagEl) tagEl.textContent = s.tag;
+        if (metricEl) metricEl.textContent = s.metric;
+      };
+
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (stageEl && !reduceMotion) {
+        if (swapTimer) clearTimeout(swapTimer);
+        stageEl.classList.add('is-swapping');
+        if (metricEl) metricEl.classList.add('is-swapping');
+        swapTimer = setTimeout(() => {
+          applyText();
+          stageEl.classList.remove('is-swapping');
+          if (metricEl) metricEl.classList.remove('is-swapping');
+        }, 120);
+      } else {
+        applyText();
+      }
 
       document.querySelectorAll('[data-ticket-bar]').forEach((bar) => {
         const bIdx = Number(bar.getAttribute('data-ticket-bar') || '0');
         bar.classList.toggle('bg-accent', bIdx <= idx);
         bar.classList.toggle('bg-line', bIdx > idx);
       });
+      document.querySelectorAll('[data-ticket-num]').forEach((numEl) => {
+        const nIdx = Number(numEl.getAttribute('data-ticket-num') || '0');
+        numEl.classList.toggle('text-ink', nIdx === idx);
+        numEl.classList.toggle('font-semibold', nIdx === idx);
+        numEl.classList.toggle('text-ink-muted', nIdx !== idx);
+      });
+      document.querySelectorAll('[data-ticket-jump]').forEach((btn) => {
+        const jIdx = Number(btn.getAttribute('data-ticket-jump') || '0');
+        btn.setAttribute('aria-pressed', jIdx === idx ? 'true' : 'false');
+      });
+    }
+
+    root.addEventListener('toggle', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLDetailsElement) || !target.open) return;
+      const idx = Number(target.getAttribute('data-step-index') || '0');
+      updateStage(idx);
     }, { capture: true });
+
+    document.querySelectorAll('[data-ticket-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-ticket-jump') || '0');
+        const targetDetails = root.querySelector(`details[data-step-index="${idx}"]`);
+        if (targetDetails instanceof HTMLDetailsElement) {
+          targetDetails.open = true;
+        }
+        updateStage(idx);
+      });
+    });
   })();
 </script>
 

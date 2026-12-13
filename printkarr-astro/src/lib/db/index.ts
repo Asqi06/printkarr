@@ -53,7 +53,7 @@ export interface Order {
   copies: number;
   print_type: 'bw' | 'color' | 'mixed';
   sides: 'single' | 'double';
-  paper_gsm: '75gsm' | '100gsm';
+  paper_gsm: '75gsm' | '100gsm' | 'glossy';
   orientation: 'portrait' | 'landscape' | 'auto';
   binding: 'none' | 'staple' | 'spiral' | 'wiro' | 'hardcover';
   notes?: string;
@@ -89,7 +89,7 @@ export interface Order {
   addons_json?: string | null;
   addons_fee?: number;
   priority?: number;
-  job_mode?: 'document' | 'id_card' | 'passport';
+  job_mode?: 'document' | 'id_card' | 'passport' | 'brochures';
   created_at: string;
   updated_at: string;
   printed_at?: string;
@@ -211,7 +211,7 @@ export interface OrderSelections {
   mixed_page_type?: string;
   copies: number;
   sides: 'single' | 'double';
-  paper_gsm: '75gsm' | '100gsm';
+  paper_gsm: '75gsm' | '100gsm' | 'glossy';
   orientation: 'portrait' | 'landscape' | 'auto';
   binding: 'none' | 'staple' | 'spiral' | 'wiro' | 'hardcover';
   notes?: string;
@@ -760,8 +760,55 @@ export async function getWallet(env: DbEnv, customerId: string): Promise<Wallet 
 
 export async function createWallet(env: DbEnv, customerId: string): Promise<Wallet> {
   const now = new Date().toISOString();
-  await env.DB.prepare('INSERT INTO wallets (customer_id, balance, updated_at) VALUES (?, 0, ?)').bind(customerId, now).run();
-  return { customer_id: customerId, balance: 0, updated_at: now };
+  await env.DB.prepare('INSERT OR IGNORE INTO wallets (customer_id, balance, updated_at) VALUES (?, 0, ?)').bind(customerId, now).run();
+  return (await getWallet(env, customerId)) || { customer_id: customerId, balance: 0, updated_at: now };
+}
+
+/** Resolve or optionally provision a customer record + wallet from a 10-digit Indian mobile number. */
+export async function resolveMobileCustomer(
+  env: DbEnv,
+  rawPhone: string,
+  name?: string,
+  createIfMissing = false,
+  mobileProvisionedOnly = false
+): Promise<User | null> {
+  const digits = String(rawPhone || '').replace(/\D/g, '');
+  if (digits.length < 10) return null;
+  const phone10 = digits.slice(-10);
+  if (!/^[6-9]\d{9}$/.test(phone10)) return null;
+
+  const extraFilter = mobileProvisionedOnly
+    ? ` AND password_hash IS NULL AND google_id IS NULL AND email LIKE 'mobile_%@printkarr.in'`
+    : '';
+
+  const existing = await env.DB.prepare(
+    `SELECT * FROM users
+     WHERE is_deleted = 0 AND role = 'customer'${extraFilter}
+       AND REPLACE(REPLACE(REPLACE(COALESCE(phone, ''), ' ', ''), '-', ''), '+', '') LIKE ?
+     ORDER BY created_at DESC LIMIT 1`
+  )
+    .bind(`%${phone10}`)
+    .first<User>();
+
+  if (existing) {
+    await createWallet(env, existing.id);
+    return existing;
+  }
+
+  if (!createIfMissing) return null;
+
+  const now = new Date().toISOString();
+  const id = `USR-M-${phone10}`;
+  const cleanName = (name || 'PrintKarr Customer').trim().slice(0, 80) || 'PrintKarr Customer';
+  await env.DB.prepare(
+    `INSERT OR IGNORE INTO users (id, email, name, phone, role, student, created_at, updated_at)
+     VALUES (?, ?, ?, ?, 'customer', 0, ?, ?)`
+  )
+    .bind(id, `mobile_${phone10}@printkarr.in`, cleanName, phone10, now, now)
+    .run();
+
+  await createWallet(env, id);
+  return getUserById(env, id);
 }
 
 export async function updateWalletBalance(env: DbEnv, customerId: string, amount: number): Promise<boolean> {

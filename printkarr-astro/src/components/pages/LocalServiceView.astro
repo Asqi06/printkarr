@@ -3,6 +3,7 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Breadcrumbs from '../ui/Breadcrumbs.astro';
 import CTA from '../marketing/CTA.astro';
 import { LOCAL_SERVICES, LOCAL_SERVICE_LIST, type LocalServicePageData } from '../../lib/seo/local-services';
+import { SITE_URL, buildLocalBusinessNode, buildProductOfferNode } from '../../lib/seo/schema';
 
 interface Props {
   slug: LocalServicePageData['slug'];
@@ -11,50 +12,29 @@ interface Props {
 const { slug } = Astro.props;
 const service = LOCAL_SERVICES[slug];
 const selfHref = `/${service.slug}`;
+const selfUrl = `${SITE_URL}${selfHref}`;
 const otherServices = LOCAL_SERVICE_LIST.filter((s) => s.slug !== slug);
 
 const graph: Record<string, unknown>[] = [
   {
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://printkarr.in/" },
-      { "@type": "ListItem", "position": 2, "name": "Print rates", "item": "https://printkarr.in/printing-prices" },
-      { "@type": "ListItem", "position": 3, "name": service.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+      { "@type": "ListItem", "position": 2, "name": "Print rates", "item": `${SITE_URL}/printing-prices` },
+      { "@type": "ListItem", "position": 3, "name": service.breadcrumb, "item": selfUrl }
     ]
   },
   {
     "@type": "Service",
     "name": service.serviceName,
     "description": service.metaDesc,
-    "url": `https://printkarr.in${selfHref}`,
+    "url": selfUrl,
     "areaServed": [
       { "@type": "City", "name": "Vapi" },
       { "@type": "City", "name": "Daman" },
       { "@type": "City", "name": "Sarigam" }
     ],
-    "provider": {
-      "@type": ["LocalBusiness", "PrintShop"],
-      "name": "PrintKarr",
-      "telephone": "+91-90167-03180",
-      "email": "team@printkarr.in",
-      "hasMap": "https://maps.google.com/?q=20.3872,72.8885",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Sarjan Residency, near Saga Casa, Chala",
-        "addressLocality": "Vapi",
-        "addressRegion": "Gujarat",
-        "postalCode": "396191",
-        "addressCountry": "IN"
-      },
-      "openingHoursSpecification": [
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-          "opens": "00:00",
-          "closes": "23:59"
-        }
-      ]
-    }
+    "provider": buildLocalBusinessNode({ url: SITE_URL }),
   },
   {
     "@type": "FAQPage",
@@ -67,26 +47,17 @@ const graph: Record<string, unknown>[] = [
 ];
 
 if (service.productOffer) {
-  graph.push({
-    "@type": "Product",
-    "name": service.productOffer.name,
-    "description": service.metaDesc,
-    "brand": { "@type": "Brand", "name": "PrintKarr" },
-    "sku": service.productOffer.sku,
-    "countryOfOrigin": { "@type": "Country", "name": "India" },
-    "offers": {
-      "@type": "AggregateOffer",
-      "priceCurrency": "INR",
-      "lowPrice": service.productOffer.lowPrice,
-      "highPrice": service.productOffer.highPrice,
-      "offerCount": service.productOffer.offerCount,
-      "availability": "https://schema.org/InStock",
-      "seller": {
-        "@type": "Organization",
-        "name": "PrintKarr Technologies Private Limited"
-      }
-    }
-  });
+  graph.push(
+    buildProductOfferNode({
+      name: service.productOffer.name,
+      description: service.metaDesc,
+      sku: service.productOffer.sku,
+      url: selfUrl,
+      lowPrice: service.productOffer.lowPrice,
+      highPrice: service.productOffer.highPrice,
+      offerCount: service.productOffer.offerCount,
+    })
+  );
 }
 
 const structuredData = {
@@ -131,6 +102,14 @@ const structuredData = {
             <a href={service.secondaryCtaHref} class="btn-secondary px-5 py-3 text-sm">
               {service.secondaryCtaLabel}
             </a>
+            <a
+              href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20a%20printing%20quote%20in%20Vapi"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-5 py-3 text-sm"
+            >
+              WhatsApp bulk quote
+            </a>
           </div>
         </header>
 
@@ -148,9 +127,9 @@ const structuredData = {
           <h2 id="options-title" class="text-2xl font-medium tracking-[-0.03em] text-ink mb-5">
             {service.optionsTitle}
           </h2>
-          <div class="grid md:grid-cols-3 gap-4">
+          <div class="grid md:grid-cols-3 gap-4" data-pk-stagger>
             {service.options.map((opt) => (
-              <article class="pk-card p-6 flex flex-col justify-between">
+              <article class="pk-card pk-card-interactive p-6 flex flex-col justify-between">
                 <div>
                   <p class="text-xs font-medium text-ink-muted mb-2">{opt.meta}</p>
                   <h3 class="text-base font-semibold text-ink mb-2">{opt.title}</h3>
@@ -168,7 +147,7 @@ const structuredData = {
           <p class="text-sm text-ink-2 leading-relaxed mb-4">
             Serving Chala (396145), Gunjan, Vapi GIDC Phases 1–4 (396195), Vapi Station (396191), Chanod, ROFEL Campus, Nani Daman (396210), Moti Daman (396220), and Sarigam. Free self-pickup at Sarjan Residency, Chala or doorstep delivery.
           </p>
-          <div class="flex flex-wrap gap-2 text-xs">
+          <div class="flex flex-wrap gap-2 text-xs" data-pk-stagger>
             <a href="/printing-in-vapi" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Printing in Vapi</a>
             <a href="/printing-in-daman" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Printing in Daman</a>
             <a href="/printing-prices" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Print rates (₹1.50–₹6)</a>
@@ -188,9 +167,17 @@ const structuredData = {
               <details open={idx === 0}>
                 <summary>
                   <span class="flex-1 text-[0.95rem] font-medium text-ink">{item.q}</span>
-                  <span class="text-ink-muted text-lg leading-none" aria-hidden="true">+</span>
+                  <span
+                    class="faq-plus flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors duration-200"
+                    aria-hidden="true"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                  </span>
                 </summary>
-                <div class="px-2 pb-5 text-sm text-ink-2 leading-relaxed">
+                <div class="px-1 pb-5 pr-10 text-sm text-ink-2 leading-relaxed">
                   <p>{item.a}</p>
                 </div>
               </details>

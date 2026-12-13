@@ -1,8 +1,10 @@
 ---
-// Lightweight mobile Razorpay UPI/Card checkout bridge opened in Android Chrome Custom Tab
+// Lightweight mobile Razorpay checkout bridge opened in Android Chrome Custom Tab (Orders & Wallet Top-Up)
 export const prerender = false;
 
-const orderId = Astro.url.searchParams.get('order') || '';
+const purpose = Astro.url.searchParams.get('purpose') || 'order';
+const isWallet = purpose === 'wallet';
+const orderId = Astro.url.searchParams.get('order') || Astro.url.searchParams.get('topupId') || '';
 const rzOrderId = Astro.url.searchParams.get('rzOrder') || '';
 const keyId = Astro.url.searchParams.get('key') || '';
 const amountPaise = Number(Astro.url.searchParams.get('amount') || 0);
@@ -16,29 +18,29 @@ const totalRupees = (amountPaise / 100).toFixed(2);
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>PrintKarr Secure UPI Checkout</title>
+  <title>{isWallet ? 'PrintKarr Wallet Recharge' : 'PrintKarr Secure UPI Checkout'}</title>
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #F4F6FB; color: #1C1C1C; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 20px; }
-    .card { background: #FFF; border: 1px solid #E8EBF0; border-radius: 20px; padding: 24px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 8px 24px rgba(15,23,42,.08); }
-    .pill { display: inline-block; background: #F8CB46; color: #1C1C1C; font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #F7F7FA; color: #111317; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: #FFF; border: 1px solid #E8EAF0; border-radius: 20px; padding: 24px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 8px 24px rgba(17,19,23,.08); }
+    .pill { display: inline-block; background: #FFF3EA; color: #C2410C; font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
     h1 { font-size: 20px; margin: 0 0 6px; }
-    p { font-size: 13px; color: #5C6168; margin: 0 0 18px; }
-    .amt { font-family: monospace; font-size: 28px; font-weight: 800; color: #0A6618; margin-bottom: 18px; }
-    .btn { width: 100%; border: 0; border-radius: 14px; background: #0C831F; color: #FFF; font-size: 15px; font-weight: 700; padding: 14px; cursor: pointer; }
+    p { font-size: 13px; color: #525866; margin: 0 0 18px; }
+    .amt { font-family: monospace; font-size: 28px; font-weight: 800; color: #0F7B3F; margin-bottom: 18px; }
+    .btn { width: 100%; border: 0; border-radius: 14px; background: #111317; color: #FFF; font-size: 15px; font-weight: 700; padding: 14px; cursor: pointer; }
     .err { color: #B91C1C; font-size: 13px; font-weight: 600; margin-top: 12px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <span class="pill">PrintKarr Secure UPI</span>
-    <h1>Order #{orderId}</h1>
-    <p>Pay via GPay, PhonePe, Paytm UPI or Card</p>
+    <span class="pill">{isWallet ? 'PrintKarr Wallet Top-Up' : 'PrintKarr Secure UPI'}</span>
+    <h1>{isWallet ? 'Add Wallet Balance' : `Order #${orderId}`}</h1>
+    <p>{isWallet ? 'Instant credit via GPay, PhonePe, Paytm UPI or Card' : 'Pay via GPay, PhonePe, Paytm UPI or Card'}</p>
     <div class="amt">₹{totalRupees}</div>
     <button id="payBtn" class="btn" type="button">Pay ₹{totalRupees} Now</button>
     <div id="status" class="err"></div>
   </div>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script define:vars={{ orderId, rzOrderId, keyId, amountPaise, customerName, customerPhone }}>
+  <script define:vars={{ isWallet, orderId, rzOrderId, keyId, amountPaise, customerName, customerPhone }}>
     const statusEl = document.getElementById('status');
     function launch() {
       if (!keyId || !rzOrderId || !orderId) {
@@ -50,24 +52,33 @@ const totalRupees = (amountPaise / 100).toFixed(2);
         amount: amountPaise,
         currency: 'INR',
         name: 'PrintKarr',
-        description: 'Print Order ' + orderId,
+        description: isWallet ? 'Wallet Recharge ' + orderId : 'Print Order ' + orderId,
         order_id: rzOrderId,
         prefill: { name: customerName, contact: customerPhone },
-        theme: { color: '#0C831F' },
+        theme: { color: '#C2410C' },
         handler: async function (resp) {
-          statusEl.style.color = '#0A6618';
+          statusEl.style.color = '#0F7B3F';
           statusEl.textContent = 'Verifying payment…';
           try {
-            const res = await fetch('/api/order/create', {
+            const endpoint = isWallet ? '/api/mobile/customer/wallet' : '/api/order/create';
+            const payload = isWallet
+              ? {
+                  action: 'verify_topup',
+                  razorpay_order_id: resp.razorpay_order_id,
+                  razorpay_payment_id: resp.razorpay_payment_id,
+                  razorpay_signature: resp.razorpay_signature,
+                }
+              : {
+                  action: 'verify',
+                  orderId,
+                  razorpay_order_id: resp.razorpay_order_id,
+                  razorpay_payment_id: resp.razorpay_payment_id,
+                  razorpay_signature: resp.razorpay_signature,
+                };
+            const res = await fetch(endpoint, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                action: 'verify',
-                orderId,
-                razorpay_order_id: resp.razorpay_order_id,
-                razorpay_payment_id: resp.razorpay_payment_id,
-                razorpay_signature: resp.razorpay_signature,
-              }),
+              body: JSON.stringify(payload),
             });
             const data = await res.json();
             if (!res.ok || !data.ok) {
@@ -75,7 +86,11 @@ const totalRupees = (amountPaise / 100).toFixed(2);
               statusEl.textContent = data.error || 'Verification failed.';
               return;
             }
-            window.location.href = 'printkarr://order-paid?order=' + encodeURIComponent(orderId);
+            if (isWallet) {
+              window.location.href = 'printkarr://wallet-credited?balance=' + encodeURIComponent(String(data.balance ?? ''));
+            } else {
+              window.location.href = 'printkarr://order-paid?order=' + encodeURIComponent(orderId);
+            }
           } catch {
             statusEl.style.color = '#B91C1C';
             statusEl.textContent = 'Network error verifying payment.';

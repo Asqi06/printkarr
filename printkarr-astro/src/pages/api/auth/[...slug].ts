@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { ADMIN_LOGIN_PATH, createSession, setSessionCookie, clearSessionCookie, getUserFromRequest, isLocalDevOrigin } from '../../../lib/auth/session';
+import { getAllowedAdminEmail, isAllowedAdminEmail } from '../../../lib/auth/admin';
 import { getUserByEmail, createUser, updateUser, recordConsentAudit, type DbEnv } from '../../../lib/db';
 import { hashPassword, verifyPassword, validatePassword } from '../../../lib/auth/password';
 import { POLICY_VERSION } from '../../../lib/compliance';
@@ -14,7 +15,7 @@ function getAuthConfig() {
   return {
     googleClientId: runtime?.GOOGLE_CLIENT_ID || import.meta.env.GOOGLE_CLIENT_ID,
     googleClientSecret: runtime?.GOOGLE_CLIENT_SECRET || import.meta.env.GOOGLE_CLIENT_SECRET,
-    adminEmail: (runtime?.ADMIN_EMAIL || import.meta.env.ADMIN_EMAIL)?.toLowerCase(),
+    adminEmail: getAllowedAdminEmail(runtime),
   };
 }
 
@@ -23,15 +24,16 @@ export const GET: APIRoute = async ({ request, url, cookies, redirect }) => {
   const { googleClientId: GOOGLE_CLIENT_ID, googleClientSecret: GOOGLE_CLIENT_SECRET, adminEmail: ADMIN_EMAIL } = getAuthConfig();
 
   if (pathname === '/api/auth/google' || pathname === '/auth/google') {
+    const isOpsFlow = url.searchParams.get('ops') === '1';
     // Initiate Google OAuth
     if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
-      return redirect('/login?error=google_not_configured');
+      return redirect(isOpsFlow ? `${ADMIN_LOGIN_PATH}?error=google_not_configured` : '/login?error=google_not_configured');
     }
 
     const state = crypto.randomUUID();
     const redirectUri = `${url.origin}${pathname === '/auth/google' ? '/auth/google/callback' : '/api/auth/google/callback'}`;
 
-    // Store state in cookie for CSRF protection
+    // Store state and optional ops-gate flag in cookies for CSRF protection
     cookies.set('g_state', state, {
       httpOnly: true,
       sameSite: 'lax',
@@ -39,6 +41,17 @@ export const GET: APIRoute = async ({ request, url, cookies, redirect }) => {
       maxAge: 600, // 10 minutes
       path: '/',
     });
+    if (isOpsFlow) {
+      cookies.set('pk_ops_oauth', '1', {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: !import.meta.env.DEV,
+        maxAge: 600,
+        path: '/',
+      });
+    } else {
+      cookies.delete('pk_ops_oauth', { path: '/' });
+    }
 
     const params = new URLSearchParams({
       client_id: GOOGLE_CLIENT_ID,
@@ -47,15 +60,20 @@ export const GET: APIRoute = async ({ request, url, cookies, redirect }) => {
       scope: 'openid email profile',
       state,
       prompt: 'select_account',
+      ...(isOpsFlow ? { login_hint: ADMIN_EMAIL } : {}),
     });
 
     return redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
   }
 
   if (pathname === '/api/auth/google/callback' || pathname === '/auth/google/callback') {
+    const isOpsFlow = cookies.get('pk_ops_oauth')?.value === '1';
+    cookies.delete('pk_ops_oauth', { path: '/' });
+    const failDest = isOpsFlow ? ADMIN_LOGIN_PATH : '/login';
+
     // Handle Google OAuth callback
     if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
-      return redirect('/login?error=google_not_configured');
+      return redirect(`${failDest}?error=google_not_configured`);
     }
 
     const code = url.searchParams.get('code');
@@ -64,8 +82,8 @@ export const GET: APIRoute = async ({ request, url, cookies, redirect }) => {
 
     cookies.delete('g_state', { path: '/' });
 
-    if (!code || !state || (storedState && state !== storedState)) {
-      return redirect('/login?error=invalid_state');
+    if (!code || !state || !storedState || state !== storedState) {
+      return redirect(`${failDest}?error=invalid_state`);
     }
 
     try {
@@ -87,7 +105,7 @@ export const GET: APIRoute = async ({ request, url, cookies, redirect }) => {
       const tokenData = await tokenResponse.json() as any;
       if (!tokenData?.access_token) {
         console.error('Google token exchange failed:', tokenData);
-        return redirect('/login?error=token_exchange_failed');
+        return redirect(`${failDest}?error=token_exchange_failed`);
       }
 
       // Get user info
@@ -96,19 +114,21 @@ export const GET: APIRoute = async ({ request, url, cookies, redirect }) => {
       });
 
       const userInfo = await userInfoResponse.json() as any;
-      const email = userInfo.email?.toLowerCase();
+      const email = userInfo.email?.toLowerCase()?.trim();
 
       if (!email || !userInfo.email_verified) {
-        return redirect('/login?error=email_not_verified');
+        return redirect(`${failDest}?error=email_not_verified`);
       }
 
       const env = cfEnv as unknown as DbEnv;
 
-      // Check if user exists
-      let user = await getUserByEmail(env, email);
+      // Strictly lock Admin access to the single configured Google email (printkarrvapi@gmail.com)
+      const isAllowedAdmin = isAllowedAdminEmail(email, { ADMIN_EMAIL });
+      if (isOpsFlow && !isAllowedAdmin) {
+        return redirect(`${ADMIN_LOGIN_PATH}?error=google_admin_only`);
+      }
 
-      // Check if admin email
-      const isAdmin = ADMIN_EMAIL && email === ADMIN_EMAIL;
+      let user = await getUserByEmail(env, email);
 
       if (!user) {
         // Create new user
@@ -121,29 +141,35 @@ export const GET: APIRoute = async ({ request, url, cookies, redirect }) => {
           name: userInfo.name || email.split('@')[0],
           password_hash: null,
           phone: '',
-          role: isAdmin ? 'admin' : 'customer',
+          role: isAllowedAdmin ? 'admin' : 'customer',
           student: false,
           google_id: userInfo.sub,
           referral_code: referralCode,
         });
 
-        // Create wallet for new customer
         if (user.role === 'customer') {
           await env.DB.prepare('INSERT OR IGNORE INTO wallets (customer_id, balance, updated_at) VALUES (?, 0, ?)')
             .bind(user.id, new Date().toISOString()).run();
         }
-      } else if (user.role !== 'customer' && !isAdmin) {
-        // Do not leak unlisted staff portal URL via customer Google OAuth
+      } else if (isAllowedAdmin) {
+        // Guarantee printkarrvapi@gmail.com is promoted to admin & linked with Google SSO
+        if (user.role !== 'admin') {
+          await env.DB.prepare('UPDATE users SET role = ?, google_id = COALESCE(google_id, ?), updated_at = ? WHERE id = ?')
+            .bind('admin', userInfo.sub, new Date().toISOString(), user.id)
+            .run();
+          user = { ...user, role: 'admin', google_id: user.google_id || userInfo.sub };
+        } else if (!user.google_id) {
+          await updateUser(env, user.id, { google_id: userInfo.sub });
+        }
+      } else if (user.role !== 'customer') {
+        // Any legacy non-allowed admin or rider cannot escalate into /admin via Google OAuth
         return redirect('/login?error=invalid_credentials');
       } else {
         if (!user.google_id) {
-          // Link Google account
           await updateUser(env, user.id, { google_id: userInfo.sub });
         }
-        if (user.role === 'customer') {
-          await env.DB.prepare('INSERT OR IGNORE INTO wallets (customer_id, balance, updated_at) VALUES (?, 0, ?)')
-            .bind(user.id, new Date().toISOString()).run();
-        }
+        await env.DB.prepare('INSERT OR IGNORE INTO wallets (customer_id, balance, updated_at) VALUES (?, 0, ?)')
+          .bind(user.id, new Date().toISOString()).run();
       }
 
       // Create session
@@ -208,7 +234,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
     const formData = await request.formData();
     const role = formData.get('role') === 'admin' ? 'admin' : 'customer';
     const devUser = role === 'admin'
-      ? { id: 'DEV-ADMIN-1', email: 'admin@printkarr.in', name: 'Vapi Print Desk Admin', role: 'admin' as const }
+      ? { id: 'DEV-ADMIN-1', email: getAllowedAdminEmail(cfEnv as any), name: 'PrintKarr Admin (Dev)', role: 'admin' as const }
       : { id: 'DEV-CUST-1', email: 'student@vapi.local', name: 'Aarav Patel (Dev)', role: 'customer' as const, student: true };
 
     const token = await createSession(devUser, env, true);
@@ -334,6 +360,11 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
     const user = await getUserByEmail(env, email);
     if (!user || !user.password_hash || user.role === 'customer') {
       return redirect(`${ADMIN_LOGIN_PATH}?error=invalid_credentials`);
+    }
+
+    // Admin access is strictly Google SSO only (printkarrvapi@gmail.com)
+    if (user.role === 'admin') {
+      return redirect(`${ADMIN_LOGIN_PATH}?error=google_sso_required`);
     }
 
     const valid = await verifyPassword(password, user.password_hash);

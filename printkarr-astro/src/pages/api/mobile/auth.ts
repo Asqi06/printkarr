@@ -76,7 +76,16 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 
-  if (mode === 'admin' || mode === 'rider') {
+  if (mode === 'admin') {
+    return json(
+      {
+        error: 'Admin access requires Google Sign-In with printkarrvapi@gmail.com on the web Operations Console.',
+      },
+      403
+    );
+  }
+
+  if (mode === 'rider') {
     const email = String(body.email || '').trim().toLowerCase();
     const password = String(body.password || '');
     if (!email || !password) {
@@ -93,23 +102,19 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ error: 'Invalid email or password.' }, 401);
     }
 
-    if (mode === 'admin' && user.role !== 'admin') {
-      return json({ error: 'This account does not have Admin access.' }, 403);
-    }
-    if (mode === 'rider' && user.role !== 'rider' && user.role !== 'admin') {
+    if (user.role !== 'rider') {
       return json({ error: 'This account does not have Rider access.' }, 403);
     }
 
-    const role: MobileRole = mode === 'admin' ? 'admin' : 'rider';
     const profile = {
-      role,
+      role: 'rider' as MobileRole,
       userId: user.id,
       name: user.name,
       email: user.email,
       phone: user.phone || undefined,
     };
     const token = await createMobileToken(profile, env);
-    return json({ ok: true, token, role, profile });
+    return json({ ok: true, token, role: 'rider', profile });
   }
 
   return json({ error: 'Choose Shop, Admin, or Rider sign-in mode.' }, 400);

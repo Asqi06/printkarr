@@ -4,10 +4,13 @@ import { getUserFromRequest } from '../../../lib/auth/session';
 import {
   createAddress,
   createOrder,
+  createWalletTransaction,
   getDraftById,
   getPricing,
   recordConsentAudit,
+  resolveMobileCustomer,
   updateOrder,
+  updateWalletBalance,
   type DbEnv,
 } from '../../../lib/db';
 import {
@@ -19,6 +22,7 @@ import {
 import { POLICY_VERSION, fromPaise, toPaise, todayInIST } from '../../../lib/compliance';
 import { formatPageList, resolveMixedPagePlan, splitPdfByPages } from '../../../lib/pdf';
 import { notifyOrderCreated } from '../../../lib/mobile';
+import { verifyRazorpayOrderPayment } from '../../../lib/razorpay';
 
 export const prerender = false;
 
@@ -37,35 +41,6 @@ function json(data: unknown, status = 200) {
 
 function str(v: unknown, maxLen = 200): string {
   return typeof v === 'string' ? v.trim().slice(0, maxLen) : '';
-}
-
-async function verifyRazorpaySignature(
-  razorpayOrderId: string,
-  razorpayPaymentId: string,
-  signature: string,
-  secret: string
-): Promise<boolean> {
-  const key = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  const mac = await crypto.subtle.sign(
-    'HMAC',
-    key,
-    new TextEncoder().encode(`${razorpayOrderId}|${razorpayPaymentId}`)
-  );
-  const expected = Array.from(new Uint8Array(mac))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-  if (expected.length !== signature.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i++) {
-    diff |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
-  }
-  return diff === 0;
 }
 
 export const POST: APIRoute = async ({ request, cookies }) => {
@@ -87,28 +62,60 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const rzOrderId = str(body.razorpay_order_id, 80);
     const rzPaymentId = str(body.razorpay_payment_id, 80);
     const rzSignature = str(body.razorpay_signature, 160);
-    const keySecret = String(runtime.RAZORPAY_KEY_SECRET || import.meta.env.RAZORPAY_KEY_SECRET || '').trim();
 
-    if (!orderId || !rzOrderId || !rzPaymentId || !rzSignature || !keySecret) {
+    if (!orderId || !rzOrderId || !rzPaymentId || !rzSignature) {
       return json({ error: 'Incomplete payment verification data.' }, 400);
     }
 
-    const ok = await verifyRazorpaySignature(rzOrderId, rzPaymentId, rzSignature, keySecret);
-    if (!ok) {
-      await updateOrder(runtime, orderId, { status: 'PAYMENT_FAILED', payment_status: 'failed' });
-      return json({ error: 'Payment signature verification failed.' }, 400);
-    }
-
     const row = await runtime.DB.prepare(
-      `SELECT o.id, o.purchase_id, o.total, o.gstin, o.document, o.pages, o.payment_method, COALESCE(a.name, 'Customer') AS customer_name
+      `SELECT o.id, o.purchase_id, o.total, o.status, o.payment_status, o.gstin, o.document, o.pages, o.payment_method, COALESCE(a.name, 'Customer') AS customer_name
        FROM orders o LEFT JOIN addresses a ON a.id = o.address_id WHERE o.id = ?`
     ).bind(orderId).first<any>();
-    const verifiedMethod = row?.payment_method === 'upi' ? 'upi' : 'razorpay';
+
+    if (!row) {
+      return json({ error: 'Order record not found.' }, 404);
+    }
+
+    const verifiedMethod = row.payment_method === 'upi' ? 'upi' : 'razorpay';
     const nowVerify = new Date().toISOString();
     let splitOrderParam = '';
-    let invoiceTotal = Number(row?.total || 0);
+    let invoiceTotal = Number(row.total || 0);
 
-    if (row?.purchase_id) {
+    if (row.purchase_id) {
+      const siblings = await runtime.DB.prepare('SELECT id, total FROM orders WHERE purchase_id = ? ORDER BY created_at ASC')
+        .bind(row.purchase_id)
+        .all();
+      const sibRows = (siblings.results || []) as Array<{ id: string; total: number }>;
+      if (sibRows.length > 0) {
+        invoiceTotal = sibRows.reduce((s, o) => s + Number(o.total || 0), 0);
+      }
+      const other = sibRows.find((o) => o.id !== orderId);
+      if (other) splitOrderParam = `&splitOrder=${encodeURIComponent(other.id)}`;
+    }
+
+    const gstinParam = row.gstin ? `&gstin=${encodeURIComponent(row.gstin)}` : '';
+    const successUrl = `/order/success?order=${encodeURIComponent(orderId)}${splitOrderParam}&total=${encodeURIComponent(invoiceTotal.toFixed(2))}${gstinParam}`;
+
+    if (row.payment_status === 'paid' && !['CREATED', 'PAYMENT_PENDING'].includes(String(row.status || ''))) {
+      return json({ ok: true, alreadyVerified: true, redirectUrl: successUrl });
+    }
+
+    const payCheck = await verifyRazorpayOrderPayment(runtime, {
+      razorpayOrderId: rzOrderId,
+      razorpayPaymentId: rzPaymentId,
+      razorpaySignature: rzSignature,
+      expectedReceipt: orderId,
+      minAmountPaise: Math.max(100, toPaise(invoiceTotal)),
+    });
+
+    if (!payCheck.ok) {
+      if (['CREATED', 'PAYMENT_PENDING'].includes(String(row.status || ''))) {
+        await updateOrder(runtime, orderId, { status: 'PAYMENT_FAILED', payment_status: 'failed' });
+      }
+      return json({ error: payCheck.error }, payCheck.status);
+    }
+
+    if (row.purchase_id) {
       await runtime.DB.prepare(
         `UPDATE orders SET status = 'CONFIRMED', payment_status = 'paid', payment_method = ?, updated_at = ? WHERE purchase_id = ?`
       )
@@ -119,13 +126,6 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       )
         .bind(verifiedMethod, nowVerify, row.purchase_id)
         .run();
-      const siblings = await runtime.DB.prepare('SELECT id, total FROM orders WHERE purchase_id = ? ORDER BY created_at ASC')
-        .bind(row.purchase_id)
-        .all();
-      const sibRows = (siblings.results || []) as Array<{ id: string; total: number }>;
-      invoiceTotal = sibRows.reduce((s, o) => s + Number(o.total || 0), 0);
-      const other = sibRows.find((o) => o.id !== orderId);
-      if (other) splitOrderParam = `&splitOrder=${encodeURIComponent(other.id)}`;
     } else {
       await updateOrder(runtime, orderId, {
         status: 'CONFIRMED',
@@ -136,18 +136,14 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     await notifyOrderCreated(runtime, {
       orderId,
-      customerName: String(row?.customer_name || 'Customer'),
-      document: String(row?.document || 'Document'),
-      pages: Number(row?.pages || 1),
+      customerName: String(row.customer_name || 'Customer'),
+      document: String(row.document || 'Document'),
+      pages: Number(row.pages || 1),
       total: invoiceTotal,
       paymentMethod: verifiedMethod,
     });
 
-    const gstinParam = row?.gstin ? `&gstin=${encodeURIComponent(row.gstin)}` : '';
-    return json({
-      ok: true,
-      redirectUrl: `/order/success?order=${encodeURIComponent(orderId)}${splitOrderParam}&total=${encodeURIComponent(invoiceTotal.toFixed(2))}${gstinParam}`,
-    });
+    return json({ ok: true, redirectUrl: successUrl });
   }
 
   try {
@@ -166,12 +162,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return json({ error: 'Upload session expired. Please upload your file again.' }, 403);
     }
 
-    // Validate print options (supports custom page range & Mixed Colour + B&W split)
+    // Validate print options (supports custom page range, Mixed Colour+B&W, and Glossy ₹17/pg Single-sided)
     const rawPrintType: 'bw' | 'color' | 'mixed' =
       body.print_type === 'mixed' ? 'mixed' : body.print_type === 'color' ? 'color' : 'bw';
-    const sides = body.sides === 'double' ? 'double' : 'single';
-    const paperGsm = body.paper_gsm === '100gsm' ? '100gsm' : '75gsm';
-    const orientation = body.orientation === 'landscape' ? 'landscape' : 'portrait';
+    const paperGsm: '75gsm' | '100gsm' | 'glossy' =
+      body.paper_gsm === 'glossy' ? 'glossy' : body.paper_gsm === '100gsm' ? '100gsm' : '75gsm';
+    const isGlossyPhoto = paperGsm === 'glossy';
+    // Glossy photo paper is strictly single-sided only
+    const sides: 'single' | 'double' = isGlossyPhoto ? 'single' : body.sides === 'double' ? 'double' : 'single';
+    const orientation: 'portrait' | 'landscape' = body.orientation === 'landscape' ? 'landscape' : 'portrait';
     const binding = Object.prototype.hasOwnProperty.call(BINDING_FEE_PER_COPY, body.binding)
       ? String(body.binding)
       : 'none';
@@ -224,9 +223,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const pricing = await getPricing(runtime);
     const quote = calculatePrintPrice(bwPageCount, colorPageCount, copies, pricing, Boolean(sessionUser?.student));
 
-    const paperAddPaise = paperGsm === '100gsm' ? Math.round(selectedPageCount * copies * 50) : 0; // +₹0.50/side for 100 GSM
     const bindingFeePaise = toPaise(BINDING_FEE_PER_COPY[binding]) * copies;
-    const subtotalPaise = toPaise(quote.subtotal) + paperAddPaise + bindingFeePaise;
+    const glossyPrintPaise = selectedPageCount * copies * 1700; // ₹17.00 per page on Glossy Photo Paper
+    const paperAddPaise = paperGsm === '100gsm' ? Math.round(selectedPageCount * copies * 50) : 0; // +₹0.50/side for 100 GSM
+    const subtotalPaise = isGlossyPhoto
+      ? glossyPrintPaise + bindingFeePaise
+      : toPaise(quote.subtotal) + paperAddPaise + bindingFeePaise;
 
     // Optional coupon validation against D1
     let couponDiscountPaise = 0;
@@ -271,24 +273,37 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return json({ error: 'Please tick the Cash / Pay on Delivery confirmation checkbox.' }, 400);
     }
 
+    let walletCustomerId = sessionUser?.id || null;
     let currentWalletBalance = 0;
+    let walletDebitedTarget: string | null = null;
     if (paymentMethod === 'wallet') {
-      if (!sessionUser) {
-        return json({ error: 'Please sign in to your customer account to pay using wallet balance.' }, 401);
+      if (!walletCustomerId && str(body.guestToken, 40)) {
+        // Only allow mobile-provisioned phone-only wallet accounts without web session (never website Google/password accounts)
+        const mobUser = await resolveMobileCustomer(runtime, phone, name, false, true);
+        if (mobUser) walletCustomerId = mobUser.id;
+      }
+      if (!walletCustomerId) {
+        return json({ error: 'Please sign in to pay with your PrintKarr Wallet.' }, 401);
       }
       const walletRow = await runtime.DB.prepare('SELECT balance FROM wallets WHERE customer_id = ?')
-        .bind(sessionUser.id).first<any>();
+        .bind(walletCustomerId).first<any>();
       currentWalletBalance = Number(walletRow?.balance || 0);
       if (currentWalletBalance < total) {
         return json({
-          error: `Insufficient wallet balance (₹${currentWalletBalance.toFixed(2)} available, order total is ₹${total.toFixed(2)}). Please top up your wallet or choose UPI/Razorpay.`
+          error: `Insufficient wallet balance (₹${currentWalletBalance.toFixed(2)} available, order total is ₹${total.toFixed(2)}). Top up wallet from Account or choose UPI/Razorpay.`
         }, 400);
       }
+      // Atomic debit BEFORE inserting confirmed order rows prevents free confirmed orders on concurrent race
+      const debited = await updateWalletBalance(runtime, walletCustomerId, -total);
+      if (!debited) {
+        return json({ error: 'Insufficient wallet balance during deduction. Please retry.' }, 400);
+      }
+      walletDebitedTarget = walletCustomerId;
     }
 
-    // Resolve customer ID (signed-in user or guest user record)
+    // Resolve customer ID (signed-in user, mobile wallet user, or guest user record)
     const now = new Date().toISOString();
-    let customerId = sessionUser?.id;
+    let customerId = walletCustomerId || sessionUser?.id;
     if (!customerId) {
       customerId = `USR-G-${(draft.guest || crypto.randomUUID().slice(0, 12)).slice(0, 12)}`;
       await runtime.DB.prepare(
@@ -319,7 +334,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     let splitOrderId: string | undefined;
 
-    if (draft.file_type === 'pdf' && printType === 'mixed' && colorPageCount > 0 && bwPageCount > 0) {
+    try {
+    if (draft.file_type === 'pdf' && !isGlossyPhoto && printType === 'mixed' && colorPageCount > 0 && bwPageCount > 0) {
       if (!runtime.UPLOADS) {
         return json({ error: 'File storage unavailable for splitting PDF.' }, 503);
       }
@@ -491,7 +507,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         finalDocument = `${baseDoc} [p.${rangeLabel}].pdf`.slice(0, 120);
       }
 
-      await createOrder(runtime, {
+    const orderPayload = {
         id: orderId,
         customer_id: customerId,
         draft_id: draft.id,
@@ -500,21 +516,28 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         stored_filename: finalStored,
         pages: selectedPageCount,
         eff_pages: selectedPageCount * copies,
-        bw_pages: bwPageCount * copies,
-        color_pages: colorPageCount * copies,
+        bw_pages: isGlossyPhoto ? 0 : bwPageCount * copies,
+        color_pages: isGlossyPhoto ? selectedPageCount * copies : colorPageCount * copies,
         copies,
-        print_type: printType === 'color' ? 'color' : 'bw',
+        print_type: (isGlossyPhoto || printType === 'color' ? 'color' : 'bw') as 'color' | 'bw',
         sides,
         paper_gsm: paperGsm,
         orientation,
         binding: binding as any,
-        notes: [notes, rangeLabel ? `Selected pages: ${rangeLabel}` : ''].filter(Boolean).join(' · ').slice(0, 300) || undefined,
+        notes: [
+          notes,
+          isGlossyPhoto ? 'Glossy Photo Paper (₹17/pg Single-Sided)' : '',
+          rangeLabel ? `Selected pages: ${rangeLabel}` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+          .slice(0, 300) || undefined,
         address_id: addressId,
         delivery_zone: zoneLabel,
         delivery_mode: deliveryMode as any,
         delivery_fee: fromPaise(deliveryFeePaise),
         subtotal: fromPaise(subtotalPaise),
-        bulk_discount: quote.bulkDiscount,
+        bulk_discount: isGlossyPhoto ? 0 : quote.bulkDiscount,
         first_print_discount: 0,
         pack_discount: 0,
         coupon_discount: fromPaise(couponDiscountPaise),
@@ -523,14 +546,23 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         late_night_fee: fromPaise(lateNightFeePaise),
         surge_fee: fromPaise(surgeFeePaise),
         total,
-        status: orderStatus,
-        payment_status: orderPaymentStatus,
+        status: orderStatus as any,
+        payment_status: orderPaymentStatus as any,
         payment_method: paymentMethod,
         pack_restored: false,
         print_awaiting_verification: false,
         print_agent_active: false,
         print_stop_requested: false,
-      });
+      };
+      try {
+        await createOrder(runtime, orderPayload);
+      } catch (e: any) {
+        if (paperGsm === 'glossy' && String(e?.message || '').includes('CHECK')) {
+          await createOrder(runtime, { ...orderPayload, paper_gsm: '100gsm' });
+        } else {
+          throw e;
+        }
+      }
 
       if (gstin || companyName || paymentMethod === 'cod') {
         await runtime.DB.prepare(
@@ -538,19 +570,26 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         ).bind(gstin || null, companyName || null, paymentMethod === 'cod' ? 1 : 0, orderId).run();
       }
     }
+    } catch (orderPersistErr) {
+      if (walletDebitedTarget) {
+        await updateWalletBalance(runtime, walletDebitedTarget, total).catch(() => {});
+      }
+      throw orderPersistErr;
+    }
 
     const splitParam = splitOrderId ? `&splitOrder=${encodeURIComponent(splitOrderId)}` : '';
 
     if (paymentMethod === 'wallet') {
-      const newBalance = Math.round((currentWalletBalance - total) * 100) / 100;
-      await runtime.DB.prepare('UPDATE wallets SET balance = ?, updated_at = ? WHERE customer_id = ?')
-        .bind(newBalance, now, sessionUser!.id).run();
-
-      const txId = `WTX-${crypto.randomUUID().slice(0, 10)}`;
-      await runtime.DB.prepare(
-        `INSERT INTO wallet_transactions (id, customer_id, type, amount, balance_after, order_id, description, created_at)
-         VALUES (?, ?, 'payment', ?, ?, ?, ?, ?)`
-      ).bind(txId, sessionUser!.id, total, newBalance, orderId, `Payment for print order #${orderId}`, now).run();
+      const targetWalletUserId = walletDebitedTarget || walletCustomerId || customerId;
+      const afterBal = Math.round((currentWalletBalance - total) * 100) / 100;
+      await createWalletTransaction(runtime, {
+        customer_id: targetWalletUserId,
+        type: 'payment',
+        amount: -total,
+        balance_after: afterBal,
+        order_id: orderId,
+        description: `Payment for print order #${orderId}`,
+      });
 
       await notifyOrderCreated(runtime, {
         orderId,

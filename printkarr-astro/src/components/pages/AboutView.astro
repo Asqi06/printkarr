@@ -4,6 +4,7 @@ import Breadcrumbs from '../ui/Breadcrumbs.astro';
 import CTA from '../marketing/CTA.astro';
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
 import { INNER_COPY } from '../../lib/i18n/pages';
+import { SITE_URL, buildLocalBusinessNode, buildOrganizationNode } from '../../lib/seo/schema';
 
 interface Props {
   lang?: Lang;
@@ -13,6 +14,7 @@ const lang: Lang = Astro.props.lang || 'en';
 const p = INNER_COPY[lang].about;
 const homeHref = localizePath('/', lang);
 const selfHref = localizePath('/about', lang);
+const selfUrl = `${SITE_URL}${selfHref}`;
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -20,15 +22,18 @@ const structuredData = {
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `https://printkarr.in${homeHref}` },
-        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `${SITE_URL}${homeHref}` },
+        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": selfUrl }
       ]
     },
+    buildOrganizationNode(),
+    buildLocalBusinessNode({ url: SITE_URL }),
     {
       "@type": "AboutPage",
       "name": p.h1,
       "description": p.metaDesc,
-      "url": `https://printkarr.in${selfHref}`
+      "url": selfUrl,
+      "mainEntity": { "@id": `${SITE_URL}/#localbusiness` }
     }
   ]
 };

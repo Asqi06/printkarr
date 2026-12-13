@@ -198,6 +198,19 @@ describe('multi-shop SaaS helpers', () => {
       shop,
     });
     expect(passQuote20.total).toBe(100);
+
+    const glossyQuote = calculateShopQuote({
+      pages: 3,
+      copies: 2,
+      printType: 'color',
+      sides: 'single',
+      paperGsm: 'glossy',
+      binding: 'none',
+      jobMode: 'document',
+      shop,
+    });
+    expect(glossyQuote.perPageRate).toBe(17);
+    expect(glossyQuote.total).toBe(102);
   });
 
   it('extracts PDF page ranges, merges multi-file uploads, and builds ID/Passport PDFs', async () => {

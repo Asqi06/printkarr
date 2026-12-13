@@ -5,7 +5,6 @@ import SupportWidget from '../components/layout/SupportWidget.astro';
 import {
   getHreflangAlternates,
   LANG_META,
-  parseLang,
   stripLangPrefix,
   type Lang,
 } from '../lib/i18n';
@@ -30,17 +29,7 @@ interface Props {
 }
 
 const detected = stripLangPrefix(Astro.url.pathname);
-const queryLang = Astro.url.searchParams.get('lang');
-const cookieLang = Astro.cookies.get('pk_lang')?.value;
-const resolvedLang: Lang =
-  Astro.props.lang ||
-  (detected.lang !== 'en'
-    ? detected.lang
-    : queryLang
-      ? parseLang(queryLang)
-      : cookieLang
-        ? parseLang(cookieLang)
-        : 'en');
+const resolvedLang: Lang = Astro.props.lang || detected.lang;
 
 const {
   title,
@@ -56,7 +45,8 @@ const {
 } = Astro.props;
 
 const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://printkarr.in').replace(/\/$/, '');
-const canonicalPath = canonical || Astro.url.pathname;
+const rawCanonical = canonical || Astro.url.pathname;
+const canonicalPath = rawCanonical.length > 1 && !rawCanonical.startsWith('http') ? rawCanonical.replace(/\/+$/, '') : rawCanonical;
 const canonicalUrl = canonicalPath.startsWith('http') ? canonicalPath : `${siteUrl}${canonicalPath}`;
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
 const robotsContent = [noIndex ? 'noindex' : '', noFollow ? 'nofollow' : ''].filter(Boolean).join(', ');
@@ -91,6 +81,9 @@ const fontsHref =
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:image" content={ogImageUrl}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content={title}>
   <meta property="og:site_name" content="PrintKarr">
   <meta property="og:locale" content={langMeta.ogLocale}>
 
@@ -113,6 +106,7 @@ const fontsHref =
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="PrintKarr Vapi &amp; Daman Updates" href={`${siteUrl}/rss.xml`}>
 
   <!-- Instrument Sans carries the print-desk voice; Instrument Serif italic gives one editorial accent. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,7 +125,9 @@ const fontsHref =
   <slot />
 
   <div id="toast-container" class="fixed bottom-24 right-4 sm:bottom-24 sm:right-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-none" aria-live="polite" aria-atomic="true"></div>
-  <SupportWidget lang={resolvedLang} isHome={isHome} />
+  {!isHome && !Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/ops-gate-pk94') && (
+    <SupportWidget lang={resolvedLang} isHome={isHome} />
+  )}
   <CookieConsent lang={resolvedLang} />
 
   <script is:inline>
@@ -168,6 +164,330 @@ const fontsHref =
         }
       });
     });
+
+    // First-party funnel, attribution & drop-off tracker (uses fetchLater + keepalive/sendBeacon polyfill, priority: low)
+    (function () {
+      var pathname = window.location.pathname || '/';
+      if (/^\/(admin|ops-gate-pk94|partner|rider|pay)(\/|$)/.test(pathname)) return;
+      if (navigator.webdriver) return;
+
+      globalThis.fetchLater ??= function fetchLater(url, init) {
+        init = init || {};
+        var timeoutHandle;
+        var activated = false;
+        function sendNow() {
+          if (!(init.signal && init.signal.aborted)) {
+            if ('keepalive' in Request.prototype || init.method !== 'POST' || init.headers) {
+              fetch(url, Object.assign({}, init, { keepalive: true })).catch(function () {});
+              activated = true;
+            } else {
+              activated = navigator.sendBeacon(url, init.body);
+            }
+          }
+          destroy();
+        }
+        function destroy() {
+          document.removeEventListener('visibilitychange', sendNow);
+          clearTimeout(timeoutHandle);
+        }
+        if (document.visibilityState === 'hidden') {
+          queueMicrotask(sendNow);
+        } else {
+          document.addEventListener('visibilitychange', sendNow);
+          if (typeof init.activateAfter === 'number' && init.activateAfter >= 0) {
+            timeoutHandle = setTimeout(sendNow, init.activateAfter);
+          }
+        }
+        if (init.signal) {
+          init.signal.addEventListener('abort', destroy);
+        }
+        return { get activated() { return activated; } };
+      };
+
+      var SID_KEY = 'pk_funnel_sid_v1';
+      var FT_KEY = 'pk_funnel_ft_v1';
+      var ENDPOINT = '/api/analytics';
+      var BATCH_MS = 6000;
+
+      function getSid() {
+        try {
+          var sid = sessionStorage.getItem(SID_KEY);
+          if (!sid) {
+            sid = (crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2, 10));
+            sessionStorage.setItem(SID_KEY, sid);
+          }
+          return sid;
+        } catch {
+          return 'ephemeral-' + Math.random().toString(36).slice(2, 12);
+        }
+      }
+
+      function getFirstTouch() {
+        try {
+          var cached = sessionStorage.getItem(FT_KEY);
+          if (cached) return JSON.parse(cached);
+        } catch {}
+        var params = new URLSearchParams(window.location.search || '');
+        var ft = {
+          landingPage: pathname,
+          landingUrl: window.location.href.slice(0, 400),
+          referrer: document.referrer ? String(document.referrer).slice(0, 300) : '',
+          utmSource: (params.get('utm_source') || '').slice(0, 60),
+          utmMedium: (params.get('utm_medium') || '').slice(0, 60),
+          utmCampaign: (params.get('utm_campaign') || '').slice(0, 80),
+          utmTerm: (params.get('utm_term') || params.get('kw') || '').slice(0, 120),
+        };
+        try { sessionStorage.setItem(FT_KEY, JSON.stringify(ft)); } catch {}
+        return ft;
+      }
+
+      var sessionId = getSid();
+      var firstTouch = getFirstTouch();
+      var detectedLang = document.documentElement.lang === 'gu-IN' ? 'gu' : (pathname.indexOf('/hinglish') === 0 ? 'hinglish' : 'en');
+      var vw = window.innerWidth || 1200;
+      var deviceType = vw < 640 ? 'mobile' : (vw < 1024 ? 'tablet' : 'desktop');
+
+      var activeSince = document.visibilityState === 'visible' ? Date.now() : 0;
+      var accumulatedMs = 0;
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden' && activeSince) {
+          accumulatedMs += Date.now() - activeSince;
+          activeSince = 0;
+        } else if (document.visibilityState === 'visible' && !activeSince) {
+          activeSince = Date.now();
+        }
+      });
+
+      function currentDurationSec() {
+        var extra = activeSince ? Date.now() - activeSince : 0;
+        return Math.max(0, Math.round((accumulatedMs + extra) / 1000));
+      }
+
+      var queue = [];
+      var fetchLaterRes = null;
+      var fetchLaterCtrl = null;
+
+      function buildPayload(evList) {
+        return JSON.stringify({
+          sessionId: sessionId,
+          deviceType: deviceType,
+          lang: detectedLang,
+          durationSec: currentDurationSec(),
+          firstTouch: firstTouch,
+          events: evList,
+        });
+      }
+
+      function scheduleFlush(immediate) {
+        if (!queue.length) return;
+        if (immediate) {
+          var snapshot = queue.splice(0, queue.length);
+          if (fetchLaterCtrl) {
+            fetchLaterCtrl.abort();
+            fetchLaterCtrl = null;
+          }
+          fetchLaterRes = null;
+          try {
+            fetch(ENDPOINT, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: buildPayload(snapshot),
+              keepalive: true,
+              priority: 'low',
+            }).catch(function () {});
+          } catch {}
+          return;
+        }
+
+        if (fetchLaterCtrl) fetchLaterCtrl.abort();
+        fetchLaterCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        try {
+          fetchLaterRes = globalThis.fetchLater(ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: buildPayload(queue),
+            signal: fetchLaterCtrl ? fetchLaterCtrl.signal : undefined,
+            activateAfter: BATCH_MS,
+            priority: 'low',
+          });
+        } catch {}
+      }
+
+      window.pkTrack = function (type, extra, immediate) {
+        if (!type) return;
+        if (fetchLaterRes && fetchLaterRes.activated) {
+          fetchLaterRes = null;
+          fetchLaterCtrl = null;
+          queue.length = 0;
+        }
+        if (queue.length >= 25) queue.shift();
+        var item = Object.assign({ type: type, page: window.location.pathname || '/', ts: Date.now() }, extra || {});
+        queue.push(item);
+        scheduleFlush(Boolean(immediate));
+      };
+
+      // 1. Initial page / conversion milestone tracking
+      var sp = new URLSearchParams(window.location.search || '');
+      if (/^\/(?:gu|hinglish)?\/?order\/success\/?$/.test(pathname)) {
+        window.pkTrack('order_completed', {
+          orderId: sp.get('order') || '',
+          revenue: Number(sp.get('total') || 0) || 0,
+          stage: 7,
+        }, true);
+      } else if (/^\/(?:gu|hinglish)?\/?order\/failure\/?$/.test(pathname)) {
+        window.pkTrack('payment_abandoned', {
+          label: (sp.get('reason') || 'Payment failed or closed').slice(0, 80),
+          stage: 6,
+        }, true);
+      } else if (/^\/order\/options\/?$/.test(pathname)) {
+        window.pkTrack('options_view', { stage: 5 });
+      } else if (/^\/(?:gu|hinglish)?\/?order\/?$/.test(pathname)) {
+        window.pkTrack('order_page_view', { stage: 3 });
+      } else {
+        window.pkTrack('page_view', { stage: 1 });
+      }
+
+      // 2. Clean delegated CTA & interactive click tracking
+      document.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest ? e.target.closest('a, button, [role="button"], summary') : null;
+        if (!el || el.closest('#pk-cookie-banner, #pk-cookie-dialog')) return;
+        var rawLabel = el.getAttribute('data-track') || el.getAttribute('aria-label') || el.textContent || '';
+        var label = rawLabel.replace(/\s+/g, ' ').trim().slice(0, 72);
+        if (!label) return;
+        var href = el.tagName === 'A' ? (el.getAttribute('href') || '').slice(0, 140) : '';
+        var isWa = href.indexOf('wa.me') !== -1;
+        var isCta = el.classList.contains('btn-accent') || el.classList.contains('btn-primary') || /\/order(\?|$)/.test(href);
+        var sectionEl = el.closest('section, header, footer, aside');
+        var section = sectionEl ? (sectionEl.id || sectionEl.tagName.toLowerCase()) : '';
+        window.pkTrack(
+          isWa ? 'whatsapp_click' : (isCta ? 'cta_click' : 'click'),
+          { label: label, href: href, section: section },
+          isWa || el.tagName === 'A'
+        );
+      }, { passive: true });
+
+      // 3. Scroll engagement (>45% once per page)
+      var scrollSent = false;
+      window.addEventListener('scroll', function () {
+        if (scrollSent) return;
+        var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        if ((window.scrollY || 0) / maxScroll >= 0.45) {
+          scrollSent = true;
+          window.pkTrack('scroll_engaged', { stage: 2 });
+        }
+      }, { passive: true });
+    })();
+
+    // Shared UI motion helpers: Scroll reveals, 21st.dev coss sliding-pill indicators, & top-layer dialog exit
+    (function () {
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Progressive IntersectionObserver fallback when CSS scroll-driven view() is unavailable
+      if (!prefersReduced && typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && !CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
+        var revealEls = document.querySelectorAll('.pk-reveal');
+        if (revealEls.length && 'IntersectionObserver' in window) {
+          document.documentElement.classList.add('pk-reveal-ready');
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          }, { rootMargin: '0px 0px -36px 0px', threshold: 0.05 });
+          revealEls.forEach(function (el) { io.observe(el); });
+        }
+      }
+
+      // 2. Top-layer dialog close animation helper (overlay + allow-discrete fallback)
+      var supportsDisplayTransition;
+      function canTransitionDisplay() {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS || !CSS.supports || !CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+          return false;
+        }
+        var probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+      }
+
+      window.pkCloseDialog = function (dialog, returnVal) {
+        if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return;
+        var hasTopExit = window.CSS && CSS.supports && CSS.supports('overlay', 'auto') && canTransitionDisplay();
+        if (prefersReduced || hasTopExit) {
+          dialog.close(returnVal || '');
+          return;
+        }
+        dialog.setAttribute('data-closing', '');
+        var anims = typeof dialog.getAnimations === 'function' ? dialog.getAnimations({ subtree: true }) : [];
+        var finish = function () {
+          if (!dialog.hasAttribute('data-closing')) return;
+          dialog.removeAttribute('data-closing');
+          if (dialog.open) dialog.close(returnVal || '');
+        };
+        if (anims.length > 0) {
+          Promise.race([
+            Promise.allSettled(anims.map(function (a) { return a.finished; })),
+            new Promise(function (r) { setTimeout(r, 320); }),
+          ]).then(finish);
+        } else {
+          finish();
+        }
+      };
+
+      // 3. 21st.dev coss sliding-pill controller for [data-pk-seg]
+      function syncSeg(seg) {
+        var indicator = seg.querySelector(':scope > .pk-seg-indicator');
+        if (!indicator) {
+          indicator = document.createElement('span');
+          indicator.className = 'pk-seg-indicator';
+          indicator.setAttribute('aria-hidden', 'true');
+          seg.prepend(indicator);
+        }
+        var active =
+          seg.querySelector('[aria-current="true"], [aria-current="page"], [aria-selected="true"], .is-active') ||
+          (function () {
+            var checked = seg.querySelector('input:checked');
+            return checked ? checked.closest('label') || checked : null;
+          })();
+        if (!active) {
+          seg.removeAttribute('data-seg-ready');
+          return;
+        }
+        var left = active.offsetLeft;
+        var top = active.offsetTop;
+        var width = active.offsetWidth;
+        var height = active.offsetHeight;
+        if (!width || !height) return;
+        indicator.style.width = width + 'px';
+        indicator.style.height = height + 'px';
+        indicator.style.top = top + 'px';
+        indicator.style.transform = 'translate3d(' + left + 'px, 0, 0)';
+        seg.setAttribute('data-seg-ready', '1');
+      }
+
+      var segs = document.querySelectorAll('[data-pk-seg]');
+      if (segs.length) {
+        var ro = typeof ResizeObserver === 'function'
+          ? new ResizeObserver(function (entries) {
+              entries.forEach(function (e) { syncSeg(e.target); });
+            })
+          : null;
+        segs.forEach(function (seg) {
+          syncSeg(seg);
+          if (ro) ro.observe(seg);
+          seg.addEventListener('change', function () { syncSeg(seg); });
+          seg.addEventListener('click', function () { requestAnimationFrame(function () { syncSeg(seg); }); });
+        });
+        window.addEventListener('resize', function () { segs.forEach(syncSeg); }, { passive: true });
+      }
+      window.pkSyncSeg = syncSeg;
+    })();
   </script>
 </body>
 </html>

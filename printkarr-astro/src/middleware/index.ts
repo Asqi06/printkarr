@@ -1,6 +1,7 @@
 import { defineMiddleware, sequence } from 'astro:middleware';
 import { env as cfEnv } from 'cloudflare:workers';
 import { ADMIN_LOGIN_PATH, getSessionUser, isLocalDevOrigin } from '../lib/auth/session';
+import { isAllowedAdminEmail } from '../lib/auth/admin';
 import { rateLimit } from '../lib/utils/rate-limit';
 
 const NO_INDEX_PATHS = [
@@ -103,8 +104,8 @@ const securityHeaders = defineMiddleware(async (context, next) => {
       pathname.startsWith('/contact')
     ) {
       if (!NO_INDEX_PATHS.some((p) => pathname.startsWith(p))) {
-        // Allow Cloudflare Edge CDN to cache public marketing pages for 24h
-        response.headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
+        // Allow Cloudflare Edge CDN to cache public marketing pages for 1h so live Google reviews refresh automatically
+        response.headers.set('Cache-Control', 'public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400');
       }
     }
   }
@@ -137,6 +138,8 @@ const rateLimitMiddleware = defineMiddleware(async (context, next) => {
   let limit: { max: number; windowMs: number };
   if (pathname === ADMIN_LOGIN_PATH || pathname === '/api/auth/login' || pathname === '/api/partner/login' || pathname === '/api/mobile/auth') {
     limit = { max: 10, windowMs: 60000 };
+  } else if (pathname === '/api/contact' || pathname === '/api/shops/lead' || pathname === '/api/shops/register') {
+    limit = { max: 5, windowMs: 600_000 };
   } else if (pathname.startsWith('/api/auth/') || pathname === '/login') {
     limit = { max: 10, windowMs: 60000 };
   } else if (pathname.startsWith('/api/agent/')) {
@@ -211,7 +214,10 @@ const requireAuth = defineMiddleware(async (context, next) => {
     return redirect('/login');
   }
 
-  if ((isAdminPath || isAdminApi) && user.role !== 'admin') {
+  if ((isAdminPath || isAdminApi) && (user.role !== 'admin' || (!isLocalDevOrigin(url) && !isAllowedAdminEmail(user.email, cfEnv)))) {
+    if (user.role === 'admin' && !isLocalDevOrigin(url) && !isAllowedAdminEmail(user.email, cfEnv)) {
+      cookies.delete('pk_session', { path: '/' });
+    }
     if (isAdminApi) {
       return new Response(JSON.stringify({ error: 'Forbidden' }), {
         status: 403,

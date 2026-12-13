@@ -1,0 +1,59 @@
+---
+// Adapted from 21st.dev / Magic UI "text reveal": each word brightens as it
+// scrolls into the reading zone. Words wrapped in *asterisks* get the accent.
+import { localizePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+
+const copy: Record<Lang, { eyebrow: string; text: string; link: string }> = {
+  en: {
+    eyebrow: 'Why people switch',
+    text: 'Upload from your hostel, office or home. We print it clean, bind it if you need, and a rider brings it to your *door* in Vapi or Daman. No queue at the shop. No guessing the *price*.',
+    link: 'See how an order moves',
+  },
+  gu: {
+    eyebrow: 'લોકો કેમ બદલે છે',
+    text: 'હોસ્ટેલ, ઓફિસ કે ઘરેથી અપલોડ કરો. અમે સાફ પ્રિન્ટ કરીએ, જરૂર હોય તો બાઈન્ડ કરીએ, અને રાઈડર વાપી કે દમણમાં તમારા *દરવાજે* પહોંચાડે. દુકાને લાઈન નહીં. *ભાવ* નો અંદાજ લગાવવાની જરૂર નહીં.',
+    link: 'ઓર્ડર કેવી રીતે આગળ વધે છે',
+  },
+  hinglish: {
+    eyebrow: 'Log kyun switch karte hain',
+    text: 'Hostel, office ya ghar se upload karo. Hum saaf print karte hain, zarurat ho to bind karte hain, aur rider Vapi ya Daman mein aapke *darwaze* tak laata hai. Shop par line nahi. *Price* ka andaaza nahi lagana.',
+    link: 'Order kaise aage badhta hai',
+  },
+};
+
+const c = copy[lang];
+const words = c.text.split(' ').map((raw) => ({
+  word: raw.replace(/\*/g, ''),
+  accent: raw.includes('*'),
+}));
+---
+
+<section class="py-20 sm:py-32" aria-labelledby="statement-eyebrow">
+  <div class="container">
+    <div class="mx-auto max-w-5xl">
+      <p id="statement-eyebrow" class="pk-reveal text-xs font-medium text-ink-muted">{c.eyebrow}</p>
+      <p class="pk-display mt-6 text-[clamp(1.9rem,4.4vw,3.9rem)] leading-[1.06] text-ink">
+        {words.map((w) => (
+          <>
+            <span class:list={['pk-rw', w.accent && 'text-accent']}>{w.word}</span>{' '}
+          </>
+        ))}
+      </p>
+      <a
+        href={localizePath('/how-it-works', lang)}
+        class="pk-reveal mt-10 inline-flex items-center gap-2 text-sm font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+      >
+        {c.link}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>

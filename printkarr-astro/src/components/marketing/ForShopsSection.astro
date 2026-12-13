@@ -13,35 +13,39 @@ const plans = Object.values(SHOP_PLANS);
           <span class="pk-pill bg-accent-light text-accent border-accent/25">
             For Print &amp; Xerox Shop Owners · {TRIAL_DAYS} Days 100% Free
           </span>
-          <h2 class="text-3xl sm:text-4xl font-bold text-ink tracking-tight leading-tight">
+          <h2 class="pk-display text-[clamp(1.9rem,4vw,2.75rem)] text-ink">
             Turn your xerox counter into a smart QR-to-AutoPrint desk.
           </h2>
           <p class="text-base text-ink-2">
-            Stop wasting hours downloading customer PDFs from WhatsApp and counting pages manually. Put our PrintKarr QR standee on your counter — customers scan, upload, pay, and your PC printer prints automatically.
+            Stop wasting hours downloading customer PDFs from WhatsApp and counting pages manually. Put our PrintKarr QR standee on your counter: customers scan, upload, pay, and your PC printer prints automatically.
           </p>
 
-          <div class="grid sm:grid-cols-2 gap-3 pt-1 text-xs sm:text-sm text-ink-2">
-            <div class="rounded-xl bg-sheet border border-line p-3.5">
-              <strong class="text-ink block mb-0.5">⚡ Zero WhatsApp Chaos</strong>
+          <div class="grid sm:grid-cols-2 gap-3 pt-1 text-xs sm:text-sm text-ink-2" data-pk-stagger>
+            <div class="rounded-[12px] bg-sheet border border-line p-4">
+              <span class="pk-num text-[11px] font-medium text-accent block mb-1">01 · Auto-queue</span>
+              <strong class="text-ink block mb-0.5">Zero WhatsApp Chaos</strong>
               Auto page count, live token number &amp; instant PC printing.
             </div>
-            <div class="rounded-xl bg-sheet border border-line p-3.5">
-              <strong class="text-ink block mb-0.5">💰 Earn ₹5,000+ Extra/Month</strong>
+            <div class="rounded-[12px] bg-sheet border border-line p-4">
+              <span class="pk-num text-[11px] font-medium text-accent block mb-1">02 · Upsells</span>
+              <strong class="text-ink block mb-0.5">Earn ₹5,000+ Extra/Month</strong>
               1-tap folder/lamination upsells, urgent queue &amp; prepaid passes.
             </div>
-            <div class="rounded-xl bg-sheet border border-line p-3.5">
-              <strong class="text-ink block mb-0.5">📊 Daily Cash vs UPI Hisaab</strong>
+            <div class="rounded-[12px] bg-sheet border border-line p-4">
+              <span class="pk-num text-[11px] font-medium text-accent block mb-1">03 · Ledger</span>
+              <strong class="text-ink block mb-0.5">Daily Cash vs UPI Hisaab</strong>
               Exact B&amp;W/Color page counter prevents counter leakage.
             </div>
-            <div class="rounded-xl bg-sheet border border-line p-3.5">
-              <strong class="text-ink block mb-0.5">🔒 Auto-Delete Privacy</strong>
+            <div class="rounded-[12px] bg-sheet border border-line p-4">
+              <span class="pk-num text-[11px] font-medium text-accent block mb-1">04 · Retention</span>
+              <strong class="text-ink block mb-0.5">Auto-Delete Privacy</strong>
               Customer files wipe from PC &amp; cloud right after printing.
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-2">
-            <a href="/for-shops#register" class="btn-accent px-5 py-3 text-sm font-bold">
-              Self-Onboard Free ({TRIAL_DAYS} Days) →
+            <a href="/for-shops#register" class="btn-accent px-5 py-3 text-sm font-semibold">
+              Self-Onboard Free ({TRIAL_DAYS} Days)
             </a>
             <a href="/partner" class="btn-secondary px-4 py-3 text-sm font-semibold">
               Existing Partner Login
@@ -94,19 +98,19 @@ const plans = Object.values(SHOP_PLANS);
       </div>
 
       <!-- Compact 3-Tier Plan Preview -->
-      <div class="grid md:grid-cols-3 gap-4 pt-2">
+      <div class="grid md:grid-cols-3 gap-4 pt-2" data-pk-stagger>
         {plans.map((plan) => (
           <div
             class:list={[
-              'rounded-2xl border p-5 bg-sheet flex flex-col justify-between gap-4',
-              plan.recommended ? 'border-2 border-accent shadow-[var(--shadow-lift)]' : 'border-line',
+              'relative overflow-hidden rounded-[14px] border p-5 bg-sheet flex flex-col justify-between gap-4 pk-card-interactive',
+              plan.recommended ? 'border-line-strong shadow-[var(--shadow-lift)]' : 'border-line shadow-[var(--shadow-sheet)]',
             ]}
           >
             <div>
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-base font-bold text-ink">{plan.name}</h3>
                 {plan.recommended && (
-                  <span class="rounded-full bg-accent text-on-accent px-2 py-0.5 text-[10px] font-bold">POPULAR</span>
+                  <span class="rounded-[6px] bg-accent text-on-accent px-2 py-0.5 text-[10px] font-semibold">POPULAR</span>
                 )}
               </div>
               <p class="text-xs text-ink-muted mt-0.5">{plan.tagline}</p>
@@ -126,12 +130,17 @@ const plans = Object.values(SHOP_PLANS);
             <a
               href={`/for-shops?plan=${plan.id}#register`}
               class:list={[
-                'text-center rounded-xl py-2.5 text-xs font-bold transition',
+                'text-center rounded-full py-2.5 text-xs font-semibold transition-colors active:scale-[0.97]',
                 plan.recommended ? 'bg-accent text-on-accent hover:bg-accent-hover' : 'bg-tray text-ink hover:bg-tray-hover',
               ]}
             >
-              Start {TRIAL_DAYS}-Day Free Trial →
+              Start {TRIAL_DAYS}-Day Free Trial
             </a>
+            {plan.recommended && (
+              <div class="pk-border-beam" aria-hidden="true">
+                <div class="pk-border-beam-track"></div>
+              </div>
+            )}
           </div>
         ))}
       </div>

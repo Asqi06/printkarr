@@ -102,9 +102,9 @@ const quickAnswer = aeoSummary[lang];
           <p class="text-sm text-ink leading-relaxed">{quickAnswer.a}</p>
         </aside>
 
-        <div class="grid sm:grid-cols-3 gap-4 mb-10 pk-enter pk-enter-d1">
+        <div class="grid sm:grid-cols-3 gap-4 mb-10 pk-enter pk-enter-d1" data-pk-stagger>
           {p.specs.map((sp) => (
-            <div class="pk-card p-5">
+            <div class="pk-card pk-card-interactive p-5">
               <span class="text-xs font-medium text-ink-muted block mb-2">{sp.label}</span>
               <strong class="pk-num text-lg font-medium text-ink block">{sp.value}</strong>
               <p class="text-xs text-ink-muted mt-1">{sp.sub}</p>
@@ -114,9 +114,9 @@ const quickAnswer = aeoSummary[lang];
 
         <div class="pk-card-tray p-6 sm:p-8 mb-10 pk-reveal">
           <h2 class="text-2xl font-medium tracking-[-0.03em] text-ink mb-4">{p.checklistTitle}</h2>
-          <ol class="grid sm:grid-cols-2 gap-3 text-sm text-ink-2">
+          <ol class="grid sm:grid-cols-2 gap-3 text-sm text-ink-2" data-pk-stagger>
             {p.checklist.map((item) => (
-              <li class="rounded-[10px] bg-sheet border border-line p-4">
+              <li class="rounded-[10px] bg-sheet border border-line p-4 transition-colors hover:border-line-strong">
                 <strong class="pk-num text-xs font-medium text-accent block mb-1.5">{item.step}</strong>
                 {item.body}
               </li>
@@ -143,9 +143,17 @@ const quickAnswer = aeoSummary[lang];
               <details open={idx === 0}>
                 <summary>
                   <span class="flex-1 text-[0.95rem] font-medium text-ink">{item.q}</span>
-                  <span class="text-ink-muted text-lg leading-none" aria-hidden="true">+</span>
+                  <span
+                    class="faq-plus flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors duration-200"
+                    aria-hidden="true"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                  </span>
                 </summary>
-                <div class="px-2 pb-5 text-sm text-ink-2 leading-relaxed">
+                <div class="px-1 pb-5 pr-10 text-sm text-ink-2 leading-relaxed">
                   <p>{item.a}</p>
                 </div>
               </details>

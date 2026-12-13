@@ -22,11 +22,35 @@ const damanZones = [
   { name: 'Devka & Kadaiya', desc: 'Hotels, engineering units, residential colonies', time: 'Same-day route' },
   { name: 'Moti Daman & Govt College', desc: 'Secretariat, Fort area, college campuses, courts', time: 'Same-day route' },
 ];
+
+const allZones = [...vapiZones, ...damanZones];
+
+const checkerCopy: Record<Lang, { label: string; hint: string; cta: string; template: string }> = {
+  en: {
+    label: 'Check your area',
+    hint: 'Pick where the print should reach you. No account needed to check.',
+    cta: 'Start a print',
+    template: 'Delivery to {name} usually takes {time}. {desc}',
+  },
+  gu: {
+    label: 'તમારો વિસ્તાર ચેક કરો',
+    hint: 'પ્રિન્ટ ક્યાં પહોંચાડવાની છે તે પસંદ કરો. ચેક કરવા એકાઉન્ટ જરૂરી નથી.',
+    cta: 'પ્રિન્ટ શરૂ કરો',
+    template: '{name} માં ડિલિવરી સામાન્ય રીતે {time} લે છે. {desc}',
+  },
+  hinglish: {
+    label: 'Apna area check karo',
+    hint: 'Print kahan pahunchani hai, woh select karo. Check karne ke liye account nahi chahiye.',
+    cta: 'Print shuru karo',
+    template: '{name} mein delivery aam taur par {time} leti hai. {desc}',
+  },
+};
+const checker = checkerCopy[lang];
 ---
 
 <section id="local-coverage" class="py-16 sm:py-24" aria-labelledby="coverage-title">
   <div class="container">
-    <div class="grid gap-6 border-b border-ink/15 pb-8 lg:grid-cols-12 lg:items-end">
+    <div class="grid gap-6 border-b border-ink/15 pb-8 lg:grid-cols-12 lg:items-end pk-reveal">
       <div class="lg:col-span-7">
         <p class="text-xs font-medium text-ink-muted">{t.coverageEyebrow}</p>
         <h2 id="coverage-title" class="pk-display mt-3 max-w-[18ch] text-[clamp(2rem,4.4vw,3.5rem)] text-ink">
@@ -38,8 +62,28 @@ const damanZones = [
       </p>
     </div>
 
+    <div class="pk-card mt-8 p-5 sm:p-6 pk-reveal" data-area-checker data-template={checker.template}>
+      <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div>
+          <label for="pk-area-check" class="block text-sm font-medium text-ink">{checker.label}</label>
+          <select id="pk-area-check" class="pk-input mt-2" data-area-select>
+            {allZones.map((z) => (
+              <option value={z.name} data-name={z.name} data-time={z.time} data-desc={z.desc}>
+                {z.name} — {z.time}
+              </option>
+            ))}
+          </select>
+          <p class="mt-2 text-xs text-ink-muted">{checker.hint}</p>
+        </div>
+        <a href={localizePath('/order', lang)} class="btn-accent px-6 py-3 text-sm">
+          {checker.cta}
+        </a>
+      </div>
+      <p class="mt-4 border-t border-line pt-4 text-sm leading-relaxed text-ink-2" data-area-result aria-live="polite"></p>
+    </div>
+
     <div class="mt-10 grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
-      <div class="overflow-hidden rounded-[12px] border border-ink/15 bg-sheet lg:col-span-7">
+      <div class="pk-card overflow-hidden lg:col-span-7 pk-reveal">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-4 sm:px-6">
           <div>
             <h3 class="text-base font-medium tracking-[-0.02em] text-ink sm:text-lg">{t.vapiTitle}</h3>
@@ -50,7 +94,7 @@ const damanZones = [
 
         <ul class="divide-y divide-line px-5 sm:px-6">
           {vapiZones.map((z) => (
-            <li class="flex items-start justify-between gap-4 py-3.5">
+            <li class="-mx-2 flex items-start justify-between gap-4 rounded-[8px] px-2 py-3.5 transition-colors hover:bg-tray/45">
               <div class="min-w-0">
                 <p class="text-sm font-medium leading-snug text-ink">{z.name}</p>
                 <p class="mt-0.5 text-xs leading-relaxed text-ink-muted">{z.desc}</p>
@@ -62,16 +106,21 @@ const damanZones = [
           ))}
         </ul>
 
-        <div class="flex items-center justify-between gap-3 border-t border-ink/10 px-5 py-3.5 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 px-5 py-3.5 sm:px-6">
           <p class="text-xs text-ink-muted">{t.vapiNote}</p>
-          <a href={localizePath('/printing-in-vapi', lang)} class="text-xs font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
-            {t.vapiLink}
-          </a>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="/printing-services-vapi" class="text-xs font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
+              Vapi printing services
+            </a>
+            <a href={localizePath('/printing-in-vapi', lang)} class="text-xs font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
+              {t.vapiLink}
+            </a>
+          </div>
         </div>
       </div>
 
       <div class="space-y-5 lg:col-span-5">
-        <div class="overflow-hidden rounded-[12px] border border-ink/15 bg-sheet">
+        <div class="pk-card overflow-hidden pk-reveal">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-4 sm:px-6">
             <div>
               <h3 class="text-base font-medium tracking-[-0.02em] text-ink sm:text-lg">{t.damanTitle}</h3>
@@ -82,7 +131,7 @@ const damanZones = [
 
           <ul class="divide-y divide-line px-5 sm:px-6">
             {damanZones.map((z) => (
-              <li class="py-3.5">
+              <li class="-mx-2 rounded-[8px] px-2 py-3.5 transition-colors hover:bg-tray/45">
                 <div class="flex items-start justify-between gap-3">
                   <p class="text-sm font-medium leading-snug text-ink">{z.name}</p>
                   <span class="mt-0.5 shrink-0 text-xs text-ink-muted">{z.time}</span>
@@ -100,7 +149,7 @@ const damanZones = [
           </div>
         </div>
 
-        <div class="rounded-[12px] bg-ink p-5 text-paper">
+        <div class="rounded-[14px] bg-ink p-5 text-paper pk-reveal">
           <p class="text-xs font-medium text-paper/75">{t.popularTitle}</p>
           <ul class="mt-3 space-y-2 text-sm text-paper/90">
             {t.popularItems.map((item) => (
@@ -118,3 +167,23 @@ const damanZones = [
     </div>
   </div>
 </section>
+
+<script is:inline>
+  (function () {
+    var wrap = document.querySelector('[data-area-checker]');
+    var select = wrap && wrap.querySelector('[data-area-select]');
+    var result = wrap && wrap.querySelector('[data-area-result]');
+    if (!wrap || !select || !result) return;
+    var template = wrap.getAttribute('data-template') || '{name} — {time}. {desc}';
+    function render() {
+      var opt = select.options[select.selectedIndex];
+      if (!opt) return;
+      result.textContent = template
+        .replace('{name}', opt.getAttribute('data-name') || opt.value)
+        .replace('{time}', opt.getAttribute('data-time') || '')
+        .replace('{desc}', opt.getAttribute('data-desc') || '');
+    }
+    select.addEventListener('change', render);
+    render();
+  })();
+</script>

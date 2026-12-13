@@ -90,7 +90,7 @@ export const SHOP_PLANS: Record<PaidShopPlanKey, ShopPlanDefinition> = {
     monthlyPrice: 699,
     features: [
       'Everything in Premium',
-      'Auto ID Card Front+Back & Passport Photo Studio',
+      'Passport Photo Studio & Glossy Photo Paper',
       'Shop-Branded Prepaid Print Passes (Advance Cash)',
       'Custom Add-on Pricing & CSV Anti-Theft Export',
       'Direct Shop UPI Deep-Link & Priority Support',
@@ -612,6 +612,7 @@ export function calculateShopQuote(input: {
   copies: number;
   printType: 'bw' | 'color';
   sides: 'single' | 'double';
+  paperGsm?: '75gsm' | '100gsm' | 'glossy';
   binding: string;
   jobMode?: 'document' | 'id_card' | 'passport';
   passportCount?: number;
@@ -622,6 +623,7 @@ export function calculateShopQuote(input: {
   const pages = Math.max(1, Math.min(1000, Math.floor(Number(input.pages) || 1)));
   const copies = Math.max(1, Math.min(200, Math.floor(Number(input.copies) || 1)));
   const jobMode = input.jobMode || 'document';
+  const isGlossy = jobMode === 'document' && input.paperGsm === 'glossy';
 
   let effectiveRatePaise = 0;
   let printSubtotalPaise = 0;
@@ -635,6 +637,9 @@ export function calculateShopQuote(input: {
     const sheetPrice = Math.max(10, Math.round((baseEight / 8) * count));
     effectiveRatePaise = toPaise(sheetPrice);
     printSubtotalPaise = copies * effectiveRatePaise;
+  } else if (isGlossy) {
+    effectiveRatePaise = 1700; // ₹17.00 flat per page (Single-sided only)
+    printSubtotalPaise = pages * copies * effectiveRatePaise;
   } else {
     const baseRate = input.printType === 'color' ? Number(input.shop.color_price) : Number(input.shop.bw_price);
     const duplexOff = input.sides === 'double' ? Math.max(0, Number(input.shop.duplex_discount || 0)) : 0;

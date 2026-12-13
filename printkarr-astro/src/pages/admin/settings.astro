@@ -1,0 +1,503 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import { getPricing, getSettings, type DbEnv, type PrintOffer, type WalletOffer } from '../../lib/db';
+import { getGoogleReviewsSnapshot, type GoogleReviewsSnapshot } from '../../lib/google-reviews';
+
+export const prerender = false;
+
+const adminUser = Astro.locals.user!;
+const env = cfEnv as unknown as DbEnv;
+
+let dbConnected = false;
+let pricing = { bw: 3, color: 6, student_bw: 2.0, student_color: 4.5, print_offers: [] as PrintOffer[] };
+let settings = {
+  business_name: 'PrintKarr',
+  business_phone: '+91 90167 03180',
+  business_email: 'team@printkarr.in',
+  business_address: 'Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191',
+  hours: '24x7 Express (9 AM – 9 PM Phone Support)',
+  order_max_file_mb: 20,
+  order_max_pages: 1000,
+  order_min_total: 0,
+  festival_theme: '',
+  campaign: {
+    wallets: [
+      { id: 'w1', name: 'Starter', amount: 49, bonus: 10, enabled: true, first_only: true, free_first_batch: true, free_batch: false, member_days: 90, free_files: 0, validity_days: 90 },
+      { id: 'w2', name: 'Regular', amount: 99, bonus: 11, enabled: true, first_only: false, free_first_batch: false, free_batch: false, member_days: 90, free_files: 0, validity_days: 90 },
+      { id: 'w3', name: 'Popular', amount: 199, bonus: 26, enabled: true, first_only: false, free_first_batch: false, free_batch: false, member_days: 90, free_files: 0, validity_days: 90 },
+      { id: 'w4', name: 'Pro', amount: 499, bonus: 76, enabled: true, first_only: false, free_first_batch: false, free_batch: true, member_days: 90, free_files: 2, validity_days: 90 },
+      { id: 'w5', name: 'Max', amount: 799, bonus: 151, enabled: true, first_only: false, free_first_batch: false, free_batch: true, member_days: 90, free_files: 5, validity_days: 90 },
+    ] as WalletOffer[],
+    bonus_validity_days: 90,
+    show_pages: true,
+    first_print: { enabled: true, pages: 50 },
+  },
+};
+
+let googleSnap: GoogleReviewsSnapshot = {
+  placeId: null,
+  placeName: 'Printkarr Vapi',
+  rating: null,
+  userRatingCount: 0,
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Printkarr+Vapi+Gujarat',
+  reviewUrl: 'https://www.google.com/maps/search/?api=1&query=Printkarr+Vapi+Gujarat',
+  reviews: [],
+  syncedAt: null,
+  apiConfigured: false,
+};
+
+if (env?.DB) {
+  try {
+    dbConnected = true;
+    const [p, s, g] = await Promise.all([
+      getPricing(env),
+      getSettings(env),
+      getGoogleReviewsSnapshot(env as any),
+    ]);
+    pricing = { ...pricing, ...p, print_offers: p.print_offers || [] };
+    googleSnap = g;
+    settings = {
+      ...settings,
+      ...s,
+      festival_theme: s.festival_theme || '',
+      campaign: {
+        ...settings.campaign,
+        ...(s.campaign || {}),
+        wallets: (s.campaign?.wallets?.length ? s.campaign.wallets : settings.campaign.wallets) as WalletOffer[],
+      },
+    };
+  } catch (err) {
+    console.error('Admin settings load error:', err);
+    dbConnected = false;
+  }
+}
+---
+
+<AdminLayout
+  title="Advanced Customization & Offers"
+  active="settings"
+  dbConnected={dbConnected}
+  adminEmail={adminUser.email}
+  adminName={adminUser.name}
+>
+  <div class="space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="pk-pill mb-2">System Customization</span>
+        <h1 class="pk-display text-2xl sm:text-3xl text-ink">Pricing, Offers, Wallet Packs &amp; Store Config</h1>
+        <p class="text-xs sm:text-sm text-ink-2 mt-1">
+          Changes here persist to Cloudflare D1 and control the live website, Razorpay wallet recharge packs, and mobile storefront.
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <a href="/admin/delivery" class="btn-secondary py-2 px-4 text-xs">Configure Delivery Slots →</a>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Store Identity, Order Constraints & Festival Banner -->
+      <form id="adv-store-form" class="lg:col-span-6 pk-card p-6 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-ink">Store Identity, Quote Line &amp; Upload Limits</h2>
+          <p class="text-xs text-ink-muted">Brochures quote hotline, GST support desk details, file upload ceilings, and campaign banner theme.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Business Name</label>
+            <input name="business_name" value={settings.business_name} required class="pk-input py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Support &amp; Brochures Phone / WhatsApp</label>
+            <input name="business_phone" value={settings.business_phone} class="pk-input py-2 text-xs pk-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Support Email</label>
+            <input name="business_email" type="email" value={settings.business_email} class="pk-input py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Desk Hours Label</label>
+            <input name="hours" value={settings.hours} class="pk-input py-2 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-ink mb-1">Pickup Hub Address</label>
+            <input name="business_address" value={settings.business_address} class="pk-input py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Max Upload File Size (MB)</label>
+            <input name="order_max_file_mb" type="number" min="1" max="200" value={settings.order_max_file_mb} class="pk-input py-2 text-xs pk-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Max Pages per Order</label>
+            <input name="order_max_pages" type="number" min="1" max="5000" value={settings.order_max_pages} class="pk-input py-2 text-xs pk-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Minimum Order Total (₹)</label>
+            <input name="order_min_total" type="number" step="1" min="0" max="10000" value={settings.order_min_total} class="pk-input py-2 text-xs pk-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Festival / Campaign Tagline</label>
+            <input name="festival_theme" value={settings.festival_theme} placeholder="e.g. Exam Season Priority · Glossy ₹17/pg" class="pk-input py-2 text-xs" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary py-2.5 px-5 text-xs">Save Store Customization</button>
+      </form>
+
+      <!-- Live Base Print Rates + Specialty Policy Card -->
+      <div class="lg:col-span-6 space-y-5">
+        <form id="adv-pricing-form" class="pk-card p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-ink">Base Rate Card &amp; Student Pricing (₹ / side)</h2>
+            <p class="text-xs text-ink-muted">Standard bulk tiers (50+, 100+, 200+, 500+) automatically scale from these base rates.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">B&amp;W A4 Base (₹)</label>
+              <input name="bw" type="number" step="0.25" min="0.25" max="500" value={pricing.bw} required class="pk-input pk-num py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Colour A4 Base (₹)</label>
+              <input name="color" type="number" step="0.25" min="0.25" max="500" value={pricing.color} required class="pk-input pk-num py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Student B&amp;W (₹)</label>
+              <input name="student_bw" type="number" step="0.25" min="0.25" max="500" value={pricing.student_bw} required class="pk-input pk-num py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Student Colour (₹)</label>
+              <input name="student_color" type="number" step="0.25" min="0.25" max="500" value={pricing.student_color} required class="pk-input pk-num py-2 text-xs" />
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-tray/60 border border-line p-3.5 text-xs space-y-1 text-ink-2">
+            <div class="flex justify-between"><span class="font-semibold text-ink">Glossy Photo Paper (Photos &amp; Images)</span><strong class="pk-num text-accent">₹17.00 / page · Single-sided only</strong></div>
+            <div class="flex justify-between"><span>100 GSM Executive Bond Upgrade</span><span class="pk-num">+₹0.50 / side</span></div>
+            <div class="flex justify-between"><span>Brochures Printing (Tri-Fold / Bi-Fold / Catalogues)</span><span>Custom Quote (Call / WhatsApp)</span></div>
+          </div>
+
+          <button type="submit" class="btn-primary py-2.5 px-5 text-xs">Save Base Print Rates</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Google Business Profile (Printkarr Vapi) Reviews Auto-Sync -->
+    <div class="pk-card p-6 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-ink">Google Business Profile Reviews ({googleSnap.placeName})</h2>
+          <p class="text-xs text-ink-muted">
+            Automatically fetches real reviews from Google Places API every hour and displays them on Home, Vapi &amp; Daman pages, while prompting delivered customers to leave an honest review.
+          </p>
+        </div>
+        <span class:list={['pk-pill text-xs', googleSnap.apiConfigured ? 'bg-mint text-mint-ink' : 'bg-butter text-butter-ink']}>
+          {googleSnap.apiConfigured
+            ? `${googleSnap.reviews.length} synced${googleSnap.rating != null ? ` · ${googleSnap.rating.toFixed(1)} ★` : ''}`
+            : 'Needs GOOGLE_PLACES_API_KEY secret'}
+        </span>
+      </div>
+
+      <form id="gbp-reviews-form" class="grid sm:grid-cols-3 gap-3.5 items-end">
+        <div>
+          <label class="block text-xs font-medium text-ink mb-1">Google Business Name</label>
+          <input name="placeName" type="text" value={googleSnap.placeName} class="pk-input py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-ink mb-1">Google Place ID (auto-detected if blank)</label>
+          <input name="placeId" type="text" value={googleSnap.placeId || ''} placeholder="ChIJ..." class="pk-input py-2 text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-ink mb-1">Direct Google Review Link (optional)</label>
+          <input name="reviewUrl" type="url" value={googleSnap.reviewUrl} placeholder="https://g.page/r/.../review" class="pk-input py-2 text-xs" />
+        </div>
+        <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p id="gbp-sync-meta" class="text-[11px] text-ink-muted pk-num">
+            {googleSnap.syncedAt ? `Last synced: ${googleSnap.syncedAt}` : 'Not synced yet — add GOOGLE_PLACES_API_KEY in Cloudflare secrets, then click Sync.'}
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="gbp-save-only-btn" class="btn-secondary py-2 px-3.5 text-xs">Save Links Only</button>
+            <button type="submit" class="btn-accent py-2 px-4 text-xs">Save &amp; Sync Google Reviews Now</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Bulk Print Offers Editor (pricing.print_offers JSON) -->
+    <div class="pk-card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-ink">Promotional Bulk Print Offers (`pricing.print_offers`)</h2>
+          <p class="text-xs text-ink-muted">Automatic flat bundle deals triggered when an order reaches minimum printed sides during date windows.</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="add-offer-row-btn" class="btn-secondary py-2 px-3.5 text-xs">+ Add Print Offer</button>
+          <button type="button" id="save-offers-btn" class="btn-accent py-2 px-4 text-xs">Save Print Offers</button>
+        </div>
+      </div>
+
+      <div id="print-offers-list" class="space-y-3">
+        {pricing.print_offers.length === 0 ? (
+          <p class="text-xs text-ink-muted py-4 text-center border border-dashed border-line-strong rounded-xl" id="no-offers-msg">
+            No custom print offers active yet. Click "+ Add Print Offer" above to create one (e.g. "200 B&amp;W Pages at ₹299").
+          </p>
+        ) : (
+          pricing.print_offers.map((offer) => (
+            <div class="offer-row grid sm:grid-cols-12 gap-2.5 items-end p-3.5 rounded-xl bg-paper border border-line">
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] text-ink-muted mb-1">Offer Title</label>
+                <input class="po-title pk-input py-1.5 text-xs" value={offer.title} />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-ink-muted mb-1">Print Scope</label>
+                <select class="po-type pk-input py-1.5 text-xs">
+                  <option value="bw" selected={offer.type === 'bw'}>B&amp;W only</option>
+                  <option value="color" selected={offer.type === 'color'}>Colour only</option>
+                  <option value="both" selected={offer.type === 'both'}>Both</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-ink-muted mb-1">Min Sides</label>
+                <input type="number" min="1" class="po-sides pk-input py-1.5 text-xs pk-num" value={offer.sides} />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-ink-muted mb-1">Bundle Price (₹)</label>
+                <input type="number" min="1" step="1" class="po-price pk-input py-1.5 text-xs pk-num" value={offer.price} />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-ink-muted mb-1">Ends On</label>
+                <input type="date" class="po-ends pk-input py-1.5 text-xs pk-num" value={offer.ends_on || ''} />
+              </div>
+              <div class="sm:col-span-1 flex items-center justify-between gap-2 pb-1">
+                <label class="inline-flex items-center gap-1 text-[11px] cursor-pointer">
+                  <input type="checkbox" class="po-enabled accent-ink" checked={offer.enabled} /> On
+                </label>
+                <button type="button" class="remove-row-btn text-xs font-semibold text-error hover:underline">✕</button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+
+    <!-- Wallet Recharge Bonus Packs & First-Print Rules (settings.campaign) -->
+    <div class="pk-card p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-ink">Razorpay Wallet Recharge Packs &amp; Campaign Rules</h2>
+          <p class="text-xs text-ink-muted">Synced across website `/customer/wallet`, customer dashboard, and automated Razorpay verification bonuses.</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="add-wallet-pack-btn" class="btn-secondary py-2 px-3.5 text-xs">+ Add Wallet Pack</button>
+          <button type="button" id="save-campaign-btn" class="btn-accent py-2 px-4 text-xs">Save Wallet Packs &amp; Rules</button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-4 p-4 rounded-xl bg-tray/50 border border-line">
+        <div>
+          <label class="block text-xs font-medium text-ink mb-1">Default Bonus Validity (Days)</label>
+          <input id="camp-validity-days" type="number" min="1" max="730" value={settings.campaign.bonus_validity_days || 90} class="pk-input py-1.5 text-xs pk-num" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-ink mb-1">First-Print Free Side Allowance</label>
+          <input id="camp-first-pages" type="number" min="0" max="5000" value={settings.campaign.first_print?.pages ?? 50} class="pk-input py-1.5 text-xs pk-num" />
+        </div>
+        <div class="flex flex-col justify-end gap-2 pb-1 text-xs">
+          <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-ink">
+            <input id="camp-first-enabled" type="checkbox" checked={Boolean(settings.campaign.first_print?.enabled)} class="accent-ink h-4 w-4" />
+            Enable First-Print Campaign Promo
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-ink">
+            <input id="camp-show-pages" type="checkbox" checked={Boolean(settings.campaign.show_pages)} class="accent-ink h-4 w-4" />
+            Show Wallet Bonus Page Equivalents
+          </label>
+        </div>
+      </div>
+
+      <div id="wallet-packs-list" class="space-y-3">
+        {settings.campaign.wallets.map((w) => (
+          <div class="wallet-pack-row grid sm:grid-cols-12 gap-2.5 items-end p-3.5 rounded-xl bg-paper border border-line" data-pack-id={w.id}>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] text-ink-muted mb-1">Pack Name</label>
+              <input class="wp-name pk-input py-1.5 text-xs font-semibold" value={w.name} />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-ink-muted mb-1">Recharge ₹</label>
+              <input type="number" min="10" step="1" class="wp-amount pk-input py-1.5 text-xs pk-num" value={w.amount} />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-ink-muted mb-1">Bonus Credit ₹</label>
+              <input type="number" min="0" step="1" class="wp-bonus pk-input py-1.5 text-xs pk-num" value={w.bonus} />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-ink-muted mb-1">Valid (Days)</label>
+              <input type="number" min="1" class="wp-validity pk-input py-1.5 text-xs pk-num" value={w.validity_days || 90} />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-ink-muted mb-1">Free Files</label>
+              <input type="number" min="0" class="wp-files pk-input py-1.5 text-xs pk-num" value={w.free_files || 0} />
+            </div>
+            <div class="sm:col-span-1 flex items-center justify-between gap-2 pb-1">
+              <label class="inline-flex items-center gap-1 text-[11px] cursor-pointer">
+                <input type="checkbox" class="wp-enabled accent-ink" checked={w.enabled} /> On
+              </label>
+              <button type="button" class="remove-row-btn text-xs font-semibold text-error hover:underline">✕</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script is:inline>
+  (function () {
+    document.getElementById('adv-store-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {};
+      for (const [k, v] of fd.entries()) payload[k] = v;
+      payload.order_max_file_mb = Number(payload.order_max_file_mb);
+      payload.order_max_pages = Number(payload.order_max_pages);
+      payload.order_min_total = Number(payload.order_min_total);
+      try {
+        await window.pkAdminApi('settings', 'PUT', payload);
+        window.pkAdminToast('Store customization & festival banner saved.', 'success');
+      } catch (err) {
+        window.pkAdminToast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('adv-pricing-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await window.pkAdminApi('pricing', 'PUT', {
+          bw: Number(fd.get('bw')),
+          color: Number(fd.get('color')),
+          student_bw: Number(fd.get('student_bw')),
+          student_color: Number(fd.get('student_color')),
+        });
+        window.pkAdminToast('Base print rates updated in Cloudflare D1.', 'success');
+      } catch (err) {
+        window.pkAdminToast(err.message, 'error');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.classList.contains('remove-row-btn')) {
+        e.target.closest('.offer-row, .wallet-pack-row')?.remove();
+      }
+    });
+
+    document.getElementById('add-offer-row-btn')?.addEventListener('click', () => {
+      document.getElementById('no-offers-msg')?.remove();
+      const list = document.getElementById('print-offers-list');
+      const div = document.createElement('div');
+      div.className = 'offer-row grid sm:grid-cols-12 gap-2.5 items-end p-3.5 rounded-xl bg-paper border border-line';
+      div.innerHTML =
+        '<div class="sm:col-span-3"><label class="block text-[11px] text-ink-muted mb-1">Offer Title</label><input class="po-title pk-input py-1.5 text-xs" placeholder="Semester 250 Pack" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">Print Scope</label><select class="po-type pk-input py-1.5 text-xs"><option value="bw">B&W only</option><option value="color">Colour only</option><option value="both">Both</option></select></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">Min Sides</label><input type="number" min="1" class="po-sides pk-input py-1.5 text-xs pk-num" value="100" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">Bundle Price (₹)</label><input type="number" min="1" class="po-price pk-input py-1.5 text-xs pk-num" value="199" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">Ends On</label><input type="date" class="po-ends pk-input py-1.5 text-xs pk-num" /></div>' +
+        '<div class="sm:col-span-1 flex items-center justify-between gap-2 pb-1"><label class="inline-flex items-center gap-1 text-[11px] cursor-pointer"><input type="checkbox" class="po-enabled accent-ink" checked /> On</label><button type="button" class="remove-row-btn text-xs font-semibold text-error hover:underline">✕</button></div>';
+      list?.appendChild(div);
+    });
+
+    document.getElementById('save-offers-btn')?.addEventListener('click', async () => {
+      const offers = Array.from(document.querySelectorAll('.offer-row')).map((row, idx) => ({
+        id: 'po-' + (idx + 1),
+        title: row.querySelector('.po-title').value.trim(),
+        type: row.querySelector('.po-type').value,
+        sides: Number(row.querySelector('.po-sides').value || 0),
+        price: Number(row.querySelector('.po-price').value || 0),
+        ends_on: row.querySelector('.po-ends').value || undefined,
+        enabled: row.querySelector('.po-enabled').checked,
+      })).filter((o) => o.title && o.sides > 0 && o.price > 0);
+      try {
+        await window.pkAdminApi('pricing', 'PUT', { print_offers: offers });
+        window.pkAdminToast('Promotional print offers saved.', 'success');
+      } catch (err) {
+        window.pkAdminToast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('add-wallet-pack-btn')?.addEventListener('click', () => {
+      const list = document.getElementById('wallet-packs-list');
+      const id = 'w' + (list.children.length + 1) + '-' + Date.now().toString().slice(-3);
+      const div = document.createElement('div');
+      div.className = 'wallet-pack-row grid sm:grid-cols-12 gap-2.5 items-end p-3.5 rounded-xl bg-paper border border-line';
+      div.setAttribute('data-pack-id', id);
+      div.innerHTML =
+        '<div class="sm:col-span-3"><label class="block text-[11px] text-ink-muted mb-1">Pack Name</label><input class="wp-name pk-input py-1.5 text-xs font-semibold" value="Campus Pack" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">Recharge ₹</label><input type="number" min="10" class="wp-amount pk-input py-1.5 text-xs pk-num" value="299" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">Bonus Credit ₹</label><input type="number" min="0" class="wp-bonus pk-input py-1.5 text-xs pk-num" value="45" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">Valid (Days)</label><input type="number" min="1" class="wp-validity pk-input py-1.5 text-xs pk-num" value="90" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">Free Files</label><input type="number" min="0" class="wp-files pk-input py-1.5 text-xs pk-num" value="1" /></div>' +
+        '<div class="sm:col-span-1 flex items-center justify-between gap-2 pb-1"><label class="inline-flex items-center gap-1 text-[11px] cursor-pointer"><input type="checkbox" class="wp-enabled accent-ink" checked /> On</label><button type="button" class="remove-row-btn text-xs font-semibold text-error hover:underline">✕</button></div>';
+      list?.appendChild(div);
+    });
+
+    document.getElementById('save-campaign-btn')?.addEventListener('click', async () => {
+      const wallets = Array.from(document.querySelectorAll('.wallet-pack-row')).map((row, idx) => ({
+        id: row.getAttribute('data-pack-id') || ('w' + (idx + 1)),
+        name: row.querySelector('.wp-name').value.trim(),
+        amount: Number(row.querySelector('.wp-amount').value || 0),
+        bonus: Number(row.querySelector('.wp-bonus').value || 0),
+        validity_days: Number(row.querySelector('.wp-validity').value || 90),
+        free_files: Number(row.querySelector('.wp-files').value || 0),
+        enabled: row.querySelector('.wp-enabled').checked,
+      })).filter((w) => w.name && w.amount >= 10);
+
+      try {
+        await window.pkAdminApi('campaign', 'PUT', {
+          wallets,
+          bonus_validity_days: Number(document.getElementById('camp-validity-days').value || 90),
+          show_pages: document.getElementById('camp-show-pages').checked,
+          first_print: {
+            enabled: document.getElementById('camp-first-enabled').checked,
+            pages: Number(document.getElementById('camp-first-pages').value || 50),
+          },
+        });
+        window.pkAdminToast('Wallet bonus packs & campaign config saved.', 'success');
+      } catch (err) {
+        window.pkAdminToast(err.message, 'error');
+      }
+    });
+
+    async function submitGbpForm(action) {
+      const form = document.getElementById('gbp-reviews-form');
+      if (!form) return;
+      const fd = new FormData(form);
+      const res = await fetch('/api/admin/google-reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          placeName: fd.get('placeName'),
+          placeId: fd.get('placeId'),
+          reviewUrl: fd.get('reviewUrl'),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.ok) {
+        window.pkAdminToast(data.message || 'Google reviews updated.', 'success');
+        const meta = document.getElementById('gbp-sync-meta');
+        if (meta && data.snapshot?.syncedAt) {
+          meta.textContent = 'Last synced: ' + data.snapshot.syncedAt + ' (' + (data.snapshot.reviews?.length || 0) + ' reviews)';
+        }
+      } else {
+        window.pkAdminToast(data.error || data.message || 'Could not sync Google reviews.', 'error');
+      }
+    }
+
+    document.getElementById('gbp-reviews-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await submitGbpForm('sync');
+    });
+    document.getElementById('gbp-save-only-btn')?.addEventListener('click', async () => {
+      await submitGbpForm('save_only');
+    });
+  })();
+</script>

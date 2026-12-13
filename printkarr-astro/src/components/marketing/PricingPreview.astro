@@ -40,13 +40,13 @@ const orderHref = localizePath('/order', lang);
                   <span class="w-16 text-right text-xs text-ink-muted">{tier.badge}</span>
                 </div>
               </div>
-              <div class="mt-3 h-px bg-ink/10" aria-hidden="true">
+              <div class="mt-3 h-1 bg-ink/10 rounded-full overflow-hidden" aria-hidden="true">
                 <div
                   class:list={[
-                    'h-px transition-colors duration-200',
-                    tier.id === 2 ? 'bg-accent' : 'bg-ink/40',
+                    'h-full w-full origin-left rounded-full transition-transform duration-300',
+                    tier.id === 2 ? 'bg-accent' : 'bg-ink/35',
                   ]}
-                  style={`width: ${tier.width};`}
+                  style={`transform: scaleX(${parseFloat(tier.width) / 100});`}
                   data-tier-bar={tier.id}
                 ></div>
               </div>
@@ -78,17 +78,18 @@ const orderHref = localizePath('/order', lang);
             <p class="mt-1 text-sm text-ink-muted">{t.calcSubtitle}</p>
           </div>
 
-          <!-- Quick preset chips -->
-          <div class="flex flex-wrap gap-2 mb-6" role="group" aria-label="Quick page presets">
+          <!-- Quick preset chips (21st.dev coss sliding pill style) -->
+          <div class="pk-seg w-full sm:w-auto mb-6 flex-wrap sm:flex-nowrap" data-pk-seg role="group" aria-label="Quick page presets">
             {[25, 100, 250, 500].map((val, idx) => (
               <button
                 type="button"
                 data-preset={String(val)}
+                aria-pressed={val === 100 ? 'true' : 'false'}
                 class:list={[
-                  'min-h-[36px] px-3.5 py-1.5 rounded-[8px] text-xs font-medium border transition-colors active:scale-95',
+                  'pk-seg-item flex-1 sm:flex-none min-h-[36px] px-3.5 py-1.5 rounded-[6px] text-xs font-medium transition-colors active:scale-95',
                   val === 100
-                    ? 'bg-ink border-ink text-paper'
-                    : 'bg-tray border-line text-ink-2 hover:border-ink/40 hover:text-ink',
+                    ? 'is-active bg-ink text-paper'
+                    : 'text-ink-2 hover:text-ink',
                 ]}
               >
                 {t.presets[idx]}
@@ -103,6 +104,33 @@ const orderHref = localizePath('/order', lang);
                 <span class="pk-num text-sm font-semibold text-ink" data-bw-label>100</span>
               </div>
               <input id="q-bw-range" type="range" min="0" max="600" step="5" value="100" class="pk-range" data-bw-slider />
+            </div>
+
+            <div>
+              <span class="block text-xs font-medium text-ink-muted mb-2">Paper quality</span>
+              <div class="pk-seg pk-seg-sheet w-full grid grid-cols-3" data-pk-seg role="radiogroup" aria-label="Paper quality">
+                <label class="pk-seg-item cursor-pointer">
+                  <input type="radio" name="calcPaper" value="75gsm" checked class="sr-only peer" />
+                  <span class="block rounded-[6px] px-2.5 py-2 text-center text-xs font-medium text-ink-2 peer-checked:bg-sheet peer-checked:text-ink peer-checked:font-semibold transition-colors">
+                    75 GSM Free
+                  </span>
+                </label>
+                <label class="pk-seg-item cursor-pointer">
+                  <input type="radio" name="calcPaper" value="100gsm" class="sr-only peer" />
+                  <span class="block rounded-[6px] px-2.5 py-2 text-center text-xs font-medium text-ink-2 peer-checked:bg-sheet peer-checked:text-ink peer-checked:font-semibold transition-colors">
+                    100 GSM +₹0.50
+                  </span>
+                </label>
+                <label class="pk-seg-item cursor-pointer">
+                  <input type="radio" name="calcPaper" value="glossy" class="sr-only peer" />
+                  <span class="block rounded-[6px] px-2.5 py-2 text-center text-xs font-medium text-ink-2 peer-checked:bg-sheet peer-checked:text-accent peer-checked:font-semibold transition-colors">
+                    Glossy Photo ₹17
+                  </span>
+                </label>
+              </div>
+              <p class="hidden mt-1.5 text-[11px] font-medium text-accent" data-glossy-note>
+                Best for photos &amp; images · ₹17/page · Single-sided only
+              </p>
             </div>
 
             <div class="grid grid-cols-3 gap-3">
@@ -194,6 +222,13 @@ const orderHref = localizePath('/order', lang);
               </svg>
             </a>
             <p class="text-center text-xs text-ink-muted">{t.recalcNote}</p>
+            <div class="rounded-[8px] border border-line bg-paper px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-ink-2"><strong class="text-ink">Brochures printing?</strong> Ask quote on Call or WhatsApp.</span>
+              <span class="flex items-center gap-3 font-semibold">
+                <a href="tel:+919016703180" class="text-ink hover:text-accent underline decoration-ink/30 underline-offset-4">Call</a>
+                <a href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20want%20a%20quote%20for%20Brochures%20printing" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline">WhatsApp</a>
+              </span>
+            </div>
           </form>
         </div>
       </div>
@@ -231,6 +266,7 @@ const orderHref = localizePath('/order', lang);
     const copiesInput = form.querySelector('[name="copies"]');
     const slider = form.querySelector('[data-bw-slider]');
     const bwLabel = form.querySelector('[data-bw-label]');
+    const glossyNoteEl = form.querySelector('[data-glossy-note]');
 
     const bwEl = form.querySelector('[data-quote-bw]');
     const bwRateEl = form.querySelector('[data-quote-bw-rate]');
@@ -250,6 +286,9 @@ const orderHref = localizePath('/order', lang);
       const bw = Math.max(0, parseInt(bwInput?.value || '0', 10) || 0);
       const color = Math.max(0, parseInt(colorInput?.value || '0', 10) || 0);
       const copies = Math.max(1, parseInt(copiesInput?.value || '1', 10) || 1);
+      const paper = form.querySelector('input[name="calcPaper"]:checked')?.value || '75gsm';
+      const isGlossy = paper === 'glossy';
+      if (glossyNoteEl) glossyNoteEl.classList.toggle('hidden', !isGlossy);
 
       if (bwLabel) bwLabel.textContent = String(bw);
       if (slider && bw <= 600) slider.value = String(bw);
@@ -261,15 +300,23 @@ const orderHref = localizePath('/order', lang);
       const tier = TIERS.find((t) => totalSides >= t.min && totalSides <= t.max) || TIERS[TIERS.length - 1];
       const nextTier = TIERS.find((t) => t.id === tier.id + 1);
 
-      const subtotal = bwSides * tier.bw + colorSides * tier.color;
-      const regular = bwSides * BW_REGULAR + colorSides * COLOR_REGULAR;
-      const saved = Math.max(0, regular - subtotal);
+      const paperExtra = paper === '100gsm' ? totalSides * 0.5 : 0;
+      const subtotal = isGlossy ? totalSides * 17 : (bwSides * tier.bw + colorSides * tier.color + paperExtra);
+      const regular = isGlossy ? totalSides * 17 : (bwSides * BW_REGULAR + colorSides * COLOR_REGULAR + paperExtra);
+      const saved = isGlossy ? 0 : Math.max(0, regular - subtotal);
       const pct = regular > 0 ? Math.round((saved / regular) * 100) : 0;
 
-      if (bwEl) bwEl.textContent = `${strBw} · ${bwSides.toLocaleString('en-IN')} sides`;
-      if (bwRateEl) bwRateEl.textContent = `₹${tier.bw.toFixed(2)} ${strPerSide}`;
-      if (colorEl) colorEl.textContent = `${strColor} · ${colorSides.toLocaleString('en-IN')} sides`;
-      if (colorRateEl) colorRateEl.textContent = `₹${tier.color.toFixed(2)} ${strPerSide}`;
+      if (isGlossy) {
+        if (bwEl) bwEl.textContent = `Glossy Photo · ${totalSides.toLocaleString('en-IN')} pages (Single-sided)`;
+        if (bwRateEl) bwRateEl.textContent = `₹17.00 / page`;
+        if (colorEl) colorEl.textContent = `Full photo colour · Flat rate`;
+        if (colorRateEl) colorRateEl.textContent = `Included`;
+      } else {
+        if (bwEl) bwEl.textContent = `${strBw} · ${bwSides.toLocaleString('en-IN')} sides`;
+        if (bwRateEl) bwRateEl.textContent = `₹${tier.bw.toFixed(2)} ${strPerSide}`;
+        if (colorEl) colorEl.textContent = `${strColor} · ${colorSides.toLocaleString('en-IN')} sides`;
+        if (colorRateEl) colorRateEl.textContent = `₹${tier.color.toFixed(2)} ${strPerSide}`;
+      }
       if (totalEl) totalEl.textContent = formatRupees(Math.round(subtotal * 100) / 100);
 
       if (regularEl) {
@@ -277,14 +324,21 @@ const orderHref = localizePath('/order', lang);
         regularEl.classList.toggle('hidden', saved <= 0);
       }
       if (savingsEl) {
-        savingsEl.textContent = saved > 0 ? `${strSave} ${formatRupees(Math.round(saved * 100) / 100)} (${pct}%)` : strBase;
+        savingsEl.textContent = isGlossy
+          ? 'Glossy Photo · Single-sided only'
+          : saved > 0
+            ? `${strSave} ${formatRupees(Math.round(saved * 100) / 100)} (${pct}%)`
+            : strBase;
         savingsEl.className = saved > 0
           ? 'inline-flex items-center text-xs font-medium text-accent pk-num'
           : 'inline-flex items-center text-xs font-medium text-ink-muted pk-num';
       }
 
       if (nudgeEl) {
-        if (nextTier && totalSides > 0) {
+        if (isGlossy) {
+          nudgeEl.textContent = 'Glossy Photo Paper prints best for photos & images — strictly single-sided at ₹17/page.';
+          nudgeEl.classList.remove('hidden');
+        } else if (nextTier && totalSides > 0) {
           const needed = nextTier.min - totalSides;
           const targetRate = colorSides > bwSides ? `₹${nextTier.color.toFixed(2)}/side` : `₹${nextTier.bw.toFixed(2)}/side`;
           nudgeEl.textContent = `${strNextPrefix} ${needed} ${strNextSuffix} ${targetRate}`;
@@ -316,7 +370,7 @@ const orderHref = localizePath('/order', lang);
       document.querySelectorAll('[data-tier-bar]').forEach((bar) => {
         const active = Number(bar.getAttribute('data-tier-bar')) === tier.id;
         bar.classList.toggle('bg-accent', active);
-        bar.classList.toggle('bg-ink/25', !active);
+        bar.classList.toggle('bg-ink/35', !active);
       });
     }
 
@@ -338,13 +392,14 @@ const orderHref = localizePath('/order', lang);
 
         document.querySelectorAll('[data-preset]').forEach((b) => {
           const active = b === btn;
+          b.classList.toggle('is-active', active);
           b.classList.toggle('bg-ink', active);
-          b.classList.toggle('border-ink', active);
           b.classList.toggle('text-paper', active);
-          b.classList.toggle('bg-tray', !active);
-          b.classList.toggle('border-line', !active);
           b.classList.toggle('text-ink-2', !active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
+        const seg = btn.closest('[data-pk-seg]');
+        if (seg && typeof window.pkSyncSeg === 'function') window.pkSyncSeg(seg);
         update();
       });
     });

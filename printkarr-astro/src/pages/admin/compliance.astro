@@ -1,0 +1,285 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import type { DbEnv } from '../../lib/db';
+import { getAllowedAdminEmail, isAllowedAdminEmail } from '../../lib/auth/admin';
+
+export const prerender = false;
+
+const adminUser = Astro.locals.user!;
+const env = cfEnv as unknown as DbEnv & Record<string, any>;
+const allowedAdminEmail = getAllowedAdminEmail(env);
+
+let dbConnected = false;
+let staffUsers: Array<{ id: string; email: string; name: string; role: string; google_id: string | null }> = [];
+let reviews: Array<{ id: string; rating: number; text: string; verified: number; order_id: string | null; customer_email?: string; customer_name?: string; created_at: string }> = [];
+let consentLogs: Array<{ id: string; user_id: string | null; guest_id: string | null; consent_type: string; policy_version: string; accepted: number; ip_address: string | null; created_at: string }> = [];
+let deletedUsersCount = 0;
+
+if (env?.DB) {
+  try {
+    dbConnected = true;
+    const [staffRes, revRes, conRes, delRes] = await Promise.all([
+      env.DB.prepare(
+        `SELECT id, email, name, role, google_id FROM users
+         WHERE is_deleted = 0 AND role IN ('admin', 'rider')
+         ORDER BY role ASC, created_at DESC`
+      ).all(),
+      env.DB.prepare(
+        `SELECT r.*, u.email AS customer_email, u.name AS customer_name
+         FROM reviews r LEFT JOIN users u ON u.id = r.customer_id
+         ORDER BY r.created_at DESC LIMIT 60`
+      ).all(),
+      env.DB.prepare(
+        `SELECT id, user_id, guest_id, consent_type, policy_version, accepted, ip_address, created_at
+         FROM consent_audit_log ORDER BY created_at DESC LIMIT 80`
+      ).all(),
+      env.DB.prepare('SELECT COUNT(*) AS cnt FROM users WHERE is_deleted = 1').first<any>(),
+    ]);
+    staffUsers = (staffRes.results || []) as any[];
+    reviews = (revRes.results || []) as any[];
+    consentLogs = (conRes.results || []) as any[];
+    deletedUsersCount = Number(delRes?.cnt || 0);
+  } catch (err) {
+    console.error('Admin compliance load error:', err);
+    dbConnected = false;
+  }
+}
+
+const staleAdmins = staffUsers.filter((u) => u.role === 'admin' && !isAllowedAdminEmail(u.email, env));
+---
+
+<AdminLayout
+  title="Security, DPDP & Reviews"
+  active="compliance"
+  dbConnected={dbConnected}
+  adminEmail={adminUser.email}
+  adminName={adminUser.name}
+>
+  <div class="space-y-6">
+    <div>
+      <span class="pk-pill mb-2">Security &amp; Governance</span>
+      <h1 class="pk-display text-2xl sm:text-3xl text-ink">Admin Access Policy, DPDP Trail &amp; Reviews</h1>
+      <p class="text-xs sm:text-sm text-ink-2 mt-1">
+        Verify exclusive Google SSO admin enforcement, audit consent records under India DPDP Act 2023, and moderate customer reviews.
+      </p>
+    </div>
+
+    <!-- Admin Access Lock Card -->
+    <div class="pk-card p-6 border-line-strong space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-accent block">Exclusive Admin SSO Lock</span>
+          <h2 class="text-lg font-bold text-ink mt-0.5">
+            Only <span class="pk-num">{allowedAdminEmail}</span> (Google OAuth) can sign in to Admin
+          </h2>
+          <p class="text-xs text-ink-2 mt-1">
+            Email/password admin login on `/ops-gate-pk94` and `/api/mobile/auth` is permanently disabled. Any non-matching Google account is rejected.
+          </p>
+        </div>
+        {staleAdmins.length > 0 ? (
+          <button type="button" id="revoke-legacy-admins-btn" class="px-4 py-2 rounded-[10px] bg-error text-paper text-xs font-bold cursor-pointer">
+            Revoke {staleAdmins.length} Legacy Admin Account(s)
+          </button>
+        ) : (
+          <span class="px-3 py-1.5 rounded-full bg-mint text-mint-ink text-xs font-semibold">
+            ✓ Zero Unapproved Admin Roles
+          </span>
+        )}
+      </div>
+
+      {staffUsers.length > 0 && (
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                <th class="pb-2 pr-3">Account</th>
+                <th class="pb-2 pr-3">Role</th>
+                <th class="pb-2 pr-3">Google SSO Status</th>
+                <th class="pb-2 text-right">Policy Check</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              {staffUsers.map((u) => {
+                const okAdmin = u.role !== 'admin' || isAllowedAdminEmail(u.email, env);
+                return (
+                  <tr>
+                    <td class="py-2.5 pr-3">
+                      <strong class="text-ink block">{u.email}</strong>
+                      <span class="text-[11px] text-ink-muted">{u.name}</span>
+                    </td>
+                    <td class="py-2.5 pr-3 uppercase pk-num font-semibold text-ink">{u.role}</td>
+                    <td class="py-2.5 pr-3 text-ink-2">{u.google_id ? 'Google OAuth Linked' : 'Password / Rider'}</td>
+                    <td class="py-2.5 text-right">
+                      <span class:list={['px-2 py-0.5 rounded-full text-[11px] font-semibold', okAdmin ? 'bg-mint text-mint-ink' : 'bg-error-light text-error']}>
+                        {okAdmin ? 'Compliant' : 'Blocked by SSO Lock'}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+
+    <!-- Reviews Moderation -->
+    <div class="pk-card p-6 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-ink">Customer Reviews Moderation ({reviews.length})</h2>
+          <p class="text-xs text-ink-muted">Mark genuine order reviews as Verified or remove spam entries.</p>
+        </div>
+      </div>
+
+      {reviews.length === 0 ? (
+        <p class="text-xs text-ink-muted py-4 text-center">No customer reviews submitted yet.</p>
+      ) : (
+        <div class="space-y-2.5">
+          {reviews.map((r) => (
+            <div class="review-row rounded-xl bg-paper border border-line p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-id={r.id}>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <strong class="text-ink">{r.customer_name || 'Customer'}</strong>
+                  <span class="pk-num text-accent font-bold">{'★'.repeat(r.rating)} ({r.rating}/5)</span>
+                  {r.verified ? (
+                    <span class="px-2 py-0.5 rounded-full bg-mint text-mint-ink text-[10px] font-semibold">Verified</span>
+                  ) : (
+                    <span class="px-2 py-0.5 rounded-full bg-tray text-ink-muted text-[10px] font-semibold">Unverified</span>
+                  )}
+                </div>
+                <p class="text-xs text-ink-2">{r.text}</p>
+                <span class="block text-[10px] pk-num text-ink-muted">{r.created_at} {r.order_id ? `· Order ${r.order_id}` : ''}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-rev-toggle
+                  data-next-verified={r.verified ? '0' : '1'}
+                  class="px-3 py-1.5 rounded-lg bg-ink text-paper text-xs font-semibold cursor-pointer"
+                >
+                  {r.verified ? 'Unverify' : 'Verify'}
+                </button>
+                <button
+                  type="button"
+                  data-rev-delete
+                  class="px-3 py-1.5 rounded-lg bg-error-light text-error text-xs font-semibold cursor-pointer"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <!-- DPDP Consent Audit Trail -->
+    <div class="pk-card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-ink">DPDP Act 2023 Consent &amp; Erasure Audit Log ({consentLogs.length})</h2>
+          <p class="text-xs text-ink-muted">
+            Soft-deleted accounts (erasure requests completed): <strong class="pk-num text-ink">{deletedUsersCount}</strong>
+          </p>
+        </div>
+        <input
+          id="consent-filter"
+          type="search"
+          placeholder="Filter by event, user ID, policy…"
+          class="pk-input py-1.5 text-xs w-56"
+          aria-label="Filter DPDP audit log"
+        />
+      </div>
+
+      {consentLogs.length === 0 ? (
+        <p class="text-xs text-ink-muted py-4 text-center">No consent records logged yet.</p>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                <th class="pb-2.5 pr-3">Event Type</th>
+                <th class="pb-2.5 pr-3">Actor</th>
+                <th class="pb-2.5 pr-3">Policy Version</th>
+                <th class="pb-2.5 pr-3">State</th>
+                <th class="pb-2.5 pr-3">IP Address</th>
+                <th class="pb-2.5 text-right">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="consent-tbody" class="divide-y divide-line">
+              {consentLogs.map((c) => (
+                <tr data-search={`${c.consent_type} ${c.user_id || ''} ${c.guest_id || ''} ${c.policy_version}`.toLowerCase()}>
+                  <td class="py-2.5 pr-3 font-semibold pk-num text-ink">{c.consent_type}</td>
+                  <td class="py-2.5 pr-3 pk-num text-ink-2">{c.user_id || c.guest_id || 'anonymous'}</td>
+                  <td class="py-2.5 pr-3 pk-num text-ink-muted">{c.policy_version}</td>
+                  <td class="py-2.5 pr-3">
+                    <span class:list={['px-2 py-0.5 rounded text-[10px] font-semibold', c.accepted ? 'bg-mint text-mint-ink' : 'bg-tray text-ink-2']}>
+                      {c.accepted ? 'Accepted' : 'Withdrawn'}
+                    </span>
+                  </td>
+                  <td class="py-2.5 pr-3 pk-num text-ink-muted">{c.ip_address || '—'}</td>
+                  <td class="py-2.5 text-right pk-num text-ink-muted">{c.created_at.slice(0, 19).replace('T', ' ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  </div>
+</AdminLayout>
+
+<script is:inline>
+  (function () {
+    document.getElementById('revoke-legacy-admins-btn')?.addEventListener('click', async () => {
+      if (!confirm('Demote all legacy admin accounts (other than the exclusive Google ID) back to customer role?')) return;
+      try {
+        const res = await window.pkAdminApi('security', 'POST', { action: 'revoke_legacy_admins' });
+        window.pkAdminToast(`Revoked ${res.revokedCount || 0} legacy admin account(s).`, 'success');
+        location.reload();
+      } catch (err) {
+        window.pkAdminToast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('consent-filter')?.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('#consent-tbody tr').forEach((tr) => {
+        const hay = tr.getAttribute('data-search') || '';
+        tr.classList.toggle('hidden', Boolean(q) && !hay.includes(q));
+      });
+    });
+
+    document.querySelectorAll('[data-rev-toggle]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const row = btn.closest('.review-row');
+        const id = row?.getAttribute('data-id');
+        if (!id) return;
+        const verified = btn.getAttribute('data-next-verified') === '1';
+        try {
+          await window.pkAdminApi('reviews', 'PUT', { id, verified });
+          location.reload();
+        } catch (err) {
+          window.pkAdminToast(err.message, 'error');
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-rev-delete]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const row = btn.closest('.review-row');
+        const id = row?.getAttribute('data-id');
+        if (!id || !confirm('Delete this review permanently?')) return;
+        try {
+          await window.pkAdminApi('reviews', 'DELETE', { id });
+          row.remove();
+          window.pkAdminToast('Review deleted.', 'success');
+        } catch (err) {
+          window.pkAdminToast(err.message, 'error');
+        }
+      });
+    });
+  })();
+</script>

@@ -1,8 +1,12 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
 import { calculateGstBreakdown, formatINR, SELLER_INFO } from '../../lib/compliance';
+import { getGoogleReviewsSnapshot } from '../../lib/google-reviews';
 
 export const prerender = false;
+
+const googleSnap = await getGoogleReviewsSnapshot(cfEnv as any);
 
 const orderId = Astro.url.searchParams.get('order')?.trim() || 'PK-CONFIRMED';
 const splitOrderId = Astro.url.searchParams.get('splitOrder')?.trim() || '';
@@ -28,13 +32,13 @@ const shareMessage = encodeURIComponent(
       <div class="max-w-xl mx-auto pk-card p-6 sm:p-9 relative overflow-hidden pk-enter">
 
         <div class="flex items-center gap-3 mb-5">
-          <span class="flex h-11 w-11 items-center justify-center rounded-[10px] bg-mint text-mint-ink shrink-0" aria-hidden="true">
+          <span class="flex h-11 w-11 items-center justify-center rounded-[10px] bg-ink text-paper shrink-0" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="20 6 9 17 4 12"/>
             </svg>
           </span>
           <div>
-            <span class="text-xs font-medium text-mint-ink block mb-1">Order confirmed</span>
+            <span class="text-xs font-medium text-ink-muted block mb-1">Order confirmed</span>
             <h1 class="pk-display text-[1.75rem] sm:text-[2.1rem] text-ink">We are queueing your print.</h1>
           </div>
         </div>
@@ -108,6 +112,14 @@ const shareMessage = encodeURIComponent(
             Share on WhatsApp
           </a>
         </div>
+
+        <p class="mt-4 text-center text-xs text-ink-muted">
+          Once your prints arrive, feel free to share an honest{' '}
+          <a href={googleSnap.reviewUrl} target="_blank" rel="noopener noreferrer" class="font-semibold text-ink underline hover:text-accent">
+            Google review for {googleSnap.placeName}
+          </a>{' '}
+          — new reviews appear on our site automatically.
+        </p>
       </div>
     </div>
   </section>

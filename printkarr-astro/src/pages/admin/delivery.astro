@@ -1,0 +1,300 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import { getSettings, type Campus, type DbEnv, type DeliverySlot } from '../../lib/db';
+
+export const prerender = false;
+
+const adminUser = Astro.locals.user!;
+const env = cfEnv as unknown as DbEnv;
+
+let dbConnected = false;
+let delivery = {
+  enabled: true,
+  guarantee_enabled: true,
+  late_credit: 20,
+  cutoff: '01:00',
+  local: {
+    vapi: { enabled: true, fee: 20, radius_km: 15 },
+    daman: { enabled: true, fee: 35, radius_km: 20 },
+  } as Record<string, { enabled: boolean; fee: number; radius_km: number }>,
+  slots: [
+    { id: 'morning', name: 'Morning Dispatch', start: '09:00', end: '11:00', cutoff: '01:00', enabled: true, guaranteed: true },
+    { id: 'afternoon', name: 'Afternoon Dispatch', start: '13:00', end: '15:00', cutoff: '11:00', enabled: true, guaranteed: true },
+  ] as DeliverySlot[],
+  campuses: [] as Campus[],
+};
+
+if (env?.DB) {
+  try {
+    dbConnected = true;
+    const settings = await getSettings(env);
+    if (settings.campaign?.delivery) {
+      delivery = {
+        ...delivery,
+        ...settings.campaign.delivery,
+        local: settings.campaign.delivery.local || delivery.local,
+        slots: settings.campaign.delivery.slots || delivery.slots,
+        campuses: settings.campaign.delivery.campuses || [],
+      };
+    }
+  } catch (err) {
+    console.error('Admin delivery load error:', err);
+    dbConnected = false;
+  }
+}
+---
+
+<AdminLayout
+  title="Delivery Zones, Slots & Campuses"
+  active="delivery"
+  dbConnected={dbConnected}
+  adminEmail={adminUser.email}
+  adminName={adminUser.name}
+>
+  <div class="space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="pk-pill mb-2">Logistics &amp; Dispatch</span>
+        <h1 class="pk-display text-2xl sm:text-3xl text-ink">Delivery Zones, Time Slots &amp; Campus Hubs</h1>
+        <p class="text-xs sm:text-sm text-ink-2 mt-1">
+          Customize regional coverage radius, guarantee credits, scheduled batch dispatch slots, and college campus pickup points.
+        </p>
+      </div>
+      <button type="button" id="save-delivery-all-btn" class="btn-accent py-2.5 px-5 text-xs">
+        Save All Delivery Config
+      </button>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+      <!-- Dispatch Controls & SLA -->
+      <div class="pk-card p-6 space-y-4">
+        <h2 class="text-base font-bold text-ink">Dispatch SLA &amp; Guarantee Rules</h2>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Daily Cutoff Time</label>
+            <input id="del-cutoff" type="time" value={delivery.cutoff} class="pk-input py-2 text-xs pk-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Late Delivery Wallet Credit (₹)</label>
+            <input id="del-late-credit" type="number" min="0" step="1" value={delivery.late_credit} class="pk-input py-2 text-xs pk-num" />
+          </div>
+        </div>
+        <div class="space-y-2.5 pt-2 text-xs">
+          <label class="flex items-center gap-2.5 cursor-pointer font-medium text-ink">
+            <input id="del-enabled" type="checkbox" checked={delivery.enabled} class="accent-ink h-4 w-4" />
+            Home / Office Local Delivery Enabled
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer font-medium text-ink">
+            <input id="del-guarantee" type="checkbox" checked={delivery.guarantee_enabled} class="accent-ink h-4 w-4" />
+            Auto-Apply On-Time Guarantee Credit Promo
+          </label>
+        </div>
+      </div>
+
+      <!-- Zone Coverage (Vapi / Daman) -->
+      <div class="pk-card p-6 space-y-4">
+        <h2 class="text-base font-bold text-ink">City Zone Coverage &amp; Base Radius</h2>
+        <div class="space-y-3" id="zone-list">
+          {Object.entries(delivery.local).map(([zoneKey, cfg]) => (
+            <div class="zone-row grid grid-cols-12 gap-2.5 items-center p-3 rounded-[10px] bg-paper border border-line transition-colors hover:border-line-strong" data-zone={zoneKey}>
+              <div class="col-span-3">
+                <strong class="text-xs uppercase text-ink block">{zoneKey}</strong>
+                <label class="inline-flex items-center gap-1 text-[11px] text-ink-2 cursor-pointer mt-0.5">
+                  <input type="checkbox" class="zn-enabled accent-ink" checked={cfg.enabled} /> Active
+                </label>
+              </div>
+              <div class="col-span-4">
+                <label class="block text-[10px] text-ink-muted mb-0.5">Base Fee (₹)</label>
+                <input type="number" min="0" class="zn-fee pk-input py-1.5 text-xs pk-num" value={cfg.fee} />
+              </div>
+              <div class="col-span-5">
+                <label class="block text-[10px] text-ink-muted mb-0.5">Max Radius (km from Chala)</label>
+                <input type="number" min="1" class="zn-radius pk-input py-1.5 text-xs pk-num" value={cfg.radius_km} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Scheduled Delivery Slots -->
+    <div class="pk-card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-ink">Scheduled Batch Delivery Slots</h2>
+          <p class="text-xs text-ink-muted">Fixed pickup/delivery windows alongside on-demand 15-45 min express courier dispatch.</p>
+        </div>
+        <button type="button" id="add-slot-btn" class="btn-secondary py-2 px-3.5 text-xs">+ Add Time Slot</button>
+      </div>
+
+      <div id="slots-list" class="space-y-3">
+        {delivery.slots.map((s) => (
+          <div class="slot-row grid sm:grid-cols-12 gap-2.5 items-end p-3.5 rounded-xl bg-paper border border-line" data-slot-id={s.id}>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] text-ink-muted mb-1">Slot Label</label>
+              <input class="sl-name pk-input py-1.5 text-xs font-semibold" value={s.name} />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-ink-muted mb-1">Start</label>
+              <input type="time" class="sl-start pk-input py-1.5 text-xs pk-num" value={s.start} />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-ink-muted mb-1">End</label>
+              <input type="time" class="sl-end pk-input py-1.5 text-xs pk-num" value={s.end} />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-ink-muted mb-1">Cutoff</label>
+              <input type="time" class="sl-cutoff pk-input py-1.5 text-xs pk-num" value={s.cutoff} />
+            </div>
+            <div class="sm:col-span-3 flex items-center justify-between gap-2 pb-1.5 text-xs">
+              <label class="inline-flex items-center gap-1 cursor-pointer">
+                <input type="checkbox" class="sl-guaranteed accent-ink" checked={s.guaranteed} /> Guaranteed
+              </label>
+              <label class="inline-flex items-center gap-1 cursor-pointer">
+                <input type="checkbox" class="sl-enabled accent-ink" checked={s.enabled} /> On
+              </label>
+              <button type="button" class="remove-del-row text-error font-semibold hover:underline">✕</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Institutional Campus Drop Hubs -->
+    <div class="pk-card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-ink">Campus &amp; Industrial Drop Hubs</h2>
+          <p class="text-xs text-ink-muted">Dedicated college/GIDC drop-off points for free or consolidated batch student deliveries.</p>
+        </div>
+        <button type="button" id="add-campus-btn" class="btn-secondary py-2 px-3.5 text-xs">+ Add Campus / Hub</button>
+      </div>
+
+      <div id="campuses-list" class="space-y-3">
+        {delivery.campuses.length === 0 ? (
+          <p class="text-xs text-ink-muted py-4 text-center border border-dashed border-line-strong rounded-xl" id="no-campus-msg">
+            No custom campuses saved yet. Click "+ Add Campus / Hub" to configure ROFEL, GIDC Degree College, or industrial drop points.
+          </p>
+        ) : (
+          delivery.campuses.map((c) => (
+            <div class="campus-row grid sm:grid-cols-12 gap-2.5 items-end p-3.5 rounded-xl bg-paper border border-line" data-campus-id={c.id}>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] text-ink-muted mb-1">Campus / Hub Name</label>
+                <input class="cp-name pk-input py-1.5 text-xs font-semibold" value={c.name} />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-ink-muted mb-1">City Zone</label>
+                <input class="cp-zone pk-input py-1.5 text-xs" value={c.zone} />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] text-ink-muted mb-1">Drop Point Address</label>
+                <input class="cp-address pk-input py-1.5 text-xs" value={c.address} />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-ink-muted mb-1">PIN Code</label>
+                <input class="cp-pin pk-input py-1.5 text-xs pk-num" value={c.pin} />
+              </div>
+              <div class="sm:col-span-1 flex items-center justify-between gap-2 pb-1.5 text-xs">
+                <label class="inline-flex items-center gap-1 cursor-pointer">
+                  <input type="checkbox" class="cp-enabled accent-ink" checked={c.enabled} /> On
+                </label>
+                <button type="button" class="remove-del-row text-error font-semibold hover:underline">✕</button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script is:inline>
+  (function () {
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.classList.contains('remove-del-row')) {
+        e.target.closest('.slot-row, .campus-row')?.remove();
+      }
+    });
+
+    document.getElementById('add-slot-btn')?.addEventListener('click', () => {
+      const list = document.getElementById('slots-list');
+      const div = document.createElement('div');
+      div.className = 'slot-row grid sm:grid-cols-12 gap-2.5 items-end p-3.5 rounded-xl bg-paper border border-line';
+      div.setAttribute('data-slot-id', 'slot-' + Date.now().toString().slice(-4));
+      div.innerHTML =
+        '<div class="sm:col-span-3"><label class="block text-[11px] text-ink-muted mb-1">Slot Label</label><input class="sl-name pk-input py-1.5 text-xs font-semibold" value="Evening Express" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">Start</label><input type="time" class="sl-start pk-input py-1.5 text-xs pk-num" value="18:00" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">End</label><input type="time" class="sl-end pk-input py-1.5 text-xs pk-num" value="20:00" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">Cutoff</label><input type="time" class="sl-cutoff pk-input py-1.5 text-xs pk-num" value="17:00" /></div>' +
+        '<div class="sm:col-span-3 flex items-center justify-between gap-2 pb-1.5 text-xs"><label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="sl-guaranteed accent-ink" checked /> Guaranteed</label><label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="sl-enabled accent-ink" checked /> On</label><button type="button" class="remove-del-row text-error font-semibold hover:underline">✕</button></div>';
+      list?.appendChild(div);
+    });
+
+    document.getElementById('add-campus-btn')?.addEventListener('click', () => {
+      document.getElementById('no-campus-msg')?.remove();
+      const list = document.getElementById('campuses-list');
+      const div = document.createElement('div');
+      div.className = 'campus-row grid sm:grid-cols-12 gap-2.5 items-end p-3.5 rounded-xl bg-paper border border-line';
+      div.setAttribute('data-campus-id', 'cmp-' + Date.now().toString().slice(-4));
+      div.innerHTML =
+        '<div class="sm:col-span-3"><label class="block text-[11px] text-ink-muted mb-1">Campus / Hub Name</label><input class="cp-name pk-input py-1.5 text-xs font-semibold" placeholder="ROFEL College Gate" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">City Zone</label><input class="cp-zone pk-input py-1.5 text-xs" value="vapi" /></div>' +
+        '<div class="sm:col-span-4"><label class="block text-[11px] text-ink-muted mb-1">Drop Point Address</label><input class="cp-address pk-input py-1.5 text-xs" placeholder="Namdha Road, Chala" /></div>' +
+        '<div class="sm:col-span-2"><label class="block text-[11px] text-ink-muted mb-1">PIN Code</label><input class="cp-pin pk-input py-1.5 text-xs pk-num" value="396191" /></div>' +
+        '<div class="sm:col-span-1 flex items-center justify-between gap-2 pb-1.5 text-xs"><label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="cp-enabled accent-ink" checked /> On</label><button type="button" class="remove-del-row text-error font-semibold hover:underline">✕</button></div>';
+      list?.appendChild(div);
+    });
+
+    document.getElementById('save-delivery-all-btn')?.addEventListener('click', async () => {
+      const local = {};
+      document.querySelectorAll('.zone-row').forEach((row) => {
+        const key = row.getAttribute('data-zone');
+        if (!key) return;
+        local[key] = {
+          enabled: row.querySelector('.zn-enabled').checked,
+          fee: Number(row.querySelector('.zn-fee').value || 0),
+          radius_km: Number(row.querySelector('.zn-radius').value || 15),
+        };
+      });
+
+      const slots = Array.from(document.querySelectorAll('.slot-row')).map((row, idx) => ({
+        id: row.getAttribute('data-slot-id') || ('slot-' + (idx + 1)),
+        name: row.querySelector('.sl-name').value.trim(),
+        start: row.querySelector('.sl-start').value,
+        end: row.querySelector('.sl-end').value,
+        cutoff: row.querySelector('.sl-cutoff').value,
+        guaranteed: row.querySelector('.sl-guaranteed').checked,
+        enabled: row.querySelector('.sl-enabled').checked,
+      })).filter((s) => s.name);
+
+      const campuses = Array.from(document.querySelectorAll('.campus-row')).map((row, idx) => ({
+        id: row.getAttribute('data-campus-id') || ('cmp-' + (idx + 1)),
+        name: row.querySelector('.cp-name').value.trim(),
+        zone: row.querySelector('.cp-zone').value.trim() || 'vapi',
+        address: row.querySelector('.cp-address').value.trim(),
+        pin: row.querySelector('.cp-pin').value.trim() || '396191',
+        lat: 20.3872,
+        lng: 72.8885,
+        enabled: row.querySelector('.cp-enabled').checked,
+      })).filter((c) => c.name);
+
+      try {
+        await window.pkAdminApi('campaign', 'PUT', {
+          delivery: {
+            enabled: document.getElementById('del-enabled').checked,
+            guarantee_enabled: document.getElementById('del-guarantee').checked,
+            late_credit: Number(document.getElementById('del-late-credit').value || 0),
+            cutoff: document.getElementById('del-cutoff').value || '01:00',
+            local,
+            slots,
+            campuses,
+          },
+        });
+        window.pkAdminToast('Delivery zones, slots & campus hubs saved to Cloudflare D1.', 'success');
+      } catch (err) {
+        window.pkAdminToast(err.message, 'error');
+      }
+    });
+  })();
+</script>

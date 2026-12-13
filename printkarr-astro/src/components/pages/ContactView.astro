@@ -3,6 +3,7 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Breadcrumbs from '../ui/Breadcrumbs.astro';
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
 import { INNER_COPY } from '../../lib/i18n/pages';
+import { SITE_URL, buildLocalBusinessNode } from '../../lib/seo/schema';
 
 interface Props {
   lang?: Lang;
@@ -12,6 +13,15 @@ const lang: Lang = Astro.props.lang || 'en';
 const p = INNER_COPY[lang].contact;
 const homeHref = localizePath('/', lang);
 const selfHref = localizePath('/contact', lang);
+const errParam = Astro.url.searchParams.get('error') || '';
+const errMessages: Record<string, string> = {
+  missing_fields: 'Please fill in all required fields before sending your message.',
+  invalid_email: 'Please enter a valid email address so we can reply.',
+  invalid_phone: 'Please enter a valid 10-digit Indian mobile number.',
+  storage_unavailable: 'Enquiry storage is temporarily unavailable. Please Call or WhatsApp +91 90167 03180.',
+  submission_failed: 'Could not save your enquiry right now. Please WhatsApp +91 90167 03180.',
+};
+const errMsg = errParam ? (errMessages[errParam] || 'Please check your details and try again.') : '';
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -27,8 +37,10 @@ const structuredData = {
       "@type": "ContactPage",
       "name": p.h1,
       "description": p.metaDesc,
-      "url": `https://printkarr.in${selfHref}`
-    }
+      "url": `https://printkarr.in${selfHref}`,
+      "mainEntity": { "@id": `${SITE_URL}/#localbusiness` }
+    },
+    buildLocalBusinessNode({ url: SITE_URL })
   ]
 };
 ---
@@ -90,8 +102,38 @@ const structuredData = {
 
         <div class="lg:col-span-7 pk-enter pk-enter-d1">
           <div class="pk-card p-6 sm:p-8 relative overflow-hidden">
-            <h2 class="text-xl font-semibold text-ink mb-1.5">{p.formTitle}</h2>
-            <p class="text-sm text-ink-muted mb-6">{p.formSubtitle}</p>
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+              <div>
+                <h2 class="text-xl font-semibold text-ink mb-1">{p.formTitle}</h2>
+                <p class="text-sm text-ink-muted">{p.formSubtitle}</p>
+              </div>
+              <a
+                href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20would%20like%20a%20quick%20printing%20quote%20in%20Vapi%20%2F%20Daman"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-accent px-4 py-2 text-xs shrink-0"
+              >
+                WhatsApp now (fastest)
+              </a>
+            </div>
+
+            {errMsg && (
+              <p class="mb-4 rounded-[8px] border border-error/30 bg-error-light px-3.5 py-2.5 text-xs font-medium text-error" role="alert">
+                {errMsg}
+              </p>
+            )}
+
+            <div class="mb-5 flex flex-wrap gap-1.5" role="group" aria-label="Quick enquiry topics" data-pk-stagger>
+              {p.topics.slice(0, 4).map((topicItem) => (
+                <button
+                  type="button"
+                  data-quick-topic={topicItem}
+                  class="rounded-[8px] border border-line-strong bg-tray/70 hover:bg-tray hover:border-ink/40 px-2.5 py-1 text-xs font-medium text-ink transition-colors active:scale-95"
+                >
+                  {topicItem}
+                </button>
+              ))}
+            </div>
 
             <form method="POST" action="/api/contact" class="space-y-4" id="contact-form">
               <input type="hidden" name="website" class="contact-honey" tabindex="-1" autocomplete="off" />
@@ -150,3 +192,30 @@ const structuredData = {
     opacity: 0;
   }
 </style>
+
+<script is:inline>
+  (function () {
+    const topicSelect = document.getElementById('topic');
+    const msgInput = document.getElementById('message');
+    const contactForm = document.querySelector('form[action="/api/contact"]');
+    if (contactForm) {
+      contactForm.addEventListener('submit', function () {
+        if (window.pkTrack) {
+          window.pkTrack('lead_submit', {
+            label: (topicSelect && topicSelect.value) ? String(topicSelect.value).slice(0, 60) : 'Contact Enquiry',
+            stage: 2,
+          }, true);
+        }
+      });
+    }
+    document.querySelectorAll('[data-quick-topic]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const val = btn.getAttribute('data-quick-topic');
+        if (topicSelect && val) {
+          topicSelect.value = val;
+        }
+        if (msgInput) msgInput.focus();
+      });
+    });
+  })();
+</script>

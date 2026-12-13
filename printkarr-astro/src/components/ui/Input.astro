@@ -47,21 +47,17 @@ const {
 } = Astro.props;
 
 const inputClasses = `
-  w-full px-4 py-2.5 text-base
-  bg-input-bg border border-input-border rounded-lg
-  text-input-text placeholder-input-placeholder
-  transition-all duration-200
-  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-0 focus-visible:border-input-border-focus
+  pk-input
   disabled:opacity-50 disabled:cursor-not-allowed
-  readonly:bg-surface
-  ${error ? 'border-error focus-visible:ring-error/20' : ''}
+  readonly:bg-tray
+  ${error ? 'border-error focus:border-error focus:ring-error/20' : ''}
   ${className}
 `.trim().replace(/\s+/g, ' ');
 ---
 
 <div class="w-full">
   {label && (
-    <label for={id} class="block text-sm font-medium text-foreground mb-1.5">
+    <label for={id} class="block text-xs font-medium text-ink mb-1.5">
       {label}
       {required && <span class="text-error ml-1" aria-hidden="true">*</span>}
     </label>
@@ -89,12 +85,12 @@ const inputClasses = `
     {...attrs}
   />
   {error && (
-    <p id={`${id}-error`} class="mt-1.5 text-sm text-error" role="alert">
+    <p id={`${id}-error`} class="mt-1.5 text-xs font-medium text-error" role="alert">
       {error}
     </p>
   )}
   {hint && !error && (
-    <p id={`${id}-hint`} class="mt-1.5 text-sm text-foreground-muted">
+    <p id={`${id}-hint`} class="mt-1.5 text-xs text-ink-muted">
       {hint}
     </p>
   )}

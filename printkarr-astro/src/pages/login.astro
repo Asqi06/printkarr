@@ -68,12 +68,12 @@ const errMsg = errCode ? (errMap[errCode] || 'Sign-in could not be completed. Pl
           </div>
 
           <form method="POST" action="/api/auth/customer-login" class="space-y-4">
-            <div class="flex p-1 rounded-full bg-tray border border-line text-xs font-semibold" role="group" aria-label="Sign in or create account">
-              <label class="flex-1 text-center cursor-pointer">
+            <div class="pk-seg pk-seg-pill flex w-full text-xs font-semibold" data-pk-seg role="group" aria-label="Sign in or create account">
+              <label class="pk-seg-item flex-1 text-center cursor-pointer">
                 <input type="radio" name="mode" value="signin" checked class="sr-only peer" />
                 <span class="block py-1.5 rounded-full peer-checked:bg-ink peer-checked:text-paper text-ink-2 transition-colors">Sign in</span>
               </label>
-              <label class="flex-1 text-center cursor-pointer">
+              <label class="pk-seg-item flex-1 text-center cursor-pointer">
                 <input type="radio" name="mode" value="signup" class="sr-only peer" />
                 <span class="block py-1.5 rounded-full peer-checked:bg-ink peer-checked:text-paper text-ink-2 transition-colors">Create account</span>
               </label>

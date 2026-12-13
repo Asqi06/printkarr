@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import type { DbEnv } from '../../../lib/db';
-import { validateIndianPhone } from '../../../lib/compliance';
+import { isSpamOrHtmlProbe, validateIndianPhone } from '../../../lib/compliance';
 import { createShopLead } from '../../../lib/shops';
 import { notifyShopLeadCreated } from '../../../lib/mobile';
 
@@ -38,6 +38,9 @@ export const POST: APIRoute = async ({ request }) => {
   }
   if (!phoneCheck.valid || !phoneCheck.normalized) {
     return json({ error: 'Please enter a valid 10-digit Indian mobile number.' }, 400);
+  }
+  if (isSpamOrHtmlProbe({ name: ownerName, topic: shopName, message: notes })) {
+    return json({ error: 'Invalid characters or links in form fields.' }, 400);
   }
 
   try {

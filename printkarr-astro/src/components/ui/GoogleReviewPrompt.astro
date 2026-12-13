@@ -1,0 +1,50 @@
+---
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  reviewUrl: string;
+  lang?: Lang;
+  placeName?: string;
+}
+
+const { reviewUrl, lang = 'en', placeName = 'Printkarr Vapi' } = Astro.props;
+
+const copy: Record<Lang, { badge: string; title: string; body: string; cta: string }> = {
+  en: {
+    badge: 'Received your prints?',
+    title: `Share an honest Google review for ${placeName}`,
+    body: 'Thanks for choosing PrintKarr! If you would like to share your experience, leave a quick review on Google — new reviews reflect on our website automatically.',
+    cta: 'Rate us on Google ↗',
+  },
+  gu: {
+    badge: 'પ્રિન્ટ મળી ગઈ?',
+    title: `${placeName} માટે Google રિવ્યુ આપો`,
+    body: 'PrintKarr પસંદ કરવા બદલ આભાર! જો તમને અમારી સેવા ગમી હોય તો Google પર તમારો સાચો અનુભવ લખો — નવા રિવ્યુ વેબસાઇટ પર ઓટોમેટિક દેખાશે.',
+    cta: 'Google પર રિવ્યુ આપો ↗',
+  },
+  hinglish: {
+    badge: 'Prints mil gaye?',
+    title: `${placeName} ko Google par rate karein`,
+    body: 'PrintKarr chunnane ke liye shukriya! Apna honest experience Google review mein share karein — aapka naya review hamari website par automatically show hoga.',
+    cta: 'Google review dein ↗',
+  },
+};
+
+const t = copy[lang];
+---
+
+<div class="rounded-[12px] border border-accent/35 bg-accent-light/20 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="space-y-1">
+    <span class="text-xs font-semibold text-accent block">{t.badge}</span>
+    <p class="text-sm sm:text-base font-semibold text-ink">{t.title}</p>
+    <p class="text-xs sm:text-sm text-ink-2 leading-relaxed">{t.body}</p>
+  </div>
+  <a
+    href={reviewUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="btn-accent px-5 py-2.5 text-xs sm:text-sm shrink-0"
+  >
+    {t.cta}
+  </a>
+</div>

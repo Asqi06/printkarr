@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdminLayout from '../../components/admin/AdminLayout.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import {
   getPricing,
@@ -181,64 +181,17 @@ const PAYMENT_OPTIONS = ['pending', 'paid', 'demo', 'refunded', 'failed'];
 const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(0, 10);
 ---
 
-<BaseLayout
-  title="Operations Console"
-  description="PrintKarr internal operations console."
-  canonical="/admin"
-  noIndex={true}
-  noFollow={true}
+<AdminLayout
+  title="Operations & Orders"
+  active="overview"
+  dbConnected={dbConnected}
+  adminEmail={adminUser.email}
+  adminName={adminUser.name}
 >
-  <div class="min-h-screen bg-paper text-ink flex flex-col">
-    <!-- Dedicated Admin Console Bar (no public marketing nav) -->
-    <header class="sticky top-0 z-40 bg-ink text-paper border-b border-paper/10">
-      <div class="max-w-[1380px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-paper font-bold text-sm">
-            PK
-          </span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-semibold text-sm sm:text-base tracking-tight truncate">PrintKarr Ops</span>
-              <span class:list={[
-                'text-[11px] px-2 py-0.5 rounded-full font-medium',
-                dbConnected ? 'bg-success/20 text-emerald-200' : 'bg-butter/20 text-amber-200',
-              ]}>
-                {dbConnected ? 'D1 Live' : 'Offline'}
-              </span>
-            </div>
-            <p class="text-[11px] text-paper/65 truncate">{adminUser.name} · {adminUser.email}</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener"
-            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-paper/10 text-paper hover:bg-paper/20 transition-colors"
-          >
-            Storefront ↗
-          </a>
-          <a
-            href="/api/auth/logout"
-            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-error/20 text-red-200 hover:bg-error/30 transition-colors"
-          >
-            Sign out
-          </a>
-        </div>
-      </div>
-    </header>
-
-    <div class="max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-6 flex-1">
-      {!dbConnected && (
-        <div class="mb-6 rounded-2xl bg-butter/70 border border-line-strong px-5 py-3.5 text-xs sm:text-sm text-ink">
-          <strong>Database unavailable:</strong> Bind Cloudflare D1 (`DB`) to enable persistent edits.
-        </div>
-      )}
 
       <!-- KPI Strip -->
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
-        <div class="pk-card p-4">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6 pk-enter pk-enter-d1" data-pk-stagger>
+        <div class="pk-card pk-card-interactive p-4">
           <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Paid revenue</span>
           <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">{formatINR(paidRevenue, true)}</strong>
         </div>
@@ -263,7 +216,7 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
       </div>
 
       <!-- Workspace Navigation Tabs -->
-      <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-tray border border-line mb-6" role="tablist" aria-label="Admin sections">
+      <div class="pk-seg flex flex-wrap gap-1 w-full mb-6" data-pk-seg role="tablist" aria-label="Admin sections">
         {[
           { id: 'orders', label: `Orders (${orders.length})` },
           { id: 'shops', label: `Shops & Leads (${partnerShops.length} / ${shopLeads.length})` },
@@ -279,8 +232,8 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
             data-admin-tab={tab.id}
             aria-selected={i === 0 ? 'true' : 'false'}
             class:list={[
-              'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
-              i === 0 ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-sheet hover:text-ink',
+              'pk-seg-item px-3.5 py-2 rounded-[8px] text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
+              i === 0 ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink',
             ]}
           >
             {tab.label}
@@ -363,11 +316,16 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-ink-muted mb-1">Sides &amp; binding</label>
-                <div class="grid grid-cols-2 gap-1.5">
+                <label class="block text-[11px] font-medium text-ink-muted mb-1">Sides, paper &amp; binding</label>
+                <div class="grid grid-cols-3 gap-1.5">
                   <select name="sides" class="pk-input py-1.5 text-xs">
                     <option value="single">Single</option>
                     <option value="double">Double</option>
+                  </select>
+                  <select name="paper_gsm" class="pk-input py-1.5 text-xs">
+                    <option value="75gsm">75 GSM</option>
+                    <option value="100gsm">100 GSM</option>
+                    <option value="glossy">Glossy ₹17</option>
                   </select>
                   <select name="binding" class="pk-input py-1.5 text-xs">
                     <option value="none">None</option>
@@ -531,8 +489,20 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
         </div>
       </section>
 
-      <!-- ==================== TAB 2: PRICING & SETTINGS ==================== -->
-      <section data-admin-panel="pricing" class="hidden grid lg:grid-cols-2 gap-5">
+      <!-- ==================== TAB 2: QUICK PRICING & SETTINGS + ADVANCED LINK ==================== -->
+      <section data-admin-panel="pricing" class="hidden space-y-5">
+        <div class="pk-card p-5 border-accent/35 bg-accent-light/15 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-accent block">Need Full Platform Customization?</span>
+            <p class="text-sm font-bold text-ink mt-0.5">Configure Bulk Print Offers, Wallet Bonus Packs, Delivery Time Slots, Campus Hubs &amp; Festival Theme</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="/admin/settings" class="btn-accent py-2 px-4 text-xs">Advanced Settings &amp; Offers →</a>
+            <a href="/admin/delivery" class="btn-secondary py-2 px-4 text-xs">Delivery Zones &amp; Slots →</a>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-5">
         <!-- Base Print Rates -->
         <form data-put-resource="pricing" class="pk-card p-6 space-y-4">
           <div>
@@ -602,6 +572,7 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
           </div>
           <button type="submit" class="btn-primary py-2.5 px-5 text-xs">Save store settings</button>
         </form>
+        </div>
       </section>
 
       <!-- ==================== TAB 3: COUPONS ==================== -->
@@ -862,7 +833,6 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
                 <label class="block text-[11px] font-medium text-ink-muted mb-1">Role</label>
                 <select name="role" class="pk-input py-1.5 text-xs">
                   <option value="customer">customer</option>
-                  <option value="admin">admin</option>
                   <option value="rider">rider</option>
                 </select>
               </div>
@@ -1075,9 +1045,7 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
           )}
         </div>
       </section>
-    </div>
-  </div>
-</BaseLayout>
+</AdminLayout>
 
 <script is:inline>
   (function () {

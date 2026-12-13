@@ -6,6 +6,8 @@ import {
   createWallet,
   createWalletTransaction,
   getOrderById,
+  getPricing,
+  getSettings,
   getUserByEmail,
   getWallet,
   updateOrder,
@@ -16,9 +18,13 @@ import {
   type DbEnv,
   type OrderStatus,
   type PaymentStatus,
+  type PrintOffer,
+  type WalletOffer,
 } from '../../../lib/db';
 import { canTransitionOrderStatus } from '../../../lib/compliance';
 import { hashPassword, validatePassword } from '../../../lib/auth/password';
+import { getAllowedAdminEmail, isAllowedAdminEmail } from '../../../lib/auth/admin';
+import { isLocalDevOrigin } from '../../../lib/auth/session';
 
 export const prerender = false;
 
@@ -33,7 +39,7 @@ const ALLOWED_PAYMENT_STATUSES = new Set(['pending', 'paid', 'demo', 'refunded',
 const ALLOWED_ROLES = new Set(['customer', 'admin', 'rider']);
 const ALLOWED_PRINT_TYPES = new Set(['bw', 'color', 'mixed']);
 const ALLOWED_SIDES = new Set(['single', 'double']);
-const ALLOWED_GSM = new Set(['75gsm', '100gsm']);
+const ALLOWED_GSM = new Set(['75gsm', '100gsm', 'glossy']);
 const ALLOWED_BINDING = new Set(['none', 'staple', 'spiral', 'wiro', 'hardcover']);
 
 function json(data: unknown, status = 200) {
@@ -65,12 +71,11 @@ async function ensureWalkInEntities(env: DbEnv): Promise<{ customerId: string; a
   return { customerId, addressId };
 }
 
-const handle: APIRoute = async ({ params, request, locals }) => {
-  if (!locals.user || locals.user.role !== 'admin') {
+const handle: APIRoute = async ({ params, request, locals, url }) => {
+  const env = cfEnv as unknown as DbEnv & Record<string, any>;
+  if (!locals.user || locals.user.role !== 'admin' || (!isLocalDevOrigin(url) && !isAllowedAdminEmail(locals.user.email, env))) {
     return json({ error: 'Forbidden' }, 403);
   }
-
-  const env = cfEnv as unknown as DbEnv;
   if (!env?.DB) {
     return json({ error: 'Database not bound' }, 503);
   }
@@ -85,29 +90,56 @@ const handle: APIRoute = async ({ params, request, locals }) => {
   }
 
   try {
-    // 1. LIVE PRICING (PUT)
+    // 1. LIVE PRICING & PRINT OFFERS (PUT)
     if (resource === 'pricing' && method === 'PUT') {
-      const bw = num(body.bw, 0.25, 500);
-      const color = num(body.color, 0.25, 500);
-      const student_bw = num(body.student_bw, 0.25, 500);
-      const student_color = num(body.student_color, 0.25, 500);
+      const current = await getPricing(env);
+      const bw = body.bw !== undefined ? num(body.bw, 0.25, 500) : current.bw;
+      const color = body.color !== undefined ? num(body.color, 0.25, 500) : current.color;
+      const student_bw = body.student_bw !== undefined ? num(body.student_bw, 0.25, 500) : current.student_bw;
+      const student_color = body.student_color !== undefined ? num(body.student_color, 0.25, 500) : current.student_color;
       if (bw === null || color === null || student_bw === null || student_color === null) {
         return json({ error: 'All rates must be valid numbers between ₹0.25 and ₹500.' }, 400);
       }
-      await updatePricing(env, { bw, color, student_bw, student_color });
-      return json({ ok: true, pricing: { bw, color, student_bw, student_color } });
+
+      let print_offers: PrintOffer[] = current.print_offers || [];
+      if (Array.isArray(body.print_offers)) {
+        print_offers = body.print_offers
+          .slice(0, 30)
+          .map((o: any, idx: number): PrintOffer | null => {
+            const sides = Math.round(Number(o?.sides || 0));
+            const price = Number(o?.price || 0);
+            const title = str(o?.title || o?.name, 80);
+            if (!title || sides < 1 || price <= 0) return null;
+            return {
+              id: str(o?.id, 32) || `po-${idx + 1}`,
+              title,
+              type: o?.type === 'bw' || o?.type === 'color' ? o.type : 'both',
+              sides,
+              price,
+              enabled: o?.enabled !== false,
+              starts_on: str(o?.starts_on, 20) || undefined,
+              ends_on: str(o?.ends_on, 20) || undefined,
+            };
+          })
+          .filter(Boolean) as PrintOffer[];
+      }
+
+      await updatePricing(env, { bw, color, student_bw, student_color, print_offers });
+      return json({ ok: true, pricing: { bw, color, student_bw, student_color, print_offers } });
     }
 
-    // 2. STORE SETTINGS (PUT)
+    // 2. STORE SETTINGS & FESTIVAL THEME (PUT)
     if (resource === 'settings' && method === 'PUT') {
-      const business_name = str(body.business_name, 100);
-      const business_phone = str(body.business_phone, 32);
-      const business_email = str(body.business_email, 120);
-      const business_address = str(body.business_address, 240);
-      const hours = str(body.hours, 100);
-      const order_max_file_mb = num(body.order_max_file_mb, 1, 200);
-      const order_max_pages = num(body.order_max_pages, 1, 5000);
-      const order_min_total = num(body.order_min_total, 0, 10000);
+      const current = await getSettings(env);
+      const business_name = body.business_name !== undefined ? str(body.business_name, 100) : current.business_name;
+      const business_phone = body.business_phone !== undefined ? str(body.business_phone, 32) : current.business_phone;
+      const business_email = body.business_email !== undefined ? str(body.business_email, 120) : current.business_email;
+      const business_address = body.business_address !== undefined ? str(body.business_address, 240) : current.business_address;
+      const hours = body.hours !== undefined ? str(body.hours, 100) : current.hours;
+      const order_max_file_mb = body.order_max_file_mb !== undefined ? num(body.order_max_file_mb, 1, 200) : current.order_max_file_mb;
+      const order_max_pages = body.order_max_pages !== undefined ? num(body.order_max_pages, 1, 5000) : current.order_max_pages;
+      const order_min_total = body.order_min_total !== undefined ? num(body.order_min_total, 0, 10000) : current.order_min_total;
+      const festival_theme = body.festival_theme !== undefined ? (str(body.festival_theme, 160) || undefined) : current.festival_theme;
       if (!business_name || order_max_file_mb === null || order_max_pages === null || order_min_total === null) {
         return json({ error: 'Invalid store settings values.' }, 400);
       }
@@ -120,8 +152,111 @@ const handle: APIRoute = async ({ params, request, locals }) => {
         order_max_file_mb: Math.round(order_max_file_mb),
         order_max_pages: Math.round(order_max_pages),
         order_min_total,
+        festival_theme,
       });
       return json({ ok: true });
+    }
+
+    // 2B. CAMPAIGN CONFIG: WALLET PACKS, FIRST PRINT & DELIVERY SLOTS/ZONES/CAMPUSES (PUT)
+    if (resource === 'campaign' && method === 'PUT') {
+      const current = await getSettings(env);
+      const nextCampaign = { ...current.campaign };
+
+      if (Array.isArray(body.wallets)) {
+        nextCampaign.wallets = body.wallets
+          .slice(0, 20)
+          .map((w: any, idx: number): WalletOffer | null => {
+            const name = str(w?.name, 40);
+            const amount = Number(w?.amount || 0);
+            const bonus = Math.max(0, Number(w?.bonus || 0));
+            const validity_days = Math.max(1, Math.round(Number(w?.validity_days || 90)));
+            const free_files = Math.max(0, Math.round(Number(w?.free_files || 0)));
+            if (!name || !Number.isFinite(amount) || amount < 10 || amount > 50000) return null;
+            return {
+              id: str(w?.id, 24) || `w${idx + 1}`,
+              name,
+              amount,
+              bonus,
+              enabled: w?.enabled !== false,
+              first_only: Boolean(w?.first_only),
+              free_first_batch: Boolean(w?.free_first_batch),
+              free_batch: Boolean(w?.free_batch),
+              member_days: Math.max(1, Math.round(Number(w?.member_days || validity_days))),
+              free_files,
+              validity_days,
+            };
+          })
+          .filter(Boolean) as WalletOffer[];
+      }
+
+      if (body.bonus_validity_days !== undefined) {
+        const d = num(body.bonus_validity_days, 1, 730);
+        if (d !== null) nextCampaign.bonus_validity_days = Math.round(d);
+      }
+      if (body.show_pages !== undefined) {
+        nextCampaign.show_pages = Boolean(body.show_pages);
+      }
+      if (body.first_print && typeof body.first_print === 'object') {
+        const fpPages = num(body.first_print.pages ?? nextCampaign.first_print?.pages ?? 50, 0, 5000);
+        nextCampaign.first_print = {
+          enabled: Boolean(body.first_print.enabled),
+          pages: fpPages !== null ? Math.round(fpPages) : 50,
+        };
+      }
+
+      if (body.delivery && typeof body.delivery === 'object') {
+        const d = body.delivery;
+        const curDel = nextCampaign.delivery;
+        const localNext: Record<string, { enabled: boolean; fee: number; radius_km: number }> = { ...(curDel.local || {}) };
+        if (d.local && typeof d.local === 'object') {
+          for (const [k, v] of Object.entries<any>(d.local)) {
+            const zoneKey = str(k, 32).toLowerCase();
+            if (!zoneKey) continue;
+            localNext[zoneKey] = {
+              enabled: v?.enabled !== false,
+              fee: Math.max(0, Number(v?.fee || 0)),
+              radius_km: Math.max(1, Number(v?.radius_km || 15)),
+            };
+          }
+        }
+        nextCampaign.delivery = {
+          enabled: d.enabled !== undefined ? Boolean(d.enabled) : curDel.enabled,
+          guarantee_enabled: d.guarantee_enabled !== undefined ? Boolean(d.guarantee_enabled) : curDel.guarantee_enabled,
+          late_credit: d.late_credit !== undefined ? Math.max(0, Number(d.late_credit || 0)) : curDel.late_credit,
+          cutoff: str(d.cutoff, 16) || curDel.cutoff,
+          local: localNext,
+          slots: Array.isArray(d.slots)
+            ? d.slots
+                .slice(0, 20)
+                .map((s: any, i: number) => ({
+                  id: str(s?.id, 32) || `slot-${i + 1}`,
+                  name: str(s?.name, 60) || `Slot ${i + 1}`,
+                  start: str(s?.start, 16) || '09:00',
+                  end: str(s?.end, 16) || '11:00',
+                  cutoff: str(s?.cutoff, 16) || '08:00',
+                  enabled: s?.enabled !== false,
+                  guaranteed: Boolean(s?.guaranteed),
+                }))
+            : curDel.slots,
+          campuses: Array.isArray(d.campuses)
+            ? d.campuses
+                .slice(0, 40)
+                .map((c: any, i: number) => ({
+                  id: str(c?.id, 32) || `cmp-${i + 1}`,
+                  name: str(c?.name, 80) || `Campus ${i + 1}`,
+                  zone: str(c?.zone, 32) || 'vapi',
+                  address: str(c?.address, 200),
+                  pin: str(c?.pin, 10) || '396191',
+                  lat: Number(c?.lat || 20.3872),
+                  lng: Number(c?.lng || 72.8885),
+                  enabled: c?.enabled !== false,
+                }))
+            : curDel.campuses,
+        };
+      }
+
+      await updateSettings(env, { campaign: nextCampaign });
+      return json({ ok: true, campaign: nextCampaign });
     }
 
     // 3. COUPONS (POST / PUT / DELETE)
@@ -330,6 +465,12 @@ const handle: APIRoute = async ({ params, request, locals }) => {
         const name = str(body.name, 80);
         const phone = str(body.phone, 20);
         const role = ALLOWED_ROLES.has(body.role) ? body.role : 'customer';
+        if (role === 'admin' && !isAllowedAdminEmail(email, env)) {
+          return json(
+            { error: `Admin role is locked exclusively to ${getAllowedAdminEmail(env)} via Google SSO.` },
+            403
+          );
+        }
         const student = Boolean(body.student);
         const password = typeof body.password === 'string' ? body.password : '';
         if (!email || !email.includes('@') || !name) {
@@ -372,6 +513,15 @@ const handle: APIRoute = async ({ params, request, locals }) => {
           if (!ALLOWED_ROLES.has(body.role)) return json({ error: 'Invalid role.' }, 400);
           if (id === locals.user.id && body.role !== 'admin') {
             return json({ error: 'You cannot remove your own admin role.' }, 400);
+          }
+          if (body.role === 'admin') {
+            const target = await env.DB.prepare('SELECT email FROM users WHERE id = ?').bind(id).first<{ email: string }>();
+            if (!isAllowedAdminEmail(target?.email, env)) {
+              return json(
+                { error: `Only ${getAllowedAdminEmail(env)} can hold the admin role.` },
+                403
+              );
+            }
           }
           updates.role = body.role;
         }
@@ -420,6 +570,33 @@ const handle: APIRoute = async ({ params, request, locals }) => {
       if (!id) return json({ error: 'Enquiry id required.' }, 400);
       await env.DB.prepare('DELETE FROM contact_enquiries WHERE id = ?').bind(id).run();
       return json({ ok: true, deleted: id });
+    }
+
+    // 8. REVIEWS MODERATION (PUT verified / DELETE spam)
+    if (resource === 'reviews') {
+      const id = str(body.id, 40);
+      if (!id) return json({ error: 'Review id required.' }, 400);
+      if (method === 'DELETE') {
+        await env.DB.prepare('DELETE FROM reviews WHERE id = ?').bind(id).run();
+        return json({ ok: true, deleted: id });
+      }
+      if (method === 'PUT') {
+        const verified = body.verified ? 1 : 0;
+        await env.DB.prepare('UPDATE reviews SET verified = ? WHERE id = ?').bind(verified, id).run();
+        return json({ ok: true, id, verified: Boolean(verified) });
+      }
+    }
+
+    // 9. ADMIN SECURITY AUDIT (POST revoke stale admins)
+    if (resource === 'security' && method === 'POST' && body.action === 'revoke_legacy_admins') {
+      const allowed = getAllowedAdminEmail(env);
+      const res = await env.DB.prepare(
+        `UPDATE users SET role = 'customer', updated_at = ?
+         WHERE role = 'admin' AND LOWER(email) != ? AND is_deleted = 0`
+      )
+        .bind(new Date().toISOString(), allowed)
+        .run();
+      return json({ ok: true, allowedAdminEmail: allowed, revokedCount: res.meta?.changes ?? 0 });
     }
 
     return json({ error: `Unsupported action ${method} /api/admin/${resource}` }, 404);

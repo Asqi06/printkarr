@@ -39,6 +39,8 @@ export const BULK_TIERS: BulkTier[] = [
 
 export const BASE_BW_PAISE = 300; // ₹3.00
 export const BASE_COLOR_PAISE = 600; // ₹6.00
+export const GLOSSY_PHOTO_RATE = 17; // ₹17.00 per page (single-sided only, best for photos & images)
+export const GLOSSY_PHOTO_PAISE = 1700;
 
 // Central Pickup Hub
 export const CHALA_HUB = {

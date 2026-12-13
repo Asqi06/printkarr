@@ -3,7 +3,6 @@ import { env as cfEnv } from 'cloudflare:workers';
 import { createAddress, createOrder, type DbEnv } from '../../../../lib/db';
 import { fromPaise, toPaise, validateIndianPhone, verifyUploadMagicBytes } from '../../../../lib/compliance';
 import {
-  buildIdCardPdf,
   buildPassportSheetPdf,
   countPdfPages,
   extractPdfPageRange,
@@ -78,8 +77,15 @@ export const POST: APIRoute = async ({ params, request }) => {
     }
 
     const rawMode = String(form.get('job_mode') || 'document');
-    const jobMode: 'document' | 'id_card' | 'passport' =
-      (rawMode === 'id_card' || rawMode === 'passport') && ent.canPhotoStudio ? rawMode : 'document';
+    if (rawMode === 'id_card') {
+      return json({ error: 'ID card printing is not supported. Contact +91 90167 03180 for Brochures printing quotes.' }, 400);
+    }
+    const jobMode: 'document' | 'passport' =
+      rawMode === 'passport' && ent.canPhotoStudio ? 'passport' : 'document';
+
+    const paperGsm: '75gsm' | 'glossy' =
+      jobMode === 'document' && form.get('paper_gsm') === 'glossy' ? 'glossy' : '75gsm';
+    const isGlossyPhoto = paperGsm === 'glossy';
 
     const copies = Math.min(200, Math.max(1, Math.floor(Number(form.get('copies')) || 1)));
     const passportCount = Math.min(20, Math.max(1, Math.floor(Number(form.get('passport_count')) || 8)));
@@ -103,27 +109,10 @@ export const POST: APIRoute = async ({ params, request }) => {
     let finalExt = 'pdf';
     let finalDocName = 'Print-Job.pdf';
     let pages = 1;
-    let printType: 'bw' | 'color' = form.get('print_type') === 'color' ? 'color' : 'bw';
-    let sides: 'single' | 'double' = form.get('sides') === 'double' ? 'double' : 'single';
+    let printType: 'bw' | 'color' = isGlossyPhoto || form.get('print_type') === 'color' ? 'color' : 'bw';
+    let sides: 'single' | 'double' = isGlossyPhoto ? 'single' : form.get('sides') === 'double' ? 'double' : 'single';
 
-    if (jobMode === 'id_card') {
-      const frontFile = form.get('id_front') as File | null;
-      const backFile = form.get('id_back') as File | null;
-      if (!frontFile || frontFile.size === 0) {
-        return json({ error: 'Please upload the front photo of your ID card.' }, 400);
-      }
-      const totalBytes = frontFile.size + (backFile?.size || 0);
-      if (totalBytes > MAX_TOTAL_BYTES) {
-        return json({ error: 'ID photos exceed 20 MB limit.' }, 400);
-      }
-      const front = await readAndVerifyFile(frontFile, ALLOWED_IMG_TYPES);
-      const back = backFile && backFile.size > 0 ? await readAndVerifyFile(backFile, ALLOWED_IMG_TYPES) : null;
-      const built = await buildIdCardPdf(front, back);
-      finalBytes = built.bytes;
-      pages = built.pages;
-      sides = 'single';
-      finalDocName = back ? 'ID-Card-Front-Back.pdf' : 'ID-Card-Front.pdf';
-    } else if (jobMode === 'passport') {
+    if (jobMode === 'passport') {
       const photoFile = form.get('passport_photo') as File | null;
       if (!photoFile || photoFile.size === 0) {
         return json({ error: 'Please upload a photo for the passport photo sheet.' }, 400);
@@ -200,6 +189,7 @@ export const POST: APIRoute = async ({ params, request }) => {
       copies,
       printType,
       sides,
+      paperGsm,
       binding,
       jobMode,
       passportCount,
@@ -218,8 +208,8 @@ export const POST: APIRoute = async ({ params, request }) => {
       if (!ent.canPrintPasses) {
         return json({ error: 'Print Passes are not enabled on this shop plan.' }, 403);
       }
-      if (jobMode !== 'document') {
-        return json({ error: 'Print Pass credits apply to standard document prints. Use Counter or UPI for ID/Passport sheets.' }, 400);
+      if (jobMode !== 'document' || isGlossyPhoto) {
+        return json({ error: 'Print Pass credits apply to standard 75 GSM document prints. Use Counter or UPI for Glossy Photo or Passport sheets.' }, 400);
       }
       const pass = await getShopPassByPhone(env, shop.id, phoneCheck.normalized);
       const available = pass ? (printType === 'color' ? pass.color_credits : pass.bw_credits) : 0;
@@ -304,7 +294,7 @@ export const POST: APIRoute = async ({ params, request }) => {
       copies,
       print_type: printType,
       sides,
-      paper_gsm: '75gsm',
+      paper_gsm: paperGsm,
       orientation: 'portrait',
       binding: binding as any,
       notes: [name, phoneCheck.normalized, pageRangeRaw ? `Pages: ${pageRangeRaw}` : '', notes]
@@ -346,6 +336,7 @@ export const POST: APIRoute = async ({ params, request }) => {
       shopId: shop.id,
       tokenNumber,
       customerName: name,
+      customerPhone: phoneCheck.normalized,
       document: finalDocName,
       pages,
       total: finalTotal,

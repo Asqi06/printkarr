@@ -1,0 +1,57 @@
+---
+// Adapted from 21st.dev "scroll velocity" text bands: two oversized rows drift
+// in opposite directions and get pushed further by scroll (CSS scroll timeline).
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+
+const rows: Record<Lang, { label: string; a: string[]; b: string[] }> = {
+  en: {
+    label: 'What PrintKarr prints',
+    a: ['PDF prints', 'Spiral binding', 'Admit cards', 'Thesis copies'],
+    b: ['Colour posters', 'Wedding cards', 'Brochures', 'Photo prints'],
+  },
+  gu: {
+    label: 'PrintKarr શું પ્રિન્ટ કરે છે',
+    a: ['PDF પ્રિન્ટ', 'સ્પાયરલ બાઈન્ડિંગ', 'એડમિટ કાર્ડ', 'થીસીસ કોપી'],
+    b: ['કલર પોસ્ટર', 'કંકોત્રી', 'બ્રોશર', 'ફોટો પ્રિન્ટ'],
+  },
+  hinglish: {
+    label: 'PrintKarr kya print karta hai',
+    a: ['PDF prints', 'Spiral binding', 'Admit cards', 'Thesis copies'],
+    b: ['Colour posters', 'Shaadi cards', 'Brochures', 'Photo prints'],
+  },
+};
+
+const r = rows[lang];
+// Repeat the words so the -50% drift loop never shows a gap on wide screens.
+const loop = (words: string[]) => [...words, ...words, ...words, ...words];
+---
+
+<section class="pk-band" aria-label={r.label}>
+  <p class="sr-only">{[...r.a, ...r.b].join(', ')}</p>
+  <div class="pk-band-row" aria-hidden="true">
+    <div class="pk-band-track">
+      {loop(r.a).map((w) => (
+        <span class="pk-band-item">
+          {w}
+          <span class="pk-band-dot"></span>
+        </span>
+      ))}
+    </div>
+  </div>
+  <div class="pk-band-row pk-band-row-b" aria-hidden="true">
+    <div class="pk-band-track">
+      {loop(r.b).map((w) => (
+        <span class="pk-band-item pk-band-outline">
+          {w}
+          <span class="pk-band-dot"></span>
+        </span>
+      ))}
+    </div>
+  </div>
+</section>

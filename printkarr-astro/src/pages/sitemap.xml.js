@@ -22,6 +22,7 @@ const LEGAL_ROUTES = [
 ];
 
 const LOCAL_SERVICE_ROUTES = [
+  { path: '/printing-services-vapi', priority: '0.9', changefreq: 'weekly' },
   { path: '/spiral-binding-vapi', priority: '0.8', changefreq: 'weekly' },
 ];
 

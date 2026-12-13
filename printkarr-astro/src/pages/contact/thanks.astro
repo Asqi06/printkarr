@@ -1,5 +1,16 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+
+export const prerender = false;
+
+const refId = (Astro.url.searchParams.get('ref') || '').trim().slice(0, 40);
+const topic = (Astro.url.searchParams.get('topic') || '').trim().slice(0, 120);
+
+const waMessage = refId
+  ? `Hi PrintKarr, I just submitted enquiry ${refId}${topic ? ` (${topic})` : ''}. Please help with a quick update.`
+  : 'Hi PrintKarr, I submitted an enquiry on the website and would like a quick reply.';
+const waUrl = `https://wa.me/919016703180?text=${encodeURIComponent(waMessage)}`;
 ---
 
 <MarketingLayout
@@ -11,9 +22,12 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 >
   <section class="py-16 lg:py-24">
     <div class="container">
+      <div class="max-w-lg mx-auto">
+        <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact' }, { label: 'Enquiry received', href: '/contact/thanks' }]} />
+      </div>
       <div class="max-w-lg mx-auto pk-card p-8 sm:p-10 text-center relative overflow-hidden pk-enter">
 
-        <span class="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-[10px] bg-mint text-mint-ink" aria-hidden="true">
+        <span class="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-[10px] bg-ink text-paper" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
@@ -21,19 +35,37 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 
         <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-muted mb-3">Enquiry received</p>
         <h1 class="pk-display text-[2rem] text-ink mb-3">Note <span class="pk-serif italic">received.</span></h1>
-        <p class="text-sm sm:text-base text-ink-2 leading-relaxed mb-8">
-          Thanks for writing in. Our Vapi print desk will get back to you using the contact details you shared.
+        <p class="text-sm sm:text-base text-ink-2 leading-relaxed mb-5">
+          Thanks for writing in. Our Vapi print desk has logged your request and will reply using the phone or email you shared.
         </p>
 
+        {refId && (
+          <div class="mb-6 rounded-[10px] border border-line bg-tray/70 px-4 py-3 text-xs text-ink-2">
+            <span class="block text-ink-muted">Reference ID</span>
+            <strong class="pk-num text-sm text-ink">{refId}</strong>
+            {topic && <span class="block mt-1 text-ink-muted">Topic: {topic}</span>}
+          </div>
+        )}
+
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <a href="/order" class="btn-accent w-full sm:w-auto px-6 py-3">
-            Start a print
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6"/>
-            </svg>
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-accent w-full sm:w-auto px-6 py-3"
+          >
+            Fast-track on WhatsApp
           </a>
-          <a href="/" class="btn-secondary w-full sm:w-auto px-6 py-3">Back to home</a>
+          <a href="/order" class="btn-secondary w-full sm:w-auto px-6 py-3">
+            Upload PDF &amp; order
+          </a>
         </div>
+
+        <p class="mt-5 text-xs text-ink-muted">
+          <a href="/" class="underline decoration-ink/25 underline-offset-4 hover:text-ink">Back to home</a>
+          {' · '}
+          <a href="tel:+919016703180" class="pk-num underline decoration-ink/25 underline-offset-4 hover:text-ink">Call +91 90167 03180</a>
+        </p>
       </div>
     </div>
   </section>

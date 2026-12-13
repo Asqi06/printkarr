@@ -1,0 +1,667 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import { getFunnelReport, type FunnelReport } from '../../lib/analytics';
+import { formatINR } from '../../lib/compliance';
+import type { DbEnv } from '../../lib/db';
+
+export const prerender = false;
+
+const adminUser = Astro.locals.user!;
+const env = cfEnv as unknown as DbEnv;
+
+const daysParam = Number(Astro.url.searchParams.get('days') || '30');
+const rangeDays = [1, 7, 30, 90].includes(daysParam) ? daysParam : 30;
+
+let dbConnected = false;
+let report: FunnelReport = {
+  rangeDays,
+  sinceIso: new Date().toISOString(),
+  totals: {
+    sessions: 0,
+    clicks: 0,
+    pageViews: 0,
+    uploadStarts: 0,
+    fileSelected: 0,
+    optionsReached: 0,
+    checkoutStarted: 0,
+    ordersCompleted: 0,
+    whatsappClicks: 0,
+    chatUsers: 0,
+    chatConverted: 0,
+    nonChatConverted: 0,
+    revenue: 0,
+    conversionRate: 0,
+    avgDurationSec: 0,
+  },
+  stages: [],
+  sources: [],
+  keywords: [],
+  intents: [],
+  topClicks: [],
+  devices: [],
+  recentJourneys: [],
+  insights: [],
+};
+
+if (env?.DB) {
+  try {
+    dbConnected = true;
+    report = await getFunnelReport(env.DB, rangeDays);
+  } catch (err) {
+    console.error('Admin analytics load error:', err);
+  }
+}
+
+const aiSessions = report.sources.filter((s) => s.channel === 'AI Search').reduce((sum, s) => sum + s.sessions, 0);
+const googleSessions = report.sources.filter((s) => s.channel === 'Google Search' || s.channel === 'Google Ads').reduce((sum, s) => sum + s.sessions, 0);
+const mapsSessions = report.sources.filter((s) => s.channel === 'Google Maps / GBP').reduce((sum, s) => sum + s.sessions, 0);
+const socialWaSessions = report.sources.filter((s) => ['WhatsApp', 'Social'].includes(s.channel)).reduce((sum, s) => sum + s.sessions, 0);
+const directSessions = report.sources.filter((s) => !['AI Search', 'Google Search', 'Google Ads', 'Google Maps / GBP', 'WhatsApp', 'Social'].includes(s.channel)).reduce((sum, s) => sum + s.sessions, 0);
+
+const chatConvRate = report.totals.chatUsers > 0
+  ? Math.round((report.totals.chatConverted / report.totals.chatUsers) * 1000) / 10
+  : 0;
+
+function fmtTime(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Asia/Kolkata',
+    });
+  } catch {
+    return iso.slice(0, 16);
+  }
+}
+
+function fmtDur(sec: number): string {
+  if (!sec || sec < 1) return '<1s';
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}m ${s}s`;
+}
+
+function channelBadgeClass(channel: string): string {
+  if (channel === 'AI Search') return 'bg-sky text-sky-ink';
+  if (channel === 'Google Search' || channel === 'Google Ads') return 'bg-mint text-mint-ink';
+  if (channel === 'Google Maps / GBP') return 'bg-butter text-butter-ink';
+  if (channel === 'WhatsApp' || channel === 'Social') return 'bg-accent-light text-accent';
+  return 'bg-tray text-ink-2';
+}
+---
+
+<AdminLayout
+  title="Funnel & Traffic Analytics"
+  active="analytics"
+  dbConnected={dbConnected}
+  adminEmail={adminUser.email}
+  adminName={adminUser.name}
+>
+  <div class="space-y-6">
+    <!-- Header + Range Controls -->
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="pk-pill mb-2">First-Party Conversion Intelligence</span>
+        <h1 class="pk-display text-2xl sm:text-3xl text-ink">Customer Funnel, AI vs Google Traffic &amp; Drop-Offs</h1>
+        <p class="text-xs sm:text-sm text-ink-2 mt-1">
+          Track where visitors arrive from (AI assistants, Google Search, Maps, WhatsApp), exact clicks, keywords/intent pages, and where they drop off.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="pk-seg inline-flex" data-pk-seg role="group" aria-label="Analytics timeframe">
+          {[
+            { d: 1, label: '24h' },
+            { d: 7, label: '7 Days' },
+            { d: 30, label: '30 Days' },
+            { d: 90, label: '90 Days' },
+          ].map((opt) => (
+            <a
+              href={`/admin/analytics?days=${opt.d}`}
+              aria-current={rangeDays === opt.d ? 'true' : undefined}
+              class:list={[
+                'pk-seg-item px-3 py-1.5 rounded-[8px] text-xs font-semibold no-underline transition-colors',
+                rangeDays === opt.d ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink',
+              ]}
+            >
+              {opt.label}
+            </a>
+          ))}
+        </div>
+        <button type="button" onclick="location.reload()" class="btn-secondary py-2 px-3 text-xs">
+          ↻ Refresh
+        </button>
+        <button type="button" id="pk-clear-analytics-btn" class="px-3 py-2 rounded-[10px] border border-error/30 bg-error-light/60 text-error text-xs font-semibold hover:bg-error-light cursor-pointer transition-colors">
+          Reset Funnel Logs
+        </button>
+      </div>
+    </div>
+
+    <!-- Actionable Insights Strip -->
+    {report.insights.length > 0 && (
+      <div class="pk-card p-4 sm:p-5 bg-butter/35 border-line-strong">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-butter-ink mb-2">Actionable Funnel Insights</p>
+        <ul class="space-y-1.5 text-xs sm:text-sm text-ink">
+          {report.insights.map((tip) => (
+            <li class="flex items-start gap-2">
+              <span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden="true"></span>
+              <span>{tip}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    <!-- Top KPI Strip -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 pk-enter pk-enter-d1" data-pk-stagger>
+      <div class="pk-card pk-card-interactive p-4">
+        <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Visitors (Sessions)</span>
+        <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">{report.totals.sessions}</strong>
+        <span class="block text-[11px] text-ink-muted mt-0.5">{report.totals.pageViews} page views</span>
+      </div>
+      <div class="pk-card p-4">
+        <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Total Button Clicks</span>
+        <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">{report.totals.clicks}</strong>
+        <span class="block text-[11px] text-ink-muted mt-0.5">WhatsApp: {report.totals.whatsappClicks}</span>
+      </div>
+      <div class="pk-card p-4">
+        <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Opened /order · Picked File</span>
+        <strong class="pk-num text-xl sm:text-2xl font-bold text-accent">{report.totals.uploadStarts} · {report.totals.fileSelected}</strong>
+        <span class="block text-[11px] text-ink-muted mt-0.5">Options: {report.totals.optionsReached}</span>
+      </div>
+      <div class="pk-card p-4">
+        <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Confirmed Orders</span>
+        <strong class="pk-num text-xl sm:text-2xl font-bold text-success">{report.totals.ordersCompleted}</strong>
+        <span class="block text-[11px] text-ink-muted mt-0.5">{formatINR(report.totals.revenue, true)} tracked</span>
+      </div>
+      <div class="pk-card p-4">
+        <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Conversion Rate</span>
+        <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">{report.totals.conversionRate}%</strong>
+        <span class="block text-[11px] text-ink-muted mt-0.5">Avg stay: {fmtDur(report.totals.avgDurationSec)}</span>
+      </div>
+      <div class="pk-card p-4">
+        <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">PrintBot AI Users</span>
+        <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">{report.totals.chatUsers}</strong>
+        <span class="block text-[11px] text-ink-muted mt-0.5">Conv: {chatConvRate}%</span>
+      </div>
+    </div>
+
+    <!-- Discovery Channel Overview Pills -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div class="rounded-2xl border border-line bg-sky/40 p-3.5">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-ink block">AI Search / Bots</span>
+        <strong class="pk-num text-lg font-bold text-ink">{aiSessions}</strong>
+        <span class="block text-[11px] text-ink-muted">ChatGPT · Perplexity · Gemini</span>
+      </div>
+      <div class="rounded-2xl border border-line bg-mint/45 p-3.5">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-mint-ink block">Google Search</span>
+        <strong class="pk-num text-lg font-bold text-ink">{googleSessions}</strong>
+        <span class="block text-[11px] text-ink-muted">Organic &amp; Ads clicks</span>
+      </div>
+      <div class="rounded-2xl border border-line bg-butter/45 p-3.5">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-butter-ink block">Google Maps / GBP</span>
+        <strong class="pk-num text-lg font-bold text-ink">{mapsSessions}</strong>
+        <span class="block text-[11px] text-ink-muted">Printkarr Vapi listing</span>
+      </div>
+      <div class="rounded-2xl border border-line bg-accent-light/45 p-3.5">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-accent block">WhatsApp &amp; Social</span>
+        <strong class="pk-num text-lg font-bold text-ink">{socialWaSessions}</strong>
+        <span class="block text-[11px] text-ink-muted">Instagram · FB · WA shares</span>
+      </div>
+      <div class="rounded-2xl border border-line bg-tray/70 p-3.5 col-span-2 sm:col-span-1">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted block">Direct / QR / Other</span>
+        <strong class="pk-num text-lg font-bold text-ink">{directSessions}</strong>
+        <span class="block text-[11px] text-ink-muted">Typed URL &amp; Shop QR</span>
+      </div>
+    </div>
+
+    <!-- Main 2-Col Grid: Conversion Funnel + Traffic Sources -->
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Conversion Funnel Stages (Where customers drop off) -->
+      <div class="lg:col-span-7 pk-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-ink">Step-by-Step Conversion Funnel &amp; Drop-Offs</h2>
+            <p class="text-xs text-ink-muted">See exactly at which stage visitors stop and exit before paying.</p>
+          </div>
+          <span class="pk-num text-xs font-semibold text-ink-2">
+            {report.totals.checkoutStarted} initiated → {report.totals.ordersCompleted} paid
+          </span>
+        </div>
+
+        <div class="space-y-3">
+          {report.stages.map((st) => {
+            const barWidth = report.totals.sessions > 0 ? Math.max(st.reachedCount > 0 ? 4 : 0, st.pctOfTotal) : 0;
+            const isConfirm = st.stage === 7;
+            return (
+              <div class="rounded-xl border border-line bg-paper/70 p-3.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class:list={[
+                      'pk-num inline-flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-bold',
+                      isConfirm ? 'bg-mint text-mint-ink' : 'bg-ink text-paper',
+                    ]}>
+                      0{st.stage}
+                    </span>
+                    <strong class="text-ink text-sm">{st.label}</strong>
+                  </div>
+                  <div class="flex items-center gap-2.5 pk-num">
+                    <strong class="text-sm text-ink">{st.reachedCount}</strong>
+                    <span class="text-ink-muted">({st.pctOfTotal}%)</span>
+                    {st.droppedHereCount > 0 && !isConfirm && (
+                      <span class="rounded-full bg-error-light px-2 py-0.5 text-[11px] font-semibold text-error">
+                        {st.droppedHereCount} dropped here
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div class="h-2.5 w-full rounded-full bg-tray overflow-hidden">
+                  <div
+                    class:list={['h-full rounded-full transition-all', isConfirm ? 'bg-success' : 'bg-ink']}
+                    style={`width: ${barWidth}%`}
+                  />
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted">
+                  <span>{st.dropHint}</span>
+                  {st.stage > 1 && st.stepDropPct > 0 && (
+                    <span class="pk-num font-medium text-error">-{st.stepDropPct}% vs prev step</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Traffic Sources & Top Clicks -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="pk-card p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-ink">Traffic Sources (AI vs Google vs Maps)</h2>
+            <p class="text-xs text-ink-muted">Exact referrer and UTM source attribution per visit.</p>
+          </div>
+
+          {report.sources.length === 0 ? (
+            <p class="text-xs text-ink-muted py-4">No visits recorded in this date window yet.</p>
+          ) : (
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-line text-[10px] uppercase tracking-wider text-ink-muted">
+                    <th class="pb-2 pr-2">Source</th>
+                    <th class="pb-2 pr-2 text-right">Visits</th>
+                    <th class="pb-2 pr-2 text-right">/order</th>
+                    <th class="pb-2 pr-2 text-right">Orders</th>
+                    <th class="pb-2 text-right">Conv %</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                  {report.sources.map((src) => (
+                    <tr>
+                      <td class="py-2 pr-2">
+                        <span class:list={['inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold mr-1.5', channelBadgeClass(src.channel)]}>
+                          {src.channel}
+                        </span>
+                        <span class="font-medium text-ink block mt-0.5">{src.sourceName}</span>
+                      </td>
+                      <td class="py-2 pr-2 text-right pk-num font-semibold text-ink">{src.sessions}</td>
+                      <td class="py-2 pr-2 text-right pk-num text-ink-2">{src.orderStarts}</td>
+                      <td class="py-2 pr-2 text-right pk-num font-semibold text-success">{src.orders}</td>
+                      <td class="py-2 text-right pk-num text-ink">{src.conversionRate}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {report.devices.length > 0 && (
+            <div class="pt-3 border-t border-line">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-2">Device Breakdown</p>
+              <div class="grid grid-cols-3 gap-2">
+                {report.devices.map((dev) => (
+                  <div class="rounded-lg bg-paper border border-line p-2.5 text-center">
+                    <span class="text-[11px] uppercase text-ink-muted block">{dev.deviceType}</span>
+                    <strong class="pk-num text-sm text-ink">{dev.sessions}</strong>
+                    <span class="block text-[10px] text-ink-muted">{dev.orders} orders ({dev.conversionRate}%)</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <!-- Top Clicked Elements -->
+        <div class="pk-card p-5 sm:p-6 space-y-3">
+          <div>
+            <h2 class="text-base font-bold text-ink">Top Clicked Buttons &amp; Links ("Kaha Kya Click Kiya")</h2>
+            <p class="text-xs text-ink-muted">Most clicked buttons, CTAs, and WhatsApp links across pages.</p>
+          </div>
+          {report.topClicks.length === 0 ? (
+            <p class="text-xs text-ink-muted py-3">Click data will populate as visitors interact with buttons and links.</p>
+          ) : (
+            <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+              {report.topClicks.map((c) => (
+                <div class="flex items-center justify-between gap-2 rounded-lg bg-paper border border-line px-3 py-2 text-xs">
+                  <div class="min-w-0">
+                    <p class="font-semibold text-ink truncate">{c.label}</p>
+                    <p class="text-[11px] text-ink-muted pk-num truncate">{c.page}</p>
+                  </div>
+                  <span class="pk-num shrink-0 rounded-full bg-tray px-2.5 py-0.5 text-xs font-bold text-ink">
+                    {c.clicks}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <!-- Keywords & Search Intent Landing Pages -->
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Captured Search Keywords / UTM Terms -->
+      <div class="lg:col-span-5 pk-card p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-ink">Captured Search Keywords &amp; UTM Terms</h2>
+          <p class="text-xs text-ink-muted">
+            Exact queries passed by search referrers or <code class="pk-num">utm_term</code>. Note: Google &amp; ChatGPT hide exact queries on standard HTTPS clicks — use the Landing Intent table on the right + UTM links below for 100% visibility.
+          </p>
+        </div>
+
+        {report.keywords.length === 0 ? (
+          <p class="text-xs text-ink-muted rounded-xl bg-paper border border-line p-3.5">
+            No explicit <code class="pk-num">?utm_term=</code> or query strings captured in this period yet. Check Landing Intent Topics next to it for SEO/AI page demand!
+          </p>
+        ) : (
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-line text-[10px] uppercase tracking-wider text-ink-muted">
+                  <th class="pb-2 pr-2">Keyword / Term</th>
+                  <th class="pb-2 pr-2">Channel</th>
+                  <th class="pb-2 pr-2 text-right">Visits</th>
+                  <th class="pb-2 text-right">Orders</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                {report.keywords.map((k) => (
+                  <tr>
+                    <td class="py-2 pr-2 font-semibold text-ink">{k.keyword}</td>
+                    <td class="py-2 pr-2 text-ink-2">{k.channel}</td>
+                    <td class="py-2 pr-2 text-right pk-num">{k.sessions}</td>
+                    <td class="py-2 text-right pk-num font-semibold text-success">{k.orders}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <!-- Ready-to-use UTM Tracking Links -->
+        <div class="rounded-xl bg-tray/70 border border-line p-3.5 space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-ink">Ready UTM Links (100% Accurate Tracking)</p>
+          <p class="text-[11px] text-ink-2">Paste these exact links in Google Maps Profile, Instagram Bio &amp; WhatsApp so every tap shows up cleanly:</p>
+          <div class="space-y-1.5 text-[11px] pk-num">
+            <div class="flex items-center justify-between gap-2 bg-sheet rounded-lg border border-line px-2.5 py-1.5">
+              <span class="truncate text-ink">https://printkarr.in/?utm_source=gbp&amp;utm_medium=maps</span>
+              <button type="button" data-copy-utm="https://printkarr.in/?utm_source=gbp&utm_medium=maps" class="shrink-0 text-accent font-semibold hover:underline cursor-pointer">Copy</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-sheet rounded-lg border border-line px-2.5 py-1.5">
+              <span class="truncate text-ink">https://printkarr.in/?utm_source=instagram&amp;utm_medium=bio</span>
+              <button type="button" data-copy-utm="https://printkarr.in/?utm_source=instagram&utm_medium=bio" class="shrink-0 text-accent font-semibold hover:underline cursor-pointer">Copy</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-sheet rounded-lg border border-line px-2.5 py-1.5">
+              <span class="truncate text-ink">https://printkarr.in/?utm_source=whatsapp&amp;utm_medium=status</span>
+              <button type="button" data-copy-utm="https://printkarr.in/?utm_source=whatsapp&utm_medium=status" class="shrink-0 text-accent font-semibold hover:underline cursor-pointer">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Landing Page Search Intent & Drop-Off Rate -->
+      <div class="lg:col-span-7 pk-card p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-ink">Search Intent Topics &amp; Landing Pages</h2>
+          <p class="text-xs text-ink-muted">Which local SEO / AI landing pages customers enter through, and how many proceed to upload.</p>
+        </div>
+
+        {report.intents.length === 0 ? (
+          <p class="text-xs text-ink-muted py-4">No landing page data yet.</p>
+        ) : (
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-line text-[10px] uppercase tracking-wider text-ink-muted">
+                  <th class="pb-2 pr-3">Search Intent / Landing URL</th>
+                  <th class="pb-2 pr-2 text-right">Visits</th>
+                  <th class="pb-2 pr-2 text-right">Opened /order</th>
+                  <th class="pb-2 pr-2 text-right">Orders</th>
+                  <th class="pb-2 text-right">Drop Rate</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                {report.intents.map((it) => (
+                  <tr>
+                    <td class="py-2.5 pr-3">
+                      <strong class="text-ink block">{it.intentTopic}</strong>
+                      <span class="pk-num text-[11px] text-ink-muted">{it.landingPage}</span>
+                    </td>
+                    <td class="py-2.5 pr-2 text-right pk-num font-semibold text-ink">{it.sessions}</td>
+                    <td class="py-2.5 pr-2 text-right pk-num text-ink-2">{it.orderStarts}</td>
+                    <td class="py-2.5 pr-2 text-right pk-num font-semibold text-success">{it.orders}</td>
+                    <td class="py-2.5 text-right pk-num">
+                      <span class:list={['px-2 py-0.5 rounded-full text-[11px] font-semibold', it.dropRate >= 85 ? 'bg-error-light text-error' : 'bg-tray text-ink-2']}>
+                        {it.dropRate}%
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- Individual Customer Journeys & Drop-Off Inspector -->
+    <div class="pk-card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-ink">Live Customer Journeys &amp; Drop-Off Inspector ("Kaha Choddke Gaya")</h2>
+          <p class="text-xs text-ink-muted">Inspect individual visitor paths, last clicked button, PrintBot usage, and exact exit stage.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap gap-1" role="group" aria-label="Filter visitor journeys">
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'dropped', label: 'Drop-offs Only' },
+              { id: 'converted', label: 'Converted' },
+              { id: 'ai', label: 'AI Traffic' },
+              { id: 'google', label: 'Google / Maps' },
+            ].map((f, idx) => (
+              <button
+                type="button"
+                data-journey-filter={f.id}
+                class:list={[
+                  'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer',
+                  idx === 0 ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink-2 border-line hover:border-ink',
+                ]}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <input
+            type="search"
+            id="pk-journey-search"
+            placeholder="Search source, page, keyword, click…"
+            class="pk-input py-1.5 text-xs w-52"
+            aria-label="Filter journeys"
+          />
+        </div>
+      </div>
+
+      {report.recentJourneys.length === 0 ? (
+        <p class="text-xs text-ink-muted py-4">No visitor journeys logged yet in this timeframe.</p>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-line text-[10px] uppercase tracking-wider text-ink-muted">
+                <th class="pb-2.5 pr-3">Source &amp; Keyword / Intent</th>
+                <th class="pb-2.5 pr-3">Journey Path</th>
+                <th class="pb-2.5 pr-3">Last Click</th>
+                <th class="pb-2.5 pr-3">Drop-Off / Outcome Stage</th>
+                <th class="pb-2.5 pr-3">Signals</th>
+                <th class="pb-2.5 text-right">Time</th>
+              </tr>
+            </thead>
+            <tbody id="pk-journeys-tbody" class="divide-y divide-line">
+              {report.recentJourneys.map((j) => {
+                const isConverted = j.maxStage >= 7;
+                const isAi = j.channel === 'AI Search';
+                const isGoogle = j.channel === 'Google Search' || j.channel === 'Google Ads' || j.channel === 'Google Maps / GBP';
+                return (
+                  <tr
+                    data-journey-row="1"
+                    data-converted={isConverted ? '1' : '0'}
+                    data-ai={isAi ? '1' : '0'}
+                    data-google={isGoogle ? '1' : '0'}
+                    data-search={`${j.channel} ${j.sourceName} ${j.keyword || ''} ${j.intentTopic} ${j.landingPage} ${j.lastPage} ${j.lastClickLabel || ''} ${j.stageLabel} ${j.orderId || ''}`.toLowerCase()}
+                  >
+                    <td class="py-3 pr-3 align-top">
+                      <span class:list={['inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold', channelBadgeClass(j.channel)]}>
+                        {j.sourceName}
+                      </span>
+                      {j.keyword ? (
+                        <strong class="block text-ink mt-1">"{j.keyword}"</strong>
+                      ) : (
+                        <span class="block text-ink-2 font-medium mt-1">{j.intentTopic}</span>
+                      )}
+                      <span class="text-[11px] text-ink-muted uppercase pk-num">{j.deviceType} · {j.clickCount} clicks</span>
+                    </td>
+                    <td class="py-3 pr-3 align-top max-w-[260px]">
+                      <div class="pk-num text-[11px] text-ink leading-relaxed break-words">
+                        {j.pagesVisited.length > 0 ? j.pagesVisited.join(' → ') : j.landingPage}
+                      </div>
+                      <span class="text-[10px] text-ink-muted">Last page: {j.lastPage}</span>
+                    </td>
+                    <td class="py-3 pr-3 align-top max-w-[180px]">
+                      {j.lastClickLabel ? (
+                        <span class="inline-block rounded-md bg-paper border border-line px-2 py-0.5 text-[11px] text-ink truncate max-w-full">
+                          {j.lastClickLabel}
+                        </span>
+                      ) : (
+                        <span class="text-ink-muted">—</span>
+                      )}
+                    </td>
+                    <td class="py-3 pr-3 align-top">
+                      <span class:list={[
+                        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
+                        isConverted ? 'bg-mint text-mint-ink' : j.maxStage >= 4 ? 'bg-butter text-butter-ink' : 'bg-error-light text-error',
+                      ]}>
+                        {isConverted ? `✓ Converted (${j.orderId || formatINR(j.revenue, true)})` : `Dropped at Step 0${j.maxStage}: ${j.stageLabel}`}
+                      </span>
+                    </td>
+                    <td class="py-3 pr-3 align-top">
+                      <div class="flex flex-wrap gap-1">
+                        {j.chatUsed && (
+                          <span class="rounded bg-sky px-1.5 py-0.5 text-[10px] font-semibold text-sky-ink">PrintBot AI</span>
+                        )}
+                        {j.whatsappClicked && (
+                          <span class="rounded bg-mint px-1.5 py-0.5 text-[10px] font-semibold text-mint-ink">WhatsApp</span>
+                        )}
+                        {!j.chatUsed && !j.whatsappClicked && <span class="text-ink-muted text-[11px]">Self-serve</span>}
+                      </div>
+                    </td>
+                    <td class="py-3 text-right align-top whitespace-nowrap pk-num text-[11px] text-ink-muted">
+                      <span class="block text-ink font-medium">{fmtDur(j.durationSec)}</span>
+                      <span>{fmtTime(j.updatedAt)}</span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  </div>
+</AdminLayout>
+
+<script is:inline>
+  (function () {
+    const clearBtn = document.getElementById('pk-clear-analytics-btn');
+    clearBtn?.addEventListener('click', async () => {
+      if (!confirm('Clear all recorded funnel sessions and click logs in D1? Real order records remain untouched.')) return;
+      clearBtn.disabled = true;
+      try {
+        await window.pkAdminApi('analytics', 'DELETE', {});
+        window.pkAdminToast('Funnel logs cleared.', 'success');
+        location.reload();
+      } catch (err) {
+        window.pkAdminToast(err.message || 'Could not clear logs', 'error');
+        clearBtn.disabled = false;
+      }
+    });
+
+    document.querySelectorAll('[data-copy-utm]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const url = btn.getAttribute('data-copy-utm');
+        if (!url) return;
+        try {
+          await navigator.clipboard.writeText(url);
+          window.pkAdminToast('UTM link copied! Paste in your profile.', 'success');
+        } catch {
+          window.pkAdminToast(url, 'info');
+        }
+      });
+    });
+
+    let activeFilter = 'all';
+    const searchInput = document.getElementById('pk-journey-search');
+    const rows = Array.from(document.querySelectorAll('[data-journey-row]'));
+    const filterBtns = Array.from(document.querySelectorAll('[data-journey-filter]'));
+
+    function applyJourneyFilter() {
+      const q = String(searchInput?.value || '').trim().toLowerCase();
+      rows.forEach((row) => {
+        const conv = row.getAttribute('data-converted') === '1';
+        const ai = row.getAttribute('data-ai') === '1';
+        const google = row.getAttribute('data-google') === '1';
+        const hay = row.getAttribute('data-search') || '';
+        const matchesTab =
+          activeFilter === 'all' ||
+          (activeFilter === 'dropped' && !conv) ||
+          (activeFilter === 'converted' && conv) ||
+          (activeFilter === 'ai' && ai) ||
+          (activeFilter === 'google' && google);
+        const matchesSearch = !q || hay.includes(q);
+        row.classList.toggle('hidden', !(matchesTab && matchesSearch));
+      });
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-journey-filter') || 'all';
+        filterBtns.forEach((b) => {
+          const on = b === btn;
+          b.className = `px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+            on ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink-2 border-line hover:border-ink'
+          }`;
+        });
+        applyJourneyFilter();
+      });
+    });
+
+    searchInput?.addEventListener('input', applyJourneyFilter);
+  })();
+</script>

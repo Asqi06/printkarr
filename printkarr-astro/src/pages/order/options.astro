@@ -52,24 +52,20 @@ if (sessionUser && runtime.DB) {
   <section class="py-10 sm:py-14 lg:py-16">
     <div class="container">
       <div class="max-w-4xl mx-auto">
-        <!-- 4-step progress -->
+        <!-- Checkout runs on two pages: upload, then options + payment, then the receipt. -->
         <nav aria-label="Order progress" class="mb-8 pk-enter">
-          <ol class="grid grid-cols-4 gap-2" role="list">
-            <li class="rounded-2xl bg-mint text-mint-ink border border-line px-3 py-2.5 text-center">
-              <span class="pk-num text-[11px] opacity-80 block">01 ✓</span>
-              <span class="text-xs sm:text-sm font-semibold">Upload</span>
+          <ol class="grid grid-cols-3 border-t border-ink/15" role="list">
+            <li class="pt-3 pr-3">
+              <span class="pk-num block text-[10px] tracking-[0.08em] text-ink-muted">01</span>
+              <span class="mt-1 block text-xs text-ink-muted sm:text-sm">Upload</span>
             </li>
-            <li class="rounded-2xl bg-ink text-paper px-3 py-2.5 text-center" aria-current="step">
-              <span class="pk-num text-[11px] opacity-75 block">02</span>
-              <span class="text-xs sm:text-sm font-semibold">Options</span>
+            <li class="-mt-px border-t-2 border-ink pt-3 pr-3" aria-current="step">
+              <span class="pk-num block text-[10px] tracking-[0.08em] text-ink-muted">02</span>
+              <span class="mt-1 block text-xs font-medium text-ink sm:text-sm">Options &amp; pay</span>
             </li>
-            <li class="rounded-2xl bg-tray text-ink-muted border border-line px-3 py-2.5 text-center">
-              <span class="pk-num text-[11px] opacity-75 block">03</span>
-              <span class="text-xs sm:text-sm font-medium">Summary</span>
-            </li>
-            <li class="rounded-2xl bg-tray text-ink-muted border border-line px-3 py-2.5 text-center">
-              <span class="pk-num text-[11px] opacity-75 block">04</span>
-              <span class="text-xs sm:text-sm font-medium">Pay</span>
+            <li class="pt-3">
+              <span class="pk-num block text-[10px] tracking-[0.08em] text-ink-muted">03</span>
+              <span class="mt-1 block text-xs text-ink-muted sm:text-sm">Confirmed</span>
             </li>
           </ol>
         </nav>
@@ -77,7 +73,7 @@ if (sessionUser && runtime.DB) {
         <!-- Uploaded file summary chip -->
         <div class="pk-card p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-3 bg-tray/60 pk-enter pk-enter-d1">
           <div class="flex items-center gap-3 min-w-0">
-            <span class="pk-num px-2.5 py-1.5 rounded-xl bg-sheet border border-line text-xs font-bold text-accent uppercase shrink-0">
+            <span class="pk-num px-2.5 py-1.5 rounded-[8px] bg-sheet border border-line text-xs font-medium text-accent uppercase shrink-0">
               {draft.file_ext}
             </span>
             <div class="min-w-0">
@@ -114,28 +110,28 @@ if (sessionUser && runtime.DB) {
           <div class="lg:col-span-7 space-y-5">
             <!-- Print Options Card -->
             <div class="pk-card p-6 space-y-5">
-              <h1 class="text-lg font-bold text-ink">1. Print specifications</h1>
+              <h1 class="pk-display text-2xl sm:text-[1.75rem] text-ink">1. Print specifications</h1>
 
               <!-- Ink Type (supports Mixed Colour + B&W Split for multi-page PDFs) -->
               <div>
                 <label class="block text-xs font-medium text-ink mb-1.5">Ink type</label>
                 <div class:list={['grid gap-2', draft.file_type === 'pdf' && draft.pages > 1 ? 'grid-cols-3' : 'grid-cols-2']}>
-                  <label class="cursor-pointer">
+                  <label class="cursor-pointer" data-ink-label="bw">
                     <input type="radio" name="print_type" value="bw" checked class="sr-only peer" />
-                    <span class="block text-center py-2.5 px-2.5 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                    <span class="block text-center py-2.5 px-2.5 rounded-[10px] border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink peer-disabled:opacity-45 peer-disabled:cursor-not-allowed transition-colors">
                       B&amp;W (₹{pricing.bw || 3}/pg)
                     </span>
                   </label>
-                  <label class="cursor-pointer">
+                  <label class="cursor-pointer" data-ink-label="color">
                     <input type="radio" name="print_type" value="color" class="sr-only peer" />
-                    <span class="block text-center py-2.5 px-2.5 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                    <span class="block text-center py-2.5 px-2.5 rounded-[10px] border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
                       Colour (₹{pricing.color || 6}/pg)
                     </span>
                   </label>
                   {draft.file_type === 'pdf' && draft.pages > 1 && (
-                    <label class="cursor-pointer">
+                    <label class="cursor-pointer" data-ink-label="mixed">
                       <input type="radio" name="print_type" value="mixed" class="sr-only peer" />
-                      <span class="block text-center py-2.5 px-2.5 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-accent peer-checked:text-on-accent peer-checked:border-accent transition-colors">
+                      <span class="block text-center py-2.5 px-2.5 rounded-[10px] border border-line bg-paper text-xs font-semibold peer-checked:bg-accent peer-checked:text-on-accent peer-checked:border-accent peer-disabled:opacity-45 peer-disabled:cursor-not-allowed transition-colors">
                         Colour + B&amp;W Split
                       </span>
                     </label>
@@ -145,7 +141,7 @@ if (sessionUser && runtime.DB) {
 
               <!-- Custom Page Selection (for single-mode B&W / Colour multi-page PDFs) -->
               {draft.file_type === 'pdf' && draft.pages > 1 && (
-                <div id="custom-range-box" class="rounded-2xl bg-tray/55 border border-line p-4 space-y-2.5">
+                <div id="custom-range-box" class="rounded-[12px] bg-tray/55 border border-line p-4 space-y-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-xs font-semibold text-ink">Pages to print ({draft.pages} total)</span>
                     <div class="flex items-center gap-3 text-xs">
@@ -176,10 +172,10 @@ if (sessionUser && runtime.DB) {
 
               <!-- Mixed Colour + B&W Split Selector -->
               {draft.file_type === 'pdf' && draft.pages > 1 && (
-                <div id="mixed-split-box" class="hidden rounded-2xl bg-tray/60 border border-accent/35 p-4 space-y-3.5">
+                <div id="mixed-split-box" class="hidden rounded-[12px] bg-tray/60 border border-accent/35 p-4 space-y-3.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p class="text-xs font-bold text-ink">Split into 2 separate documents (Colour + B&amp;W)</p>
+                      <p class="text-xs font-medium text-ink">Split into 2 separate documents (Colour + B&amp;W)</p>
                       <p class="text-[11px] text-ink-muted">Only Colour pages are billed at ₹{pricing.color || 6}; B&amp;W pages stay ₹{pricing.bw || 3}.</p>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
@@ -242,20 +238,23 @@ if (sessionUser && runtime.DB) {
               <div class="grid sm:grid-cols-2 gap-3.5">
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1.5">Printing sides</label>
-                  <div class="grid grid-cols-2 gap-2">
-                    <label class="cursor-pointer">
+                  <div class="pk-seg w-full grid grid-cols-2" data-pk-seg>
+                    <label class="pk-seg-item cursor-pointer">
                       <input type="radio" name="sides" value="single" checked class="sr-only peer" />
-                      <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                      <span class="block text-center py-2.5 px-3 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
                         Single-sided
                       </span>
                     </label>
-                    <label class="cursor-pointer">
-                      <input type="radio" name="sides" value="double" class="sr-only peer" />
-                      <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                    <label class="pk-seg-item cursor-pointer" id="double-sided-label">
+                      <input type="radio" name="sides" value="double" id="sides-double-radio" class="sr-only peer" />
+                      <span class="block text-center py-2.5 px-3 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper peer-disabled:opacity-45 peer-disabled:cursor-not-allowed transition-colors">
                         Double-sided
                       </span>
                     </label>
                   </div>
+                  <p id="glossy-sides-note" class="hidden text-[11px] font-medium text-accent mt-1.5">
+                    Glossy Photo Paper prints Single-sided only at ₹17/page.
+                  </p>
                 </div>
 
                 <div>
@@ -268,7 +267,11 @@ if (sessionUser && runtime.DB) {
                   <select id="opt-paper" name="paper_gsm" class="pk-input">
                     <option value="75gsm" selected>75 GSM Standard A4 (included)</option>
                     <option value="100gsm">100 GSM Thick Executive (+₹0.50/side)</option>
+                    <option value="glossy">Glossy Photo Paper — ₹17/pg (Best for photos · Single-sided only)</option>
                   </select>
+                  <p id="glossy-paper-hint" class="hidden text-[11px] text-ink-2 mt-1">
+                    Best for photos &amp; rich images · ₹17.00/page flat · Single-sided only
+                  </p>
                 </div>
 
                 <div>
@@ -301,7 +304,7 @@ if (sessionUser && runtime.DB) {
             <div class="pk-card p-5 sm:p-6 space-y-3.5" id="preview-card">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 class="text-base font-bold text-ink">Live print preview</h2>
+                  <h2 class="text-base font-medium tracking-[-0.02em] text-ink">Live print preview</h2>
                   <p id="preview-subtitle" class="text-xs text-ink-muted">
                     Exact pages that will be sent to the printer.
                   </p>
@@ -325,7 +328,7 @@ if (sessionUser && runtime.DB) {
                     Open full preview ↗
                   </a>
                 </div>
-                <div class="rounded-xl overflow-hidden border border-line bg-tray/50">
+                <div class="rounded-[10px] overflow-hidden border border-line bg-tray/50">
                   {draft.file_type === 'pdf' ? (
                     <iframe
                       id="preview-single-frame"
@@ -348,10 +351,10 @@ if (sessionUser && runtime.DB) {
 
               <!-- Split 2-Document Preview (Visible in Mixed Colour + B&W Mode) -->
               <div id="preview-split-wrap" class="hidden grid sm:grid-cols-2 gap-3.5">
-                <div class="rounded-xl border border-accent/40 bg-paper p-3 space-y-2">
+                <div class="rounded-[10px] border border-accent/40 bg-paper p-3 space-y-2">
                   <div class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-bold text-accent" id="preview-color-label">Doc 1 · Colour</span>
-                    <a id="preview-color-open" href="#" target="_blank" rel="noopener" class="font-semibold text-accent hover:underline">
+                    <span class="font-medium text-accent" id="preview-color-label">Doc 1 · Colour</span>
+                    <a id="preview-color-open" href={`/api/order/preview?draft=${encodeURIComponent(draft.id)}`} target="_blank" rel="noopener" class="font-semibold text-accent hover:underline">
                       Open PDF ↗
                     </a>
                   </div>
@@ -364,10 +367,10 @@ if (sessionUser && runtime.DB) {
                   </div>
                 </div>
 
-                <div class="rounded-xl border border-line-strong bg-paper p-3 space-y-2">
+                <div class="rounded-[10px] border border-line-strong bg-paper p-3 space-y-2">
                   <div class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-bold text-ink" id="preview-bw-label">Doc 2 · B&amp;W</span>
-                    <a id="preview-bw-open" href="#" target="_blank" rel="noopener" class="font-semibold text-ink hover:underline">
+                    <span class="font-medium text-ink" id="preview-bw-label">Doc 2 · B&amp;W</span>
+                    <a id="preview-bw-open" href={`/api/order/preview?draft=${encodeURIComponent(draft.id)}`} target="_blank" rel="noopener" class="font-semibold text-ink hover:underline">
                       Open PDF ↗
                     </a>
                   </div>
@@ -386,36 +389,39 @@ if (sessionUser && runtime.DB) {
             <!-- Delivery / Pickup Details Card -->
             <div class="pk-card p-6 space-y-4">
               <div class="flex items-center justify-between">
-                <h2 class="text-lg font-bold text-ink">2. Delivery or pickup</h2>
+                <h2 class="text-lg font-medium tracking-[-0.02em] text-ink">2. Delivery or pickup</h2>
                 <span class="text-xs text-ink-muted">Hub: Sarjan Residency, Chala</span>
               </div>
 
               <!-- Delivery Mode Selection -->
-              <div class="grid sm:grid-cols-3 gap-2">
-                <label class="cursor-pointer">
+              <div class="pk-seg w-full grid sm:grid-cols-3" data-pk-seg>
+                <label class="pk-seg-item cursor-pointer">
                   <input type="radio" name="delivery_mode" value="address" checked class="sr-only peer" />
-                  <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                  <span class="block text-center py-2.5 px-3 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
                     Standard (By distance)
                   </span>
                 </label>
-                <label class="cursor-pointer">
+                <label class="pk-seg-item cursor-pointer">
                   <input type="radio" name="delivery_mode" value="express" class="sr-only peer" />
-                  <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                  <span class="block text-center py-2.5 px-3 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
                     Express (+₹25 priority)
                   </span>
                 </label>
-                <label class="cursor-pointer">
+                <label class="pk-seg-item cursor-pointer">
                   <input type="radio" name="delivery_mode" value="pickup" class="sr-only peer" />
-                  <span class="block text-center py-2.5 px-3 rounded-xl border border-line bg-paper text-xs font-semibold peer-checked:bg-ink peer-checked:text-paper peer-checked:border-ink transition-colors">
+                  <span class="block text-center py-2.5 px-3 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
                     Chala Hub Pickup (₹0)
                   </span>
                 </label>
               </div>
 
               <!-- Pickup Hub Details Banner (shown when pickup selected) -->
-              <div id="pickup-info-card" class="hidden p-4 rounded-xl bg-mint/40 border border-mint text-xs text-mint-ink space-y-1">
-                <p class="font-bold flex items-center gap-1.5">
-                  <span>📍</span> Free Self-Pickup Hub:
+              <div id="pickup-info-card" class="hidden p-4 rounded-[10px] bg-tray border border-line text-xs text-ink space-y-1">
+                <p class="font-semibold flex items-center gap-1.5">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  Free Self-Pickup Hub:
                 </p>
                 <p class="font-medium text-ink">Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191</p>
                 <p class="text-ink-muted">Zero delivery charges &amp; zero late-night fee. Your document will be securely packed and ready at the desk.</p>
@@ -440,7 +446,10 @@ if (sessionUser && runtime.DB) {
                   <div class="flex items-center justify-between mb-1">
                     <label for="opt-locality" class="block text-xs font-medium text-ink">Delivery locality (Vapi / Daman) *</label>
                     <button type="button" id="detect-gps-btn" class="text-[11px] font-semibold text-accent hover:underline flex items-center gap-1">
-                      <span>🎯</span> Detect GPS distance
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+                      </svg>
+                      Detect GPS distance
                     </button>
                   </div>
                   <select id="opt-locality" name="locality" class="pk-input text-sm">
@@ -490,12 +499,15 @@ if (sessionUser && runtime.DB) {
           <!-- Right column: Live Price Summary + Payment -->
           <aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
             <div class="pk-card p-6 space-y-4">
-              <h2 class="text-lg font-bold text-ink">3. Order summary</h2>
+              <h2 class="text-lg font-medium tracking-[-0.02em] text-ink">3. Order summary</h2>
 
               <!-- Active fee notice badges -->
-              <div id="late-night-badge" class="hidden p-3 rounded-xl bg-accent-light/40 border border-accent/40 text-xs text-ink space-y-0.5">
-                <span class="font-bold flex items-center gap-1.5 text-accent">
-                  <span>🌙</span> Late Night Delivery Window Active
+              <div id="late-night-badge" class="hidden p-3 rounded-[10px] bg-accent-light/40 border border-accent/40 text-xs text-ink space-y-0.5">
+                <span class="font-semibold flex items-center gap-1.5 text-accent">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                  </svg>
+                  Late Night Delivery Window Active
                 </span>
                 <p class="text-[11px] text-ink-muted">Orders placed between 11:30 PM and 6:00 AM IST include a ₹30 night rider fee.</p>
               </div>
@@ -514,7 +526,7 @@ if (sessionUser && runtime.DB) {
                   <span>Binding / finishing</span>
                   <span class="pk-num text-ink" id="sum-bind">₹0.00</span>
                 </div>
-                <div class="flex justify-between hidden text-success" id="sum-bulk-row">
+                <div class="flex justify-between hidden text-accent" id="sum-bulk-row">
                   <span>Bulk tier savings</span>
                   <span class="pk-num" id="sum-bulk">-₹0.00</span>
                 </div>
@@ -542,7 +554,7 @@ if (sessionUser && runtime.DB) {
                   <strong class="text-base text-ink block">Total payable</strong>
                   <span class="text-[11px] text-ink-muted">Inclusive of all GST taxes</span>
                 </div>
-                <strong class="pk-num text-2xl font-bold text-ink" id="sum-total">₹0.00</strong>
+                <strong class="pk-num text-2xl font-medium text-ink" id="sum-total">₹0.00</strong>
               </div>
 
               <!-- Payment Method -->
@@ -550,7 +562,7 @@ if (sessionUser && runtime.DB) {
                 <span class="block text-xs font-semibold text-ink">Payment method</span>
 
                 {sessionUser ? (
-                  <label class="flex items-center justify-between p-3 rounded-xl border border-line bg-paper cursor-pointer hover:border-ink/40 transition">
+                  <label class="flex items-center justify-between p-3 rounded-[10px] border border-line bg-paper cursor-pointer hover:border-ink/40 transition-colors">
                     <div class="flex items-center gap-2.5">
                       <input type="radio" name="payment_method" value="wallet" checked={walletBalance > 0} class="accent-ink" />
                       <div>
@@ -561,14 +573,14 @@ if (sessionUser && runtime.DB) {
                     <a href="/customer/wallet" target="_blank" class="text-xs font-semibold text-accent hover:underline shrink-0">Top up</a>
                   </label>
                 ) : (
-                  <div class="p-3 rounded-xl border border-dashed border-line bg-sheet flex items-center justify-between text-xs text-ink-muted">
+                  <div class="p-3 rounded-[10px] border border-dashed border-line bg-sheet flex items-center justify-between text-xs text-ink-muted">
                     <span>Have a PrintKarr wallet?</span>
                     <a href="/login" class="font-semibold text-accent hover:underline">Sign in to use balance</a>
                   </div>
                 )}
 
                 <label class:list={[
-                  'flex items-center justify-between gap-2.5 p-3 rounded-xl border border-line bg-paper transition',
+                  'flex items-center justify-between gap-2.5 p-3 rounded-[10px] border border-line bg-paper transition-colors',
                   razorpayReady ? 'cursor-pointer hover:border-ink/40' : 'opacity-65 cursor-not-allowed',
                 ]}>
                   <div class="flex items-center gap-2.5">
@@ -587,22 +599,22 @@ if (sessionUser && runtime.DB) {
                       </span>
                     </div>
                   </div>
-                  <span class="px-2 py-0.5 rounded-full bg-mint text-mint-ink text-[10px] font-bold uppercase shrink-0">UPI</span>
+                  <span class="px-2 py-0.5 rounded-full bg-tray text-ink text-[10px] font-medium uppercase shrink-0">UPI</span>
                 </label>
 
                 {razorpayReady && (
-                  <label class="flex items-center gap-2.5 p-3 rounded-xl border border-line bg-paper cursor-pointer hover:border-ink/40 transition">
+                  <label class="flex items-center gap-2.5 p-3 rounded-[8px] border border-line bg-paper cursor-pointer hover:border-ink/40 transition">
                     <input type="radio" name="payment_method" value="razorpay" class="accent-ink" />
                     <span class="text-xs sm:text-sm font-medium text-ink">Cards / NetBanking / Wallets (Razorpay)</span>
                   </label>
                 )}
 
-                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-line bg-paper cursor-pointer hover:border-ink/40 transition">
+                <label class="flex items-center gap-2.5 p-3 rounded-[8px] border border-line bg-paper cursor-pointer hover:border-ink/40 transition">
                   <input type="radio" name="payment_method" value="cod" checked={!razorpayReady && (!sessionUser || walletBalance <= 0)} class="accent-ink" />
                   <span class="text-xs sm:text-sm font-medium text-ink">Pay on Delivery / Counter Pickup (Cash or UPI)</span>
                 </label>
 
-                <label id="cod-confirm-wrap" class:list={['flex items-start gap-2.5 p-3 rounded-xl bg-tray/70 border border-line text-xs text-ink cursor-pointer', (razorpayReady || walletBalance > 0) ? 'hidden' : '']}>
+                <label id="cod-confirm-wrap" class:list={['flex items-start gap-2.5 p-3 rounded-[8px] bg-tray/70 border border-line text-xs text-ink cursor-pointer', (razorpayReady || walletBalance > 0) ? 'hidden' : '']}>
                   <input type="checkbox" id="cod-confirm" name="cod_confirmed" class="mt-0.5 accent-ink" />
                   <span>I confirm this custom print order and agree to pay the exact total above on delivery or desk pickup.</span>
                 </label>
@@ -794,9 +806,9 @@ if (sessionUser && runtime.DB) {
         btn.title = `Page ${p}: ${state === 'color' ? 'Colour' : state === 'bw' ? 'B&W' : 'Skipped'} (click to switch)`;
         btn.className =
           state === 'color'
-            ? 'pk-num px-2.5 py-1 rounded-lg text-xs font-bold bg-accent text-on-accent border border-accent transition'
+            ? 'pk-num px-2.5 py-1 rounded-lg text-xs font-medium bg-accent text-on-accent border border-accent transition'
             : state === 'bw'
-              ? 'pk-num px-2.5 py-1 rounded-lg text-xs font-bold bg-ink text-paper border border-ink transition'
+              ? 'pk-num px-2.5 py-1 rounded-lg text-xs font-medium bg-ink text-paper border border-ink transition'
               : 'pk-num px-2.5 py-1 rounded-lg text-xs font-medium bg-paper text-ink-muted border border-dashed border-line-strong opacity-60 transition';
         btn.addEventListener('click', () => {
           const nextC = new Set(sel.colorPages);
@@ -999,7 +1011,7 @@ if (sessionUser && runtime.DB) {
           detectedKm = Math.max(0.5, km);
           if (gpsStatus) {
             gpsStatus.textContent = `✓ Exact GPS distance: ${detectedKm} km from Sarjan Residency, Chala Hub.`;
-            gpsStatus.className = 'text-[11px] text-success font-medium mt-1 min-h-[1rem]';
+            gpsStatus.className = 'text-[11px] text-ink font-medium mt-1 min-h-[1rem]';
           }
           recalculate();
         },
@@ -1014,10 +1026,39 @@ if (sessionUser && runtime.DB) {
     });
 
     function recalculate() {
-      const printType = form.querySelector('input[name="print_type"]:checked')?.value || 'bw';
+      const paper = form.paper_gsm.value;
+      const isGlossy = paper === 'glossy';
+
+      const singleRadio = form.querySelector('input[name="sides"][value="single"]');
+      const doubleRadio = document.getElementById('sides-double-radio');
+      const doubleLabel = document.getElementById('double-sided-label');
+      const glossySidesNote = document.getElementById('glossy-sides-note');
+      const glossyPaperHint = document.getElementById('glossy-paper-hint');
+      const bwRadio = form.querySelector('input[name="print_type"][value="bw"]');
+      const colorRadio = form.querySelector('input[name="print_type"][value="color"]');
+      const mixedRadio = form.querySelector('input[name="print_type"][value="mixed"]');
+
+      if (isGlossy) {
+        if (singleRadio) singleRadio.checked = true;
+        if (doubleRadio) doubleRadio.disabled = true;
+        doubleLabel?.classList.remove('cursor-pointer');
+        doubleLabel?.classList.add('cursor-not-allowed');
+        if (colorRadio) colorRadio.checked = true;
+        if (bwRadio) bwRadio.disabled = true;
+        if (mixedRadio) mixedRadio.disabled = true;
+      } else {
+        if (doubleRadio) doubleRadio.disabled = false;
+        doubleLabel?.classList.remove('cursor-not-allowed');
+        doubleLabel?.classList.add('cursor-pointer');
+        if (bwRadio) bwRadio.disabled = false;
+        if (mixedRadio) mixedRadio.disabled = false;
+      }
+      glossySidesNote?.classList.toggle('hidden', !isGlossy);
+      glossyPaperHint?.classList.toggle('hidden', !isGlossy);
+
+      const printType = isGlossy ? 'color' : (form.querySelector('input[name="print_type"]:checked')?.value || 'bw');
       const pageScope = form.querySelector('input[name="page_scope"]:checked')?.value || 'all';
       const copies = Math.min(500, Math.max(1, Math.floor(Number(form.copies.value) || 1)));
-      const paper = form.paper_gsm.value;
       const binding = form.binding.value;
       const mode = form.querySelector('input[name="delivery_mode"]:checked')?.value || 'address';
       const pay = form.querySelector('input[name="payment_method"]:checked')?.value || 'cod';
@@ -1037,7 +1078,7 @@ if (sessionUser && runtime.DB) {
         pageRangeMsg.textContent = sel.valid
           ? `Printing ${sel.selectedPages.length} of ${pages} pages (p.${formatRangeClient(sel.selectedPages)}).`
           : sel.error;
-        pageRangeMsg.className = sel.valid ? 'text-[11px] text-success mt-1' : 'text-[11px] text-error mt-1';
+        pageRangeMsg.className = sel.valid ? 'text-[11px] text-ink mt-1' : 'text-[11px] text-error mt-1';
       }
 
       const isPickup = mode === 'pickup';
@@ -1066,9 +1107,13 @@ if (sessionUser && runtime.DB) {
         colorRate = Math.min(colorRate, studentColor);
       }
 
-      const printCost = bwSides * bwRate + colorSides * colorRate;
-      const regularCost = bwSides * baseBw + colorSides * baseColor;
-      const bulkSaved = Math.max(0, regularCost - printCost);
+      const printCost = isGlossy
+        ? activePages * copies * 17
+        : (bwSides * bwRate + colorSides * colorRate);
+      const regularCost = isGlossy
+        ? printCost
+        : (bwSides * baseBw + colorSides * baseColor);
+      const bulkSaved = isGlossy ? 0 : Math.max(0, regularCost - printCost);
       const paperCost = paper === '100gsm' ? totalSides * 0.5 : 0;
       const bindCost = (BIND_FEES[binding] || 0) * copies;
       const subtotal = printCost + paperCost + bindCost;
@@ -1100,7 +1145,9 @@ if (sessionUser && runtime.DB) {
 
       // Update UI elements
       const pagesLabelEl = document.getElementById('sum-pages-label');
-      if (sel.valid && colorCount > 0 && bwCount > 0) {
+      if (isGlossy) {
+        pagesLabelEl.textContent = `Glossy Photo · ₹17/pg (${activePages}p × ${copies} ${copies === 1 ? 'copy' : 'copies'}, Single-sided)`;
+      } else if (sel.valid && colorCount > 0 && bwCount > 0) {
         pagesLabelEl.textContent = `Split (${colorCount}p Colour + ${bwCount}p B&W × ${copies})`;
       } else {
         pagesLabelEl.textContent = `Print (${activePages}p × ${copies} ${copies === 1 ? 'copy' : 'copies'})`;
@@ -1131,20 +1178,25 @@ if (sessionUser && runtime.DB) {
 
       const nudgeBox = document.getElementById('bulk-nudge-box');
       if (nudgeBox) {
-        const tierIdx = TIERS.indexOf(tier);
-        const nextTier = tierIdx >= 0 && tierIdx + 1 < TIERS.length ? TIERS[tierIdx + 1] : null;
-        if (nextTier && totalSides > 0) {
-          const needed = nextTier.min - totalSides;
-          const nextRate = colorSides > bwSides ? nextTier.color : nextTier.bw;
-          const extraCopiesNeeded = activePages > 0 ? Math.ceil(nextTier.min / activePages) - copies : 0;
-          const copyHint = extraCopiesNeeded > 0 && extraCopiesNeeded <= 3 ? ` (or ${copies + extraCopiesNeeded} copies)` : '';
-          nudgeBox.textContent = `Order ${needed} more sides${copyHint} to drop your rate to ₹${nextRate.toFixed(2)}/side.`;
-          nudgeBox.classList.remove('hidden');
-        } else if (totalSides >= 500) {
-          nudgeBox.textContent = 'Lowest bulk rate applied (50% off base rate).';
+        if (isGlossy) {
+          nudgeBox.textContent = 'Glossy Photo Paper prints Single-Sided only in vivid full photo colour at ₹17.00 per page.';
           nudgeBox.classList.remove('hidden');
         } else {
-          nudgeBox.classList.add('hidden');
+          const tierIdx = TIERS.indexOf(tier);
+          const nextTier = tierIdx >= 0 && tierIdx + 1 < TIERS.length ? TIERS[tierIdx + 1] : null;
+          if (nextTier && totalSides > 0) {
+            const needed = nextTier.min - totalSides;
+            const nextRate = colorSides > bwSides ? nextTier.color : nextTier.bw;
+            const extraCopiesNeeded = activePages > 0 ? Math.ceil(nextTier.min / activePages) - copies : 0;
+            const copyHint = extraCopiesNeeded > 0 && extraCopiesNeeded <= 3 ? ` (or ${copies + extraCopiesNeeded} copies)` : '';
+            nudgeBox.textContent = `Order ${needed} more sides${copyHint} to drop your rate to ₹${nextRate.toFixed(2)}/side.`;
+            nudgeBox.classList.remove('hidden');
+          } else if (totalSides >= 500) {
+            nudgeBox.textContent = 'Lowest bulk rate applied (50% off base rate).';
+            nudgeBox.classList.remove('hidden');
+          } else {
+            nudgeBox.classList.add('hidden');
+          }
         }
       }
 
@@ -1241,6 +1293,12 @@ if (sessionUser && runtime.DB) {
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'Placing order…';
+      if (window.pkTrack) {
+        window.pkTrack('checkout_started', {
+          label: String(payload.payment_method || 'checkout'),
+          stage: 6,
+        }, true);
+      }
 
       try {
         const res = await fetch('/api/order/create', {

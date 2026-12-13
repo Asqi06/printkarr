@@ -1,5 +1,6 @@
 ---
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
+import { tokenizeHeadline } from '../../lib/hero-headline';
 
 interface Props {
   signedIn?: boolean;
@@ -9,71 +10,106 @@ interface Props {
 
 const { maxMb = 20, lang = 'en' } = Astro.props;
 const t = COPY[lang].home;
+
+const isGujarati = lang === 'gu';
+const line1 = tokenizeHeadline(t.heroTitleLine1, 0, isGujarati);
+const line2 = tokenizeHeadline(t.heroTitleLine2, line1.nextOffset + 4, isGujarati);
 ---
 
-<section class="relative pb-12 pt-6 sm:pb-20 sm:pt-10" aria-labelledby="home-title">
-  <div class="container">
-    <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-      <div class="lg:col-span-6">
-        <p class="pk-enter text-xs font-medium text-ink-muted">
-          {t.heroEyebrow}
-        </p>
-
-        <h1
-          id="home-title"
-          class="pk-display mt-4 text-[clamp(2.4rem,5.4vw,4.5rem)] text-ink"
-        >
-          <span class="block">{t.heroTitleLine1}</span>
-          <span class="block mt-1 text-accent">{t.heroTitleLine2}</span>
-        </h1>
-
-        <p class="pk-enter pk-enter-d1 mt-5 max-w-[34rem] text-[0.95rem] leading-relaxed text-ink-2 sm:text-[1.0625rem]">
-          {t.heroSubtitle}
-        </p>
-
-        <div class="pk-enter pk-enter-d2 mt-7 flex flex-wrap items-center gap-4">
-          <a href={localizePath('/order', lang)} class="btn-accent px-6 py-3.5 text-sm sm:text-base">
-            {t.heroPrimaryCta}
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </a>
-
-          <a
-            href={localizePath('/printing-prices', lang)}
-            class="btn-secondary px-5 py-3.5 text-sm"
+<section class="relative isolate overflow-hidden pb-16 pt-10 sm:pb-28 sm:pt-20" aria-labelledby="home-title">
+  <div class="container relative">
+    <div class="pk-hero-exit mx-auto flex max-w-6xl flex-col items-center text-center">
+      <a
+        href={localizePath('/how-it-works', lang)}
+        class="pk-enter group inline-flex max-w-full items-center justify-center rounded-full border border-ink/10 bg-sheet px-3.5 py-1.5 text-[11px] font-medium shadow-[var(--shadow-sheet)] no-underline transition-colors ease-in hover:border-ink/25 hover:bg-tray sm:px-4 sm:text-[13px]"
+      >
+        <span class="inline-flex min-w-0 items-center justify-center gap-1.5 leading-snug">
+          <span class="min-w-0 text-center">{t.heroEyebrow}</span>
+          <svg
+            class="size-3.5 shrink-0 text-ink-muted transition-transform duration-300 ease-in-out group-hover:translate-x-0.5 group-hover:text-ink"
+            viewBox="0 0 15 15"
+            fill="none"
+            aria-hidden="true"
           >
-            {t.heroSecondaryCta}
-          </a>
-        </div>
+            <path
+              d="M8.14645 3.14645C8.34171 2.95118 8.65829 2.95118 8.85355 3.14645L12.8536 7.14645C13.0488 7.34171 13.0488 7.65829 12.8536 7.85355L8.85355 11.8536C8.65829 12.0488 8.34171 12.0488 8.14645 11.8536C7.95118 11.6583 7.95118 11.3417 8.14645 11.1464L11.2929 8H2.5C2.22386 8 2 7.77614 2 7.5C2 7.22386 2.22386 7 2.5 7H11.2929L8.14645 3.85355C7.95118 3.65829 7.95118 3.34171 8.14645 3.14645Z"
+              fill="currentColor"
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </span>
+      </a>
 
-        <p class="pk-enter pk-enter-d3 mt-6 text-xs leading-relaxed text-ink-muted pk-num">
-          {t.heroProofLine.replace('20 MB', `${maxMb} MB`)}
-        </p>
+      <h1
+        id="home-title"
+        class="pk-display mt-7 text-[clamp(2.6rem,6vw,5.5rem)] text-ink"
+        style={isGujarati ? '--stagger-time: 55ms;' : undefined}
+        aria-label={`${t.heroTitleLine1} ${t.heroTitleLine2}`}
+      >
+        <span class="sr-only">{t.heroTitleLine1} {t.heroTitleLine2}</span>
+        <span class="block" aria-hidden="true">
+          {line1.tokens.map((tok) =>
+            tok.isSpace ? (
+              ' '
+            ) : (
+              <span class="inline-block whitespace-nowrap" style={`--word-offset: ${tok.offset};`}>
+                {tok.chars.map((item) => (
+                  <span class="pk-blur-char" style={`--sibling-index: ${item.idx};`}>{item.ch}</span>
+                ))}
+              </span>
+            )
+          )}
+        </span>
+        <span class="mt-2 block text-accent" aria-hidden="true">
+          {line2.tokens.map((tok) =>
+            tok.isSpace ? (
+              ' '
+            ) : (
+              <span class="inline-block whitespace-nowrap" style={`--word-offset: ${tok.offset};`}>
+                {tok.chars.map((item) => (
+                  <span class="pk-blur-char" style={`--sibling-index: ${item.idx};`}>{item.ch}</span>
+                ))}
+              </span>
+            )
+          )}
+        </span>
+      </h1>
+
+      <p class="pk-enter pk-enter-d1 mx-auto mt-6 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2 sm:text-[1.0625rem]">
+        {t.heroSubtitle}
+      </p>
+
+      <div class="pk-enter pk-enter-d2 mt-8 flex flex-wrap items-center justify-center gap-4">
+        <a href={localizePath('/order', lang)} class="btn-accent group px-7 py-3.5 text-sm sm:text-base">
+          {t.heroPrimaryCta}
+          <svg
+            class="transition-transform duration-200 group-hover:translate-x-0.5"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+
+        <a
+          href={localizePath('/printing-prices', lang)}
+          class="btn-secondary px-6 py-3.5 text-sm sm:text-base"
+        >
+          {t.heroSecondaryCta}
+        </a>
       </div>
 
-      <div class="pk-enter pk-enter-d1 relative mx-auto w-full max-w-[560px] lg:col-span-6 lg:max-w-none">
-        <figure class="m-0">
-          <div class="overflow-hidden rounded-[14px] border border-line bg-tray">
-            <picture>
-              <source srcset="/images/hero-prints.webp" type="image/webp" />
-              <img
-                src="/images/hero-prints.png"
-                alt={t.heroVisualAlt}
-                width="1200"
-                height="900"
-                fetchpriority="high"
-                loading="eager"
-                decoding="async"
-                class="block w-full h-auto aspect-[4/3] object-cover"
-              />
-            </picture>
-          </div>
-          <figcaption class="mt-3 text-center text-xs text-ink-muted">
-            {t.heroVisualCaption}
-          </figcaption>
-        </figure>
-      </div>
+      <p class="pk-enter pk-enter-d3 mx-auto mt-7 max-w-2xl text-xs leading-relaxed text-ink-muted pk-num">
+        {t.heroProofLine.replace('20 MB', `${maxMb} MB`)}
+      </p>
     </div>
   </div>
 </section>

@@ -1,20 +1,30 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { ADMIN_LOGIN_PATH, getUserFromRequest, isLocalDevOrigin } from '../lib/auth/session';
+import { getAllowedAdminEmail, isAllowedAdminEmail } from '../lib/auth/admin';
 import { env as cfEnv } from 'cloudflare:workers';
 
 export const prerender = false;
 
 const currentUser = await getUserFromRequest(Astro.request, cfEnv);
-if (currentUser?.role === 'admin') {
+if (
+  currentUser?.role === 'admin' &&
+  (isLocalDevOrigin(Astro.url) || isAllowedAdminEmail(currentUser.email, cfEnv as any))
+) {
   return Astro.redirect('/admin');
 }
 
 const isDev = isLocalDevOrigin(Astro.url);
+const allowedAdminEmail = getAllowedAdminEmail(cfEnv as any);
 const errCode = Astro.url.searchParams.get('error') || '';
 const errMap: Record<string, string> = {
-  missing_credentials: 'Enter your operator email and password.',
+  missing_credentials: 'Enter your rider email and password.',
   invalid_credentials: 'Invalid credentials.',
+  google_admin_only: `Access denied. Only ${allowedAdminEmail} can sign in to PrintKarr Admin.`,
+  google_sso_required: `Admin password login is disabled. Use Continue with Google (${allowedAdminEmail}).`,
+  google_not_configured: 'Google OAuth credentials are not configured in this environment.',
+  email_not_verified: 'Your Google account email must be verified.',
+  invalid_state: 'OAuth security check expired. Please click Continue with Google again.',
   db_unavailable: 'Database is not bound locally — use Dev Preview Sign-In below.',
 };
 const errMsg = errCode ? (errMap[errCode] || 'Authentication failed.') : '';
@@ -27,7 +37,7 @@ const errMsg = errCode ? (errMap[errCode] || 'Authentication failed.') : '';
   noIndex={true}
   noFollow={true}
 >
-  <main class="min-h-screen flex items-center justify-center bg-paper px-4 py-12">
+  <main id="main" class="min-h-screen flex items-center justify-center bg-paper px-4 py-12">
     <div class="w-full max-w-sm pk-card p-6 sm:p-8 border-line-strong">
       <div class="flex items-center gap-2.5 mb-6">
         <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-paper">
@@ -38,7 +48,7 @@ const errMsg = errCode ? (errMap[errCode] || 'Authentication failed.') : '';
         </span>
         <div>
           <span class="block text-xs font-semibold uppercase tracking-wider text-ink-muted">Internal Console</span>
-          <h1 class="text-lg font-bold text-ink leading-tight">Operator Sign In</h1>
+          <h1 class="text-lg font-bold text-ink leading-tight">Admin Google SSO</h1>
         </div>
       </div>
 
@@ -48,29 +58,43 @@ const errMsg = errCode ? (errMap[errCode] || 'Authentication failed.') : '';
         </div>
       )}
 
-      <form method="POST" action="/api/auth/login" class="space-y-4">
+      <div class="rounded-2xl bg-tray/70 border border-line p-4 mb-5 space-y-3">
         <div>
-          <label for="ops-email" class="block text-xs font-medium text-ink mb-1">Operator email</label>
-          <input id="ops-email" name="email" type="email" required autocomplete="username" class="pk-input" />
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-accent block">Restricted Admin Access</span>
+          <p class="text-xs text-ink-2 mt-1 leading-relaxed">
+            Admin access is locked exclusively to <strong class="text-ink pk-num">{allowedAdminEmail}</strong> via Google Sign-In. Password admin logins are disabled.
+          </p>
         </div>
 
-        <div>
-          <label for="ops-password" class="block text-xs font-medium text-ink mb-1">Password</label>
-          <input id="ops-password" name="password" type="password" required autocomplete="current-password" class="pk-input" />
-        </div>
-
-        <button type="submit" class="btn-primary w-full py-3 text-sm">Authenticate</button>
-      </form>
-
-      <div class="relative flex items-center justify-center my-5">
-        <hr class="pk-perforation w-full" />
-        <span class="px-3 bg-sheet text-[11px] text-ink-muted shrink-0">or Google SSO (ADMIN_EMAIL)</span>
-        <hr class="pk-perforation w-full" />
+        <a href="/api/auth/google?ops=1" class="btn-primary w-full py-3 text-sm justify-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.09A12 12 0 0 0 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.29A7.18 7.18 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.62H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.99-3.09Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.09c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          Sign in with Google
+        </a>
       </div>
 
-      <a href="/api/auth/google" class="btn-secondary w-full py-2.5 text-xs">
-        Continue with Google
-      </a>
+      <details class="group">
+        <summary class="cursor-pointer text-xs font-medium text-ink-muted hover:text-ink text-center list-none py-1">
+          Delivery rider sign-in (email &amp; password) ▾
+        </summary>
+        <form method="POST" action="/api/auth/login" class="space-y-3 mt-4 pt-4 border-t border-line">
+          <div>
+            <label for="ops-email" class="block text-xs font-medium text-ink mb-1">Rider email</label>
+            <input id="ops-email" name="email" type="email" required autocomplete="username" class="pk-input py-2 text-xs" />
+          </div>
+
+          <div>
+            <label for="ops-password" class="block text-xs font-medium text-ink mb-1">Password</label>
+            <input id="ops-password" name="password" type="password" required autocomplete="current-password" class="pk-input py-2 text-xs" />
+          </div>
+
+          <button type="submit" class="btn-secondary w-full py-2.5 text-xs">Authenticate Rider</button>
+        </form>
+      </details>
 
       {isDev && (
         <div class="mt-6 pt-5 border-t border-line">

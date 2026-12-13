@@ -81,7 +81,7 @@ function langSwitchHref(target: Lang): string {
         </div>
 
         <div class="flex items-center gap-2">
-          <nav aria-label={t.languageLabel} class="inline-flex items-center rounded-[8px] border border-line-strong bg-sheet p-0.5">
+          <nav aria-label={t.languageLabel} data-pk-seg class="pk-seg bg-sheet">
             {SUPPORTED_LANGS.map((code) => {
               const active = code === lang;
               const meta = LANG_META[code];
@@ -93,8 +93,8 @@ function langSwitchHref(target: Lang): string {
                   data-lang-switch={code}
                   aria-current={active ? 'true' : undefined}
                   class:list={[
-                    'inline-flex min-h-[34px] items-center rounded-[6px] px-2.5 text-[11px] font-medium no-underline transition-colors',
-                    active ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink hover:bg-tray',
+                    'pk-seg-item inline-flex min-h-[34px] items-center rounded-[6px] px-2.5 text-[11px] font-medium no-underline transition-colors',
+                    active ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink',
                   ]}
                 >
                   <span class="sm:hidden">{meta.shortLabel}</span>
@@ -129,7 +129,7 @@ function langSwitchHref(target: Lang): string {
         </div>
 
         <div class="flex items-center gap-3 sm:gap-5">
-          <nav aria-label={t.languageLabel} class="inline-flex items-center rounded-[8px] border border-line-strong bg-sheet p-0.5">
+          <nav aria-label={t.languageLabel} data-pk-seg class="pk-seg bg-sheet">
             {SUPPORTED_LANGS.map((code) => {
               const active = code === lang;
               const meta = LANG_META[code];
@@ -141,8 +141,8 @@ function langSwitchHref(target: Lang): string {
                   data-lang-switch={code}
                   aria-current={active ? 'true' : undefined}
                   class:list={[
-                    'inline-flex min-h-[36px] items-center rounded-[6px] px-2.5 text-[11px] font-medium no-underline transition-colors sm:px-3 sm:text-xs',
-                    active ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink hover:bg-tray',
+                    'pk-seg-item inline-flex min-h-[36px] items-center rounded-[6px] px-2.5 text-[11px] font-medium no-underline transition-colors sm:px-3 sm:text-xs',
+                    active ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink',
                   ]}
                 >
                   <span class="sm:hidden">{meta.shortLabel}</span>
@@ -298,13 +298,24 @@ function langSwitchHref(target: Lang): string {
     }
 
     function closeMenu() {
-      if (dialog.open) dialog.close();
+      if (dialog.open) {
+        if (typeof window.pkCloseDialog === 'function') {
+          window.pkCloseDialog(dialog);
+        } else {
+          dialog.close();
+        }
+      }
       document.documentElement.classList.remove('pk-no-scroll');
       if (lastTrigger instanceof HTMLElement) lastTrigger.focus();
     }
 
     openers.forEach((btn) => btn.addEventListener('click', openMenu));
     closers.forEach((btn) => btn.addEventListener('click', closeMenu));
+
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeMenu();
+    });
 
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) closeMenu();

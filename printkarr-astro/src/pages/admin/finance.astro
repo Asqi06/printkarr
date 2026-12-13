@@ -1,0 +1,280 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import type { DbEnv } from '../../lib/db';
+import { formatINR } from '../../lib/compliance';
+
+export const prerender = false;
+
+const adminUser = Astro.locals.user!;
+const env = cfEnv as unknown as DbEnv;
+
+let dbConnected = false;
+let paidRevenue = 0;
+let totalOrders = 0;
+let walletBalanceTotal = 0;
+let razorpayTopupTotal = 0;
+let bwPagesTotal = 0;
+let colorPagesTotal = 0;
+let glossyOrdersCount = 0;
+let methodBreakdown: Array<{ method: string; count: number; total: number }> = [];
+let transactions: Array<{
+  id: string;
+  customer_id: string;
+  customer_email?: string;
+  customer_name?: string;
+  type: string;
+  amount: number;
+  balance_after: number;
+  order_id?: string | null;
+  description: string;
+  created_at: string;
+}> = [];
+let customersList: Array<{ id: string; name: string; email: string; phone: string | null; balance: number }> = [];
+
+if (env?.DB) {
+  try {
+    dbConnected = true;
+    const [orderAggRes, methodRes, walletSumRes, txRes, usersRes] = await Promise.all([
+      env.DB.prepare(
+        `SELECT COUNT(*) AS cnt,
+                SUM(CASE WHEN payment_status = 'paid' THEN total ELSE 0 END) AS paid_rev,
+                SUM(bw_pages) AS bw_tot,
+                SUM(color_pages) AS color_tot,
+                SUM(CASE WHEN paper_gsm = 'glossy' THEN 1 ELSE 0 END) AS glossy_cnt
+         FROM orders WHERE is_deleted = 0`
+      ).first<any>(),
+      env.DB.prepare(
+        `SELECT COALESCE(payment_method, 'cod') AS method, COUNT(*) AS cnt, SUM(total) AS sum_tot
+         FROM orders WHERE is_deleted = 0 GROUP BY COALESCE(payment_method, 'cod') ORDER BY sum_tot DESC`
+      ).all(),
+      env.DB.prepare(
+        `SELECT SUM(balance) AS total_bal FROM wallets`
+      ).first<any>(),
+      env.DB.prepare(
+        `SELECT wt.*, u.email AS customer_email, u.name AS customer_name
+         FROM wallet_transactions wt
+         LEFT JOIN users u ON u.id = wt.customer_id
+         ORDER BY wt.created_at DESC LIMIT 80`
+      ).all(),
+      env.DB.prepare(
+        `SELECT u.id, u.name, u.email, u.phone, COALESCE(w.balance, 0) AS balance
+         FROM users u LEFT JOIN wallets w ON w.customer_id = u.id
+         WHERE u.is_deleted = 0 AND u.role = 'customer'
+         ORDER BY u.created_at DESC LIMIT 100`
+      ).all(),
+    ]);
+
+    paidRevenue = Number(orderAggRes?.paid_rev || 0);
+    totalOrders = Number(orderAggRes?.cnt || 0);
+    bwPagesTotal = Number(orderAggRes?.bw_tot || 0);
+    colorPagesTotal = Number(orderAggRes?.color_tot || 0);
+    glossyOrdersCount = Number(orderAggRes?.glossy_cnt || 0);
+    walletBalanceTotal = Number(walletSumRes?.total_bal || 0);
+    methodBreakdown = ((methodRes.results || []) as any[]).map((r) => ({
+      method: String(r.method || 'cod'),
+      count: Number(r.cnt || 0),
+      total: Number(r.sum_tot || 0),
+    }));
+    transactions = ((txRes.results || []) as any[]);
+    razorpayTopupTotal = transactions
+      .filter((t) => t.type === 'topup')
+      .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+    customersList = (usersRes.results || []) as any[];
+  } catch (err) {
+    console.error('Admin finance load error:', err);
+    dbConnected = false;
+  }
+}
+
+const aov = totalOrders > 0 ? paidRevenue / totalOrders : 0;
+---
+
+<AdminLayout
+  title="Finance & Wallet Ledger"
+  active="finance"
+  dbConnected={dbConnected}
+  adminEmail={adminUser.email}
+  adminName={adminUser.name}
+>
+  <div class="space-y-6">
+    <div>
+      <span class="pk-pill mb-2">Financial Overview</span>
+      <h1 class="pk-display text-2xl sm:text-3xl text-ink">Revenue Analytics &amp; Wallet Ledger</h1>
+      <p class="text-xs sm:text-sm text-ink-2 mt-1">
+        Live payment channel distribution, Razorpay wallet top-up auditing, print volume breakdown, and direct wallet adjustments.
+      </p>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 pk-enter pk-enter-d1" data-pk-stagger>
+      <div class="pk-card pk-card-interactive p-4">
+        <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Paid Order Revenue</span>
+        <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">{formatINR(paidRevenue, true)}</strong>
+      </div>
+      <div class="pk-card p-4">
+        <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Avg Order Value (AOV)</span>
+        <strong class="pk-num text-xl sm:text-2xl font-bold text-accent">{formatINR(aov, true)}</strong>
+      </div>
+      <div class="pk-card p-4">
+        <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Outstanding Wallet Float</span>
+        <strong class="pk-num text-xl sm:text-2xl font-bold text-success">{formatINR(walletBalanceTotal, true)}</strong>
+      </div>
+      <div class="pk-card p-4">
+        <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Razorpay Wallet Top-ups</span>
+        <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">{formatINR(razorpayTopupTotal, true)}</strong>
+      </div>
+      <div class="pk-card p-4 col-span-2 lg:col-span-1">
+        <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Volume (B&amp;W / Col / Glossy)</span>
+        <strong class="pk-num text-sm sm:text-base font-bold text-ink">
+          {bwPagesTotal} / {colorPagesTotal} / {glossyOrdersCount}
+        </strong>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Payment Channel Breakdown -->
+      <div class="lg:col-span-5 pk-card p-6 space-y-4">
+        <h2 class="text-base font-bold text-ink">Revenue by Payment Channel</h2>
+        {methodBreakdown.length === 0 ? (
+          <p class="text-xs text-ink-muted">No order payment records yet.</p>
+        ) : (
+          <div class="space-y-3">
+            {methodBreakdown.map((m) => (
+              <div class="flex items-center justify-between p-3 rounded-[10px] bg-paper border border-line text-xs">
+                <div>
+                  <strong class="uppercase pk-num text-ink">{m.method}</strong>
+                  <span class="block text-[11px] text-ink-muted">{m.count} orders</span>
+                </div>
+                <strong class="pk-num text-sm font-bold text-ink">{formatINR(m.total, true)}</strong>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <!-- Quick Credit/Debit Desk -->
+      <form id="quick-wallet-adjust-form" class="lg:col-span-7 pk-card p-6 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-ink">Quick Wallet Credit / Debit Adjustment</h2>
+          <p class="text-xs text-ink-muted">Manually credit promotional bonuses, late-delivery refunds, or debit customer wallets with a recorded audit reason.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-ink mb-1">Select Customer Account *</label>
+            <select id="adj-user-id" required class="pk-input py-2 text-xs">
+              <option value="" disabled selected>Choose customer…</option>
+              {customersList.map((c) => (
+                <option value={c.id}>{c.name} · {c.email} ({formatINR(c.balance, true)})</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Amount (±₹) *</label>
+            <input id="adj-delta" type="number" step="1" min="-50000" max="50000" required placeholder="e.g. 50 or -20" class="pk-input py-2 text-xs pk-num" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-medium text-ink mb-1">Audit Note / Reason *</label>
+            <input id="adj-note" required maxlength="140" placeholder="e.g. Goodwill credit for reprint or manual cash deposit" class="pk-input py-2 text-xs" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary py-2.5 px-5 text-xs">Apply Wallet Adjustment</button>
+      </form>
+    </div>
+
+    <!-- Global Wallet Transactions Ledger -->
+    <div class="pk-card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-ink">Global Wallet &amp; Bonus Ledger ({transactions.length})</h2>
+          <p class="text-xs text-ink-muted">Tracks automated Razorpay recharges, bonus credits, print checkouts, and admin adjustments.</p>
+        </div>
+        <input
+          id="wallet-tx-filter"
+          type="search"
+          placeholder="Search customer, payment ID, type…"
+          class="pk-input py-1.5 text-xs w-56 sm:w-72"
+          aria-label="Filter wallet transactions"
+        />
+      </div>
+
+      {transactions.length === 0 ? (
+        <p class="text-xs text-ink-muted py-6 text-center">No wallet transactions recorded yet.</p>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                <th class="pb-2.5 pr-3">Customer</th>
+                <th class="pb-2.5 pr-3">Type</th>
+                <th class="pb-2.5 pr-3">Description &amp; Ref</th>
+                <th class="pb-2.5 pr-3">Date</th>
+                <th class="pb-2.5 pr-3 text-right">Amount</th>
+                <th class="pb-2.5 text-right">Balance After</th>
+              </tr>
+            </thead>
+            <tbody id="wallet-tx-tbody" class="divide-y divide-line">
+              {transactions.map((t) => (
+                <tr data-search={`${t.customer_email || ''} ${t.customer_name || ''} ${t.type} ${t.order_id || ''} ${t.description}`.toLowerCase()}>
+                  <td class="py-2.5 pr-3">
+                    <strong class="text-ink block">{t.customer_name || 'Customer'}</strong>
+                    <span class="text-[10px] text-ink-muted">{t.customer_email || t.customer_id}</span>
+                  </td>
+                  <td class="py-2.5 pr-3">
+                    <span class="px-2 py-0.5 rounded bg-tray text-[10px] font-bold uppercase pk-num text-ink">{t.type}</span>
+                  </td>
+                  <td class="py-2.5 pr-3 text-ink-2">
+                    {t.description}
+                    {t.order_id && <span class="block text-[10px] pk-num text-ink-muted">Ref: {t.order_id}</span>}
+                  </td>
+                  <td class="py-2.5 pr-3 pk-num text-ink-muted">{t.created_at.slice(0, 10)}</td>
+                  <td class:list={['py-2.5 pr-3 text-right pk-num font-bold', t.amount >= 0 ? 'text-success' : 'text-ink']}>
+                    {t.amount >= 0 ? '+' : ''}{formatINR(t.amount, true)}
+                  </td>
+                  <td class="py-2.5 text-right pk-num text-ink">{formatINR(t.balance_after, true)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  </div>
+</AdminLayout>
+
+<script is:inline>
+  (function () {
+    const filterInput = document.getElementById('wallet-tx-filter');
+    filterInput?.addEventListener('input', () => {
+      const q = filterInput.value.trim().toLowerCase();
+      document.querySelectorAll('#wallet-tx-tbody tr').forEach((tr) => {
+        const hay = tr.getAttribute('data-search') || '';
+        tr.classList.toggle('hidden', Boolean(q) && !hay.includes(q));
+      });
+    });
+
+    document.getElementById('quick-wallet-adjust-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('adj-user-id').value;
+      const delta = Number(document.getElementById('adj-delta').value || 0);
+      const note = document.getElementById('adj-note').value.trim();
+      if (!id || !delta) {
+        window.pkAdminToast('Choose a customer and non-zero amount.', 'error');
+        return;
+      }
+      try {
+        await window.pkAdminApi('users', 'PUT', {
+          id,
+          wallet_delta: delta,
+          wallet_note: note,
+        });
+        window.pkAdminToast('Wallet adjusted successfully.', 'success');
+        location.reload();
+      } catch (err) {
+        window.pkAdminToast(err.message, 'error');
+      }
+    });
+  })();
+</script>

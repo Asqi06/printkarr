@@ -4,6 +4,7 @@ import Breadcrumbs from '../ui/Breadcrumbs.astro';
 import CTA from '../marketing/CTA.astro';
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
 import { INNER_COPY } from '../../lib/i18n/pages';
+import { SITE_URL, buildLocalBusinessNode } from '../../lib/seo/schema';
 
 interface Props {
   lang?: Lang;
@@ -13,6 +14,7 @@ const lang: Lang = Astro.props.lang || 'en';
 const p = INNER_COPY[lang].customPrinting;
 const homeHref = localizePath('/', lang);
 const selfHref = localizePath('/custom-printing-vapi', lang);
+const selfUrl = `${SITE_URL}${selfHref}`;
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -20,28 +22,21 @@ const structuredData = {
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `https://printkarr.in${homeHref}` },
-        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": `https://printkarr.in${selfHref}` }
+        { "@type": "ListItem", "position": 1, "name": COPY[lang].nav.home, "item": `${SITE_URL}${homeHref}` },
+        { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": selfUrl }
       ]
     },
     {
       "@type": "Service",
       "name": "A4 Bulk Document Printing & Binding Services in Vapi & Daman",
       "description": p.metaDesc,
+      "url": selfUrl,
       "areaServed": [
         { "@type": "City", "name": "Vapi" },
         { "@type": "City", "name": "Daman" },
         { "@type": "City", "name": "Sarigam" }
       ],
-      "provider": {
-        "@type": ["LocalBusiness", "PrintShop"],
-        "name": "PrintKarr",
-        "telephone": "+91-90167-03180",
-        "priceRange": "₹1.50 - ₹6.00 per side",
-        "openingHoursSpecification": [
-          { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "00:00", "closes": "23:59" }
-        ]
-      }
+      "provider": buildLocalBusinessNode({ url: SITE_URL }),
     }
   ]
 };
@@ -68,9 +63,32 @@ const structuredData = {
         </p>
         <div class="flex flex-wrap gap-3">
           <a href={localizePath('/order', lang)} class="btn-accent px-6 py-3 text-base">{p.primaryCta}</a>
-          <a href={localizePath('/contact', lang)} class="btn-secondary px-5 py-3 text-sm">{p.secondaryCta}</a>
+          <a href="#brochures" class="btn-secondary px-5 py-3 text-sm">{p.secondaryCta}</a>
         </div>
       </header>
+
+      <div id="brochures" class="pk-card p-6 sm:p-8 mb-8 border-accent/40 bg-accent-light/20 pk-reveal">
+        <div class="grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8">
+            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Brochures &amp; Catalogues · Custom Quote</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-ink mt-1.5">Brochures Printing on Request (Call or WhatsApp)</h2>
+            <p class="text-sm text-ink-2 mt-2 leading-relaxed max-w-2xl">
+              We print crisp Tri-Fold, Bi-Fold, Z-Fold brochures, flyers, and product catalogues across Vapi &amp; Daman. Because paper stock, fold type, and quantity vary per campaign, request your exact quote directly via Call or WhatsApp.
+            </p>
+          </div>
+          <div class="lg:col-span-4 flex flex-wrap lg:justify-end gap-2.5">
+            <a href="tel:+919016703180" class="btn-primary px-5 py-3 text-sm">Call +91 90167 03180</a>
+            <a
+              href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20would%20like%20a%20quote%20for%20Brochures%20printing"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-accent px-5 py-3 text-sm"
+            >
+              WhatsApp Quote
+            </a>
+          </div>
+        </div>
+      </div>
 
       <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-12">
         {p.services.map((s) => (
@@ -82,7 +100,12 @@ const structuredData = {
               <h2 class="text-[1.05rem] font-medium tracking-[-0.02em] text-ink mb-2">{s.title}</h2>
               <p class="text-sm text-ink-2 leading-relaxed mb-6">{s.desc}</p>
             </div>
-            <a href={s.href} class="inline-flex items-center gap-1.5 border-t border-line pt-4 text-sm font-medium text-ink transition-colors hover:text-accent">
+            <a
+              href={s.href}
+              target={s.href.startsWith('http') ? '_blank' : undefined}
+              rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              class="inline-flex items-center gap-1.5 border-t border-line pt-4 text-sm font-medium text-ink transition-colors hover:text-accent"
+            >
               {s.ctaLabel}
             </a>
           </article>

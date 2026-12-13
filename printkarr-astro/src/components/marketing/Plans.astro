@@ -67,13 +67,13 @@ const cmp = compareCopy[lang];
       </p>
     </div>
 
-    <div class="mt-10 grid gap-5 md:grid-cols-2">
+    <div class="mt-10 grid gap-5 md:grid-cols-2" data-pk-stagger>
       {t.plans.map((plan, idx) => {
         const isDark = idx === 1;
         return (
           <article
             class:list={[
-              'relative flex flex-col justify-between rounded-[14px] border p-6 sm:p-8',
+              'relative flex flex-col justify-between rounded-[14px] border p-6 sm:p-8 pk-card-interactive',
               isDark ? 'border-ink bg-ink text-paper' : 'border-ink/15 bg-sheet text-ink',
             ]}
           >
@@ -167,7 +167,7 @@ const cmp = compareCopy[lang];
         </thead>
         <tbody class="divide-y divide-line">
           {cmp.rows.map(([feat, pk, shop]) => (
-            <tr>
+            <tr class="transition-colors hover:bg-tray/40">
               <th scope="row" class="px-5 py-3 font-medium text-ink">{feat}</th>
               <td class="px-5 py-3 text-ink">{pk}</td>
               <td class="px-5 py-3 text-ink-muted">{shop}</td>

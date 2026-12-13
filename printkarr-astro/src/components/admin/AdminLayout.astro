@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllowedAdminEmail } from '../../lib/auth/admin';
+
+interface Props {
+  title: string;
+  active: 'overview' | 'analytics' | 'settings' | 'delivery' | 'finance' | 'compliance';
+  dbConnected: boolean;
+  adminEmail?: string;
+  adminName?: string;
+}
+
+const {
+  title,
+  active,
+  dbConnected,
+  adminEmail = getAllowedAdminEmail(),
+  adminName = 'PrintKarr Admin',
+} = Astro.props;
+
+const navItems = [
+  { key: 'overview', href: '/admin', label: 'Orders, Shops & Catalog' },
+  { key: 'analytics', href: '/admin/analytics', label: 'Funnel & Traffic' },
+  { key: 'settings', href: '/admin/settings', label: 'Advanced Customization & Offers' },
+  { key: 'delivery', href: '/admin/delivery', label: 'Delivery Zones, Slots & Hubs' },
+  { key: 'finance', href: '/admin/finance', label: 'Finance & Wallet Ledger' },
+  { key: 'compliance', href: '/admin/compliance', label: 'Security, DPDP & Reviews' },
+] as const;
+---
+
+<BaseLayout
+  title={`${title} · PrintKarr Ops`}
+  description="PrintKarr internal operations console."
+  canonical="/admin"
+  noIndex={true}
+  noFollow={true}
+>
+  <div class="min-h-screen bg-paper text-ink flex flex-col">
+    <header class="sticky top-0 z-40 bg-ink text-paper border-b border-paper/10">
+      <div class="max-w-[1380px] mx-auto px-4 sm:px-6">
+        <div class="h-16 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <a href="/admin" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-paper font-bold text-sm no-underline">
+              PK
+            </a>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-sm sm:text-base tracking-tight truncate">PrintKarr Ops</span>
+                <span class:list={[
+                  'text-[11px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap shrink-0',
+                  dbConnected ? 'bg-success/20 text-emerald-200' : 'bg-butter/20 text-amber-200',
+                ]}>
+                  {dbConnected ? 'D1 Live' : 'Offline'}
+                </span>
+                <span class="hidden md:inline-block text-[10px] px-2 py-0.5 rounded-full bg-paper/10 text-paper/80 font-medium whitespace-nowrap shrink-0">
+                  Google SSO Lock
+                </span>
+              </div>
+              <p class="text-[11px] text-paper/65 truncate">{adminName} · {adminEmail}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium bg-paper/10 text-paper hover:bg-paper/20 transition-colors"
+            >
+              Storefront ↗
+            </a>
+            <a
+              href="/api/auth/logout"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium bg-error/20 text-red-200 hover:bg-error/30 transition-colors"
+            >
+              Sign out
+            </a>
+          </div>
+        </div>
+
+        <!-- Primary Multi-Page Admin Navigation -->
+        <nav class="admin-nav-scroll flex items-center pb-2.5 overflow-x-auto" aria-label="Admin workspaces">
+          <div data-pk-seg class="pk-seg pk-seg-dark">
+            {navItems.map((item) => {
+              const isCurrent = item.key === active;
+              return (
+                <a
+                  href={item.href}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  class:list={[
+                    'pk-seg-item shrink-0 px-3 py-1.5 rounded-[6px] text-xs font-semibold transition-colors no-underline',
+                    isCurrent
+                      ? 'bg-accent text-on-accent'
+                      : 'text-paper/75 hover:text-paper',
+                  ]}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <div class="max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+      {!dbConnected && (
+        <div class="mb-6 rounded-2xl bg-butter/70 border border-line-strong px-5 py-3.5 text-xs sm:text-sm text-ink">
+          <strong>Database unavailable / Preview Mode:</strong> Bind Cloudflare D1 (`DB`) in Wrangler to persist live edits.
+        </div>
+      )}
+
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .admin-nav-scroll {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .admin-nav-scroll::-webkit-scrollbar {
+    display: none;
+  }
+</style>
+
+<script is:inline>
+  window.pkAdminApi = async function (resource, method, payload) {
+    const res = await fetch('/api/admin/' + resource, {
+      method: method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'));
+    return data;
+  };
+  window.pkAdminToast = function (msg, type) {
+    if (window.showToast) window.showToast(msg, type || 'success');
+    else alert(msg);
+  };
+</script>

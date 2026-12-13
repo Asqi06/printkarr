@@ -67,10 +67,18 @@ const structuredData = {
                 {group.items.map((item) => (
                   <details>
                     <summary>
-                      <span class="flex-1 text-[0.95rem] font-semibold text-ink">{item.q}</span>
-                      <span class="faq-plus flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tray text-ink-2 transition-colors duration-200" aria-hidden="true"></span>
+                      <span class="flex-1 text-[0.95rem] font-medium text-ink">{item.q}</span>
+                      <span
+                        class="faq-plus flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors duration-200"
+                        aria-hidden="true"
+                      >
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                          <line x1="12" y1="5" x2="12" y2="19" />
+                          <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                      </span>
                     </summary>
-                    <div class="px-2 pb-5 text-sm sm:text-[0.9375rem] text-ink-2 leading-relaxed">
+                    <div class="px-1 pb-5 pr-10 text-sm sm:text-[0.9375rem] text-ink-2 leading-relaxed">
                       <p>{item.a}</p>
                     </div>
                   </details>
@@ -85,18 +93,3 @@ const structuredData = {
 
   <CTA lang={lang} />
 </MarketingLayout>
-
-<style>
-  details[open] .faq-plus {
-    background-color: var(--color-ink);
-    color: var(--color-paper);
-  }
-
-  .faq-plus::before {
-    content: '+';
-  }
-
-  details[open] .faq-plus::before {
-    content: '−';
-  }
-</style>

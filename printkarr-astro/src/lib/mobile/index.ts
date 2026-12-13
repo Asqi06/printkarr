@@ -1,5 +1,6 @@
 import { SignJWT, importPKCS8, jwtVerify } from 'jose';
 import type { DbEnv } from '../db';
+import { sendNewOrderEmailFromDb, type EmailEnv } from '../email';
 
 export type MobileRole = 'admin' | 'shop_owner' | 'rider';
 
@@ -228,7 +229,7 @@ export async function sendFcmPushToTokens(
   return { sent, skipped: false };
 }
 
-export async function notifyOrderCreated(
+async function sendOrderPushNotification(
   env: DbEnv & { FCM_SERVICE_ACCOUNT_JSON?: string },
   meta: {
     orderId: string;
@@ -241,26 +242,46 @@ export async function notifyOrderCreated(
     paymentMethod: string;
   }
 ): Promise<void> {
-  try {
-    const query = meta.shopId
-      ? env.DB.prepare(`SELECT fcm_token FROM device_push_tokens WHERE shop_id = ? OR role = 'admin'`).bind(meta.shopId)
-      : env.DB.prepare(`SELECT fcm_token FROM device_push_tokens WHERE role = 'admin'`);
-    const res = await query.all();
-    const tokens = ((res.results || []) as Array<{ fcm_token: string }>).map((r) => r.fcm_token);
-    if (!tokens.length) return;
+  const query = meta.shopId
+    ? env.DB.prepare(`SELECT fcm_token FROM device_push_tokens WHERE shop_id = ? OR role = 'admin'`).bind(meta.shopId)
+    : env.DB.prepare(`SELECT fcm_token FROM device_push_tokens WHERE role = 'admin'`);
+  const res = await query.all();
+  const tokens = ((res.results || []) as Array<{ fcm_token: string }>).map((r) => r.fcm_token);
+  if (!tokens.length) return;
 
-    const label = meta.tokenNumber ? `${meta.tokenNumber} · ${meta.orderId}` : meta.orderId;
-    await sendFcmPushToTokens(env, tokens, {
-      title: `New Print Order · ${label}`,
-      body: `${meta.customerName} · ${meta.pages}p · ₹${Math.round(meta.total)} (${meta.paymentMethod.toUpperCase()})`,
-      channelId: 'printkarr_orders_urgent',
-      data: {
-        type: 'new_order',
-        orderId: meta.orderId,
-        shopId: meta.shopId || '',
-        tokenNumber: meta.tokenNumber || '',
-      },
-    });
+  const label = meta.tokenNumber ? `${meta.tokenNumber} · ${meta.orderId}` : meta.orderId;
+  await sendFcmPushToTokens(env, tokens, {
+    title: `New Print Order · ${label}`,
+    body: `${meta.customerName} · ${meta.pages}p · ₹${Math.round(meta.total)} (${meta.paymentMethod.toUpperCase()})`,
+    channelId: 'printkarr_orders_urgent',
+    data: {
+      type: 'new_order',
+      orderId: meta.orderId,
+      shopId: meta.shopId || '',
+      tokenNumber: meta.tokenNumber || '',
+    },
+  });
+}
+
+export async function notifyOrderCreated(
+  env: DbEnv & EmailEnv & { FCM_SERVICE_ACCOUNT_JSON?: string },
+  meta: {
+    orderId: string;
+    shopId?: string | null;
+    tokenNumber?: string | null;
+    customerName: string;
+    customerPhone?: string | null;
+    document: string;
+    pages: number;
+    total: number;
+    paymentMethod: string;
+  }
+): Promise<void> {
+  try {
+    await Promise.allSettled([
+      sendOrderPushNotification(env, meta),
+      sendNewOrderEmailFromDb(env, meta),
+    ]);
   } catch (err) {
     console.error('notifyOrderCreated error:', err);
   }
@@ -283,5 +304,25 @@ export async function notifyShopLeadCreated(
     });
   } catch (err) {
     console.error('notifyShopLeadCreated error:', err);
+  }
+}
+
+export async function notifyContactEnquiryCreated(
+  env: DbEnv & { FCM_SERVICE_ACCOUNT_JSON?: string },
+  meta: { enquiryId: string; topic: string; name: string; phone: string }
+): Promise<void> {
+  try {
+    const res = await env.DB.prepare(`SELECT fcm_token FROM device_push_tokens WHERE role = 'admin'`).all();
+    const tokens = ((res.results || []) as Array<{ fcm_token: string }>).map((r) => r.fcm_token);
+    if (!tokens.length) return;
+
+    await sendFcmPushToTokens(env, tokens, {
+      title: `New Enquiry · ${meta.topic}`,
+      body: `${meta.name} (${meta.phone})`,
+      channelId: 'printkarr_orders_urgent',
+      data: { type: 'contact_enquiry', enquiryId: meta.enquiryId, phone: meta.phone },
+    });
+  } catch (err) {
+    console.error('notifyContactEnquiryCreated error:', err);
   }
 }
