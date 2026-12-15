@@ -17,6 +17,7 @@ const uiCopy: Record<
   Lang,
   {
     openLabel: string;
+    launcherLabel: string;
     title: string;
     sub: string;
     humanHelp: string;
@@ -25,29 +26,22 @@ const uiCopy: Record<
     welcomeBody: string;
     placeholder: string;
     clearChat: string;
-    proactiveBadge: string;
-    proactiveTitle: string;
-    proactiveBody: string;
-    proactiveCta: string;
-    launcherTag: string;
+    typingText: string;
     chips: Array<{ label: string; question: string }>;
   }
 > = {
   en: {
-    openLabel: 'Ask KarrBot, PrintKarr AI assistant',
-    title: 'KarrBot · PrintKarr AI',
-    sub: 'Rates, delivery & print doubts cleared',
-    humanHelp: 'Need human help?',
+    openLabel: 'Open PrintBot help desk',
+    launcherLabel: 'PrintBot',
+    title: 'PrintBot',
+    sub: 'Rates, delivery & print help',
+    humanHelp: 'Prefer WhatsApp?',
     chatWhatsapp: 'WhatsApp',
-    welcomeTitle: 'Hi! I am KarrBot from PrintKarr',
-    welcomeBody: 'Ask me anything clearly—B&W/colour rates, mixed PDF page splitting, binding, Chala ₹0 pickup, or Vapi & Daman delivery.',
-    placeholder: 'Ask rates, binding, mixed PDF, delivery…',
+    welcomeTitle: 'Ask PrintBot anything before you order.',
+    welcomeBody: 'Check B&W or colour rates, mixed PDF page splitting, binding options, Chala ₹0 pickup, or Vapi & Daman delivery timing.',
+    placeholder: 'Ask about rates, binding, or delivery…',
     clearChat: 'Clear',
-    proactiveBadge: 'PrintKarr AI Assistant',
-    proactiveTitle: 'Any confusion? Talk to me clearly!',
-    proactiveBody: 'Ask about B&W/colour rates, mixed PDF split, binding, or 15–45 min Vapi/Daman delivery to clear every doubt before ordering.',
-    proactiveCta: 'Clear my doubts · Chat now',
-    launcherTag: 'Ask AI',
+    typingText: 'PrintBot is checking…',
     chips: [
       { label: 'Rates & discounts', question: 'What are your xerox and printing rates?' },
       { label: 'Delivery areas', question: 'Where do you deliver and what are delivery charges?' },
@@ -56,20 +50,17 @@ const uiCopy: Record<
     ],
   },
   gu: {
-    openLabel: 'KarrBot, PrintKarr AI આસિસ્ટન્ટને પૂછો',
-    title: 'KarrBot · PrintKarr AI',
-    sub: 'ભાવ, ડિલિવરી અને પ્રિન્ટ શંકાઓ તરત દૂર કરો',
+    openLabel: 'PrintBot મદદ ખોલો',
+    launcherLabel: 'PrintBot',
+    title: 'PrintBot',
+    sub: 'ભાવ, ડિલિવરી અને પ્રિન્ટ મદદ',
     humanHelp: 'સીધી મદદ જોઈએ છે?',
     chatWhatsapp: 'WhatsApp',
-    welcomeTitle: 'નમસ્તે! હું PrintKarr નો KarrBot છું',
-    welcomeBody: 'B&W/કલર ભાવ, મિક્સ્ડ PDF સ્પ્લિટ, બાઇન્ડિંગ, ચાલા ₹0 પિકઅપ અથવા ડિલિવરી વિશે સ્પષ્ટ પૂછો.',
-    placeholder: 'ભાવ, ડિલિવરી કે પિકઅપ વિશે પૂછો',
+    welcomeTitle: 'ઓર્ડર પહેલા PrintBot ને કંઈ પણ પૂછો.',
+    welcomeBody: 'B&W/કલર ભાવ, મિક્સ્ડ PDF સ્પ્લિટ, બાઇન્ડિંગ, ચાલા ₹0 પિકઅપ અથવા વાપી-દમણ ડિલિવરી વિશે પૂછો.',
+    placeholder: 'ભાવ, ડિલિવરી કે પિકઅપ વિશે પૂછો…',
     clearChat: 'સાફ કરો',
-    proactiveBadge: 'PrintKarr AI આસિસ્ટન્ટ',
-    proactiveTitle: 'કોઈ મૂંઝવણ છે? અહીં સ્પષ્ટ પૂછો!',
-    proactiveBody: 'પ્રિન્ટ ભાવ, મિક્સ્ડ કલર/B&W સ્પ્લિટ, બાઇન્ડિંગ કે વાપી-દમણ ડિલિવરી વિશે તરત પૂછીને બધી શંકા દૂર કરો.',
-    proactiveCta: 'શંકા દૂર કરો · ચેટ કરો',
-    launcherTag: 'AI મદદ',
+    typingText: 'PrintBot ચેક કરી રહ્યું છે…',
     chips: [
       { label: 'ભાવ અને ડિસ્કાઉન્ટ', question: 'What are your xerox and printing rates?' },
       { label: 'ડિલિવરી વિસ્તારો', question: 'Where do you deliver and what are delivery charges?' },
@@ -78,20 +69,17 @@ const uiCopy: Record<
     ],
   },
   hinglish: {
-    openLabel: 'KarrBot, PrintKarr AI assistant se poochein',
-    title: 'KarrBot · PrintKarr AI',
-    sub: 'Rates, delivery aur print doubts turant door karein',
+    openLabel: 'PrintBot help kholein',
+    launcherLabel: 'PrintBot',
+    title: 'PrintBot',
+    sub: 'Rates, delivery aur print help',
     humanHelp: 'Direct baat karni hai?',
     chatWhatsapp: 'WhatsApp',
-    welcomeTitle: 'Namaste! Main PrintKarr ka KarrBot hoon',
-    welcomeBody: 'B&W/colour rates, mixed PDF page split, binding, Chala ₹0 pickup ya Vapi/Daman delivery ke baare mein clearly sab poochein.',
-    placeholder: 'Rates, mixed PDF ya delivery poochein',
+    welcomeTitle: 'Order se pehle PrintBot se kuch bhi poochein.',
+    welcomeBody: 'B&W/colour rates, mixed PDF page split, binding, Chala ₹0 pickup ya Vapi/Daman delivery timing check karein.',
+    placeholder: 'Rates, binding ya delivery poochein…',
     clearChat: 'Clear',
-    proactiveBadge: 'PrintKarr AI Assistant',
-    proactiveTitle: 'Koi confusion hai? Mujhse clearly poochein!',
-    proactiveBody: 'Rates, colour/B&W split, binding ya 15–45 min Vapi/Daman delivery ka koi bhi doubt order se pehle yahan clear kar lein.',
-    proactiveCta: 'Doubt door karein · Chat karein',
-    launcherTag: 'Ask AI',
+    typingText: 'PrintBot check kar raha hai…',
     chips: [
       { label: 'Rates & discount', question: 'What are your xerox and printing rates?' },
       { label: 'Delivery areas', question: 'Where do you deliver and what are delivery charges?' },
@@ -104,126 +92,41 @@ const uiCopy: Record<
 const t = uiCopy[lang];
 ---
 
-<aside id="pk-support-widget" data-is-home={isHome ? '1' : '0'} aria-label="PrintKarr AI mascot assistant" class="fixed bottom-[82px] right-3 sm:bottom-6 sm:right-6 z-40 font-sans flex flex-col items-end gap-2.5 pointer-events-none">
-  <!-- Proactive Greeting Speech Bubble (slides/peeks out to welcome visitors and invite clear Q&A) -->
-  <div
-    id="pk-bot-greeting"
-    role="status"
-    aria-live="polite"
-    class="pk-bot-bubble pointer-events-auto hidden w-[min(calc(100vw-2rem),320px)] rounded-[16px] border border-line-strong bg-sheet p-3.5 shadow-[var(--shadow-desk)] text-ink"
-  >
-    <div class="flex items-start justify-between gap-2 mb-1.5">
-      <div class="flex items-center gap-1.5">
-        <span class="h-2 w-2 rounded-full bg-teal shrink-0" aria-hidden="true"></span>
-        <span class="text-[10px] font-bold uppercase tracking-[0.12em] text-accent">{t.proactiveBadge}</span>
-      </div>
-      <button
-        type="button"
-        id="pk-bot-greeting-close"
-        aria-label="Dismiss assistant greeting"
-        data-track="Dismiss KarrBot greeting"
-        class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-tray hover:text-ink transition-colors cursor-pointer"
-      >
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-
-    <p class="text-[13px] font-semibold text-ink leading-snug">{t.proactiveTitle}</p>
-    <p class="mt-1 text-[11.5px] leading-relaxed text-ink-2">{t.proactiveBody}</p>
-
-    <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-      {t.chips.slice(0, 2).map((c) => (
-        <button
-          type="button"
-          class="pk-proactive-chip rounded-full border border-line bg-paper px-2.5 py-1 text-[11px] font-medium text-ink hover:border-ink hover:bg-tray transition-colors cursor-pointer"
-          data-question={c.question}
-          data-track={`KarrBot quick: ${c.label}`}
-        >
-          {c.label}
-        </button>
-      ))}
-      <button
-        type="button"
-        id="pk-bot-greeting-cta"
-        data-track="KarrBot proactive chat CTA"
-        class="ml-auto inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1 text-[11px] font-semibold text-paper hover:bg-primary-hover transition-colors cursor-pointer"
-      >
-        {t.proactiveCta} →
-      </button>
-    </div>
-  </div>
-
-  <!-- Animated Custom PrintKarr Mascot Launcher ("KarrBot") -->
+<aside
+  id="pk-support-widget"
+  data-is-home={isHome ? '1' : '0'}
+  aria-label="PrintBot help desk"
+  class="fixed bottom-[82px] right-3 lg:bottom-5 lg:right-5 z-40 font-sans flex flex-col items-end pointer-events-none"
+>
+  <!-- Clean Editorial PrintBot Launcher -->
   <button
     id="pk-chat-open-btn"
     type="button"
-    data-track="Open KarrBot AI Assistant"
-    class="pk-mascot-launcher pointer-events-auto group relative flex items-center gap-2 rounded-full border border-line-strong bg-sheet p-1.5 pr-3.5 shadow-[var(--shadow-float)] hover:border-ink active:scale-95 transition-transform duration-200 cursor-pointer"
+    data-track="Open PrintBot"
+    class="pointer-events-auto group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ink/15 bg-ink px-4 py-2.5 text-paper shadow-[var(--shadow-lift)] transition-transform duration-200 hover:bg-primary-hover active:scale-95 cursor-pointer"
     aria-expanded="false"
     aria-controls="pk-chat-drawer"
     aria-label={t.openLabel}
   >
-    <!-- Custom Animated PrintKarr Printer-Paper Robot SVG -->
-    <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-butter/85 border border-ink/15 overflow-visible" aria-hidden="true">
-      <svg class="pk-mascot-svg h-10 w-10 overflow-visible" viewBox="0 0 64 64" fill="none">
-        <!-- Signal Antenna -->
-        <line x1="32" y1="6" x2="32" y2="12" stroke="#111110" stroke-width="2.4" stroke-linecap="round" />
-        <circle class="pk-bot-antenna" cx="32" cy="5" r="3" fill="#C43C13" />
-
-        <!-- Popping Crisp A4 Print Sheet from Top Paper Tray -->
-        <g class="pk-bot-paper">
-          <rect x="20" y="9" width="24" height="14" rx="2.5" fill="#FFFEFA" stroke="#111110" stroke-width="2" />
-          <line x1="24" y1="13.5" x2="36" y2="13.5" stroke="#111110" stroke-width="1.6" stroke-linecap="round" />
-          <circle cx="40" cy="13.5" r="1.4" fill="#C43C13" />
-          <line x1="24" y1="17.5" x2="39" y2="17.5" stroke="#C2BBA8" stroke-width="1.5" stroke-linecap="round" />
-        </g>
-
-        <!-- Waving Left Little Arm -->
-        <g class="pk-bot-wave">
-          <path d="M12 36 C7 32, 6 25, 10 22" stroke="#111110" stroke-width="3" stroke-linecap="round" />
-          <circle cx="10" cy="21.5" r="2.6" fill="#F0C653" stroke="#111110" stroke-width="1.8" />
-        </g>
-
-        <!-- Right Little Arm -->
-        <path d="M52 36 C56 37, 57 42, 54 45" stroke="#111110" stroke-width="3" stroke-linecap="round" />
-
-        <!-- Printer Robot Head / Chassis -->
-        <rect x="12" y="20" width="40" height="33" rx="11" fill="#F0C653" stroke="#111110" stroke-width="2.4" />
-        <!-- Glossy Ink Visor Screen -->
-        <rect x="17" y="25.5" width="30" height="17" rx="6" fill="#111110" />
-
-        <!-- Blinking Expressive Eyes -->
-        <g class="pk-bot-eyes">
-          <rect x="23" y="30" width="4.5" height="6" rx="2.2" fill="#FFFEFA" />
-          <rect x="36.5" y="30" width="4.5" height="6" rx="2.2" fill="#FFFEFA" />
-        </g>
-        <!-- Friendly Smile -->
-        <path d="M28.5 39 Q32 41.8 35.5 39" stroke="#1FBF9A" stroke-width="1.8" stroke-linecap="round" fill="none" />
-
-        <!-- Print Output Slot -->
-        <rect x="22" y="46" width="20" height="3.2" rx="1.6" fill="#111110" />
-        <rect x="26" y="47.2" width="12" height="4.5" rx="1" fill="#FFFEFA" stroke="#111110" stroke-width="1.4" />
-      </svg>
-
-      <!-- Live Online Beacon -->
-      <span class="absolute -top-0.5 -right-0.5 flex h-3 w-3">
-        <span class="pk-bot-ping absolute inline-flex h-full w-full rounded-full bg-teal opacity-70"></span>
-        <span class="relative inline-flex h-3 w-3 rounded-full bg-teal border-2 border-sheet"></span>
-      </span>
-    </span>
-
-    <span class="text-left leading-tight">
-      <span class="block text-xs font-bold text-ink">{t.launcherTag}</span>
-      <span class="block text-[10px] font-medium text-ink-muted">KarrBot</span>
-    </span>
+    <svg
+      class="h-4 w-4 shrink-0 text-paper/90"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
+    <span class="text-xs font-semibold tracking-[-0.01em]">{t.launcherLabel}</span>
   </button>
 
-  <!-- Chat & Support Drawer Modal -->
-  <div id="pk-chat-drawer"
-    class="pointer-events-auto hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-32px)] sm:w-[400px] h-[540px] max-h-[85dvh] flex-col rounded-[16px] bg-sheet border border-line-strong shadow-[var(--shadow-desk)] overflow-hidden z-50"
+  <!-- Chat Drawer -->
+  <div
+    id="pk-chat-drawer"
+    class="pointer-events-auto hidden fixed bottom-4 right-4 lg:bottom-5 lg:right-5 w-[calc(100vw-32px)] sm:w-[390px] h-[520px] max-h-[82dvh] flex-col rounded-[14px] bg-sheet border border-line-strong shadow-[var(--shadow-desk)] overflow-hidden z-50"
     role="dialog"
     aria-modal="true"
     aria-label={t.title}
@@ -231,59 +134,47 @@ const t = uiCopy[lang];
     <!-- Header -->
     <div class="flex items-center justify-between px-4 py-3.5 bg-paper border-b border-line shrink-0">
       <div class="flex items-center gap-2.5">
-        <span class="flex h-9 w-9 items-center justify-center rounded-[10px] bg-butter/85 border border-ink/15 shrink-0" aria-hidden="true">
-          <svg class="h-7 w-7" viewBox="0 0 64 64" fill="none">
-            <rect x="20" y="9" width="24" height="12" rx="2" fill="#FFFEFA" stroke="#111110" stroke-width="2.2" />
-            <rect x="12" y="19" width="40" height="34" rx="11" fill="#F0C653" stroke="#111110" stroke-width="2.6" />
-            <rect x="17" y="25" width="30" height="17" rx="6" fill="#111110" />
-            <rect x="23" y="29.5" width="4.5" height="6" rx="2.2" fill="#FFFEFA" />
-            <rect x="36.5" y="29.5" width="4.5" height="6" rx="2.2" fill="#FFFEFA" />
-            <path d="M28.5 38.5 Q32 41.2 35.5 38.5" stroke="#1FBF9A" stroke-width="2" stroke-linecap="round" fill="none" />
-          </svg>
+        <span class="flex h-8 w-8 items-center justify-center rounded-[8px] bg-ink text-paper text-[11px] font-semibold tracking-tight shrink-0" aria-hidden="true">
+          PB
         </span>
         <div>
-          <div class="flex items-center gap-1.5">
-            <h2 class="text-sm font-semibold text-ink">{t.title}</h2>
-            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted">
-              <span class="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span> Online
-            </span>
-          </div>
-          <p class="text-[11px] text-ink-muted">{t.sub}</p>
+          <h2 class="text-sm font-semibold text-ink leading-tight">{t.title}</h2>
+          <p class="text-[11px] text-ink-muted leading-tight mt-0.5">{t.sub}</p>
         </div>
       </div>
       <button
         id="pk-chat-close-btn"
         type="button"
         class="flex h-9 w-9 items-center justify-center rounded-[8px] text-ink-muted hover:text-ink hover:bg-tray transition-colors cursor-pointer"
-        aria-label="Close helper"
+        aria-label="Close PrintBot"
       >
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
       </button>
     </div>
 
-    <!-- Human Support Bar -->
-    <div class="px-4 py-2 bg-tray border-b border-line flex items-center justify-between gap-2 shrink-0">
-      <span class="text-xs text-ink-2 font-medium">{t.humanHelp}</span>
+    <!-- Direct Human Support Strip -->
+    <div class="px-4 py-2 bg-tray/70 border-b border-line flex items-center justify-between gap-2 shrink-0">
+      <span class="text-xs text-ink-2">{t.humanHelp}</span>
       <a
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        data-track="Chat Header WhatsApp"
-        class="inline-flex min-h-[30px] items-center gap-1.5 border border-ink/20 px-3 py-1 rounded-full text-xs font-medium text-ink hover:border-ink hover:bg-ink hover:text-paper transition-colors"
+        data-track="PrintBot Header WhatsApp"
+        class="inline-flex min-h-[32px] items-center gap-1.5 border border-ink/20 bg-sheet px-3 py-1 rounded-full text-xs font-medium text-ink no-underline hover:border-ink hover:bg-ink hover:text-paper transition-colors"
       >
-        {t.chatWhatsapp} (+91 90167 03180)
+        {t.chatWhatsapp} · +91 90167 03180
       </a>
     </div>
 
     <!-- Messages Container -->
-    <div id="pk-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs sm:text-[13px] leading-relaxed">
+    <div id="pk-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-[13px] leading-relaxed">
       <div class="flex items-start gap-2.5">
-        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-butter border border-ink/20 text-ink text-[10px] font-bold">KB</span>
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-ink text-paper text-[10px] font-semibold" aria-hidden="true">PB</span>
         <div class="rounded-[10px] rounded-tl-none bg-paper border border-line p-3 text-ink max-w-[85%]">
-          <p class="font-semibold text-ink mb-1">{t.welcomeTitle}</p>
+          <p class="font-medium text-ink mb-1">{t.welcomeTitle}</p>
           <p class="text-ink-2">{t.welcomeBody}</p>
         </div>
       </div>
@@ -292,9 +183,9 @@ const t = uiCopy[lang];
         {t.chips.map((c) => (
           <button
             type="button"
-            class="pk-chip min-h-[32px] px-3 py-1 rounded-[8px] bg-tray hover:bg-tray-hover border border-line text-xs text-ink font-medium transition-colors cursor-pointer"
+            class="pk-chip min-h-[34px] px-3 py-1.5 rounded-[8px] bg-paper hover:bg-tray border border-line-strong text-xs text-ink font-medium transition-colors cursor-pointer"
             data-question={c.question}
-            data-track={`Chat chip: ${c.label}`}
+            data-track={`PrintBot chip: ${c.label}`}
           >
             {c.label}
           </button>
@@ -304,12 +195,12 @@ const t = uiCopy[lang];
 
     <!-- Typing Indicator -->
     <div id="pk-chat-typing" class="hidden px-4 py-2 bg-paper border-t border-line shrink-0">
-      <p class="text-xs text-ink-muted">KarrBot is checking live PrintKarr info…</p>
+      <p class="text-xs text-ink-muted">{t.typingText}</p>
     </div>
 
     <!-- Input Form -->
     <form id="pk-chat-form" class="p-3 bg-paper border-t border-line shrink-0">
-      <div class="flex items-center gap-2 rounded-[8px] bg-sheet border border-line-strong focus-within:border-ink focus-within:ring-1 focus-within:ring-ink transition-colors px-3 py-1.5">
+      <div class="flex items-center gap-2 rounded-[8px] bg-sheet border border-line-strong focus-within:border-ink transition-colors px-3 py-1">
         <label for="pk-chat-input" class="sr-only">{t.placeholder}</label>
         <input
           id="pk-chat-input"
@@ -317,7 +208,8 @@ const t = uiCopy[lang];
           placeholder={t.placeholder}
           maxlength="300"
           autocomplete="off"
-          class="flex-1 bg-transparent text-xs sm:text-sm text-ink placeholder:text-ink-subtle outline-none"
+          enterkeyhint="send"
+          class="flex-1 min-h-[38px] bg-transparent text-xs sm:text-sm text-ink placeholder:text-ink-subtle outline-none"
         />
         <button
           type="submit"
@@ -339,85 +231,11 @@ const t = uiCopy[lang];
   </div>
 </aside>
 
-<style>
-  .pk-bot-bubble {
-    transform-origin: bottom right;
-    transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out);
-  }
-
-  .pk-bot-bubble.is-entering {
-    opacity: 0;
-    transform: translateY(10px) scale(0.94);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .pk-mascot-svg {
-      animation: pk-bot-bob 3.6s var(--ease-in-out) infinite;
-      transform-origin: center bottom;
-    }
-
-    .pk-bot-eyes {
-      transform-box: fill-box;
-      transform-origin: center center;
-      animation: pk-bot-blink 4.8s ease-in-out infinite;
-    }
-
-    .pk-bot-wave {
-      transform-box: fill-box;
-      transform-origin: right bottom;
-      animation: pk-bot-wave 3.6s ease-in-out infinite;
-    }
-
-    .pk-bot-paper {
-      transform-box: fill-box;
-      transform-origin: center bottom;
-      animation: pk-bot-paper-peek 4.4s var(--ease-out) infinite;
-    }
-
-    .pk-bot-ping {
-      animation: pk-bot-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
-    }
-  }
-
-  @keyframes pk-bot-bob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-2.5px); }
-  }
-
-  @keyframes pk-bot-blink {
-    0%, 44%, 48%, 100% { transform: scaleY(1); }
-    46% { transform: scaleY(0.14); }
-  }
-
-  @keyframes pk-bot-wave {
-    0%, 58%, 100% { transform: rotate(0deg); }
-    66% { transform: rotate(-16deg); }
-    74% { transform: rotate(10deg); }
-    82% { transform: rotate(-12deg); }
-  }
-
-  @keyframes pk-bot-paper-peek {
-    0%, 65%, 100% { transform: translateY(0); }
-    78% { transform: translateY(-2px); }
-  }
-
-  @keyframes pk-bot-ping {
-    75%, 100% {
-      transform: scale(1.9);
-      opacity: 0;
-    }
-  }
-</style>
-
 <script is:inline>
   (function () {
     const openBtn = document.getElementById('pk-chat-open-btn');
     const closeBtn = document.getElementById('pk-chat-close-btn');
     const drawer = document.getElementById('pk-chat-drawer');
-    const greeting = document.getElementById('pk-bot-greeting');
-    const greetingClose = document.getElementById('pk-bot-greeting-close');
-    const greetingCta = document.getElementById('pk-bot-greeting-cta');
-    const proactiveChips = document.querySelectorAll('.pk-proactive-chip');
     const form = document.getElementById('pk-chat-form');
     const input = document.getElementById('pk-chat-input');
     const sendBtn = document.getElementById('pk-chat-send-btn');
@@ -426,45 +244,7 @@ const t = uiCopy[lang];
     const clearBtn = document.getElementById('pk-chat-clear-btn');
     const chips = document.querySelectorAll('.pk-chip');
 
-    const GREETING_DISMISSED_KEY = 'pk_bot_greeted_v1';
     let history = [];
-
-    function dismissGreeting(persist) {
-      if (!greeting) return;
-      greeting.classList.add('hidden');
-      if (persist) {
-        try { sessionStorage.setItem(GREETING_DISMISSED_KEY, '1'); } catch {}
-      }
-    }
-
-    function showGreetingIfReady() {
-      if (!greeting || !drawer || !drawer.classList.contains('hidden')) return;
-      try {
-        if (sessionStorage.getItem(GREETING_DISMISSED_KEY)) return;
-      } catch {}
-      // Never overlap an open cookie consent banner
-      const cookieBanner = document.getElementById('pk-cookie-banner');
-      if (cookieBanner && !cookieBanner.classList.contains('hidden')) {
-        setTimeout(showGreetingIfReady, 1800);
-        return;
-      }
-      // Skip on order confirmation / payment pages
-      if (/\/order\/(success|failure)/.test(window.location.pathname)) return;
-
-      greeting.classList.remove('hidden');
-      greeting.classList.add('is-entering');
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          greeting.classList.remove('is-entering');
-        });
-      });
-      if (window.pkTrack) {
-        window.pkTrack('chat_proactive_shown', { label: 'KarrBot Greeting' });
-      }
-    }
-
-    // Pop out smoothly shortly after visitor arrives
-    setTimeout(showGreetingIfReady, 1400);
 
     function formatMessage(text) {
       if (!text) return '';
@@ -491,15 +271,14 @@ const t = uiCopy[lang];
       const willShow = typeof show === 'boolean' ? show : isHidden;
 
       if (willShow) {
-        dismissGreeting(true);
         drawer.classList.remove('hidden');
         drawer.classList.add('flex');
         openBtn?.classList.add('hidden');
         openBtn?.setAttribute('aria-expanded', 'true');
-        setTimeout(() => input?.focus(), 80);
+        setTimeout(() => input?.focus(), 60);
         scrollToBottom();
         if (window.pkTrack) {
-          window.pkTrack('chat_open', { label: 'KarrBot Drawer Opened', stage: 2 });
+          window.pkTrack('chat_open', { label: 'PrintBot Opened', stage: 2 });
         }
       } else {
         drawer.classList.add('hidden');
@@ -531,8 +310,8 @@ const t = uiCopy[lang];
       const bubble = document.createElement('div');
       bubble.className = 'flex items-start gap-2.5';
       bubble.innerHTML = `
-        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-butter border border-ink/20 text-ink text-[10px] font-bold">KB</span>
-        <div class="rounded-[10px] rounded-tl-none bg-tray border border-line p-3 text-ink max-w-[85%] text-xs sm:text-[13px] leading-relaxed">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-ink text-paper text-[10px] font-semibold" aria-hidden="true">PB</span>
+        <div class="rounded-[10px] rounded-tl-none bg-paper border border-line p-3 text-ink max-w-[85%] text-xs sm:text-[13px] leading-relaxed">
           ${formatMessage(text)}
         </div>
       `;
@@ -581,17 +360,6 @@ const t = uiCopy[lang];
 
     openBtn?.addEventListener('click', () => toggleDrawer(true));
     closeBtn?.addEventListener('click', () => toggleDrawer(false));
-
-    greetingClose?.addEventListener('click', () => dismissGreeting(true));
-    greetingCta?.addEventListener('click', () => toggleDrawer(true));
-
-    proactiveChips.forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const q = chip.getAttribute('data-question');
-        toggleDrawer(true);
-        if (q) sendQuery(q);
-      });
-    });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {

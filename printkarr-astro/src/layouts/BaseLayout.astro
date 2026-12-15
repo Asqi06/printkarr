@@ -49,11 +49,15 @@ const rawCanonical = canonical || Astro.url.pathname;
 const canonicalPath = rawCanonical.length > 1 && !rawCanonical.startsWith('http') ? rawCanonical.replace(/\/+$/, '') : rawCanonical;
 const canonicalUrl = canonicalPath.startsWith('http') ? canonicalPath : `${siteUrl}${canonicalPath}`;
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
-const robotsContent = [noIndex ? 'noindex' : '', noFollow ? 'nofollow' : ''].filter(Boolean).join(', ');
+const effectiveNoIndex = noIndex || resolvedLang === 'hinglish';
+const robotsContent = effectiveNoIndex
+  ? ['noindex', noFollow ? 'nofollow' : 'follow'].join(', ')
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const jsonLd = structuredData ? JSON.stringify(structuredData) : null;
 const langMeta = LANG_META[resolvedLang];
-const alternates = !noIndex ? getHreflangAlternates(detected.basePath, siteUrl) : [];
+const alternates = !effectiveNoIndex ? getHreflangAlternates(detected.basePath, siteUrl) : [];
 const isHome = detected.basePath === '/';
+const isOrderFlow = detected.basePath === '/order' || detected.basePath.startsWith('/order/') || detected.basePath.startsWith('/pay/');
 const fontsHref =
   resolvedLang === 'gu'
     ? 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap'
@@ -74,6 +78,10 @@ const fontsHref =
     <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
   ))}
   {robotsContent && <meta name="robots" content={robotsContent}>}
+  <meta name="geo.region" content="IN-GJ">
+  <meta name="geo.placename" content="Vapi, Gujarat">
+  <meta name="geo.position" content="20.3872;72.8885">
+  <meta name="ICBM" content="20.3872, 72.8885">
 
   <!-- Open Graph -->
   <meta property="og:type" content={ogType}>
@@ -107,11 +115,52 @@ const fontsHref =
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="PrintKarr Vapi &amp; Daman Updates" href={`${siteUrl}/rss.xml`}>
+  <link rel="alternate" type="text/plain" title="PrintKarr LLMs.txt AI Knowledge Guide" href={`${siteUrl}/llms.txt`}>
 
   <!-- Instrument Sans carries the print-desk voice; Instrument Serif italic gives one editorial accent. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href={fontsHref}>
+  <link id="pk-google-fonts" rel="stylesheet" href={fontsHref} media="print">
+  <script is:inline>
+    (function () {
+      var l = document.getElementById('pk-google-fonts');
+      if (l) {
+        if (l.sheet) l.media = 'all';
+        else l.addEventListener('load', function () { l.media = 'all'; });
+      }
+    })();
+  </script>
+  <noscript><link rel="stylesheet" href={fontsHref}></noscript>
+
+  <script type="speculationrules" is:inline>
+    {
+      "prefetch": [{
+        "tag": "pk-mpa-prefetch",
+        "where": {
+          "and": [
+            { "href_matches": "/*" },
+            { "not": { "href_matches": "/logout" } },
+            { "not": { "href_matches": "/logout/*" } },
+            { "not": { "href_matches": "/login" } },
+            { "not": { "href_matches": "/login/*" } },
+            { "not": { "href_matches": "/admin" } },
+            { "not": { "href_matches": "/admin/*" } },
+            { "not": { "href_matches": "/customer" } },
+            { "not": { "href_matches": "/customer/*" } },
+            { "not": { "href_matches": "/partner" } },
+            { "not": { "href_matches": "/partner/*" } },
+            { "not": { "href_matches": "/account" } },
+            { "not": { "href_matches": "/account/*" } },
+            { "not": { "href_matches": "/api/*" } },
+            { "not": { "href_matches": "/order/*" } },
+            { "not": { "href_matches": "/pay/*" } },
+            { "not": { "selector_matches": "[rel~=nofollow]" } }
+          ]
+        },
+        "eagerness": "moderate"
+      }]
+    }
+  </script>
 
   {extraHead}
   {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
@@ -125,10 +174,10 @@ const fontsHref =
   <slot />
 
   <div id="toast-container" class="fixed bottom-24 right-4 sm:bottom-24 sm:right-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-none" aria-live="polite" aria-atomic="true"></div>
-  {!isHome && !Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/ops-gate-pk94') && (
+  {!isOrderFlow && !Astro.url.pathname.startsWith('/admin') && !Astro.url.pathname.startsWith('/ops-gate-pk94') && (
     <SupportWidget lang={resolvedLang} isHome={isHome} />
   )}
-  <CookieConsent lang={resolvedLang} />
+  <CookieConsent lang={resolvedLang} hideBanner={isOrderFlow} />
 
   <script is:inline>
     // Tactile toast utility

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateDynamicDeliveryFee } from './index';
+import { calculateDynamicDeliveryFee, calculatePrintPrice, DEFAULT_PRINT_OFFERS } from './index';
 
 describe('delivery fee pricing without surge', () => {
   it('charges zero surge fee during previous peak rush hours (11:00 IST & 18:30 IST)', () => {
@@ -52,5 +52,47 @@ describe('delivery fee pricing without surge', () => {
 
     expect(nightPickup.totalDeliveryFee).toBe(0);
     expect(eveningAddress.lateNightFee).toBe(0);
+  });
+
+  it('prices Same-Day batched delivery at minimal flat ₹15 in Vapi and ₹25 in Daman with zero late-night fee', () => {
+    const midnight = new Date('2026-12-05T02:00:00+05:30');
+    const vapiSameDay = calculateDynamicDeliveryFee({
+      deliveryMode: 'same_day',
+      localityKey: 'gidc_ph1_2',
+      date: midnight,
+    });
+    const damanSameDay = calculateDynamicDeliveryFee({
+      deliveryMode: 'same_day',
+      localityKey: 'daman_nani',
+      date: midnight,
+    });
+
+    expect(vapiSameDay.totalDeliveryFee).toBe(15);
+    expect(vapiSameDay.lateNightFee).toBe(0);
+    expect(damanSameDay.totalDeliveryFee).toBe(25);
+    expect(damanSameDay.lateNightFee).toBe(0);
+  });
+});
+
+describe('Dec 20 B&W Print 1 Get 1 Free offer', () => {
+  const pricing = { bw: 3, color: 6, student_bw: 2, student_color: 4.5, print_offers: DEFAULT_PRINT_OFFERS };
+
+  it('prints 2 B&W sides for ₹3 and 3 B&W sides for ₹6 until 2026-12-20 without wallet recharge', () => {
+    const one = calculatePrintPrice(1, 0, 1, pricing, false, pricing.print_offers, 0, '2026-12-16');
+    const two = calculatePrintPrice(2, 0, 1, pricing, false, pricing.print_offers, 0, '2026-12-20');
+    const three = calculatePrintPrice(3, 0, 1, pricing, false, pricing.print_offers, 0, '2026-12-20');
+    const colorTwo = calculatePrintPrice(0, 2, 1, pricing, false, pricing.print_offers, 0, '2026-12-20');
+
+    expect(one.subtotal).toBe(3);
+    expect(two.subtotal).toBe(3);
+    expect(two.appliedOffer?.id).toBe('dec-bogo-bw');
+    expect(three.subtotal).toBe(6);
+    expect(colorTwo.subtotal).toBe(12);
+  });
+
+  it('expires automatically on 2026-12-21', () => {
+    const afterExpiry = calculatePrintPrice(2, 0, 1, pricing, false, pricing.print_offers, 0, '2026-12-21');
+    expect(afterExpiry.subtotal).toBe(6);
+    expect(afterExpiry.appliedOffer).toBeNull();
   });
 });

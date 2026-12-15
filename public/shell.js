@@ -58,10 +58,111 @@
       var selected = prompt.querySelector('[name="wallet-prompt-offer"]:checked');
       prompt.querySelector('[data-prompt-amount]').textContent = '₹' + selected.dataset.amount;
       prompt.querySelector('[data-prompt-total]').textContent = '₹' + (Number(selected.dataset.amount) + Number(selected.dataset.bonus));
+      var perkEl = prompt.querySelector('[data-prompt-perk]');
+      if (perkEl) perkEl.textContent = selected.dataset.perk || 'to print';
       var link = prompt.querySelector('[data-prompt-link]'); link.dataset.walletOffer = selected.value; link.href = '/customer/wallet?offer=' + encodeURIComponent(selected.value);
     });
     prompt.querySelector('[data-prompt-link]').addEventListener('click', remember);
     if (!seen || Date.now() - seen >= 7 * 864e5) { prompt.showModal(); remember(); }
+  }
+
+  function wireLightDismiss(dialog) {
+    if ('closedBy' in HTMLDialogElement.prototype) {
+      try { dialog.setAttribute('closedby', 'any'); } catch {}
+      return;
+    }
+    var outside = function (event) {
+      var rect = dialog.getBoundingClientRect();
+      return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+    };
+    var pressedOutside = false;
+    dialog.addEventListener('pointerdown', function (event) { pressedOutside = outside(event); });
+    dialog.addEventListener('pointerup', function (event) { if (pressedOutside && outside(event)) dialog.close(); });
+  }
+
+  document.addEventListener('click', function (event) {
+    var openBtn = event.target.closest('[data-dialog-open]');
+    if (openBtn) {
+      var dlg = document.getElementById(openBtn.dataset.dialogOpen);
+      if (dlg && typeof dlg.showModal === 'function' && !dlg.open) dlg.showModal();
+      return;
+    }
+    var closeBtn = event.target.closest('[data-dialog-close]');
+    if (closeBtn) {
+      var target = document.getElementById(closeBtn.dataset.dialogClose) || closeBtn.closest('dialog');
+      if (target && target.open) target.close();
+    }
+  });
+
+  document.querySelectorAll('[data-share-prompt]').forEach(function (dlg) {
+    if (typeof dlg.showModal !== 'function') return;
+    wireLightDismiss(dlg);
+    dlg.addEventListener('close', function () { dlg.returnValue = ''; });
+    if (dlg.dataset.autoOpen === 'once') {
+      var sKey = 'pk-share-prompt:' + dlg.dataset.promptKey;
+      var shown = 0;
+      try { shown = Number(localStorage.getItem(sKey) || sessionStorage.getItem(sKey)); } catch {}
+      if (!shown) {
+        try { localStorage.setItem(sKey, String(Date.now())); } catch { try { sessionStorage.setItem(sKey, String(Date.now())); } catch {} }
+        dlg.showModal();
+      }
+    }
+  });
+
+  if (navigator.share) {
+    document.querySelectorAll('[data-native-share]').forEach(function (btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        navigator.share({
+          title: btn.dataset.shareTitle || 'PrintKarr',
+          text: btn.dataset.shareText || '',
+          url: btn.dataset.shareUrl || location.href
+        }).catch(function () {});
+      });
+    });
+  }
+
+  var strip = document.querySelector('[data-promo-strip]');
+  if (strip) {
+    var slides = strip.querySelectorAll('.pk-promo-link');
+    var nextBtn = strip.querySelector('[data-promo-next]');
+    if (slides.length > 1) {
+      var idx = 0, promoTimer = null, paused = false;
+      var showSlide = function (n) {
+        idx = (n + slides.length) % slides.length;
+        slides.forEach(function (el, i) { el.hidden = i !== idx; });
+        if (nextBtn) nextBtn.textContent = (idx + 1) + '/' + slides.length + ' ›';
+      };
+      nextBtn?.addEventListener('click', function () { showSlide(idx + 1); });
+      if (!reduceMotion) {
+        promoTimer = setInterval(function () { if (!paused) showSlide(idx + 1); }, 5000);
+        strip.addEventListener('pointerenter', function () { paused = true; });
+        strip.addEventListener('pointerleave', function () { paused = false; });
+        strip.addEventListener('focusin', function () { paused = true; });
+        strip.addEventListener('focusout', function () { paused = false; });
+      }
+    }
+  }
+
+  var pill = document.querySelector('[data-share-pill]');
+  if (pill) {
+    var pKey = 'pk-share-pill:' + (pill.dataset.pillKey || 'v1');
+    var dismissed = 0;
+    try { dismissed = Number(localStorage.getItem(pKey)); } catch {}
+    if (!dismissed || Date.now() - dismissed >= 7 * 864e5) {
+      var revealPill = function () {
+        if (window.scrollY > 260) {
+          pill.hidden = false;
+          window.removeEventListener('scroll', revealPill);
+        }
+      };
+      window.addEventListener('scroll', revealPill, { passive: true });
+      revealPill();
+    }
+    pill.querySelector('[data-pill-dismiss]')?.addEventListener('click', function () {
+      pill.hidden = true;
+      try { localStorage.setItem(pKey, String(Date.now())); } catch {}
+    });
   }
 
   // Finite, user-triggered animation: no printing requests are made by this demo.

@@ -30,9 +30,20 @@ const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const BINDING_FEE_PER_COPY: Record<string, number> = {
   none: 0,
   staple: 5,
+  lamination: 30,
   spiral: 30,
   wiro: 45,
   hardcover: 120,
+};
+const SPECIALTY_PAPER_PAISE: Record<string, number> = {
+  glossy: 1700, // ₹17.00/pg Glossy Photo Paper (Single-sided)
+  cardstock: 2500, // ₹25.00/pg 250 GSM Matte Cardstock (Certificates, Invitations, Menus)
+  sticker: 6900, // ₹69.00/sheet A4 Glossy Sticker Sheet (Custom Labels & Stickers)
+};
+const SPECIALTY_PAPER_NOTE: Record<string, string> = {
+  glossy: 'Glossy Photo Paper (₹17/pg Single-Sided)',
+  cardstock: '250 GSM Matte Cardstock (₹25/pg Single-Sided)',
+  sticker: 'A4 Glossy Sticker Sheet (₹69/sheet Single-Sided)',
 };
 
 function json(data: unknown, status = 200) {
@@ -162,18 +173,30 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return json({ error: 'Upload session expired. Please upload your file again.' }, 403);
     }
 
-    // Validate print options (supports custom page range, Mixed Colour+B&W, and Glossy ₹17/pg Single-sided)
+    // Validate print options (supports custom page range, Mixed Colour+B&W, and L3250 specialty single-sided stocks)
     const rawPrintType: 'bw' | 'color' | 'mixed' =
       body.print_type === 'mixed' ? 'mixed' : body.print_type === 'color' ? 'color' : 'bw';
-    const paperGsm: '75gsm' | '100gsm' | 'glossy' =
-      body.paper_gsm === 'glossy' ? 'glossy' : body.paper_gsm === '100gsm' ? '100gsm' : '75gsm';
-    const isGlossyPhoto = paperGsm === 'glossy';
-    // Glossy photo paper is strictly single-sided only
-    const sides: 'single' | 'double' = isGlossyPhoto ? 'single' : body.sides === 'double' ? 'double' : 'single';
+    const paperGsm: '75gsm' | '100gsm' | 'glossy' | 'cardstock' | 'sticker' =
+      body.paper_gsm === 'sticker'
+        ? 'sticker'
+        : body.paper_gsm === 'cardstock'
+          ? 'cardstock'
+          : body.paper_gsm === 'glossy'
+            ? 'glossy'
+            : body.paper_gsm === '100gsm'
+              ? '100gsm'
+              : '75gsm';
+    const specialtyPaisePerPage = SPECIALTY_PAPER_PAISE[paperGsm] || 0;
+    const isSpecialtyStock = specialtyPaisePerPage > 0;
+    // Glossy photo, 250 GSM cardstock & A4 sticker sheets are strictly single-sided only
+    const sides: 'single' | 'double' = isSpecialtyStock ? 'single' : body.sides === 'double' ? 'double' : 'single';
     const orientation: 'portrait' | 'landscape' = body.orientation === 'landscape' ? 'landscape' : 'portrait';
     const binding = Object.prototype.hasOwnProperty.call(BINDING_FEE_PER_COPY, body.binding)
       ? String(body.binding)
       : 'none';
+    const dbBinding = binding === 'lamination' ? 'none' : binding;
+    const dbPaperGsm: '75gsm' | '100gsm' | 'glossy' =
+      paperGsm === 'cardstock' ? '100gsm' : paperGsm === 'sticker' ? 'glossy' : paperGsm;
     const copies = Math.min(500, Math.max(1, Math.floor(Number(body.copies) || 1)));
     const notes = str(body.notes, 300);
 
@@ -202,7 +225,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     // Validate delivery contact details
     const name = str(body.name, 80);
     const phone = str(body.phone, 20);
-    const deliveryMode = ['address', 'pickup', 'express'].includes(body.delivery_mode) ? body.delivery_mode : 'address';
+    const deliveryMode = ['address', 'pickup', 'express', 'same_day'].includes(body.delivery_mode)
+      ? body.delivery_mode
+      : 'address';
+    const dbDeliveryMode = deliveryMode === 'same_day' ? 'address' : deliveryMode;
     const deliveryZone = ['vapi', 'daman', 'pickup'].includes(body.delivery_zone) ? body.delivery_zone : 'vapi';
     const locality = str(body.locality, 40) || (deliveryZone === 'daman' ? 'other_daman' : 'other_vapi');
     const userLat = typeof body.lat === 'number' && !isNaN(body.lat) ? body.lat : undefined;
@@ -221,13 +247,13 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     // Server-side authoritative pricing calculation
     const pricing = await getPricing(runtime);
-    const quote = calculatePrintPrice(bwPageCount, colorPageCount, copies, pricing, Boolean(sessionUser?.student));
+    const quote = calculatePrintPrice(bwPageCount, colorPageCount, copies, pricing, Boolean(sessionUser?.student), pricing.print_offers || []);
 
     const bindingFeePaise = toPaise(BINDING_FEE_PER_COPY[binding]) * copies;
-    const glossyPrintPaise = selectedPageCount * copies * 1700; // ₹17.00 per page on Glossy Photo Paper
+    const specialtyPrintPaise = selectedPageCount * copies * specialtyPaisePerPage;
     const paperAddPaise = paperGsm === '100gsm' ? Math.round(selectedPageCount * copies * 50) : 0; // +₹0.50/side for 100 GSM
-    const subtotalPaise = isGlossyPhoto
-      ? glossyPrintPaise + bindingFeePaise
+    const subtotalPaise = isSpecialtyStock
+      ? specialtyPrintPaise + bindingFeePaise
       : toPaise(quote.subtotal) + paperAddPaise + bindingFeePaise;
 
     // Optional coupon validation against D1
@@ -335,7 +361,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     let splitOrderId: string | undefined;
 
     try {
-    if (draft.file_type === 'pdf' && !isGlossyPhoto && printType === 'mixed' && colorPageCount > 0 && bwPageCount > 0) {
+    if (draft.file_type === 'pdf' && !isSpecialtyStock && printType === 'mixed' && colorPageCount > 0 && bwPageCount > 0) {
       if (!runtime.UPLOADS) {
         return json({ error: 'File storage unavailable for splitting PDF.' }, 503);
       }
@@ -409,13 +435,18 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         copies,
         print_type: 'color',
         sides,
-        paper_gsm: paperGsm,
+        paper_gsm: dbPaperGsm,
         orientation,
-        binding: binding as any,
-        notes: [notes, `Split Colour set (p.${colorRangeLabel}) paired with ${splitOrderId}`].filter(Boolean).join(' · ').slice(0, 300),
+        binding: dbBinding as any,
+        notes: [
+          notes,
+          binding === 'lamination' ? 'A4 Lamination (+₹30/copy)' : '',
+          deliveryMode === 'same_day' ? 'Same-Day Delivery' : '',
+          `Split Colour set (p.${colorRangeLabel}) paired with ${splitOrderId}`,
+        ].filter(Boolean).join(' · ').slice(0, 300),
         address_id: addressId,
         delivery_zone: zoneLabel,
-        delivery_mode: deliveryMode as any,
+        delivery_mode: dbDeliveryMode as any,
         delivery_fee: fromPaise(deliveryFeePaise),
         subtotal: fromPaise(toPaise(quote.colorCost) + colorPaperPaise + bindingFeePaise),
         bulk_discount: quote.bulkDiscount,
@@ -451,13 +482,17 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         copies,
         print_type: 'bw',
         sides,
-        paper_gsm: paperGsm,
+        paper_gsm: dbPaperGsm,
         orientation,
         binding: 'none',
-        notes: [notes, `Split B&W set (p.${bwRangeLabel}) paired with ${orderId}`].filter(Boolean).join(' · ').slice(0, 300),
+        notes: [
+          notes,
+          deliveryMode === 'same_day' ? 'Same-Day Delivery' : '',
+          `Split B&W set (p.${bwRangeLabel}) paired with ${orderId}`,
+        ].filter(Boolean).join(' · ').slice(0, 300),
         address_id: addressId,
         delivery_zone: zoneLabel,
-        delivery_mode: deliveryMode as any,
+        delivery_mode: dbDeliveryMode as any,
         delivery_fee: 0,
         subtotal: fromPaise(bwOrderSubtotalPaise),
         bulk_discount: 0,
@@ -516,17 +551,19 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         stored_filename: finalStored,
         pages: selectedPageCount,
         eff_pages: selectedPageCount * copies,
-        bw_pages: isGlossyPhoto ? 0 : bwPageCount * copies,
-        color_pages: isGlossyPhoto ? selectedPageCount * copies : colorPageCount * copies,
+        bw_pages: isSpecialtyStock ? 0 : bwPageCount * copies,
+        color_pages: isSpecialtyStock ? selectedPageCount * copies : colorPageCount * copies,
         copies,
-        print_type: (isGlossyPhoto || printType === 'color' ? 'color' : 'bw') as 'color' | 'bw',
+        print_type: (isSpecialtyStock || printType === 'color' ? 'color' : 'bw') as 'color' | 'bw',
         sides,
-        paper_gsm: paperGsm,
+        paper_gsm: dbPaperGsm,
         orientation,
-        binding: binding as any,
+        binding: dbBinding as any,
         notes: [
           notes,
-          isGlossyPhoto ? 'Glossy Photo Paper (₹17/pg Single-Sided)' : '',
+          SPECIALTY_PAPER_NOTE[paperGsm] || '',
+          binding === 'lamination' ? 'A4 Lamination (+₹30/copy)' : '',
+          deliveryMode === 'same_day' ? 'Same-Day Delivery' : '',
           rangeLabel ? `Selected pages: ${rangeLabel}` : '',
         ]
           .filter(Boolean)
@@ -534,10 +571,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
           .slice(0, 300) || undefined,
         address_id: addressId,
         delivery_zone: zoneLabel,
-        delivery_mode: deliveryMode as any,
+        delivery_mode: dbDeliveryMode as any,
         delivery_fee: fromPaise(deliveryFeePaise),
         subtotal: fromPaise(subtotalPaise),
-        bulk_discount: isGlossyPhoto ? 0 : quote.bulkDiscount,
+        bulk_discount: isSpecialtyStock ? 0 : quote.bulkDiscount,
         first_print_discount: 0,
         pack_discount: 0,
         coupon_discount: fromPaise(couponDiscountPaise),
@@ -557,7 +594,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       try {
         await createOrder(runtime, orderPayload);
       } catch (e: any) {
-        if (paperGsm === 'glossy' && String(e?.message || '').includes('CHECK')) {
+        if (dbPaperGsm === 'glossy' && String(e?.message || '').includes('CHECK')) {
           await createOrder(runtime, { ...orderPayload, paper_gsm: '100gsm' });
         } else {
           throw e;

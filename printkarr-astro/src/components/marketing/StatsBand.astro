@@ -1,0 +1,43 @@
+---
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+
+const stats: Record<Lang, Array<[string, string]>> = {
+  en: [
+    ['24x7', 'Print desk open, midnight or morning'],
+    ['15–45 min', 'Doorstep delivery in nearby Vapi areas'],
+    ['₹1.50/side', 'B&W bulk rate on 500+ sides'],
+    ['₹0', 'Pickup at the Chala hub'],
+  ],
+  gu: [
+    ['24x7', 'પ્રિન્ટ ડેસ્ક ખુલ્લું, રાત હોય કે સવાર'],
+    ['15–45 મિનિટ', 'નજીકના વાપી વિસ્તારોમાં ઘરે ડિલિવરી'],
+    ['₹1.50/સાઈડ', '500+ પેજ પર B&W બલ્ક ભાવ'],
+    ['₹0', 'ચાલા હબ પર પિકઅપ'],
+  ],
+  hinglish: [
+    ['24x7', 'Print desk open, aadhi raat ya subah'],
+    ['15–45 min', 'Paas ke Vapi areas mein ghar delivery'],
+    ['₹1.50/side', '500+ sides par B&W bulk rate'],
+    ['₹0', 'Chala hub par pickup'],
+  ],
+};
+---
+
+<section class="bg-ink py-12 text-paper sm:py-14" aria-label="PrintKarr at a glance">
+  <div class="container">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-9 text-center lg:grid-cols-4">
+      {stats[lang].map(([value, label]) => (
+        <div>
+          <dd class="pk-display text-3xl text-white sm:text-4xl">{value}</dd>
+          <dt class="mx-auto mt-2 max-w-[220px] text-sm leading-snug text-paper/75">{label}</dt>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

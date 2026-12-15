@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { ADMIN_LOGIN_PATH, createSession, setSessionCookie, clearSessionCookie, getUserFromRequest, isLocalDevOrigin } from '../../../lib/auth/session';
 import { getAllowedAdminEmail, isAllowedAdminEmail } from '../../../lib/auth/admin';
+import { attachReferralFromCode } from '../../../lib/referrals';
 import { getUserByEmail, createUser, updateUser, recordConsentAudit, type DbEnv } from '../../../lib/db';
 import { hashPassword, verifyPassword, validatePassword } from '../../../lib/auth/password';
 import { POLICY_VERSION } from '../../../lib/compliance';
@@ -150,6 +151,10 @@ export const GET: APIRoute = async ({ request, url, cookies, redirect }) => {
         if (user.role === 'customer') {
           await env.DB.prepare('INSERT OR IGNORE INTO wallets (customer_id, balance, updated_at) VALUES (?, 0, ?)')
             .bind(user.id, new Date().toISOString()).run();
+          const refCookie = cookies.get('pk_ref')?.value;
+          if (refCookie) {
+            await attachReferralFromCode(env, user.id, refCookie).catch(() => null);
+          }
         }
       } else if (isAllowedAdmin) {
         // Guarantee printkarrvapi@gmail.com is promoted to admin & linked with Google SSO
@@ -222,7 +227,7 @@ export const GET: APIRoute = async ({ request, url, cookies, redirect }) => {
   return new Response('Not Found', { status: 404 });
 };
 
-export const POST: APIRoute = async ({ request, url, redirect }) => {
+export const POST: APIRoute = async ({ request, url, cookies, redirect }) => {
   const pathname = url.pathname;
   const env = cfEnv as unknown as DbEnv;
 
@@ -285,6 +290,10 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
       });
       await env.DB.prepare('INSERT INTO wallets (customer_id, balance, updated_at) VALUES (?, 0, ?)')
         .bind(user.id, new Date().toISOString()).run();
+      const refCookie = cookies.get('pk_ref')?.value;
+      if (refCookie) {
+        await attachReferralFromCode(env, user.id, refCookie).catch(() => null);
+      }
 
       const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || null;
       const ua = request.headers.get('User-Agent') || null;

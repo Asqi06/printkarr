@@ -1,12 +1,26 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import SharePromptDialog from '../../components/ui/SharePromptDialog.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { calculateGstBreakdown, formatINR, SELLER_INFO } from '../../lib/compliance';
 import { getGoogleReviewsSnapshot } from '../../lib/google-reviews';
+import { getUserFromRequest } from '../../lib/auth/session';
+import { buildReferralShareMessage, ensureUserReferralCode } from '../../lib/referrals';
+import type { DbEnv } from '../../lib/db';
 
 export const prerender = false;
 
-const googleSnap = await getGoogleReviewsSnapshot(cfEnv as any);
+const env = cfEnv as unknown as DbEnv & Record<string, any>;
+const [googleSnap, sessionUser] = await Promise.all([
+  getGoogleReviewsSnapshot(env),
+  getUserFromRequest(Astro.request, env),
+]);
+const siteUrl = String(env?.PUBLIC_SITE_URL || import.meta.env.PUBLIC_SITE_URL || 'https://printkarr.in').replace(/\/$/, '');
+let referralCode = '';
+if (sessionUser?.role === 'customer' && env?.DB) {
+  referralCode = await ensureUserReferralCode(env, sessionUser.id).catch(() => '');
+}
+const shareUrl = referralCode ? `${siteUrl}/r/${encodeURIComponent(referralCode)}` : `${siteUrl}/refer-and-earn`;
 
 const orderId = Astro.url.searchParams.get('order')?.trim() || 'PK-CONFIRMED';
 const splitOrderId = Astro.url.searchParams.get('splitOrder')?.trim() || '';
@@ -16,9 +30,8 @@ const stateCode = Astro.url.searchParams.get('state') || SELLER_INFO.stateCode;
 const buyerGstin = Astro.url.searchParams.get('gstin')?.trim().toUpperCase() || '';
 const gst = calculateGstBreakdown(safeTotal, stateCode);
 
-const shareMessage = encodeURIComponent(
-  'I just ordered prints on PrintKarr (Vapi & Daman). B&W from ₹1.50/side and colour from ₹3.20/side, delivered to your door: https://printkarr.in/'
-);
+const shareMessage = encodeURIComponent(buildReferralShareMessage(shareUrl));
+const whatsappUrl = `https://wa.me/?text=${shareMessage}`;
 ---
 
 <MarketingLayout
@@ -101,16 +114,21 @@ const shareMessage = encodeURIComponent(
         </div>
 
         <div class="rounded-[10px] border border-line bg-tray/60 p-4 text-center">
-          <p class="text-sm font-medium text-ink mb-1">Printing with classmates or colleagues?</p>
-          <p class="text-xs text-ink-2 mb-3">Share PrintKarr so they can skip shop queues and bundle 50+ pages for up to 50% lower rates.</p>
-          <a
-            href={`https://wa.me/?text=${shareMessage}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-accent px-5 py-2 text-xs"
-          >
-            Share on WhatsApp
-          </a>
+          <p class="text-sm font-medium text-ink mb-1">Printing with classmates or colleagues? Earn up to ₹60/friend</p>
+          <p class="text-xs text-ink-2 mb-3">Share your PrintKarr link — they get ₹15 on ₹99+ top-up &amp; you earn ₹15 → ₹20 → ₹25 over their first 3 prints.</p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-accent px-5 py-2 text-xs"
+            >
+              Share on WhatsApp
+            </a>
+            <button type="button" data-open-share-dialog="order-share-dialog" class="btn-secondary px-4 py-2 text-xs">
+              Copy Invite Link
+            </button>
+          </div>
         </div>
 
         <p class="mt-4 text-center text-xs text-ink-muted">
@@ -123,4 +141,14 @@ const shareMessage = encodeURIComponent(
       </div>
     </div>
   </section>
+
+  <SharePromptDialog
+    id="order-share-dialog"
+    shareUrl={shareUrl}
+    whatsappUrl={whatsappUrl}
+    referralCode={referralCode}
+    headline="Order queued! Share PrintKarr & earn ₹60 credit"
+    autoOpen={true}
+    delayMs={1400}
+  />
 </MarketingLayout>

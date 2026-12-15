@@ -9,9 +9,6 @@ const currentUser = await getUserFromRequest(Astro.request, cfEnv);
 if (currentUser?.role === 'customer') {
   return Astro.redirect('/customer');
 }
-if (currentUser?.role === 'admin') {
-  return Astro.redirect('/admin');
-}
 
 const isDev = isLocalDevOrigin(Astro.url);
 const errCode = Astro.url.searchParams.get('error') || '';

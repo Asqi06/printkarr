@@ -32,6 +32,7 @@ export const pages = new Map([
   ['/kiosks', publicViews.kioskStatusPage()],
   ['/printing-in-daman', publicViews.damanPage()],
   ['/printing-prices', publicViews.printPricesPage({ pricing })],
+  ['/refer-and-earn', publicViews.referAndEarnPage({ cfg: getConfig({}), pricing })],
   ['/order', publicViews.orderPage({ pricing, maxMb: 20 })],
   ['/order/options', publicViews.orderPage({ pricing, draft })],
   ['/order/phone', publicViews.phonePage({ draft:{...draft,selections:selection} })],

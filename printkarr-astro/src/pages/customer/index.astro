@@ -94,6 +94,7 @@ const hasReceivedPrint = orders.some((o) => ['DELIVERED', 'READY_FOR_PICKUP', 'P
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
           <a href="/order" class="btn-accent px-5 py-2.5 text-sm">Start a print</a>
+          <a href="/customer/referrals" class="btn-secondary px-4 py-2.5 text-sm">Refer &amp; Earn</a>
           <a href="/customer/wallet" class="btn-secondary px-4 py-2.5 text-sm">Wallet</a>
           <a href="/api/auth/logout" class="px-3.5 py-2.5 text-sm font-medium text-ink-muted hover:text-ink transition-colors">Sign out</a>
         </div>
@@ -159,6 +160,20 @@ const hasReceivedPrint = orders.some((o) => ['DELIVERED', 'READY_FOR_PICKUP', 'P
           </div>
         </div>
         <p id="dash-wallet-status" class="hidden mt-3 text-xs font-medium" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- Refer & Earn Quick Strip -->
+      <div class="pk-card p-5 sm:p-6 mb-8 border-mint-ink/25 bg-mint/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pk-enter pk-enter-d2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mint-ink block">Refer &amp; Earn · Up to ₹60 / friend</span>
+          <h2 class="text-base sm:text-lg font-bold text-ink mt-0.5">Invite friends &amp; unlock free prints automatically</h2>
+          <p class="text-xs text-ink-2 mt-1">
+            Your friend gets ₹15 instant bonus on a ₹99+ top-up, and you earn ₹15 → ₹20 → ₹25 across their first 3 delivered prints.
+          </p>
+        </div>
+        <a href="/customer/referrals" class="btn-primary px-5 py-2.5 text-xs shrink-0 text-center">
+          Open Referral Tracker →
+        </a>
       </div>
 
       {hasReceivedPrint && (

@@ -8,6 +8,7 @@ import {
   type DbEnv,
   type WalletOffer,
 } from './db';
+import { processReferralOnWalletTopup } from './referrals';
 
 export const WALLET_DEFAULT_OFFERS: WalletOffer[] = [
   { id: 'w1', name: 'Starter', amount: 49, bonus: 10, validity_days: 90, free_files: 0, enabled: true },
@@ -247,13 +248,27 @@ export async function verifyAndCreditWalletTopup(
     });
   }
 
+  let referralBonus = 0;
+  let postBalance = finalBalance;
+  try {
+    const refOutcome = await processReferralOnWalletTopup(runtime as unknown as DbEnv, customerId, paidAmount, rzPaymentId);
+    if (refOutcome.rewarded && refOutcome.bonus > 0) {
+      referralBonus = refOutcome.bonus;
+      const latest = await getWallet(runtime as unknown as DbEnv, customerId);
+      postBalance = Math.round(Number(latest?.balance ?? (finalBalance + referralBonus)) * 100) / 100;
+    }
+  } catch {
+    // Referral credit failure must never block verified wallet top-up response
+  }
+
   return {
     ok: true as const,
     customerId,
-    credited: totalCredit,
+    credited: Math.round((totalCredit + referralBonus) * 100) / 100,
     paidAmount,
     bonusAmount,
-    balance: finalBalance,
+    referralBonus,
+    balance: postBalance,
   };
 }
 

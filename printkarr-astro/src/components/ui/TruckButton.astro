@@ -1,0 +1,62 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  class?: string;
+  /** px offset of the truck's rest position from button centre (just right of the label). */
+  truckRest?: number;
+}
+
+const { href, label, class: className = '', truckRest = 86 } = Astro.props;
+---
+
+<a
+  href={href}
+  data-truck-btn
+  class:list={['btn-accent pk-truck-btn', className]}
+  style={`--truck-rest: ${truckRest}px;`}
+>
+  <span class="pk-truck-label">{label}</span>
+  <span class="pk-truck" aria-hidden="true">
+    <svg viewBox="0 0 64 36" width="40" height="23" aria-hidden="true">
+      <rect x="4" y="6" width="27" height="18" rx="2.5" fill="currentColor" />
+      <path d="M31 11h7.5l7 6.5V24H31z" fill="currentColor" />
+      <path d="M33.8 13.6h4.5l4.6 4.4h-9.1z" fill="var(--color-accent)" />
+      <circle cx="14" cy="25" r="4.6" fill="currentColor" />
+      <circle cx="40" cy="25" r="4.6" fill="currentColor" />
+      <circle cx="14" cy="25" r="1.9" fill="var(--color-accent)" />
+      <circle cx="40" cy="25" r="1.9" fill="var(--color-accent)" />
+    </svg>
+  </span>
+</a>
+
+<script is:inline>
+  (function () {
+    if (window.__pkTruckBound) return;
+    window.__pkTruckBound = true;
+
+    // Rest the truck just right of the label, whatever the language or font size.
+    function placeTrucks() {
+      document.querySelectorAll('[data-truck-btn]').forEach(function (btn) {
+        var label = btn.querySelector('.pk-truck-label');
+        if (!label) return;
+        var half = label.getBoundingClientRect().width / 2;
+        btn.style.setProperty('--truck-rest', Math.round(half + 7) + 'px');
+      });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeTrucks);
+    window.addEventListener('resize', placeTrucks);
+    placeTrucks();
+    document.addEventListener('click', function (event) {
+      var link = event.target && event.target.closest ? event.target.closest('[data-truck-btn]') : null;
+      if (!link) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (link.classList.contains('is-driving')) return;
+      event.preventDefault();
+      link.classList.add('is-driving');
+      var href = link.getAttribute('href');
+      setTimeout(function () { if (href) window.location.href = href; }, 1180);
+    });
+  })();
+</script>

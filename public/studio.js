@@ -1,4 +1,4 @@
-import { printPricing } from './print-pricing.js?v=20261109-nature-landing';
+import { printPricing } from './print-pricing.js?v=20261215-flexible-offers-v1';
 
 const form = document.querySelector('[data-studio-quote]');
 const card = document.querySelector('.studio-quote[data-pricing]');

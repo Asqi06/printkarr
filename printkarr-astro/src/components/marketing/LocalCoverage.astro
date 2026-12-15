@@ -9,18 +9,18 @@ const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].home;
 
 const vapiZones = [
-  { name: 'Vapi GIDC (Phases 1 to 4)', desc: 'Industrial plants, chemical units, office documents', time: '30-45 mins' },
-  { name: 'Gunjan & Morarji Circle', desc: 'Offices, banks, clinics, residential apartments', time: '30-40 mins' },
-  { name: 'Chala (Hub: Sarjan Residency)', desc: 'Main print & pickup hub, near Saga Casa & Daman Road', time: '15-30m / Pickup ₹0' },
-  { name: 'Chanod Colony & Dungra', desc: 'Hostels, housing societies, local shops', time: '35-50 mins' },
-  { name: 'ROFEL & College Hubs', desc: 'ROFEL Campus, GIDC Degree Engineering, student hostels', time: '20-35 mins' },
-  { name: 'Koparli Road & Salvav', desc: 'Industrial units, transport offices, societies', time: '40-55 mins' },
+  { name: 'Vapi GIDC (Phases 1 to 4)', desc: 'Industrial plants, chemical units, office documents', time: '30-45 mins', city: 'vapi' },
+  { name: 'Gunjan & Morarji Circle', desc: 'Offices, banks, clinics, residential apartments', time: '30-40 mins', city: 'vapi' },
+  { name: 'Chala (Hub: Sarjan Residency)', desc: 'Main print & pickup hub, near Saga Casa & Daman Road', time: '15-30m / Pickup ₹0', city: 'vapi' },
+  { name: 'Chanod Colony & Dungra', desc: 'Hostels, housing societies, local shops', time: '35-50 mins', city: 'vapi' },
+  { name: 'ROFEL & College Hubs', desc: 'ROFEL Campus, GIDC Degree Engineering, student hostels', time: '20-35 mins', city: 'vapi' },
+  { name: 'Koparli Road & Salvav', desc: 'Industrial units, transport offices, societies', time: '40-55 mins', city: 'vapi' },
 ];
 
 const damanZones = [
-  { name: 'Nani Daman (Tin Batti & Dilip Nagar)', desc: 'Market area, commercial shops, offices', time: 'Same-day route' },
-  { name: 'Devka & Kadaiya', desc: 'Hotels, engineering units, residential colonies', time: 'Same-day route' },
-  { name: 'Moti Daman & Govt College', desc: 'Secretariat, Fort area, college campuses, courts', time: 'Same-day route' },
+  { name: 'Nani Daman (Tin Batti & Dilip Nagar)', desc: 'Market area, commercial shops, offices', time: 'Same-day route', city: 'daman' },
+  { name: 'Devka & Kadaiya', desc: 'Hotels, engineering units, residential colonies', time: 'Same-day route', city: 'daman' },
+  { name: 'Moti Daman & Govt College', desc: 'Secretariat, Fort area, college campuses, courts', time: 'Same-day route', city: 'daman' },
 ];
 
 const allZones = [...vapiZones, ...damanZones];
@@ -28,19 +28,19 @@ const allZones = [...vapiZones, ...damanZones];
 const checkerCopy: Record<Lang, { label: string; hint: string; cta: string; template: string }> = {
   en: {
     label: 'Check your area',
-    hint: 'Pick where the print should reach you. No account needed to check.',
+    hint: 'Pick your locality or tap any zone below. No account needed.',
     cta: 'Start a print',
     template: 'Delivery to {name} usually takes {time}. {desc}',
   },
   gu: {
     label: 'તમારો વિસ્તાર ચેક કરો',
-    hint: 'પ્રિન્ટ ક્યાં પહોંચાડવાની છે તે પસંદ કરો. ચેક કરવા એકાઉન્ટ જરૂરી નથી.',
+    hint: 'તમારો વિસ્તાર પસંદ કરો અથવા નીચે કોઈપણ ઝોન પર ટેપ કરો.',
     cta: 'પ્રિન્ટ શરૂ કરો',
     template: '{name} માં ડિલિવરી સામાન્ય રીતે {time} લે છે. {desc}',
   },
   hinglish: {
     label: 'Apna area check karo',
-    hint: 'Print kahan pahunchani hai, woh select karo. Check karne ke liye account nahi chahiye.',
+    hint: 'Apna locality chuno ya neeche kisi bhi zone par tap karo.',
     cta: 'Print shuru karo',
     template: '{name} mein delivery aam taur par {time} leti hai. {desc}',
   },
@@ -62,104 +62,103 @@ const checker = checkerCopy[lang];
       </p>
     </div>
 
-    <div class="pk-card mt-8 p-5 sm:p-6 pk-reveal" data-area-checker data-template={checker.template}>
-      <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-        <div>
-          <label for="pk-area-check" class="block text-sm font-medium text-ink">{checker.label}</label>
-          <select id="pk-area-check" class="pk-input mt-2" data-area-select>
+    <!-- Single Unified Delivery Coverage Card -->
+    <div class="pk-card mt-8 overflow-hidden pk-reveal" data-area-checker data-template={checker.template}>
+      <!-- 1. Area Checker Bar -->
+      <div class="border-b border-line p-5 sm:p-6">
+        <label for="pk-area-check" class="block text-sm font-medium text-ink">{checker.label}</label>
+        <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <select id="pk-area-check" class="pk-input flex-1" data-area-select>
             {allZones.map((z) => (
-              <option value={z.name} data-name={z.name} data-time={z.time} data-desc={z.desc}>
+              <option value={z.name} data-name={z.name} data-time={z.time} data-desc={z.desc} data-city={z.city}>
                 {z.name} — {z.time}
               </option>
             ))}
           </select>
-          <p class="mt-2 text-xs text-ink-muted">{checker.hint}</p>
+          <a href={localizePath('/order', lang)} class="btn-accent min-h-[46px] shrink-0 px-6 py-3 text-sm">
+            {checker.cta}
+          </a>
         </div>
-        <a href={localizePath('/order', lang)} class="btn-accent px-6 py-3 text-sm">
-          {checker.cta}
-        </a>
+        <p class="mt-3 text-sm leading-relaxed text-ink-2" data-area-result aria-live="polite"></p>
       </div>
-      <p class="mt-4 border-t border-line pt-4 text-sm leading-relaxed text-ink-2" data-area-result aria-live="polite"></p>
-    </div>
 
-    <div class="mt-10 grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
-      <div class="pk-card overflow-hidden lg:col-span-7 pk-reveal">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-4 sm:px-6">
-          <div>
-            <h3 class="text-base font-medium tracking-[-0.02em] text-ink sm:text-lg">{t.vapiTitle}</h3>
-            <p class="mt-0.5 text-xs text-ink-muted pk-num">{t.vapiSub}</p>
+      <!-- 2. Unified City Switcher + Clean Zone Grid -->
+      <div class="p-5 sm:p-6">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="pk-seg inline-flex" data-pk-seg role="tablist" aria-label="Delivery city">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-city-tab="vapi"
+              class="pk-seg-item min-h-[36px] rounded-[6px] bg-ink px-4 py-1.5 text-xs font-medium text-paper transition-colors cursor-pointer"
+            >
+              Vapi ({vapiZones.length} zones)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-city-tab="daman"
+              class="pk-seg-item min-h-[36px] rounded-[6px] px-4 py-1.5 text-xs font-medium text-ink-2 hover:text-ink transition-colors cursor-pointer"
+            >
+              Daman ({damanZones.length} zones)
+            </button>
           </div>
-          <span class="text-xs font-medium text-accent">Express slot available</span>
+          <p class="pk-num text-xs text-ink-muted" data-city-meta>
+            PIN 396191, 396193, 396195, 396145 · Express slot available
+          </p>
         </div>
 
-        <ul class="divide-y divide-line px-5 sm:px-6">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-city-panel="vapi">
           {vapiZones.map((z) => (
-            <li class="-mx-2 flex items-start justify-between gap-4 rounded-[8px] px-2 py-3.5 transition-colors hover:bg-tray/45">
-              <div class="min-w-0">
-                <p class="text-sm font-medium leading-snug text-ink">{z.name}</p>
-                <p class="mt-0.5 text-xs leading-relaxed text-ink-muted">{z.desc}</p>
+            <button
+              type="button"
+              data-zone-pick={z.name}
+              class="rounded-[10px] border border-line bg-paper/70 p-4 text-left transition-colors hover:border-ink/40 hover:bg-sheet cursor-pointer"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-sm font-medium leading-snug text-ink">{z.name}</span>
+                <span class="pk-num shrink-0 text-[11px] font-medium text-accent">{z.time}</span>
               </div>
-              <span class="pk-num mt-0.5 shrink-0 text-xs text-ink-muted">
-                {z.time}
-              </span>
-            </li>
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-muted">{z.desc}</p>
+            </button>
           ))}
-        </ul>
+        </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 px-5 py-3.5 sm:px-6">
-          <p class="text-xs text-ink-muted">{t.vapiNote}</p>
-          <div class="flex flex-wrap items-center gap-3">
-            <a href="/printing-services-vapi" class="text-xs font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
-              Vapi printing services
-            </a>
-            <a href={localizePath('/printing-in-vapi', lang)} class="text-xs font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
-              {t.vapiLink}
-            </a>
-          </div>
+        <div class="hidden grid gap-3 sm:grid-cols-3" data-city-panel="daman">
+          {damanZones.map((z) => (
+            <button
+              type="button"
+              data-zone-pick={z.name}
+              class="rounded-[10px] border border-line bg-paper/70 p-4 text-left transition-colors hover:border-ink/40 hover:bg-sheet cursor-pointer"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-sm font-medium leading-snug text-ink">{z.name}</span>
+                <span class="pk-num shrink-0 text-[11px] font-medium text-ink-2">{z.time}</span>
+              </div>
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-muted">{z.desc}</p>
+            </button>
+          ))}
         </div>
       </div>
 
-      <div class="space-y-5 lg:col-span-5">
-        <div class="pk-card overflow-hidden pk-reveal">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-4 sm:px-6">
-            <div>
-              <h3 class="text-base font-medium tracking-[-0.02em] text-ink sm:text-lg">{t.damanTitle}</h3>
-              <p class="mt-0.5 text-xs text-ink-muted pk-num">{t.damanSub}</p>
-            </div>
-            <span class="text-xs font-medium text-ink-muted">Daily routes</span>
-          </div>
-
-          <ul class="divide-y divide-line px-5 sm:px-6">
-            {damanZones.map((z) => (
-              <li class="-mx-2 rounded-[8px] px-2 py-3.5 transition-colors hover:bg-tray/45">
-                <div class="flex items-start justify-between gap-3">
-                  <p class="text-sm font-medium leading-snug text-ink">{z.name}</p>
-                  <span class="mt-0.5 shrink-0 text-xs text-ink-muted">{z.time}</span>
-                </div>
-                <p class="mt-0.5 text-xs leading-relaxed text-ink-muted">{z.desc}</p>
-              </li>
-            ))}
-          </ul>
-
-          <div class="flex items-center justify-between gap-3 border-t border-ink/10 px-5 py-3.5 sm:px-6">
-            <p class="text-xs text-ink-muted">{t.damanNote}</p>
-            <a href={localizePath('/printing-in-daman', lang)} class="text-xs font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
-              {t.damanLink}
-            </a>
-          </div>
-        </div>
-
-        <div class="rounded-[14px] bg-ink p-5 text-paper pk-reveal">
-          <p class="text-xs font-medium text-paper/75">{t.popularTitle}</p>
-          <ul class="mt-3 space-y-2 text-sm text-paper/90">
-            {t.popularItems.map((item) => (
-              <li class="flex items-center gap-2.5">
-                <span class="h-px w-3 bg-paper/40" aria-hidden="true"></span>
-                {item}
-              </li>
-            ))}
-          </ul>
-          <a href={localizePath('/printing-prices', lang)} class="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-paper underline decoration-paper/40 underline-offset-4 transition-colors hover:decoration-paper">
+      <!-- 3. Clean Footer Bar (Free Pickup + Local Guides) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-tray/50 px-5 py-3.5 text-xs sm:px-6">
+        <p class="text-ink-2">
+          <strong class="font-medium text-ink">₹0 self-pickup:</strong> Sarjan Residency, Chala, Vapi · {t.vapiNote}
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="/printing-services-vapi" class="font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
+            Vapi printing services
+          </a>
+          <a href={localizePath('/printing-in-vapi', lang)} class="font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
+            {t.vapiLink}
+          </a>
+          <a href={localizePath('/printing-in-daman', lang)} class="font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
+            {t.damanLink}
+          </a>
+          <a href={localizePath('/printing-prices', lang)} class="font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
             {t.popularLink}
           </a>
         </div>
@@ -174,15 +173,70 @@ const checker = checkerCopy[lang];
     var select = wrap && wrap.querySelector('[data-area-select]');
     var result = wrap && wrap.querySelector('[data-area-result]');
     if (!wrap || !select || !result) return;
+
     var template = wrap.getAttribute('data-template') || '{name} — {time}. {desc}';
+    var cityMeta = wrap.querySelector('[data-city-meta]');
+    var tabs = wrap.querySelectorAll('[data-city-tab]');
+    var panels = wrap.querySelectorAll('[data-city-panel]');
+    var zoneBtns = wrap.querySelectorAll('[data-zone-pick]');
+
+    function switchCity(city) {
+      tabs.forEach(function (tab) {
+        var active = tab.getAttribute('data-city-tab') === city;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.classList.toggle('bg-ink', active);
+        tab.classList.toggle('text-paper', active);
+        tab.classList.toggle('text-ink-2', !active);
+      });
+      panels.forEach(function (panel) {
+        panel.classList.toggle('hidden', panel.getAttribute('data-city-panel') !== city);
+      });
+      if (cityMeta) {
+        cityMeta.textContent =
+          city === 'daman'
+            ? 'PIN 396210 & 396220 · Daily routes from Vapi hub'
+            : 'PIN 396191, 396193, 396195, 396145 · Express slot available';
+      }
+      var seg = wrap.querySelector('[data-pk-seg]');
+      if (seg && typeof window.pkSyncSeg === 'function') window.pkSyncSeg(seg);
+    }
+
     function render() {
       var opt = select.options[select.selectedIndex];
       if (!opt) return;
+      var name = opt.getAttribute('data-name') || opt.value;
+      var city = opt.getAttribute('data-city') || 'vapi';
       result.textContent = template
-        .replace('{name}', opt.getAttribute('data-name') || opt.value)
+        .replace('{name}', name)
         .replace('{time}', opt.getAttribute('data-time') || '')
         .replace('{desc}', opt.getAttribute('data-desc') || '');
+      switchCity(city);
+      zoneBtns.forEach(function (btn) {
+        var active = btn.getAttribute('data-zone-pick') === name;
+        btn.classList.toggle('border-ink', active);
+        btn.classList.toggle('bg-sheet', active);
+        btn.classList.toggle('border-line', !active);
+        btn.classList.toggle('bg-paper/70', !active);
+      });
     }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var city = tab.getAttribute('data-city-tab') || 'vapi';
+        switchCity(city);
+      });
+    });
+
+    zoneBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var name = btn.getAttribute('data-zone-pick');
+        if (name) {
+          select.value = name;
+          render();
+        }
+      });
+    });
+
     select.addEventListener('change', render);
     render();
   })();

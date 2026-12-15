@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { COPY, SUPPORTED_LANGS } from '../i18n';
+import { COPY, getHreflangAlternates, SUPPORTED_LANGS } from '../i18n';
 import { INNER_COPY } from '../i18n/pages';
 import { LOCAL_SERVICE_LIST } from './local-services';
 import { buildLocalBusinessNode, buildProductOfferNode, BUSINESS_NAP } from './schema';
@@ -46,6 +48,57 @@ describe('SEO title & local service metadata invariants', () => {
       offerCount: '3',
     });
     expect(prod.image).toBe(BUSINESS_NAP.heroImage);
+    expect(BUSINESS_NAP.heroImage.endsWith('.webp')).toBe(true);
     expect(prod.offers.priceCurrency).toBe('INR');
+  });
+
+  it('emits real AggregateRating schema only when verified reviews exist', () => {
+    const withoutReviews = buildLocalBusinessNode({ aggregateRating: { ratingValue: 5, reviewCount: 0 } });
+    expect('aggregateRating' in withoutReviews).toBe(false);
+
+    const withReviews = buildLocalBusinessNode({ aggregateRating: { ratingValue: 4.86, reviewCount: 19 } }) as Record<string, any>;
+    expect(withReviews.aggregateRating).toEqual({
+      '@type': 'AggregateRating',
+      ratingValue: 4.9,
+      reviewCount: 19,
+      bestRating: 5,
+      worstRating: 1,
+    });
+  });
+
+  it('keeps hreflang strictly ISO 639-1 + ISO 3166-1 and excludes noindex utility routes', () => {
+    const homeAlts = getHreflangAlternates('/', 'https://printkarr.in');
+    expect(homeAlts.map((a) => a.hreflang)).toEqual(['en-IN', 'gu-IN', 'x-default']);
+    expect(getHreflangAlternates('/order', 'https://printkarr.in')).toEqual([]);
+    expect(getHreflangAlternates('/track', 'https://printkarr.in')).toEqual([]);
+  });
+
+  it('protects private paths across AI crawlers in robots.txt and avoids blocking /order noindex', () => {
+    const robots = readFileSync(resolve(process.cwd(), 'public/robots.txt'), 'utf8');
+    expect(robots).not.toContain('Disallow: /order$');
+    expect(robots).not.toContain('Disallow: /track$');
+    const aiSection = robots.split('User-agent: OAI-SearchBot')[1] || '';
+    expect(aiSection).toContain('Disallow: /admin/');
+    expect(aiSection).toContain('Disallow: /api/');
+    expect(robots).toContain('User-agent: DuckDuckBot');
+    expect(robots).toContain('User-agent: Yandex');
+    expect(robots).toContain('Sitemap: https://printkarr.in/rss.xml');
+  });
+
+  it('publishes complete A-to-Z AI knowledge files, IndexNow key, and OfferCatalog schema', () => {
+    const biz = buildLocalBusinessNode() as Record<string, any>;
+    expect(biz.hasOfferCatalog?.itemListElement?.length).toBeGreaterThanOrEqual(7);
+
+    const llms = readFileSync(resolve(process.cwd(), 'public/llms.txt'), 'utf8');
+    const llmsFull = readFileSync(resolve(process.cwd(), 'public/llms-full.txt'), 'utf8');
+    const indexNowKey = readFileSync(resolve(process.cwd(), 'public/pk94indexnow2026vapi.txt'), 'utf8').trim();
+
+    expect(llms).toContain('Same-Day Delivery');
+    expect(llms).toContain('/photo-printing-vapi');
+    expect(llms).toContain('/custom-stickers-vapi');
+    expect(llms).toContain('/certificate-card-printing-vapi');
+    expect(llms).not.toContain('https://printkarr.in/hinglish');
+    expect(llmsFull).toContain('21 × 29.7 cm');
+    expect(indexNowKey).toBe('pk94indexnow2026vapi');
   });
 });

@@ -6667,3 +6667,5 @@ body.store-view .pk-checkout-footlinks,
 body.store-view .pk-checkout-footlinks a,
 body.order-focus .pk-checkout-footlinks,
 body.order-focus .pk-checkout-footlinks a { color: var(--pk-muted) !important; }
+body[data-public-page="/"] .pk-promo-strip { position: relative; z-index: 60; }
+body[data-public-page="/"] .pk-promo-strip + .site-header { position: sticky !important; top: 0; margin-bottom: -76px; }

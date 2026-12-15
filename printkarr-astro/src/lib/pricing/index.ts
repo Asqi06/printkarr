@@ -19,7 +19,25 @@ export interface PriceQuote {
   printedSides: number;
   bwSides: number;
   colorSides: number;
+  appliedOffer?: { id: string; title: string; saved: number } | null;
 }
+
+export const DEFAULT_PRINT_OFFERS: PrintOffer[] = [
+  {
+    id: 'dec-bogo-bw',
+    name: 'Dec 20 Offer: Print 1 Get 1 Free (B&W)',
+    title: 'Dec 20 Offer: Print 1 Get 1 Free (B&W)',
+    enabled: true,
+    type: 'bw',
+    mode: 'bogo',
+    sides: 2,
+    price: 3,
+    repeat: true,
+    starts_on: '2026-12-15',
+    ends_on: '2026-12-20',
+    note: '1 B&W side ₹3 -> 2 B&W sides printed for ₹3 until 20 Dec. No wallet recharge needed.',
+  },
+];
 
 export interface BulkTier {
   min: number;
@@ -41,6 +59,12 @@ export const BASE_BW_PAISE = 300; // ₹3.00
 export const BASE_COLOR_PAISE = 600; // ₹6.00
 export const GLOSSY_PHOTO_RATE = 17; // ₹17.00 per page (single-sided only, best for photos & images)
 export const GLOSSY_PHOTO_PAISE = 1700;
+export const CARDSTOCK_250_RATE = 25; // ₹25.00 per page (250 GSM matte cardstock: certificates, invitations, menus)
+export const CARDSTOCK_250_PAISE = 2500;
+export const STICKER_SHEET_RATE = 69; // ₹69.00 per A4 glossy self-adhesive sticker sheet (single-sided)
+export const STICKER_SHEET_PAISE = 6900;
+export const SAME_DAY_VAPI_FEE = 15; // ₹15 flat Same-Day batched delivery across Vapi
+export const SAME_DAY_DAMAN_FEE = 25; // ₹25 flat Same-Day batched delivery across Daman
 
 // Central Pickup Hub
 export const CHALA_HUB = {
@@ -84,6 +108,41 @@ export function calculateBulkRates(totalSides: number): { bwRate: number; colorR
   return { bwRate: tier.bwRate, colorRate: tier.colorRate };
 }
 
+function bestSideCostWithOffersPaise(
+  sidesCount: number,
+  baseRatePaise: number,
+  scope: 'bw' | 'color',
+  offers: PrintOffer[],
+  todayIst: string
+): { costPaise: number; appliedOffer: PrintOffer | null } {
+  let bestCostPaise = sidesCount * baseRatePaise;
+  let bestOffer: PrintOffer | null = null;
+  if (sidesCount <= 0) return { costPaise: 0, appliedOffer: null };
+
+  for (const offer of offers) {
+    if (!offer || !offer.enabled) continue;
+    if (offer.starts_on && todayIst < offer.starts_on.slice(0, 10)) continue;
+    if (offer.ends_on && todayIst > offer.ends_on.slice(0, 10)) continue;
+    if (offer.type !== scope && offer.type !== 'both') continue;
+
+    const offerSides = Math.max(1, Math.round(Number(offer.sides || 0)));
+    const offerPricePaise = toPaise(Number(offer.price || 0));
+    if (offerPricePaise <= 0 || sidesCount < offerSides) continue;
+
+    const isRepeatingBundle = offer.mode === 'bogo' || (offer.repeat === true && offerSides > 1);
+    const candidatePaise = isRepeatingBundle
+      ? Math.floor(sidesCount / offerSides) * offerPricePaise + (sidesCount % offerSides) * baseRatePaise
+      : Math.min(bestCostPaise, Math.round((sidesCount * offerPricePaise) / offerSides));
+
+    if (candidatePaise < bestCostPaise) {
+      bestCostPaise = candidatePaise;
+      bestOffer = offer;
+    }
+  }
+
+  return { costPaise: bestCostPaise, appliedOffer: bestOffer };
+}
+
 export function calculatePrintPrice(
   bwPages: number,
   colorPages: number,
@@ -91,7 +150,8 @@ export function calculatePrintPrice(
   pricing: Pricing,
   isStudent = false,
   activeOffers: PrintOffer[] = [],
-  packDiscount = 0
+  packDiscount = 0,
+  asOfDateIst?: string
 ): PriceQuote {
   const safeBw = Math.max(0, Math.floor(bwPages));
   const safeColor = Math.max(0, Math.floor(colorPages));
@@ -105,39 +165,34 @@ export function calculatePrintPrice(
   const finalBwRate = isStudent ? Math.min(bwRate, pricing.student_bw || 2.0) : bwRate;
   const finalColorRate = isStudent ? Math.min(colorRate, pricing.student_color || 4.5) : colorRate;
 
-  let offerBwRate = finalBwRate;
-  let offerColorRate = finalColorRate;
-  const todayIst = todayInIST();
+  const todayIst = (asOfDateIst || todayInIST()).slice(0, 10);
+  const bwUnitPaise = toPaise(finalBwRate);
+  const colorUnitPaise = toPaise(finalColorRate);
 
-  for (const offer of activeOffers) {
-    if (!offer.enabled) continue;
-    if (offer.starts_on && todayIst < offer.starts_on.slice(0, 10)) continue;
-    if (offer.ends_on && todayIst > offer.ends_on.slice(0, 10)) continue;
+  const bwEval = bestSideCostWithOffersPaise(bwSides, bwUnitPaise, 'bw', activeOffers, todayIst);
+  const colorEval = bestSideCostWithOffersPaise(colorSides, colorUnitPaise, 'color', activeOffers, todayIst);
 
-    if ((offer.type === 'bw' || offer.type === 'both') && bwSides >= offer.sides && offer.sides > 0) {
-      offerBwRate = Math.min(offerBwRate, offer.price / offer.sides);
-    }
-    if ((offer.type === 'color' || offer.type === 'both') && colorSides >= offer.sides && offer.sides > 0) {
-      offerColorRate = Math.min(offerColorRate, offer.price / offer.sides);
-    }
-  }
+  const bwCostPaise = bwEval.costPaise;
+  const colorCostPaise = colorEval.costPaise;
+  const effBwRatePaise = bwSides > 0 ? Math.round(bwCostPaise / bwSides) : bwUnitPaise;
+  const effColorRatePaise = colorSides > 0 ? Math.round(colorCostPaise / colorSides) : colorUnitPaise;
 
-  // Integer-paise calculations to eliminate float drift
-  const bwCostPaise = Math.round(bwSides * toPaise(offerBwRate));
-  const colorCostPaise = Math.round(colorSides * toPaise(offerColorRate));
+  const tierCostPaise = bwSides * bwUnitPaise + colorSides * colorUnitPaise;
+  const offerSavedPaise = Math.max(0, tierCostPaise - (bwCostPaise + colorCostPaise));
+  const winningOffer = bwEval.appliedOffer || colorEval.appliedOffer;
+
   const packDiscountPaise = Math.min(bwCostPaise + colorCostPaise, Math.max(0, toPaise(packDiscount)));
   const subtotalPaise = bwCostPaise + colorCostPaise - packDiscountPaise;
 
   const regularSubtotalPaise = bwSides * BASE_BW_PAISE + colorSides * BASE_COLOR_PAISE;
-  const tierSubtotalPaise = bwSides * toPaise(finalBwRate) + colorSides * toPaise(finalColorRate);
-  const bulkDiscountPaise = Math.max(0, regularSubtotalPaise - tierSubtotalPaise);
+  const bulkDiscountPaise = Math.max(0, regularSubtotalPaise - (bwCostPaise + colorCostPaise));
   const bulkDiscountPercent = regularSubtotalPaise > 0
     ? Math.round((bulkDiscountPaise / regularSubtotalPaise) * 10000) / 100
     : 0;
 
   return {
-    bwRate: fromPaise(toPaise(offerBwRate)),
-    colorRate: fromPaise(toPaise(offerColorRate)),
+    bwRate: fromPaise(effBwRatePaise),
+    colorRate: fromPaise(effColorRatePaise),
     bwCost: fromPaise(bwCostPaise),
     colorCost: fromPaise(colorCostPaise),
     subtotal: fromPaise(subtotalPaise),
@@ -153,6 +208,9 @@ export function calculatePrintPrice(
     printedSides: totalSides,
     bwSides,
     colorSides,
+    appliedOffer: winningOffer && offerSavedPaise > 0
+      ? { id: winningOffer.id, title: winningOffer.title || winningOffer.name, saved: fromPaise(offerSavedPaise) }
+      : null,
   };
 }
 
@@ -179,7 +237,7 @@ export function isLateNightIST(date = new Date()): boolean {
 }
 
 export function getLateNightFee(deliveryMode: string, date = new Date()): number {
-  if (deliveryMode === 'pickup') return 0;
+  if (deliveryMode === 'pickup' || deliveryMode === 'same_day') return 0;
   return isLateNightIST(date) ? 30 : 0;
 }
 
@@ -195,7 +253,7 @@ export interface DynamicDeliveryQuote {
 }
 
 export function calculateDynamicDeliveryFee(params: {
-  deliveryMode: 'address' | 'pickup' | 'express';
+  deliveryMode: 'address' | 'pickup' | 'express' | 'same_day';
   km?: number;
   localityKey?: string;
   userLat?: number;
@@ -229,6 +287,24 @@ export function calculateDynamicDeliveryFee(params: {
   }
 
   const distanceKm = Math.max(0.5, Math.round(km * 10) / 10);
+
+  if (deliveryMode === 'same_day') {
+    const isDaman =
+      (params.localityKey && LOCALITIES[params.localityKey]?.zone === 'daman') ||
+      distanceKm >= 7.8;
+    const flatFee = isDaman ? SAME_DAY_DAMAN_FEE : SAME_DAY_VAPI_FEE;
+    return {
+      distanceKm,
+      baseDeliveryFee: flatFee,
+      lateNightFee: 0,
+      surgeFee: 0,
+      surgeReason: '',
+      expressFee: 0,
+      totalDeliveryFee: flatFee,
+      pickupHub: CHALA_HUB.name,
+    };
+  }
+
   // Dynamic distance rate from Sarjan Residency, Chala, Vapi:
   // Base ₹20 up to 2.0 km + ₹6/km for each km beyond 2.0 km
   const extraKm = Math.max(0, distanceKm - 2.0);
@@ -258,7 +334,14 @@ export function calculateDeliveryFee(
   _subtotal: number
 ): number {
   const quote = calculateDynamicDeliveryFee({
-    deliveryMode: deliveryMode === 'pickup' ? 'pickup' : deliveryMode === 'express' ? 'express' : 'address',
+    deliveryMode:
+      deliveryMode === 'pickup'
+        ? 'pickup'
+        : deliveryMode === 'express'
+          ? 'express'
+          : deliveryMode === 'same_day'
+            ? 'same_day'
+            : 'address',
     localityKey: zone === 'daman' ? 'other_daman' : 'other_vapi',
   });
   return quote.totalDeliveryFee;

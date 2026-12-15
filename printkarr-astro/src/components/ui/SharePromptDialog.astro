@@ -1,0 +1,186 @@
+---
+interface Props {
+  id?: string;
+  shareUrl: string;
+  whatsappUrl: string;
+  referralCode?: string;
+  headline?: string;
+  subline?: string;
+  autoOpen?: boolean;
+  delayMs?: number;
+}
+
+const {
+  id = 'pk-share-dialog',
+  shareUrl,
+  whatsappUrl,
+  referralCode = '',
+  headline = 'Earn ₹60 print credit for every friend you invite',
+  subline = 'Your friend gets ₹15 instant bonus on a ₹99+ wallet recharge + ₹15 more across 3 prints. You earn ₹15 → ₹20 → ₹25 as their orders are delivered.',
+  autoOpen = false,
+  delayMs = 1100,
+} = Astro.props;
+
+const titleId = `${id}-title`;
+---
+
+<dialog
+  id={id}
+  closedby="any"
+  aria-labelledby={titleId}
+  data-share-dialog
+  data-auto-open={autoOpen ? '1' : '0'}
+  data-delay-ms={String(delayMs)}
+  class="pk-share-dialog m-auto w-[min(92vw,28rem)] rounded-2xl border border-line-strong bg-sheet p-0 text-ink shadow-2xl"
+>
+  <div class="p-6 space-y-5">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <span class="pk-pill bg-mint text-mint-ink mb-2">Refer &amp; Earn · Up to ₹60 / friend</span>
+        <h1 id={titleId} class="text-xl font-bold leading-snug text-ink">{headline}</h1>
+      </div>
+      <form method="dialog">
+        <button
+          type="submit"
+          value="close"
+          aria-label="Close share dialog"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-ink-muted hover:border-line-strong hover:text-ink transition-colors"
+        >
+          ✕
+        </button>
+      </form>
+    </div>
+
+    <p class="text-sm leading-relaxed text-ink-2">{subline}</p>
+
+    <div class="rounded-xl border border-line bg-tray/60 p-3.5 space-y-2">
+      <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+        <span>Your personal invite link</span>
+        {referralCode && <span class="pk-num text-ink">Code: {referralCode}</span>}
+      </div>
+      <div class="flex items-center gap-2">
+        <input
+          type="text"
+          readonly
+          value={shareUrl}
+          aria-label="Personal referral link"
+          class="pk-input py-2 text-xs font-mono bg-sheet flex-1 min-w-0"
+          data-share-input
+        />
+        <button
+          type="button"
+          data-share-copy
+          class="btn-secondary px-3.5 py-2 text-xs shrink-0"
+        >
+          Copy
+        </button>
+      </div>
+      <p class="text-xs font-medium text-success min-h-[1rem]" role="status" aria-live="polite" data-share-status></p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        autofocus
+        class="btn-accent py-2.5 px-4 text-xs justify-center text-center"
+      >
+        Share on WhatsApp →
+      </a>
+      <a href="/customer/referrals" class="btn-secondary py-2.5 px-4 text-xs justify-center text-center">
+        Track my rewards
+      </a>
+    </div>
+
+    <form method="dialog" class="flex justify-end">
+      <button type="submit" value="later" class="text-xs font-medium text-ink-muted hover:text-ink underline underline-offset-4">
+        Maybe later
+      </button>
+    </form>
+  </div>
+</dialog>
+
+<style>
+  dialog.pk-share-dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog.pk-share-dialog::backdrop {
+    background-color: rgba(20, 17, 15, 0.56);
+    backdrop-filter: blur(2px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const dialogs = Array.from(document.querySelectorAll('dialog[data-share-dialog]'));
+    if (!dialogs.length) return;
+
+    const needsLightDismissFallback = !('closedBy' in HTMLDialogElement.prototype);
+    const outside = (e, dlg) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+
+    for (const dialog of dialogs) {
+      if (dialog.dataset.bound === '1') continue;
+      dialog.dataset.bound = '1';
+
+      if (needsLightDismissFallback) {
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (e) => {
+          pressedOutside = outside(e, dialog);
+        });
+        dialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && outside(e, dialog)) dialog.close();
+          pressedOutside = false;
+        });
+      }
+
+      dialog.addEventListener('close', () => {
+        dialog.returnValue = '';
+      });
+
+      const copyBtn = dialog.querySelector('[data-share-copy]');
+      const input = dialog.querySelector('[data-share-input]');
+      const status = dialog.querySelector('[data-share-status]');
+      copyBtn?.addEventListener('click', async () => {
+        const val = input?.value || '';
+        if (!val) return;
+        try {
+          await navigator.clipboard.writeText(val);
+          if (status) status.textContent = 'Invite link copied — paste it in your college or office group!';
+        } catch {
+          input?.select();
+          if (status) status.textContent = 'Link selected — press Ctrl+C / Copy to share.';
+        }
+      });
+
+      if (dialog.dataset.autoOpen === '1') {
+        const storageKey = 'pk_share_prompt_seen_' + dialog.id;
+        const alreadySeen = sessionStorage.getItem(storageKey);
+        if (!alreadySeen) {
+          const wait = Number(dialog.dataset.delayMs || 1100);
+          setTimeout(() => {
+            if (!dialog.open && typeof dialog.showModal === 'function') {
+              sessionStorage.setItem(storageKey, '1');
+              dialog.showModal();
+            }
+          }, wait);
+        }
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const trigger = e.target?.closest?.('[data-open-share-dialog]');
+      if (!trigger) return;
+      const targetId = trigger.getAttribute('data-open-share-dialog') || 'pk-share-dialog';
+      const dlg = document.getElementById(targetId);
+      if (dlg && typeof dlg.showModal === 'function' && !dlg.open) {
+        dlg.showModal();
+      }
+    });
+  })();
+</script>

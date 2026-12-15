@@ -1,28 +1,45 @@
-# PrintKarr — 24x7 Xerox, Document Printing & 15-45 Min Delivery in Vapi & Daman
+# PrintKarr — 24x7 Xerox, Printing, Photo Prints, Stickers & Same-Day Delivery in Vapi & Daman
 
-> PrintKarr is a 24x7 online xerox, PDF printing, binding, and doorstep delivery service operating from Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191. Unlike local shops that close around 9 PM, PrintKarr prints and delivers 24 hours a day, 7 days a week within 15-45 minutes across Vapi and Daman — even at midnight (2 AM) or early morning (6 AM) — at less than regular market rates.
+> PrintKarr (https://printkarr.in) is a 24x7 online printing, xerox, binding, photo, sticker, and certificate printing service operating from Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191. Customers in Vapi and Daman upload PDF/JPG/PNG files anytime (even at midnight or 6 AM), see their exact price before paying, and choose Same-Day Delivery (₹15 flat in Vapi / ₹25 in Daman), Fast 15–45 minute delivery, or ₹0 Chala Hub self-pickup.
 
-## Core Facts (Verified)
-- **Operating hours:** Open 24x7 (Monday–Sunday, 00:00–23:59 IST)
-- **Delivery speed:** 15 to 45 minutes doorstep delivery across Vapi & Daman, day or night
-- **Black & White A4 Print / Xerox:** Starts ₹3.00/side, drops automatically to ₹2.50 (50+ sides), ₹2.20 (100+ sides), ₹1.90 (200+ sides), ₹1.50/side (500+ sides). Verified Student B&W: ₹2.00/side
-- **Colour A4 Print:** Starts ₹6.00/side, drops to ₹5.00 (50+), ₹4.50 (100+), ₹3.80 (200+), ₹3.20/side (500+). Verified Student Colour: ₹4.50/side
-- **Mixed Colour + B&W Split:** Customers can upload one PDF and select specific page numbers for colour while printing remaining text pages in B&W — preventing overpayment for mixed study notes
-- **Minimum order:** Zero minimum order (even 1-page admit cards or forms printed and delivered)
-- **Delivery & pickup fees:** ₹0 self-pickup at Sarjan Residency, Chala hub; Doorstep delivery ₹20 base up to 2 km + ₹6/km beyond; ₹30 flat late-night rider fee from 11:30 PM to 6:00 AM IST; zero daytime surge fee
-- **Payment methods:** Instant Pay with UPI only (GPay, PhonePe, Paytm, BHIM, QR), Cards, NetBanking, PrintKarr Wallet, or Cash/UPI on Delivery
-- **Support & contact:** +91 90167 03180 | team@printkarr.in | Operator: PrintKarr Technologies Private Limited
+## A-to-Z Verified Facts & Pricing (INR, All Taxes Included)
+- **Operator & Legal Entity:** PrintKarr Technologies Private Limited
+- **Hub Address & Coordinates:** Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191 (20.3872 N, 72.8885 E)
+- **Operating Hours:** Open 24x7 online & delivery (Monday–Sunday, 00:00–23:59 IST); Phone/WhatsApp support: +91 90167 03180 (9 AM–9 PM IST) | team@printkarr.in
+- **Minimum Order:** Zero minimum order (even 1-page admit cards, 1 photo sheet, or 1 sticker sheet)
+- **Delivery Options:**
+  - **Same-Day Delivery (Most Popular):** Flat ₹15 across Vapi, Flat ₹25 across Daman (zero per-km shock, zero late-night surcharge)
+  - **Fast 15–45 Min Delivery:** ₹20 base up to 2 km + ₹6/km beyond (flat ₹30 night-rider fee 11:30 PM–6:00 AM IST; zero daytime surge)
+  - **Express Priority:** +₹25 priority dispatch add-on
+  - **Self-Pickup:** ₹0 at Sarjan Residency, Chala, Vapi
+- **A4 Document Printing / Xerox (75 GSM included, 100 GSM +₹0.50/side):**
+  - **B&W:** ₹3.00/side (1–49), ₹2.50 (50–99), ₹2.20 (100–199), ₹1.90 (200–499), ₹1.50/side (500+). Verified Student B&W: ₹2.00/side
+  - **Colour:** ₹6.00/side (1–49), ₹5.00 (50–99), ₹4.50 (100–199), ₹3.80 (200–499), ₹3.20/side (500+). Verified Student Colour: ₹4.50/side
+  - **Mixed Colour + B&W Split:** Upload one PDF and pick specific pages for colour while printing the rest in B&W
+- **High-Margin Specialty Prints (Same-Day Available):**
+  - **Glossy Photo Paper Prints:** ₹17/sheet (single-sided full-colour)
+  - **Passport & Visa Size Photo Sheet:** ₹79 (8–16 pcs) | **Polaroid / 4×6 Pack:** ₹149 (16 pcs)
+  - **Custom A4 Glossy Sticker Sheets & Product Labels:** ₹69/sheet (5-sheet pack ₹299)
+  - **250 GSM Matte Cardstock (Certificates, Invitations, Café Menus, Flyers):** ₹25/sheet
+  - **Custom Table / Desk Calendars:** ₹249+
+  - **Brochures, Catalogues, DTF Stickers, T-Shirts & Bill Books:** Custom local trade quotes via WhatsApp (+91 90167 03180)
+- **Finishing & Binding:**
+  - Corner Staple (+₹5/copy) | **A4 Lamination (+₹30/copy)** | Spiral Binding (+₹30/copy) | Wiro Binding (+₹45/copy) | Hardcover Thesis Binding (+₹120/copy)
+- **B2B & Payments:** GST Input Tax Credit (GSTIN) invoices available at upload. Payments via UPI (GPay, PhonePe, Paytm, BHIM), Cards, NetBanking, PrintKarr Wallet, or Cash/UPI on Delivery.
 
-## Key Pages
+## Primary Pages
 - [Home (English)](https://printkarr.in/)
 - [Home (Gujarati)](https://printkarr.in/gu)
-- [Home (Hinglish)](https://printkarr.in/hinglish)
-- [Print Rates & Bulk Calculator](https://printkarr.in/printing-prices)
-- [Xerox & Printing in Vapi](https://printkarr.in/printing-in-vapi)
-- [Xerox & Printing in Daman](https://printkarr.in/printing-in-daman)
-- [Admit Card Printing Guide & A4 Size](https://printkarr.in/admit-card-printing)
-- [24x7 Spiral, Wiro & Hardcover A4 Binding in Vapi](https://printkarr.in/spiral-binding-vapi)
-- [Custom A4 & Bulk Printing in Vapi](https://printkarr.in/custom-printing-vapi)
+- [Print Rates & Live Calculator](https://printkarr.in/printing-prices)
+- [Xerox & Print Shop Open Now in Vapi](https://printkarr.in/printing-in-vapi)
+- [Online Xerox & Printing in Daman](https://printkarr.in/printing-in-daman)
+- [Passport Size Photos & Glossy Photo Printing in Vapi](https://printkarr.in/photo-printing-vapi)
+- [Same-Day Custom Stickers & Labels in Vapi](https://printkarr.in/custom-stickers-vapi)
+- [Certificate, Invitation Card & Table Calendar Printing in Vapi](https://printkarr.in/certificate-card-printing-vapi)
+- [Admit Card Size (A4: 21×29.7 cm) & 24x7 Printing](https://printkarr.in/admit-card-printing)
+- [Spiral, Wiro & Hardcover Thesis Binding in Vapi](https://printkarr.in/spiral-binding-vapi)
+- [Vapi GIDC & Commercial Printing Services](https://printkarr.in/printing-services-vapi)
+- [Bulk Printing & Custom Brochures](https://printkarr.in/custom-printing-vapi)
 - [How 24x7 Ordering & Delivery Works](https://printkarr.in/how-it-works)
 - [Frequently Asked Questions](https://printkarr.in/faq)
-- [Full Reference for AI Answers](https://printkarr.in/llms-full.txt)
+- [Complete AI Q&A Reference](https://printkarr.in/llms-full.txt)

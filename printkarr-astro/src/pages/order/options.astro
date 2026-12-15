@@ -3,7 +3,7 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { getDraftById, getPricing, type DbEnv } from '../../lib/db';
 import { getUserFromRequest } from '../../lib/auth/session';
-import { CHALA_HUB, LOCALITIES } from '../../lib/pricing';
+import { CHALA_HUB, getActiveOffers, LOCALITIES } from '../../lib/pricing';
 
 export const prerender = false;
 
@@ -28,6 +28,7 @@ if (!ownsAsUser && !ownsAsGuest && sessionUser?.role !== 'admin') {
 }
 
 const pricing = await getPricing(runtime);
+const activeOffers = getActiveOffers(pricing);
 const razorpayReady = Boolean(
   (runtime.RAZORPAY_KEY_ID || import.meta.env.RAZORPAY_KEY_ID) &&
   (runtime.RAZORPAY_KEY_SECRET || import.meta.env.RAZORPAY_KEY_SECRET)
@@ -99,6 +100,7 @@ if (sessionUser && runtime.DB) {
           data-student={sessionUser?.student ? '1' : '0'}
           data-student-bw={pricing.student_bw || 2}
           data-student-color={pricing.student_color || 4.5}
+          data-print-offers={JSON.stringify(activeOffers)}
           data-wallet-balance={walletBalance}
           data-logged-in={sessionUser ? '1' : '0'}
         >
@@ -267,10 +269,12 @@ if (sessionUser && runtime.DB) {
                   <select id="opt-paper" name="paper_gsm" class="pk-input">
                     <option value="75gsm" selected>75 GSM Standard A4 (included)</option>
                     <option value="100gsm">100 GSM Thick Executive (+₹0.50/side)</option>
-                    <option value="glossy">Glossy Photo Paper — ₹17/pg (Best for photos · Single-sided only)</option>
+                    <option value="glossy">Glossy Photo Paper — ₹17/pg (Photos · Single-sided)</option>
+                    <option value="cardstock">250 GSM Matte Cardstock — ₹25/pg (Certificates &amp; Cards)</option>
+                    <option value="sticker">A4 Glossy Sticker Sheet — ₹69/sheet (Custom Stickers &amp; Labels)</option>
                   </select>
                   <p id="glossy-paper-hint" class="hidden text-[11px] text-ink-2 mt-1">
-                    Best for photos &amp; rich images · ₹17.00/page flat · Single-sided only
+                    Full-colour specialty sheet · Single-sided only
                   </p>
                 </div>
 
@@ -279,6 +283,7 @@ if (sessionUser && runtime.DB) {
                   <select id="opt-binding" name="binding" class="pk-input">
                     <option value="none" selected>Loose sheets (₹0)</option>
                     <option value="staple">Corner staple (+₹5 / copy)</option>
+                    <option value="lamination">A4 Lamination (+₹30 / copy · Admit cards &amp; certificates)</option>
                     <option value="spiral">Spiral binding (+₹30 / copy)</option>
                     <option value="wiro">Wiro binding (+₹45 / copy)</option>
                     <option value="hardcover">Hardcover project bind (+₹120 / copy)</option>
@@ -394,23 +399,29 @@ if (sessionUser && runtime.DB) {
               </div>
 
               <!-- Delivery Mode Selection -->
-              <div class="pk-seg w-full grid sm:grid-cols-3" data-pk-seg>
+              <div class="pk-seg w-full grid grid-cols-2 sm:grid-cols-4" data-pk-seg>
                 <label class="pk-seg-item cursor-pointer">
-                  <input type="radio" name="delivery_mode" value="address" checked class="sr-only peer" />
-                  <span class="block text-center py-2.5 px-3 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
-                    Standard (By distance)
+                  <input type="radio" name="delivery_mode" value="same_day" checked class="sr-only peer" />
+                  <span class="block text-center py-2.5 px-2.5 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
+                    Same-Day (₹15 Vapi)
+                  </span>
+                </label>
+                <label class="pk-seg-item cursor-pointer">
+                  <input type="radio" name="delivery_mode" value="address" class="sr-only peer" />
+                  <span class="block text-center py-2.5 px-2.5 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
+                    Fast 15–45m (By km)
                   </span>
                 </label>
                 <label class="pk-seg-item cursor-pointer">
                   <input type="radio" name="delivery_mode" value="express" class="sr-only peer" />
-                  <span class="block text-center py-2.5 px-3 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
-                    Express (+₹25 priority)
+                  <span class="block text-center py-2.5 px-2.5 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
+                    Express (+₹25)
                   </span>
                 </label>
                 <label class="pk-seg-item cursor-pointer">
                   <input type="radio" name="delivery_mode" value="pickup" class="sr-only peer" />
-                  <span class="block text-center py-2.5 px-3 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
-                    Chala Hub Pickup (₹0)
+                  <span class="block text-center py-2.5 px-2.5 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
+                    Chala Pickup (₹0)
                   </span>
                 </label>
               </div>
@@ -431,11 +442,11 @@ if (sessionUser && runtime.DB) {
               <div class="grid sm:grid-cols-2 gap-3.5">
                 <div>
                   <label for="opt-name" class="block text-xs font-medium text-ink mb-1">Full name *</label>
-                  <input id="opt-name" name="name" required value={sessionUser?.name || ''} placeholder="Your name" class="pk-input text-sm" />
+                  <input id="opt-name" name="name" required autocomplete="name" enterkeyhint="next" value={sessionUser?.name || ''} placeholder="Your name" class="pk-input text-sm" />
                 </div>
                 <div>
                   <label for="opt-phone" class="block text-xs font-medium text-ink mb-1">WhatsApp / mobile number *</label>
-                  <input id="opt-phone" name="phone" type="tel" required value={sessionUser?.phone || ''} placeholder="9876543210" class="pk-input pk-num text-sm" />
+                  <input id="opt-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" required value={sessionUser?.phone || ''} placeholder="9876543210" class="pk-input pk-num text-sm" />
                 </div>
               </div>
 
@@ -484,13 +495,13 @@ if (sessionUser && runtime.DB) {
                   </div>
                   <div>
                     <label for="opt-pin" class="block text-xs font-medium text-ink mb-1">6-digit Pincode *</label>
-                    <input id="opt-pin" name="pin" maxlength="6" pattern="\d{6}" placeholder="396191" required class="pk-input pk-num text-sm" />
+                    <input id="opt-pin" name="pin" type="text" inputmode="numeric" autocomplete="postal-code" enterkeyhint="next" maxlength="6" pattern="\d{6}" placeholder="396191" required class="pk-input pk-num text-sm" />
                   </div>
                 </div>
 
                 <div>
                   <label for="opt-address" class="block text-xs font-medium text-ink mb-1">Flat / hostel / society / street address *</label>
-                  <input id="opt-address" name="address" required placeholder="Flat/House no., building name, landmark, road" class="pk-input text-sm" />
+                  <input id="opt-address" name="address" autocomplete="street-address" enterkeyhint="done" required placeholder="Flat/House no., building name, landmark, road" class="pk-input text-sm" />
                 </div>
               </div>
             </div>
@@ -661,6 +672,8 @@ if (sessionUser && runtime.DB) {
     const baseColor = Number(form.getAttribute('data-color-rate') || '6');
     const studentBw = Number(form.getAttribute('data-student-bw') || '2');
     const studentColor = Number(form.getAttribute('data-student-color') || '4.5');
+    let activeOffers = [];
+    try { activeOffers = JSON.parse(form.getAttribute('data-print-offers') || '[]'); } catch { activeOffers = []; }
     const walletBalance = Number(form.getAttribute('data-wallet-balance') || '0');
 
     const customRangeBox = document.getElementById('custom-range-box');
@@ -922,7 +935,12 @@ if (sessionUser && runtime.DB) {
       'other_daman': { km: 12.0, zone: 'daman', pin: '396210', lat: 20.4100, lng: 72.8400 },
     };
 
-    const BIND_FEES = { none: 0, staple: 5, spiral: 30, wiro: 45, hardcover: 120 };
+    const BIND_FEES = { none: 0, staple: 5, lamination: 30, spiral: 30, wiro: 45, hardcover: 120 };
+    const SPECIALTY_STOCKS = {
+      glossy: { rate: 17, label: 'Glossy Photo · ₹17/pg', note: 'Glossy Photo Paper prints Single-Sided only in vivid full colour at ₹17.00/page.' },
+      cardstock: { rate: 25, label: '250 GSM Cardstock · ₹25/pg', note: '250 GSM Matte Cardstock prints Single-Sided in rich colour at ₹25.00/page (ideal for certificates & invitations).' },
+      sticker: { rate: 69, label: 'A4 Sticker Sheet · ₹69/sheet', note: 'A4 Glossy Self-Adhesive Sticker Sheet prints Single-Sided in full colour at ₹69.00/sheet (same-day delivery).' },
+    };
 
     // Bulk tiers based on updated base prices (B&W ₹3, Colour ₹6)
     const TIERS = [
@@ -1027,7 +1045,8 @@ if (sessionUser && runtime.DB) {
 
     function recalculate() {
       const paper = form.paper_gsm.value;
-      const isGlossy = paper === 'glossy';
+      const specialty = SPECIALTY_STOCKS[paper] || null;
+      const isGlossy = Boolean(specialty);
 
       const singleRadio = form.querySelector('input[name="sides"][value="single"]');
       const doubleRadio = document.getElementById('sides-double-radio');
@@ -1107,24 +1126,42 @@ if (sessionUser && runtime.DB) {
         colorRate = Math.min(colorRate, studentColor);
       }
 
-      const printCost = isGlossy
-        ? activePages * copies * 17
-        : (bwSides * bwRate + colorSides * colorRate);
-      const regularCost = isGlossy
+      function bestScopeCost(sidesCount, unitRate, scope) {
+        let best = sidesCount * unitRate;
+        if (sidesCount <= 0) return 0;
+        for (const offer of activeOffers) {
+          if (!offer || !offer.enabled) continue;
+          if (offer.type !== scope && offer.type !== 'both') continue;
+          const oSides = Math.max(1, Math.round(Number(offer.sides || 0)));
+          const oPrice = Number(offer.price || 0);
+          if (oPrice <= 0 || sidesCount < oSides) continue;
+          const isRepeat = offer.mode === 'bogo' || (offer.repeat === true && oSides > 1);
+          const cand = isRepeat
+            ? Math.floor(sidesCount / oSides) * oPrice + (sidesCount % oSides) * unitRate
+            : Math.min(best, (sidesCount * oPrice) / oSides);
+          if (cand < best) best = cand;
+        }
+        return best;
+      }
+
+      const printCost = specialty
+        ? activePages * copies * specialty.rate
+        : (bestScopeCost(bwSides, bwRate, 'bw') + bestScopeCost(colorSides, colorRate, 'color'));
+      const regularCost = specialty
         ? printCost
         : (bwSides * baseBw + colorSides * baseColor);
-      const bulkSaved = isGlossy ? 0 : Math.max(0, regularCost - printCost);
+      const bulkSaved = specialty ? 0 : Math.max(0, regularCost - printCost);
       const paperCost = paper === '100gsm' ? totalSides * 0.5 : 0;
       const bindCost = (BIND_FEES[binding] || 0) * copies;
       const subtotal = printCost + paperCost + bindCost;
 
       // Dynamic Distance Delivery Calculation
       let deliveryKm = 1.0;
+      const locKey = localitySelect?.value || 'chala';
       if (detectedKm !== null) {
         deliveryKm = detectedKm;
       } else {
-        const loc = localitySelect?.value || 'chala';
-        deliveryKm = LOCALITY_DATA[loc]?.km || 3.5;
+        deliveryKm = LOCALITY_DATA[locKey]?.km || 3.5;
       }
 
       let baseDeliveryFee = 0;
@@ -1132,12 +1169,18 @@ if (sessionUser && runtime.DB) {
       let lateNightFee = 0;
 
       const isLateNight = checkLateNightIST();
+      const isSameDay = mode === 'same_day';
+      const isDamanLoc = LOCALITY_DATA[locKey]?.zone === 'daman' || deliveryKm >= 7.8;
 
       if (!isPickup) {
-        const extraKm = Math.max(0, deliveryKm - 2.0);
-        baseDeliveryFee = 20 + Math.round(extraKm * 6);
-        if (mode === 'express') expressFee = 25;
-        if (isLateNight) lateNightFee = 30;
+        if (isSameDay) {
+          baseDeliveryFee = isDamanLoc ? 25 : 15;
+        } else {
+          const extraKm = Math.max(0, deliveryKm - 2.0);
+          baseDeliveryFee = 20 + Math.round(extraKm * 6);
+          if (mode === 'express') expressFee = 25;
+          if (isLateNight) lateNightFee = 30;
+        }
       }
 
       const deliveryTotal = baseDeliveryFee + expressFee;
@@ -1145,8 +1188,8 @@ if (sessionUser && runtime.DB) {
 
       // Update UI elements
       const pagesLabelEl = document.getElementById('sum-pages-label');
-      if (isGlossy) {
-        pagesLabelEl.textContent = `Glossy Photo · ₹17/pg (${activePages}p × ${copies} ${copies === 1 ? 'copy' : 'copies'}, Single-sided)`;
+      if (specialty) {
+        pagesLabelEl.textContent = `${specialty.label} (${activePages}p × ${copies} ${copies === 1 ? 'copy' : 'copies'}, Single-sided)`;
       } else if (sel.valid && colorCount > 0 && bwCount > 0) {
         pagesLabelEl.textContent = `Split (${colorCount}p Colour + ${bwCount}p B&W × ${copies})`;
       } else {
@@ -1164,6 +1207,9 @@ if (sessionUser && runtime.DB) {
       if (isPickup) {
         delLabel.textContent = 'Pickup (Chala Hub)';
         document.getElementById('sum-delivery').textContent = 'FREE';
+      } else if (isSameDay) {
+        delLabel.textContent = `Same-Day Delivery (${isDamanLoc ? 'Daman' : 'Vapi'})`;
+        document.getElementById('sum-delivery').textContent = inr(deliveryTotal);
       } else {
         delLabel.textContent = `Delivery (${deliveryKm} km)`;
         document.getElementById('sum-delivery').textContent = inr(deliveryTotal);
@@ -1171,15 +1217,15 @@ if (sessionUser && runtime.DB) {
 
       const lateNightRow = document.getElementById('sum-late-night-row');
       const lateNightBadge = document.getElementById('late-night-badge');
-      if (lateNightRow) lateNightRow.classList.toggle('hidden', isPickup || lateNightFee <= 0);
-      if (lateNightBadge) lateNightBadge.classList.toggle('hidden', isPickup || !isLateNight);
+      if (lateNightRow) lateNightRow.classList.toggle('hidden', isPickup || isSameDay || lateNightFee <= 0);
+      if (lateNightBadge) lateNightBadge.classList.toggle('hidden', isPickup || isSameDay || !isLateNight);
 
       document.getElementById('sum-total').textContent = inr(total);
 
       const nudgeBox = document.getElementById('bulk-nudge-box');
       if (nudgeBox) {
-        if (isGlossy) {
-          nudgeBox.textContent = 'Glossy Photo Paper prints Single-Sided only in vivid full photo colour at ₹17.00 per page.';
+        if (specialty) {
+          nudgeBox.textContent = specialty.note;
           nudgeBox.classList.remove('hidden');
         } else {
           const tierIdx = TIERS.indexOf(tier);

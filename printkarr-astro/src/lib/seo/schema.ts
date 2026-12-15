@@ -15,7 +15,7 @@ export const BUSINESS_NAP = {
   lng: 72.8885,
   mapUrl: 'https://maps.google.com/?q=20.3872,72.8885',
   whatsappUrl: 'https://wa.me/919016703180',
-  heroImage: `${SITE_URL}/images/hero-prints.png`,
+  heroImage: `${SITE_URL}/images/hero-prints.webp`,
   logoUrl: `${SITE_URL}/android-chrome-512x512.png`,
 } as const;
 
@@ -27,6 +27,16 @@ export function buildOrganizationNode() {
     alternateName: ['PrintKarr', 'PrintKarr Vapi', 'PrintKarr Daman'],
     url: SITE_URL,
     logo: BUSINESS_NAP.logoUrl,
+    knowsAbout: [
+      '24x7 Online Xerox & PDF Printing',
+      'Same-Day Document Delivery in Vapi & Daman',
+      'Passport Size Photos & Glossy Photo Printing',
+      'Same-Day Custom A4 Sticker Sheets & Product Labels',
+      '250 GSM Certificate, Invitation & Menu Printing',
+      'A4 Lamination & Spiral/Wiro/Hardcover Thesis Binding',
+      'Exam Admit Card Printing (A4 21 × 29.7 cm)',
+      'Vapi GIDC Bulk Commercial Printing with GST Invoice',
+    ],
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: BUSINESS_NAP.phone,
@@ -39,6 +49,64 @@ export function buildOrganizationNode() {
   };
 }
 
+export function buildDefaultOfferCatalog() {
+  return {
+    '@type': 'OfferCatalog',
+    name: 'PrintKarr Vapi & Daman Printing Services Catalog',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: '1.50',
+        url: `${SITE_URL}/printing-prices`,
+        itemOffered: { '@type': 'Service', name: 'A4 B&W Xerox & PDF Printing (₹1.50–₹3/side)' },
+      },
+      {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: '3.20',
+        url: `${SITE_URL}/printing-prices`,
+        itemOffered: { '@type': 'Service', name: 'A4 Colour Printing & Mixed Colour+B&W PDF Split (₹3.20–₹6/side)' },
+      },
+      {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: '17.00',
+        url: `${SITE_URL}/photo-printing-vapi`,
+        itemOffered: { '@type': 'Service', name: 'Glossy Photo Prints (₹17/sheet), Passport Photos (₹79) & Polaroids (₹149)' },
+      },
+      {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: '69.00',
+        url: `${SITE_URL}/custom-stickers-vapi`,
+        itemOffered: { '@type': 'Service', name: 'Same-Day Custom A4 Glossy Sticker Sheets & Product Labels (₹69/sheet)' },
+      },
+      {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: '25.00',
+        url: `${SITE_URL}/certificate-card-printing-vapi`,
+        itemOffered: { '@type': 'Service', name: '250 GSM Certificates, Invitation Cards (₹25/sheet), A4 Lamination (+₹30) & Table Calendars' },
+      },
+      {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: '30.00',
+        url: `${SITE_URL}/spiral-binding-vapi`,
+        itemOffered: { '@type': 'Service', name: 'Spiral (₹30), Wiro (₹45) & Hardcover Thesis Binding (₹120)' },
+      },
+      {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: '15.00',
+        url: `${SITE_URL}/printing-in-vapi`,
+        itemOffered: { '@type': 'Service', name: 'Same-Day Delivery (₹15 Vapi / ₹25 Daman) & 15–45 Min Fast Dispatch' },
+      },
+    ],
+  };
+}
+
 export function buildLocalBusinessNode(opts?: {
   name?: string;
   description?: string;
@@ -46,7 +114,22 @@ export function buildLocalBusinessNode(opts?: {
   inLanguage?: string;
   areaServed?: Array<Record<string, unknown>>;
   hasOfferCatalog?: Record<string, unknown>;
+  aggregateRating?: { ratingValue: number; reviewCount: number } | null;
 }) {
+  const validRating =
+    opts?.aggregateRating &&
+    Number.isFinite(opts.aggregateRating.ratingValue) &&
+    opts.aggregateRating.ratingValue > 0 &&
+    opts.aggregateRating.reviewCount > 0
+      ? {
+          '@type': 'AggregateRating',
+          ratingValue: Number(opts.aggregateRating.ratingValue.toFixed(1)),
+          reviewCount: Math.round(opts.aggregateRating.reviewCount),
+          bestRating: 5,
+          worstRating: 1,
+        }
+      : undefined;
+
   return {
     '@type': ['LocalBusiness', 'PrintShop'],
     '@id': `${SITE_URL}/#localbusiness`,
@@ -58,7 +141,8 @@ export function buildLocalBusinessNode(opts?: {
     hasMap: BUSINESS_NAP.mapUrl,
     telephone: BUSINESS_NAP.phone,
     email: BUSINESS_NAP.email,
-    sameAs: [BUSINESS_NAP.whatsappUrl],
+    sameAs: [BUSINESS_NAP.whatsappUrl, BUSINESS_NAP.mapUrl],
+    ...(validRating ? { aggregateRating: validRating } : {}),
     parentOrganization: { '@id': `${SITE_URL}/#organization` },
     address: {
       '@type': 'PostalAddress',
@@ -83,7 +167,7 @@ export function buildLocalBusinessNode(opts?: {
       { '@type': 'City', name: 'Moti Daman 396220' },
       { '@type': 'City', name: 'Sarigam' },
     ],
-    priceRange: '₹1.50 - ₹6.00 per side',
+    priceRange: '₹1.50 - ₹399',
     currenciesAccepted: 'INR',
     paymentAccepted: 'UPI, Cards, NetBanking, Wallet, Cash on Delivery',
     openingHoursSpecification: [
@@ -94,7 +178,7 @@ export function buildLocalBusinessNode(opts?: {
         closes: '23:59',
       },
     ],
-    ...(opts?.hasOfferCatalog ? { hasOfferCatalog: opts.hasOfferCatalog } : {}),
+    hasOfferCatalog: opts?.hasOfferCatalog || buildDefaultOfferCatalog(),
   };
 }
 

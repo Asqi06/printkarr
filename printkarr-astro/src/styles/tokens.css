@@ -27,9 +27,9 @@
   --color-primary-light: #EDE9DE;
   --color-on-primary: #F4F1EA;
 
-  /* One screen-print accent, used sparingly (WCAG AA >= 4.5:1 with white and on paper) */
-  --color-accent: #C43C13;
-  --color-accent-hover: #A6310D;
+  /* One screen-print accent, used sparingly (WCAG AA >= 4.9:1 on paper/tray and 5.99:1 with white) */
+  --color-accent: #B6350E;
+  --color-accent-hover: #992B0A;
   --color-accent-light: #FBE7DF;
   --color-on-accent: #FFFFFF;
   --color-blue: #2F5FE0;
@@ -135,10 +135,12 @@
   html {
     font-family: var(--font-sans);
     font-size: 16px;
+    font-size-adjust: from-font;
     line-height: 1.6;
     color: var(--color-ink);
     background-color: var(--color-paper);
     scroll-padding-top: 96px;
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -204,6 +206,12 @@
 
   .skip-link:focus {
     top: 16px;
+  }
+
+  @media (pointer: coarse) {
+    :where(button, select, input:not([type="checkbox"], [type="radio"]), [role="button"]) {
+      min-block-size: 44px;
+    }
   }
 
   .pk-no-scroll {
@@ -476,7 +484,7 @@
 
   .pk-accordion details[open] .faq-plus {
     background-color: var(--color-ink);
-    color: var(--color-paper);
+    color: var(--color-paper) !important;
     border-color: var(--color-ink);
   }
 
@@ -1084,7 +1092,7 @@
   .pk-dock {
     position: fixed;
     left: 50%;
-    bottom: 16px;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
     z-index: 50;
     display: flex;

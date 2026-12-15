@@ -1,9 +1,11 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import SharePromptDialog from '../../components/ui/SharePromptDialog.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { getWallet, type DbEnv } from '../../lib/db';
 import { getActiveWalletOffers, getRazorpayCreds } from '../../lib/razorpay';
 import { formatINR } from '../../lib/compliance';
+import { buildReferralShareMessage, ensureUserReferralCode } from '../../lib/referrals';
 
 export const prerender = false;
 
@@ -14,21 +16,29 @@ const { ready: razorpayReady } = getRazorpayCreds(env);
 let balance = 0;
 let walletOffers = await getActiveWalletOffers(env).catch(() => []);
 let transactions: Array<{ id: string; type: string; amount: number; description: string; created_at: string }> = [];
+const siteUrl = String(env?.PUBLIC_SITE_URL || import.meta.env.PUBLIC_SITE_URL || 'https://printkarr.in').replace(/\/$/, '');
+const toppedUp = Astro.url.searchParams.get('toppedUp') === '1';
+let referralCode = '';
 
 if (env?.DB) {
   try {
-    const [wallet, txRes] = await Promise.all([
+    const [wallet, txRes, code] = await Promise.all([
       getWallet(env, user.id),
       env.DB.prepare('SELECT id, type, amount, description, created_at FROM wallet_transactions WHERE customer_id = ? ORDER BY created_at DESC LIMIT 25')
         .bind(user.id)
         .all(),
+      ensureUserReferralCode(env, user.id).catch(() => ''),
     ]);
     balance = wallet?.balance ?? 0;
     transactions = (txRes.results || []) as any[];
+    referralCode = code;
   } catch {
     // Graceful fallback when local D1 is not bound
   }
 }
+
+const shareUrl = referralCode ? `${siteUrl}/r/${encodeURIComponent(referralCode)}` : `${siteUrl}/refer-and-earn`;
+const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(buildReferralShareMessage(shareUrl))}`;
 ---
 
 <MarketingLayout
@@ -156,7 +166,12 @@ if (env?.DB) {
 
       <!-- Ledger -->
       <div class="pk-card p-6 sm:p-7 pk-reveal">
-        <h2 class="text-lg font-semibold text-ink mb-4">Transaction history</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-semibold text-ink">Transaction history</h2>
+          <button type="button" data-open-share-dialog="wallet-share-dialog" class="btn-secondary px-3.5 py-1.5 text-xs">
+            Invite friends &amp; earn ₹60 →
+          </button>
+        </div>
         {transactions.length === 0 ? (
           <p class="text-sm text-ink-muted">No wallet transactions recorded yet.</p>
         ) : (
@@ -188,6 +203,16 @@ if (env?.DB) {
       </div>
     </div>
   </section>
+
+  <SharePromptDialog
+    id="wallet-share-dialog"
+    shareUrl={shareUrl}
+    whatsappUrl={whatsappUrl}
+    referralCode={referralCode}
+    headline={toppedUp ? 'Wallet topped up! Share & earn ₹60 per friend' : 'Invite friends & unlock ₹60 wallet credit'}
+    autoOpen={toppedUp}
+    delayMs={600}
+  />
 
   {razorpayReady && <script is:inline src="https://checkout.razorpay.com/v1/checkout.js"></script>}
   <script is:inline>
@@ -267,7 +292,7 @@ if (env?.DB) {
                   `Wallet credited automatically! New balance: ₹${Number(vData.balance || 0).toFixed(2)}. Updating ledger…`,
                   'success'
                 );
-                setTimeout(() => window.location.reload(), 1200);
+                setTimeout(() => { window.location.href = '/customer/wallet?toppedUp=1'; }, 1000);
               } catch (err) {
                 showBanner(err.message || 'Verification failed. Contact support with your payment ID.', 'error');
                 setBusy(false);

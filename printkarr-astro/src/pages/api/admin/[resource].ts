@@ -56,6 +56,12 @@ function str(v: unknown, maxLen = 200): string {
   return typeof v === 'string' ? v.trim().slice(0, maxLen) : '';
 }
 
+function sanitizePromoHref(raw: unknown): string {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  if (!s.startsWith('/') || s.startsWith('//')) return '/order';
+  return s.slice(0, 140);
+}
+
 async function ensureWalkInEntities(env: DbEnv): Promise<{ customerId: string; addressId: string }> {
   const now = new Date().toISOString();
   const customerId = 'USR-WALKIN';
@@ -112,13 +118,17 @@ const handle: APIRoute = async ({ params, request, locals, url }) => {
             if (!title || sides < 1 || price <= 0) return null;
             return {
               id: str(o?.id, 32) || `po-${idx + 1}`,
+              name: title,
               title,
               type: o?.type === 'bw' || o?.type === 'color' ? o.type : 'both',
+              mode: o?.mode === 'bogo' || o?.mode === 'bundle' || o?.mode === 'rate' ? o.mode : undefined,
               sides,
               price,
+              repeat: o?.repeat !== undefined ? Boolean(o.repeat) : o?.mode === 'bogo',
               enabled: o?.enabled !== false,
               starts_on: str(o?.starts_on, 20) || undefined,
               ends_on: str(o?.ends_on, 20) || undefined,
+              note: str(o?.note, 160) || undefined,
             };
           })
           .filter(Boolean) as PrintOffer[];
@@ -202,6 +212,24 @@ const handle: APIRoute = async ({ params, request, locals, url }) => {
           enabled: Boolean(body.first_print.enabled),
           pages: fpPages !== null ? Math.round(fpPages) : 50,
         };
+      }
+      if (Array.isArray(body.promo_updates)) {
+        nextCampaign.promo_updates = body.promo_updates
+          .slice(0, 8)
+          .map((u: any, idx: number) => {
+            const text = str(u?.text, 140);
+            if (!text) return null;
+            return {
+              id: str(u?.id, 32) || `promo-${idx + 1}`,
+              badge: str(u?.badge, 24) || undefined,
+              text,
+              cta: str(u?.cta, 24) || undefined,
+              href: sanitizePromoHref(u?.href),
+              tone: u?.tone === 'mint' || u?.tone === 'dark' ? u.tone : 'accent',
+              enabled: u?.enabled !== false,
+            };
+          })
+          .filter(Boolean) as any[];
       }
 
       if (body.delivery && typeof body.delivery === 'object') {

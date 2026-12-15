@@ -1,17 +1,10 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Hero from '../marketing/Hero.astro';
-import LogoMarquee from '../marketing/LogoMarquee.astro';
-import PrintGallery from '../marketing/PrintGallery.astro';
-import ScrollBand from '../marketing/ScrollBand.astro';
-import Process from '../marketing/Process.astro';
 import PricingPreview from '../marketing/PricingPreview.astro';
-import Statement from '../marketing/Statement.astro';
-import Audiences from '../marketing/Audiences.astro';
-import Benefits from '../marketing/Benefits.astro';
+import PrintGallery from '../marketing/PrintGallery.astro';
+import Process from '../marketing/Process.astro';
 import Features from '../marketing/Features.astro';
-import Plans from '../marketing/Plans.astro';
-import Testimonial from '../marketing/Testimonial.astro';
 import GoogleReviews from '../marketing/GoogleReviews.astro';
 import LocalCoverage from '../marketing/LocalCoverage.astro';
 import FAQ from '../marketing/FAQ.astro';
@@ -29,7 +22,8 @@ const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].home;
 const canonicalPath = localizePath('/', lang);
 const canonicalUrl = `${SITE_URL}${canonicalPath === '/' ? '' : canonicalPath}`;
-const googleSnap = await getGoogleReviewsSnapshot(cfEnv as any);
+const cfCtx = (Astro.locals as any)?.cfContext;
+const googleSnap = await getGoogleReviewsSnapshot(cfEnv as any, cfCtx);
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -48,36 +42,10 @@ const structuredData = {
       description: t.metaDescription,
       inLanguage: LANG_META[lang].htmlLang,
       url: canonicalUrl || SITE_URL,
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        "name": "24x7 Document Printing, Xerox & Binding Services",
-        "itemListElement": [
-          {
-            "@type": "Offer",
-            "itemOffered": { "@type": "Service", "name": "A4 Black & White Xerox / PDF Print" },
-            "price": "1.50",
-            "priceCurrency": "INR"
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": { "@type": "Service", "name": "A4 Full Colour Document Print" },
-            "price": "3.20",
-            "priceCurrency": "INR"
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": { "@type": "Service", "name": "Student B&W A4 Print" },
-            "price": "2.00",
-            "priceCurrency": "INR"
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": { "@type": "Service", "name": "Spiral, Wiro & Hardcover Thesis Binding" },
-            "price": "30.00",
-            "priceCurrency": "INR"
-          }
-        ]
-      }
+      aggregateRating:
+        googleSnap.rating != null && googleSnap.userRatingCount > 0
+          ? { ratingValue: googleSnap.rating, reviewCount: googleSnap.userRatingCount }
+          : null,
     }),
     {
       "@type": "FAQPage",
@@ -98,18 +66,17 @@ const structuredData = {
   lang={lang}
   structuredData={structuredData}
 >
-  <Hero signedIn={false} maxMb={20} lang={lang} />
-  <LogoMarquee lang={lang} />
-  <PrintGallery lang={lang} />
-  <ScrollBand lang={lang} />
-  <Process lang={lang} />
+  <Hero
+    signedIn={false}
+    maxMb={20}
+    lang={lang}
+    rating={googleSnap.rating}
+    reviewCount={googleSnap.userRatingCount}
+  />
   <PricingPreview lang={lang} />
-  <Benefits lang={lang} />
-  <Statement lang={lang} />
-  <Audiences lang={lang} />
+  <PrintGallery lang={lang} />
+  <Process lang={lang} />
   <Features lang={lang} />
-  <Plans lang={lang} />
-  <Testimonial lang={lang} />
   <GoogleReviews snapshot={googleSnap} lang={lang} />
   <LocalCoverage lang={lang} />
   <FAQ lang={lang} />

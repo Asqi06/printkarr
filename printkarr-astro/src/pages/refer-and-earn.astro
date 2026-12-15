@@ -1,0 +1,241 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import { env as cfEnv } from 'cloudflare:workers';
+import { getUserFromRequest } from '../lib/auth/session';
+import {
+  buildReferralShareMessage,
+  ensureUserReferralCode,
+  normalizeReferralCode,
+  REFERRAL_RULES,
+} from '../lib/referrals';
+import { buildLocalBusinessNode } from '../lib/seo/schema';
+import type { DbEnv } from '../lib/db';
+
+export const prerender = false;
+
+const env = cfEnv as unknown as DbEnv & Record<string, any>;
+const user = await getUserFromRequest(Astro.request, env);
+const incomingRef = normalizeReferralCode(Astro.url.searchParams.get('ref') || Astro.cookies.get('pk_ref')?.value);
+const siteUrl = String(env?.PUBLIC_SITE_URL || import.meta.env.PUBLIC_SITE_URL || 'https://printkarr.in').replace(/\/$/, '');
+
+let myCode = '';
+let myShareUrl = `${siteUrl}/refer-and-earn`;
+if (user?.role === 'customer' && env?.DB) {
+  try {
+    myCode = await ensureUserReferralCode(env, user.id);
+    myShareUrl = `${siteUrl}/r/${encodeURIComponent(myCode)}`;
+  } catch {
+    // Fallback safely to public URL
+  }
+}
+const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(buildReferralShareMessage(myShareUrl))}`;
+
+const faqs = [
+  {
+    q: 'How does PrintKarr Refer & Earn work in Vapi and Daman?',
+    a: 'Share your personal PrintKarr link (/r/YOURCODE) with classmates, family, or colleagues. When they sign up and top up ₹99 or more into their wallet via Razorpay, they immediately receive ₹15 bonus wallet credit. Then as they complete their 1st, 2nd, and 3rd delivered paid print orders (₹40+ each), you earn ₹15, ₹20, and ₹25 (up to ₹60 per friend) while they unlock an extra ₹5 per order (₹30 total).',
+  },
+  {
+    q: 'Why are referral rewards unlocked gradually across delivered orders?',
+    a: 'Gradual milestone credits keep PrintKarr printing rates the lowest in Vapi and Daman without fake-account abuse. Both you and your friend get genuine print value backed by real delivered print orders, up to ₹500 per calendar month per referrer.',
+  },
+  {
+    q: 'Where can I track my invited friends and referral wallet balance?',
+    a: 'Sign in and open your live Referral Tracker at /customer/referrals. Every invited friend shows a 4-step progress bar (Signed up → ₹99+ Wallet Top-up → Order 1 → Order 2 → Order 3) along with your gamified badge level and monthly credit summary.',
+  },
+  {
+    q: 'Can I combine Refer & Earn wallet credits with the Dec 20 B&W Print 1 Get 1 Free offer?',
+    a: 'Yes. Wallet credits earned from referrals pay for any print job at checkout — including the Dec 20 B&W Print 1 Get 1 Free offer (2 B&W sides for ₹3), colour prints, spiral binding, and 15–45 min delivery across Chala, Gunjan, Vapi GIDC, Chanod, ROFEL, and Daman.',
+  },
+];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildLocalBusinessNode(),
+    {
+      '@type': 'FAQPage',
+      '@id': `${siteUrl}/refer-and-earn#faq`,
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
+---
+
+<MarketingLayout
+  title="Refer & Earn Print Credit — Vapi & Daman"
+  description="Invite friends in Vapi & Daman to PrintKarr: they get ₹15 on ₹99+ wallet top-up plus ₹15 over 3 prints, and you earn up to ₹60 per friend automatically."
+  canonical="/refer-and-earn"
+  structuredData={structuredData}
+>
+  <section class="pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <div class="container max-w-5xl space-y-12">
+      {incomingRef && (
+        <div class="rounded-2xl border border-mint-ink/25 bg-mint p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-mint-ink block">Invite code applied: {incomingRef}</span>
+            <p class="text-sm font-medium text-ink mt-0.5">
+              Sign up and recharge ₹99+ in your PrintKarr Wallet to unlock ₹15 instant welcome credit + ₹15 across your first 3 prints.
+            </p>
+          </div>
+          <a href={user ? '/customer/wallet' : '/login'} class="btn-primary px-4 py-2 text-xs shrink-0">
+            {user ? 'Top up ₹99+ now →' : 'Sign up & claim ₹15 →'}
+          </a>
+        </div>
+      )}
+
+      <!-- Hero -->
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <span class="pk-pill">Fair · Trackable · Vapi &amp; Daman</span>
+          <h1 class="pk-display text-3xl sm:text-5xl text-ink leading-[1.05]">
+            Share PrintKarr. Earn up to <span class="text-accent">₹60</span> per friend.
+          </h1>
+          <p class="text-sm sm:text-base text-ink-2 leading-relaxed max-w-xl">
+            Every classmate, colleague, or family member who joins with your link and tops up ₹99+ gets <strong>₹15 instant bonus</strong>, then both of you unlock steady wallet rewards across their first 3 delivered prints.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            {user?.role === 'customer' ? (
+              <>
+                <a href="/customer/referrals" class="btn-accent px-5 py-3 text-sm">Open live tracker →</a>
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="btn-secondary px-5 py-3 text-sm">
+                  Share on WhatsApp
+                </a>
+              </>
+            ) : (
+              <>
+                <a href="/login" class="btn-accent px-5 py-3 text-sm">Get your invite link →</a>
+                <a href="/order" class="btn-secondary px-5 py-3 text-sm">Upload &amp; print now</a>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 pk-card p-6 space-y-4 border-line-strong">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Reward breakdown</span>
+            <span class="pk-pill bg-mint text-mint-ink text-[11px]">Cap: ₹{REFERRAL_RULES.monthlyCapInr}/month</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-paper border border-line p-3.5">
+              <span class="text-xs text-ink-muted block">You earn / friend</span>
+              <strong class="pk-num text-2xl font-bold text-accent block mt-0.5">₹{REFERRAL_RULES.maxPerFriendReferrer}</strong>
+              <span class="text-[11px] text-ink-muted">₹15 + ₹20 + ₹25</span>
+            </div>
+            <div class="rounded-xl bg-paper border border-line p-3.5">
+              <span class="text-xs text-ink-muted block">Friend earns</span>
+              <strong class="pk-num text-2xl font-bold text-ink block mt-0.5">₹{REFERRAL_RULES.maxPerFriendReferee}</strong>
+              <span class="text-[11px] text-ink-muted">₹15 + ₹5 + ₹5 + ₹5</span>
+            </div>
+          </div>
+
+          {myCode ? (
+            <div class="rounded-xl bg-tray/70 border border-line p-3.5 space-y-2">
+              <span class="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">Your live link ({myCode})</span>
+              <div class="flex gap-2">
+                <input id="pub-ref-link" type="text" readonly value={myShareUrl} class="pk-input py-1.5 text-xs font-mono bg-sheet flex-1 min-w-0" />
+                <button type="button" id="pub-ref-copy" class="btn-primary px-3 py-1.5 text-xs shrink-0">Copy</button>
+              </div>
+              <p id="pub-ref-status" class="text-xs text-success font-medium min-h-[1rem]" role="status" aria-live="polite"></p>
+            </div>
+          ) : (
+            <p class="text-xs text-ink-2 leading-relaxed">
+              Sign in with Google or email to generate your permanent <code class="font-mono text-ink">printkarr.in/r/CODE</code> link and watch every milestone unlock live.
+            </p>
+          )}
+        </div>
+      </div>
+
+      <!-- Gradual 4-Stage Table -->
+      <div class="pk-card p-6 sm:p-8 space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-ink">How gradual milestones unlock (zero gimmicks)</h2>
+          <p class="text-sm text-ink-2 mt-1">
+            Rewards credit automatically to your PrintKarr Wallet once each real milestone completes — fair for you, your friend, and local 24x7 printing operations.
+          </p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-line text-xs text-ink-muted">
+                <th class="pb-3 pr-4 font-medium">Stage</th>
+                <th class="pb-3 pr-4 font-medium">Real Action by Friend</th>
+                <th class="pb-3 pr-4 font-medium text-right">Friend Gets</th>
+                <th class="pb-3 font-medium text-right">You Earn</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              {REFERRAL_RULES.stages.map((s) => (
+                <tr>
+                  <td class="py-3.5 pr-4 pk-num font-semibold text-ink">Stage {s.stage}</td>
+                  <td class="py-3.5 pr-4 text-ink-2">{s.label}</td>
+                  <td class="py-3.5 pr-4 text-right pk-num font-semibold text-success">+₹{s.refereeReward}</td>
+                  <td class="py-3.5 text-right pk-num font-semibold text-accent">
+                    {s.referrerReward > 0 ? `+₹${s.referrerReward}` : 'Unlocks tracking'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Gamified Badges -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { lvl: 'Level 1', title: 'Campus Starter', desc: 'Share your link with classmates & neighbours in Vapi or Daman.' },
+          { lvl: 'Level 2', title: 'Print Buddy', desc: '1+ qualified friend — unlocks steady wallet cashback as they print.' },
+          { lvl: 'Level 3', title: 'Print Ambassador', desc: '3+ qualified friends — up to ₹180 in print credits earned.' },
+          { lvl: 'Max Level', title: 'Vapi Print Legend', desc: '6+ qualified friends — top tier campus & office print sharer.' },
+        ].map((b) => (
+          <div class="pk-card p-5 space-y-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-accent">{b.lvl}</span>
+            <h3 class="text-base font-bold text-ink">{b.title}</h3>
+            <p class="text-xs text-ink-2 leading-relaxed">{b.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <!-- AEO / GEO Direct Answers -->
+      <div class="pk-card-tray p-6 sm:p-8 space-y-5">
+        <h2 class="text-xl font-bold text-ink">Quick answers about PrintKarr Refer &amp; Earn</h2>
+        <dl class="space-y-4">
+          {faqs.map((f) => (
+            <div class="border-b border-line pb-4 last:border-b-0 last:pb-0">
+              <dt class="text-sm font-semibold text-ink">{f.q}</dt>
+              <dd class="text-sm text-ink-2 mt-1 leading-relaxed">{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>
+
+<script is:inline>
+  (function () {
+    const btn = document.getElementById('pub-ref-copy');
+    const inp = document.getElementById('pub-ref-link');
+    const st = document.getElementById('pub-ref-status');
+    btn?.addEventListener('click', async () => {
+      const val = inp?.value || '';
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        if (st) st.textContent = 'Copied! Send it on WhatsApp or your class group.';
+      } catch {
+        inp?.select();
+        if (st) st.textContent = 'Link selected — press Ctrl+C to copy.';
+      }
+    });
+  })();
+</script>

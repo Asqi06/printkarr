@@ -22,39 +22,42 @@ const LEGAL_ROUTES = [
 ];
 
 const LOCAL_SERVICE_ROUTES = [
+  { path: '/refer-and-earn', priority: '0.9', changefreq: 'weekly' },
   { path: '/printing-services-vapi', priority: '0.9', changefreq: 'weekly' },
   { path: '/spiral-binding-vapi', priority: '0.8', changefreq: 'weekly' },
+  { path: '/photo-printing-vapi', priority: '0.9', changefreq: 'weekly' },
+  { path: '/custom-stickers-vapi', priority: '0.9', changefreq: 'weekly' },
+  { path: '/certificate-card-printing-vapi', priority: '0.9', changefreq: 'weekly' },
 ];
+
+const SITEMAP_LASTMOD = '2026-12-15';
 
 export async function GET() {
   const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://printkarr.in').replace(/\/$/, '');
-  const lastmod = new Date().toISOString().slice(0, 10);
 
   const localizedEntries = BASE_ROUTES.flatMap((r) => {
     const enPath = r.path;
     const guPath = r.path === '/' ? '/gu' : `/gu${r.path}`;
-    const hiPath = r.path === '/' ? '/hinglish' : `/hinglish${r.path}`;
 
     const alternates = `    <xhtml:link rel="alternate" hreflang="en-IN" href="${siteUrl}${enPath}" />
     <xhtml:link rel="alternate" hreflang="gu-IN" href="${siteUrl}${guPath}" />
-    <xhtml:link rel="alternate" hreflang="hi-Latn-IN" href="${siteUrl}${hiPath}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}${enPath}" />`;
 
-    return [enPath, guPath, hiPath].map(
+    return [enPath, guPath].map(
       (locPath) => `  <url>
     <loc>${siteUrl}${locPath}</loc>
 ${alternates}
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${SITEMAP_LASTMOD}</lastmod>
     <changefreq>${r.changefreq}</changefreq>
     <priority>${r.priority}</priority>
   </url>`
     );
   });
 
-  const legalEntries = [...LOCAL_SERVICE_ROUTES, ...LEGAL_ROUTES].map(
+  const singleLocaleEntries = [...LOCAL_SERVICE_ROUTES, ...LEGAL_ROUTES].map(
     (r) => `  <url>
     <loc>${siteUrl}${r.path}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${SITEMAP_LASTMOD}</lastmod>
     <changefreq>${r.changefreq}</changefreq>
     <priority>${r.priority}</priority>
   </url>`
@@ -62,7 +65,7 @@ ${alternates}
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[...localizedEntries, ...legalEntries].join('\n')}
+${[...localizedEntries, ...singleLocaleEntries].join('\n')}
 </urlset>`;
 
   return new Response(xml, {

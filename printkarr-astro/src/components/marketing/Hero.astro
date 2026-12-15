@@ -6,9 +6,11 @@ interface Props {
   signedIn?: boolean;
   maxMb?: number;
   lang?: Lang;
+  rating?: number | null;
+  reviewCount?: number;
 }
 
-const { maxMb = 20, lang = 'en' } = Astro.props;
+const { maxMb = 20, lang = 'en', rating = null, reviewCount = 0 } = Astro.props;
 const t = COPY[lang].home;
 
 const isGujarati = lang === 'gu';
@@ -16,15 +18,16 @@ const line1 = tokenizeHeadline(t.heroTitleLine1, 0, isGujarati);
 const line2 = tokenizeHeadline(t.heroTitleLine2, line1.nextOffset + 4, isGujarati);
 ---
 
-<section class="relative isolate overflow-hidden pb-16 pt-10 sm:pb-28 sm:pt-20" aria-labelledby="home-title">
+<section class="relative isolate overflow-hidden pb-12 pt-8 sm:pb-20 sm:pt-16" aria-labelledby="home-title">
+  <div class="pk-hero-grid" aria-hidden="true"></div>
   <div class="container relative">
-    <div class="pk-hero-exit mx-auto flex max-w-6xl flex-col items-center text-center">
+    <div class="mx-auto flex max-w-5xl flex-col items-center text-center">
       <a
         href={localizePath('/how-it-works', lang)}
-        class="pk-enter group inline-flex max-w-full items-center justify-center rounded-full border border-ink/10 bg-sheet px-3.5 py-1.5 text-[11px] font-medium shadow-[var(--shadow-sheet)] no-underline transition-colors ease-in hover:border-ink/25 hover:bg-tray sm:px-4 sm:text-[13px]"
+        class="group inline-flex min-h-[36px] max-w-full items-center justify-center rounded-full border border-ink/10 bg-sheet px-3.5 py-1.5 text-[11px] font-medium shadow-[var(--shadow-sheet)] no-underline transition-colors ease-in hover:border-ink/25 hover:bg-tray sm:px-4 sm:text-[13px]"
       >
         <span class="inline-flex min-w-0 items-center justify-center gap-1.5 leading-snug">
-          <span class="min-w-0 text-center">{t.heroEyebrow}</span>
+          <span class="pk-shiny-text min-w-0 text-center">{t.heroEyebrow}</span>
           <svg
             class="size-3.5 shrink-0 text-ink-muted transition-transform duration-300 ease-in-out group-hover:translate-x-0.5 group-hover:text-ink"
             viewBox="0 0 15 15"
@@ -76,40 +79,68 @@ const line2 = tokenizeHeadline(t.heroTitleLine2, line1.nextOffset + 4, isGujarat
         </span>
       </h1>
 
-      <p class="pk-enter pk-enter-d1 mx-auto mt-6 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2 sm:text-[1.0625rem]">
+      <p class="mx-auto mt-6 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2 sm:text-[1.0625rem]">
         {t.heroSubtitle}
       </p>
 
-      <div class="pk-enter pk-enter-d2 mt-8 flex flex-wrap items-center justify-center gap-4">
-        <a href={localizePath('/order', lang)} class="btn-accent group px-7 py-3.5 text-sm sm:text-base">
-          {t.heroPrimaryCta}
-          <svg
-            class="transition-transform duration-200 group-hover:translate-x-0.5"
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+        <a href={localizePath('/order', lang)} class="pk-shiny-btn group min-h-[48px] px-7 py-3.5 text-sm sm:text-base">
+          <span class="relative z-10 inline-flex items-center gap-2">
+            {t.heroPrimaryCta}
+            <svg
+              class="transition-transform duration-200 group-hover:translate-x-0.5"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+          <span class="pk-shiny-btn-ring" aria-hidden="true"></span>
         </a>
 
         <a
-          href={localizePath('/printing-prices', lang)}
-          class="btn-secondary px-6 py-3.5 text-sm sm:text-base"
+          href="#pricing"
+          class="btn-secondary min-h-[48px] px-6 py-3.5 text-sm sm:text-base"
         >
           {t.heroSecondaryCta}
         </a>
       </div>
 
-      <p class="pk-enter pk-enter-d3 mx-auto mt-7 max-w-2xl text-xs leading-relaxed text-ink-muted pk-num">
-        {t.heroProofLine.replace('20 MB', `${maxMb} MB`)}
-      </p>
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-ink-2">
+        {rating != null && reviewCount > 0 && (
+          <a href="#google-reviews" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line-strong bg-sheet px-3 py-1 font-medium text-ink no-underline transition-colors hover:border-ink">
+            <span class="text-accent" aria-hidden="true">★</span>
+            <span class="pk-num font-semibold">{rating.toFixed(1)}</span>
+            <span class="text-ink-muted">({reviewCount} Google reviews)</span>
+          </a>
+        )}
+        <span class="pk-num text-ink-muted">{t.heroProofLine.replace('20 MB', `${maxMb} MB`)}</span>
+      </div>
+
+      <nav aria-label="Popular print services" class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs">
+        <a href={localizePath('/printing-in-vapi', lang)} class="inline-flex min-h-[38px] items-center rounded-full border border-line bg-sheet/90 px-3.5 py-1.5 font-medium text-ink-2 no-underline transition-colors hover:border-ink hover:text-ink">
+          Vapi 15-45m delivery
+        </a>
+        <a href={localizePath('/printing-in-daman', lang)} class="inline-flex min-h-[38px] items-center rounded-full border border-line bg-sheet/90 px-3.5 py-1.5 font-medium text-ink-2 no-underline transition-colors hover:border-ink hover:text-ink">
+          Daman printout delivery
+        </a>
+        <a href="/spiral-binding-vapi" class="inline-flex min-h-[38px] items-center rounded-full border border-line bg-sheet/90 px-3.5 py-1.5 font-medium text-ink-2 no-underline transition-colors hover:border-ink hover:text-ink">
+          Spiral &amp; thesis binding (₹30)
+        </a>
+        <a href={localizePath('/admit-card-printing', lang)} class="inline-flex min-h-[38px] items-center rounded-full border border-line bg-sheet/90 px-3.5 py-1.5 font-medium text-ink-2 no-underline transition-colors hover:border-ink hover:text-ink">
+          1-page admit cards (₹3)
+        </a>
+        <a href={localizePath('/custom-printing-vapi', lang)} class="inline-flex min-h-[38px] items-center rounded-full border border-line bg-sheet/90 px-3.5 py-1.5 font-medium text-ink-2 no-underline transition-colors hover:border-ink hover:text-ink">
+          Bulk &amp; brochures
+        </a>
+      </nav>
     </div>
   </div>
 </section>

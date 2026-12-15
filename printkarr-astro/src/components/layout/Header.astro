@@ -35,20 +35,32 @@ const dockLinks = [
   { href: localizePath('/faq', lang), base: '/faq', label: t.faq, short: t.faq, mobile: true },
 ];
 
-const accountHref = sessionUser
-  ? sessionUser.role === 'admin'
-    ? '/admin'
-    : '/customer'
-  : '/login';
+const isCustomerSession = sessionUser?.role === 'customer';
+const accountHref = isCustomerSession ? '/customer' : '/login';
+
+const desktopLinks = [
+  { href: localizePath('/printing-prices', lang), base: '/printing-prices', label: t.prices },
+  { href: localizePath('/how-it-works', lang), base: '/how-it-works', label: t.howItWorks },
+  { href: '/refer-and-earn', base: '/refer-and-earn', label: t.refer },
+  { href: localizePath('/printing-in-vapi', lang), base: '/printing-in-vapi', label: 'Vapi' },
+  { href: localizePath('/printing-in-daman', lang), base: '/printing-in-daman', label: 'Daman' },
+  { href: localizePath('/for-shops', lang), base: '/for-shops', label: t.forShops },
+  { href: localizePath('/faq', lang), base: '/faq', label: t.faq },
+];
 
 const menuLinks = [
   { href: localizePath('/', lang), base: '/', label: t.home },
-  { href: localizePath('/how-it-works', lang), base: '/how-it-works', label: t.howItWorks },
   { href: localizePath('/printing-prices', lang), base: '/printing-prices', label: t.prices },
+  { href: '/refer-and-earn', base: '/refer-and-earn', label: t.refer },
+  ...(isCustomerSession ? [{ href: '/customer/referrals', base: '/customer/referrals', label: 'My Referral Tracker' }] : []),
+  { href: localizePath('/how-it-works', lang), base: '/how-it-works', label: t.howItWorks },
+  { href: localizePath('/printing-in-vapi', lang), base: '/printing-in-vapi', label: COPY[lang].footer.printingVapi },
+  { href: localizePath('/printing-in-daman', lang), base: '/printing-in-daman', label: COPY[lang].footer.printingDaman },
+  { href: localizePath('/admit-card-printing', lang), base: '/admit-card-printing', label: COPY[lang].footer.admitCards },
+  { href: '/spiral-binding-vapi', base: '/spiral-binding-vapi', label: 'Spiral & thesis binding' },
   { href: localizePath('/for-shops', lang), base: '/for-shops', label: t.forShops },
   { href: localizePath('/faq', lang), base: '/faq', label: t.faq },
   { href: localizePath('/track', lang), base: '/track', label: t.track },
-  { href: localizePath('/about', lang), base: '/about', label: t.about },
   { href: localizePath('/contact', lang), base: '/contact', label: t.contact },
 ];
 
@@ -120,15 +132,26 @@ function langSwitchHref(target: Lang): string {
         </div>
       </div>
     ) : (
-      <div class="flex h-[72px] items-center justify-between gap-3 sm:h-[84px]">
-        <div class="flex items-center gap-4">
+      <div class="flex h-[72px] items-center justify-between gap-3 sm:h-[80px]">
+        <div class="flex items-center gap-6">
           <Brand href={homeHref} size="md" />
-          <span class="hidden text-xs font-medium text-ink-muted md:inline-block">
-            {t.regionLabel}
-          </span>
+          <nav aria-label="Primary" class="hidden items-center gap-4 xl:gap-5 lg:flex">
+            {desktopLinks.map((link) => (
+              <a
+                href={link.href}
+                aria-current={isActive(link.base) ? 'page' : undefined}
+                class:list={[
+                  'inline-flex min-h-[40px] items-center text-[13px] font-medium no-underline transition-colors',
+                  isActive(link.base) ? 'text-ink underline decoration-accent decoration-2 underline-offset-8' : 'text-ink-2 hover:text-ink',
+                ]}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
         </div>
 
-        <div class="flex items-center gap-3 sm:gap-5">
+        <div class="flex items-center gap-2.5 sm:gap-3.5">
           <nav aria-label={t.languageLabel} data-pk-seg class="pk-seg bg-sheet">
             {SUPPORTED_LANGS.map((code) => {
               const active = code === lang;
@@ -136,12 +159,12 @@ function langSwitchHref(target: Lang): string {
               return (
                 <a
                   href={langSwitchHref(code)}
-                  hreflang={meta.hreflang}
+                  hreflang={code !== 'hinglish' ? meta.hreflang : undefined}
                   lang={meta.htmlLang}
                   data-lang-switch={code}
                   aria-current={active ? 'true' : undefined}
                   class:list={[
-                    'pk-seg-item inline-flex min-h-[36px] items-center rounded-[6px] px-2.5 text-[11px] font-medium no-underline transition-colors sm:px-3 sm:text-xs',
+                    'pk-seg-item inline-flex min-h-[40px] items-center rounded-[6px] px-2.5 text-[11px] font-medium no-underline transition-colors sm:min-h-[36px] sm:px-3 sm:text-xs',
                     active ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink',
                   ]}
                 >
@@ -154,14 +177,21 @@ function langSwitchHref(target: Lang): string {
 
           <a
             href={localizePath('/track', lang)}
-            class="hidden text-xs font-medium text-ink-2 underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink lg:inline-flex"
+            class="hidden min-h-[40px] items-center text-xs font-medium text-ink-2 underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink lg:inline-flex"
           >
             {t.track}
           </a>
 
           <a
+            href={accountHref}
+            class="hidden min-h-[40px] items-center text-xs font-medium text-ink-2 transition-colors hover:text-ink lg:inline-flex"
+          >
+            {isCustomerSession ? t.account : t.login}
+          </a>
+
+          <a
             href={orderHref}
-            class="hidden items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-on-accent no-underline transition-colors hover:bg-accent-hover lg:inline-flex"
+            class="hidden min-h-[40px] items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-on-accent no-underline transition-colors hover:bg-accent-hover lg:inline-flex"
           >
             {t.startPrint}
           </a>
@@ -172,10 +202,10 @@ function langSwitchHref(target: Lang): string {
 </header>
 
 {!isApp && (
-  <nav class="pk-dock" aria-label="Primary navigation" data-dock>
+  <nav class="pk-dock lg:hidden" aria-label="Mobile quick links" data-dock>
     <button
       type="button"
-      class="pk-dock-menu pk-dock-link min-h-[40px]"
+      class="pk-dock-menu pk-dock-link min-h-[44px]"
       aria-haspopup="dialog"
       data-menu-open
     >
@@ -185,7 +215,7 @@ function langSwitchHref(target: Lang): string {
     {dockLinks.map((link) => (
       <a
         href={link.href}
-        class:list={['pk-dock-link min-h-[40px]', !link.mobile && 'pk-dock-hide-sm']}
+        class:list={['pk-dock-link min-h-[44px]', !link.mobile && 'pk-dock-hide-sm']}
         aria-current={isActive(link.base) ? 'page' : undefined}
       >
         <span class="sm:hidden">{link.short}</span>
@@ -193,12 +223,12 @@ function langSwitchHref(target: Lang): string {
       </a>
     ))}
 
-    <a href={orderHref} class="pk-dock-login inline-flex min-h-[40px] sm:hidden">
+    <a href={orderHref} class="pk-dock-login inline-flex min-h-[44px] sm:hidden">
       {t.startPrint}
     </a>
 
-    <a href={accountHref} class="pk-dock-login hidden min-h-[40px] sm:inline-flex">
-      {sessionUser ? t.account : t.login}
+    <a href={accountHref} class="pk-dock-login hidden min-h-[44px] sm:inline-flex">
+      {isCustomerSession ? t.account : t.login}
     </a>
   </nav>
 )}
@@ -246,7 +276,7 @@ function langSwitchHref(target: Lang): string {
       })}
     </div>
 
-    <nav class="mt-6 flex flex-col overflow-y-auto sm:mt-8" aria-label="Full site navigation">
+    <nav class="mt-6 flex flex-col overflow-y-auto sm:mt-8" aria-label="Full site">
       {menuLinks.map((link, i) => (
         <a
           href={link.href}
@@ -269,7 +299,7 @@ function langSwitchHref(target: Lang): string {
           {t.startPrint}
         </a>
         <a href={accountHref} class="btn-secondary px-5 py-2.5 text-sm" data-menu-close>
-          {sessionUser ? t.account : t.login}
+          {isCustomerSession ? t.account : t.login}
         </a>
       </div>
       <div class="text-xs leading-relaxed text-ink-muted">

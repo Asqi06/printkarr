@@ -1,4 +1,4 @@
-import { printPricing, processingFee, BULK_TIERS } from './print-pricing.js?v=20261010-mixed-calculator';
+import { printPricing, processingFee, BULK_TIERS } from './print-pricing.js?v=20261215-flexible-offers-v1';
 import { printPlan, packCovers, pageRange, compactRange } from './print-plan.js?v=20261007-split-print';
 import { LOCALITIES, kmBetween, distanceFee } from './localities.js';
 

@@ -154,15 +154,27 @@ const steps = t.steps;
 <section id="how-it-works" class="py-16 lg:py-24" aria-labelledby="process-title">
   <div class="container">
     <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-      <div class="lg:col-span-7 pk-reveal">
+      <div class="lg:col-span-5 lg:sticky lg:top-24 pk-reveal">
         <p class="text-xs font-medium text-ink-muted">{t.eyebrow}</p>
-        <h2 id="process-title" class="pk-display mt-3 text-[clamp(2rem,4.4vw,3.5rem)] text-ink">
+        <h2 id="process-title" class="pk-display mt-3 text-[clamp(2rem,4.4vw,3.4rem)] text-ink">
           {t.title}
         </h2>
-        <p class="mt-4 mb-8 text-sm sm:text-base leading-relaxed text-ink-2">
+        <p class="mt-4 text-sm sm:text-base leading-relaxed text-ink-2">
           {t.subtitle}
         </p>
 
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href={localizePath('/order', lang)} class="btn-accent min-h-[46px] px-6 py-3 text-sm">
+            {t.ctaPrimary}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </a>
+          <a href={localizePath('/printing-prices', lang)} class="btn-secondary min-h-[46px] px-5 py-3 text-sm">{t.ctaSecondary}</a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 pk-reveal">
         <div class="pk-accordion" data-process-accordion>
           {steps.map((step, idx) => (
             <details name="pk-process-step" open={idx === 0} data-step-index={idx}>
@@ -171,18 +183,15 @@ const steps = t.steps;
                   {step.num}
                 </span>
                 <span class="flex-1 text-[0.95rem] font-medium text-ink">{step.title}</span>
-                <svg
-                  class="w-4 h-4 text-ink-muted shrink-0 transition-transform duration-200"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                <span
+                  class="faq-plus flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors duration-200"
                   aria-hidden="true"
                 >
-                  <polyline points="6 9 12 15 18 9"/>
-                </svg>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </span>
               </summary>
               <div class="px-5 pb-5 pl-12 text-sm text-ink-2 leading-relaxed">
                 <p>{step.body}</p>
@@ -190,145 +199,7 @@ const steps = t.steps;
             </details>
           ))}
         </div>
-
-        <div class="mt-8 flex flex-wrap items-center gap-3">
-          <a href={localizePath('/order', lang)} class="btn-accent px-6 py-3">
-            {t.ctaPrimary}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6"/>
-            </svg>
-          </a>
-          <a href={localizePath('/printing-prices', lang)} class="btn-secondary px-5 py-3 text-sm">{t.ctaSecondary}</a>
-        </div>
-      </div>
-
-      <div class="lg:col-span-5 lg:sticky lg:top-24 pk-reveal">
-        <div class="pk-card-tray p-5 sm:p-6">
-          <div class="pk-card p-6">
-            <div class="flex items-center justify-between gap-3 mb-5">
-              <span class="pk-num text-xs font-medium text-accent" data-ticket-step>STEP 01 OF 04</span>
-              <span class="text-xs font-medium text-ink-muted" data-ticket-badge>
-                {steps[0].summary}
-              </span>
-            </div>
-
-            <div class="pk-stage-swap" data-ticket-stage>
-              <h3 class="text-xl font-medium tracking-[-0.02em] text-ink mb-2" data-ticket-title>{steps[0].title}</h3>
-              <p class="text-sm text-ink-2 mb-5" data-ticket-tag>{steps[0].tag}</p>
-            </div>
-
-            <hr class="pk-perforation my-5" />
-
-            <div class="flex items-center justify-between gap-2 mb-5" role="group" aria-label="Jump to step">
-              {steps.map((s, i) => (
-                <button
-                  type="button"
-                  data-ticket-jump={i}
-                  aria-pressed={i === 0 ? 'true' : 'false'}
-                  class="flex-1 flex flex-col gap-1.5 text-left group cursor-pointer focus-visible:outline-2"
-                >
-                  <span
-                    class:list={[
-                      'block h-1.5 w-full rounded-full transition-colors duration-200',
-                      i === 0 ? 'bg-accent' : 'bg-line group-hover:bg-line-strong',
-                    ]}
-                    data-ticket-bar={i}
-                  ></span>
-                  <span class:list={['pk-num text-[11px] transition-colors', i === 0 ? 'text-ink font-semibold' : 'text-ink-muted group-hover:text-ink']} data-ticket-num={i}>{s.num}</span>
-                </button>
-              ))}
-            </div>
-
-            <div class="rounded-[10px] bg-paper border border-line px-4 py-3 flex items-center justify-between">
-              <span class="text-xs text-ink-muted">{t.liveLabel}</span>
-              <strong class="pk-num text-sm text-ink pk-stage-swap" data-ticket-metric>{steps[0].metric}</strong>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </div>
 </section>
-
-<script is:inline define:vars={{ steps }}>
-  (function () {
-    const root = document.querySelector('[data-process-accordion]');
-    if (!root) return;
-
-    const stepEl = document.querySelector('[data-ticket-step]');
-    const badgeEl = document.querySelector('[data-ticket-badge]');
-    const stageEl = document.querySelector('[data-ticket-stage]');
-    const titleEl = document.querySelector('[data-ticket-title]');
-    const tagEl = document.querySelector('[data-ticket-tag]');
-    const metricEl = document.querySelector('[data-ticket-metric]');
-    let swapTimer = null;
-
-    function updateStage(idx) {
-      const s = steps[idx];
-      if (!s) return;
-
-      if (stepEl) stepEl.textContent = `STEP ${s.num} OF 04`;
-      if (badgeEl) badgeEl.textContent = s.summary;
-
-      const applyText = () => {
-        if (titleEl) titleEl.textContent = s.title;
-        if (tagEl) tagEl.textContent = s.tag;
-        if (metricEl) metricEl.textContent = s.metric;
-      };
-
-      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (stageEl && !reduceMotion) {
-        if (swapTimer) clearTimeout(swapTimer);
-        stageEl.classList.add('is-swapping');
-        if (metricEl) metricEl.classList.add('is-swapping');
-        swapTimer = setTimeout(() => {
-          applyText();
-          stageEl.classList.remove('is-swapping');
-          if (metricEl) metricEl.classList.remove('is-swapping');
-        }, 120);
-      } else {
-        applyText();
-      }
-
-      document.querySelectorAll('[data-ticket-bar]').forEach((bar) => {
-        const bIdx = Number(bar.getAttribute('data-ticket-bar') || '0');
-        bar.classList.toggle('bg-accent', bIdx <= idx);
-        bar.classList.toggle('bg-line', bIdx > idx);
-      });
-      document.querySelectorAll('[data-ticket-num]').forEach((numEl) => {
-        const nIdx = Number(numEl.getAttribute('data-ticket-num') || '0');
-        numEl.classList.toggle('text-ink', nIdx === idx);
-        numEl.classList.toggle('font-semibold', nIdx === idx);
-        numEl.classList.toggle('text-ink-muted', nIdx !== idx);
-      });
-      document.querySelectorAll('[data-ticket-jump]').forEach((btn) => {
-        const jIdx = Number(btn.getAttribute('data-ticket-jump') || '0');
-        btn.setAttribute('aria-pressed', jIdx === idx ? 'true' : 'false');
-      });
-    }
-
-    root.addEventListener('toggle', (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLDetailsElement) || !target.open) return;
-      const idx = Number(target.getAttribute('data-step-index') || '0');
-      updateStage(idx);
-    }, { capture: true });
-
-    document.querySelectorAll('[data-ticket-jump]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.getAttribute('data-ticket-jump') || '0');
-        const targetDetails = root.querySelector(`details[data-step-index="${idx}"]`);
-        if (targetDetails instanceof HTMLDetailsElement) {
-          targetDetails.open = true;
-        }
-        updateStage(idx);
-      });
-    });
-  })();
-</script>
-
-<style>
-  [data-process-accordion] details[open] summary svg {
-    transform: rotate(180deg);
-  }
-</style>

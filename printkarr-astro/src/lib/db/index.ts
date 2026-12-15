@@ -264,12 +264,23 @@ export interface Settings {
   campaign: CampaignConfig;
 }
 
+export interface PromoUpdateItem {
+  id: string;
+  badge?: string;
+  text: string;
+  cta?: string;
+  href: string;
+  tone?: 'accent' | 'mint' | 'dark';
+  enabled: boolean;
+}
+
 export interface CampaignConfig {
   wallets: WalletOffer[];
   delivery: DeliveryConfig;
   bonus_validity_days: number;
   show_pages: boolean;
   first_print: { enabled: boolean; pages: number };
+  promo_updates?: PromoUpdateItem[];
 }
 
 export interface WalletOffer {
@@ -330,13 +341,16 @@ export interface Pricing {
 export interface PrintOffer {
   id: string;
   name: string;
+  title?: string;
   enabled: boolean;
   type: 'bw' | 'color' | 'both';
+  mode?: 'bundle' | 'bogo' | 'rate';
   sides: number;
   price: number;
   repeat: boolean;
   starts_on?: string;
   ends_on?: string;
+  note?: string;
 }
 
 export interface Notification {
@@ -565,6 +579,11 @@ export async function updateOrder(env: DbEnv, id: string, updates: Partial<Order
   values.push(id);
 
   await env.DB.prepare(`UPDATE orders SET ${setClause}, updated_at = ? WHERE id = ?`).bind(...values).run();
+
+  if (updates.status === 'DELIVERED') {
+    const { processReferralOnOrderDelivered } = await import('../referrals');
+    await processReferralOnOrderDelivered(env, id).catch(() => null);
+  }
 }
 
 export async function getDraftById(env: DbEnv, id: string): Promise<Draft | null> {
@@ -619,15 +638,51 @@ export async function deleteDraft(env: DbEnv, id: string): Promise<void> {
   await env.DB.prepare('DELETE FROM drafts WHERE id = ?').bind(id).run();
 }
 
+export function getDefaultPromoUpdates(): PromoUpdateItem[] {
+  return [
+    {
+      id: 'promo-bogo-dec20',
+      badge: 'Till 20 Dec',
+      text: 'B&W Print 1 Get 1 Free — 2 B&W sides for ₹3 (no wallet recharge needed)',
+      cta: 'Print now',
+      href: '/order',
+      tone: 'accent',
+      enabled: true,
+    },
+    {
+      id: 'promo-refer-earn',
+      badge: 'Refer & Earn',
+      text: 'Invite friends: they get ₹15 on ₹99+ top-up & you unlock up to ₹60 over delivered orders',
+      cta: 'Invite & track',
+      href: '/refer-and-earn',
+      tone: 'mint',
+      enabled: true,
+    },
+    {
+      id: 'promo-same-day',
+      badge: '24x7 Delivery',
+      text: 'Same-Day Delivery from ₹15 Vapi / ₹25 Daman · 15-45 min express available',
+      cta: 'View rates',
+      href: '/printing-prices',
+      tone: 'dark',
+      enabled: true,
+    },
+  ];
+}
+
 export async function getSettings(env: DbEnv): Promise<Settings> {
   const result = await env.DB.prepare('SELECT * FROM settings WHERE id = 1').bind().first();
   if (!result) {
     return getDefaultSettings();
   }
   const settings = result as any;
+  const parsedCampaign = settings.campaign ? JSON.parse(settings.campaign) : getDefaultCampaign();
+  if (!Array.isArray(parsedCampaign.promo_updates)) {
+    parsedCampaign.promo_updates = getDefaultPromoUpdates();
+  }
   return {
     ...settings,
-    campaign: settings.campaign ? JSON.parse(settings.campaign) : getDefaultCampaign(),
+    campaign: parsedCampaign,
   };
 }
 
@@ -711,6 +766,7 @@ function getDefaultCampaign(): CampaignConfig {
     bonus_validity_days: 90,
     show_pages: true,
     first_print: { enabled: true, pages: 50 },
+    promo_updates: getDefaultPromoUpdates(),
   };
 }
 
@@ -720,9 +776,18 @@ export async function getPricing(env: DbEnv): Promise<Pricing> {
     return { bw: 3, color: 6, student_bw: 2.0, student_color: 4.5, print_offers: [] };
   }
   const pricing = result as any;
+  const rawOffers = pricing.print_offers ? JSON.parse(pricing.print_offers) : [];
+  const print_offers = Array.isArray(rawOffers)
+    ? rawOffers.map((o: any) => ({
+        ...o,
+        name: String(o?.name || o?.title || ''),
+        title: String(o?.title || o?.name || ''),
+        repeat: o?.repeat !== undefined ? Boolean(o.repeat) : o?.mode === 'bogo',
+      }))
+    : [];
   return {
     ...pricing,
-    print_offers: pricing.print_offers ? JSON.parse(pricing.print_offers) : [],
+    print_offers,
   };
 }
 

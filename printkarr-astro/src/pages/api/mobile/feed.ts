@@ -516,6 +516,8 @@ export const POST: APIRoute = async ({ request }) => {
     if (action === 'mark_collected') {
       await updateOrder(env, order.id, { status: 'DELIVERED', payment_status: 'paid', print_awaiting_verification: false });
       await deleteOrderFile(env, order.stored_filename);
+      const { processReferralOnOrderDelivered } = await import('../../../lib/referrals');
+      await processReferralOnOrderDelivered(env, order.id).catch(() => null);
       return json({ ok: true, orderId: order.id, status: 'DELIVERED' });
     }
     if (action === 'stop_print') {
@@ -584,6 +586,8 @@ export const POST: APIRoute = async ({ request }) => {
         .bind(auth.userId, codCollected ? 1 : 0, now, order.id)
         .run();
       await deleteOrderFile(env, order.stored_filename);
+      const { processReferralOnOrderDelivered } = await import('../../../lib/referrals');
+      await processReferralOnOrderDelivered(env, order.id).catch(() => null);
       return json({ ok: true, orderId: order.id, status: 'DELIVERED' });
     }
 

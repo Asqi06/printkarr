@@ -1,0 +1,168 @@
+---
+import { env as cfEnv } from 'cloudflare:workers';
+import { getDefaultPromoUpdates, getPricing, getSettings, type DbEnv, type PromoUpdateItem } from '../../lib/db';
+import { getActiveOffers } from '../../lib/pricing';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const env = cfEnv as unknown as DbEnv;
+
+function sanitizePromoHref(raw: unknown): string {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  if (!s.startsWith('/') || s.startsWith('//')) return '/order';
+  return s.slice(0, 140);
+}
+
+let items: PromoUpdateItem[] = getDefaultPromoUpdates();
+if (env?.DB) {
+  try {
+    const [settings, pricing] = await Promise.all([getSettings(env), getPricing(env)]);
+    const configured = (settings.campaign?.promo_updates || [])
+      .filter((u) => u && u.enabled && u.text)
+      .map((u) => ({ ...u, href: sanitizePromoHref(u.href) }));
+    if (configured.length > 0) {
+      items = configured;
+    } else {
+      const activeOffers = getActiveOffers(pricing);
+      if (activeOffers.length > 0) {
+        items = [
+          ...activeOffers.slice(0, 2).map((o) => ({
+            id: `offer-${o.id}`,
+            badge: o.ends_on ? `Till ${o.ends_on.slice(5)}` : 'Live Offer',
+            text: o.note || `${o.title || o.name} (${o.sides} sides ₹${o.price})`,
+            cta: 'Order now',
+            href: '/order',
+            tone: 'accent' as const,
+            enabled: true,
+          })),
+          ...getDefaultPromoUpdates().filter((x) => x.id === 'promo-refer-earn'),
+        ];
+      }
+    }
+  } catch {
+    // Keep resilient default items during prerender or transient D1 unavailability
+  }
+}
+
+const activeItems = items.filter((i) => i.enabled && i.text);
+---
+
+{activeItems.length > 0 && (
+  <div
+    class="relative z-40 border-b border-ink/15 bg-ink text-paper"
+    data-promo-strip
+    aria-label="Offers and important updates"
+  >
+    <div class:list={['container flex items-center justify-between gap-2', compact ? 'min-h-[34px] py-1' : 'min-h-[38px] py-1.5']}>
+      <div class="flex-1 min-w-0">
+        {activeItems.map((item, idx) => (
+          <a
+            href={sanitizePromoHref(item.href)}
+            data-promo-slide
+            data-active={idx === 0 ? 'true' : 'false'}
+            class:list={[
+              'group flex items-center justify-center sm:justify-start gap-2 text-xs leading-snug no-underline transition-opacity focus:outline-none focus-visible:underline',
+              idx === 0 ? 'flex' : 'hidden',
+            ]}
+          >
+            {item.badge && (
+              <span
+                class:list={[
+                  'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider',
+                  item.tone === 'mint'
+                    ? 'bg-mint text-mint-ink'
+                    : item.tone === 'dark'
+                      ? 'bg-paper/15 text-paper'
+                      : 'bg-accent text-on-accent',
+                ]}
+              >
+                {item.badge}
+              </span>
+            )}
+            <span class="truncate font-medium text-paper group-hover:text-paper/90">{item.text}</span>
+            {item.cta && (
+              <span class="hidden sm:inline-flex shrink-0 items-center gap-0.5 font-semibold text-accent-light underline decoration-accent-light/60 underline-offset-2 group-hover:decoration-paper">
+                {item.cta} →
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1.5">
+        <a
+          href="/refer-and-earn"
+          class="hidden md:inline-flex items-center rounded-full border border-paper/20 px-2.5 py-0.5 text-[11px] font-semibold text-paper hover:border-paper/45 hover:bg-paper/10 no-underline transition-colors"
+        >
+          Refer &amp; Earn
+        </a>
+        {activeItems.length > 1 && (
+          <div class="flex items-center gap-0.5" role="group" aria-label="Switch update">
+            <button
+              type="button"
+              data-promo-prev
+              aria-label="Previous update"
+              class="inline-flex h-6 w-6 items-center justify-center rounded-full text-paper/75 hover:bg-paper/15 hover:text-paper transition-colors"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              data-promo-next
+              aria-label="Next update"
+              class="inline-flex h-6 w-6 items-center justify-center rounded-full text-paper/75 hover:bg-paper/15 hover:text-paper transition-colors"
+            >
+              ›
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+)}
+
+<script is:inline>
+  (function () {
+    const root = document.querySelector('[data-promo-strip]');
+    if (!root) return;
+    const slides = Array.from(root.querySelectorAll('[data-promo-slide]'));
+    if (slides.length <= 1) return;
+
+    let idx = 0;
+    let paused = false;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function show(next) {
+      idx = (next + slides.length) % slides.length;
+      slides.forEach((el, i) => {
+        const active = i === idx;
+        el.setAttribute('data-active', active ? 'true' : 'false');
+        el.classList.toggle('hidden', !active);
+        el.classList.toggle('flex', active);
+      });
+    }
+
+    root.querySelector('[data-promo-prev]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      show(idx - 1);
+    });
+    root.querySelector('[data-promo-next]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      show(idx + 1);
+    });
+
+    root.addEventListener('mouseenter', () => { paused = true; });
+    root.addEventListener('mouseleave', () => { paused = false; });
+    root.addEventListener('focusin', () => { paused = true; });
+    root.addEventListener('focusout', () => { paused = false; });
+
+    if (!reduced) {
+      setInterval(() => {
+        if (!paused) show(idx + 1);
+      }, 5500);
+    }
+  })();
+</script>

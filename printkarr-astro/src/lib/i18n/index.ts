@@ -97,16 +97,16 @@ export function isLocalizedPagePath(basePath: string): boolean {
   return LOCALIZED_BASE_PATHS.has(basePath);
 }
 
+const NON_INDEXABLE_BASE_PATHS = new Set(['/order', '/track']);
+
 export function getHreflangAlternates(basePath: string, siteUrl: string): Array<{ hreflang: string; href: string }> {
-  if (!LOCALIZED_BASE_PATHS.has(basePath)) return [];
+  if (!LOCALIZED_BASE_PATHS.has(basePath) || NON_INDEXABLE_BASE_PATHS.has(basePath)) return [];
   const root = siteUrl.replace(/\/$/, '');
   const enHref = `${root}${basePath === '/' ? '/' : basePath}`;
   const guHref = `${root}${basePath === '/' ? '/gu' : `/gu${basePath}`}`;
-  const hiHref = `${root}${basePath === '/' ? '/hinglish' : `/hinglish${basePath}`}`;
   return [
     { hreflang: 'en-IN', href: enHref },
     { hreflang: 'gu-IN', href: guHref },
-    { hreflang: 'hi-Latn-IN', href: hiHref },
     { hreflang: 'x-default', href: enHref },
   ];
 }
@@ -119,6 +119,7 @@ export interface SiteCopy {
     prices: string;
     forShops: string;
     shopsShort: string;
+    refer: string;
     faq: string;
     about: string;
     contact: string;
@@ -144,6 +145,7 @@ export interface SiteCopy {
     printingVapi: string;
     printingDaman: string;
     forPrintShops: string;
+    referEarn: string;
     trackOrder: string;
     aboutLink: string;
     contactLink: string;
@@ -291,6 +293,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       prices: 'Prices',
       forShops: 'For shops',
       shopsShort: 'Shops',
+      refer: 'Refer & Earn',
       faq: 'FAQ',
       about: 'About',
       contact: 'Contact',
@@ -316,6 +319,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       printingVapi: 'Printing in Vapi',
       printingDaman: 'Printing in Daman',
       forPrintShops: 'For print shops',
+      referEarn: 'Refer & Earn',
       trackOrder: 'Track an order',
       aboutLink: 'About PrintKarr',
       contactLink: 'Contact & support',
@@ -329,11 +333,11 @@ export const COPY: Record<Lang, SiteCopy> = {
       top: 'Top',
     },
     home: {
-      metaTitle: '24x7 Xerox & Print Vapi, Daman | From ₹1.5 | PrintKarr',
-      metaDescription: 'Open 24x7 near Chala, Gunjan, GIDC & Daman. Upload PDF in 30s for 15-45 min delivery or ₹0 pickup. B&W ₹1.50–₹3, Colour ₹3.20–₹6. Even 1 page.',
+      metaTitle: 'Xerox & Printout Delivery Vapi & Daman (₹1.50) | PrintKarr',
+      metaDescription: 'Upload PDF or photo 24x7 for 15-45 min delivery in Vapi (Chala, Gunjan, GIDC) & Daman or ₹0 pickup. B&W ₹1.50-₹3, Colour ₹3.20+, Spiral Binding ₹30.',
       heroEyebrow: '24x7 delivery in 15-45 mins · Even midnight or morning · Vapi & Daman',
-      heroTitleLine1: 'Prints at less than market rates.',
-      heroTitleLine2: 'Delivered 24x7 in 15-45 mins.',
+      heroTitleLine1: 'Xerox & PDF prints below shop rates.',
+      heroTitleLine2: 'Delivered in Vapi & Daman in 15-45 mins.',
       heroSubtitle: 'Upload your PDF, notes, or admit card anytime, whether it is midnight or 6 AM. We print crisp pages and deliver to your door in 15-45 minutes across Vapi & Daman for less than shop rates.',
       heroPrimaryCta: 'Upload PDF & order',
       heroSecondaryCta: 'See all print rates',
@@ -577,6 +581,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       prices: 'ભાવ લિસ્ટ',
       forShops: 'દુકાનો માટે',
       shopsShort: 'દુકાન',
+      refer: 'રેફર અને કમાઓ',
       faq: 'પ્રશ્નો',
       about: 'અમારા વિશે',
       contact: 'સંપર્ક',
@@ -602,6 +607,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       printingVapi: 'વાપીમાં પ્રિન્ટિંગ',
       printingDaman: 'દમણમાં પ્રિન્ટિંગ',
       forPrintShops: 'પ્રિન્ટ દુકાનો માટે',
+      referEarn: 'રેફર અને કમાઓ',
       trackOrder: 'ઓર્ડર ટ્રેક કરો',
       aboutLink: 'PrintKarr વિશે',
       contactLink: 'સંપર્ક અને મદદ',
@@ -615,11 +621,11 @@ export const COPY: Record<Lang, SiteCopy> = {
       top: 'ઉપર જાઓ',
     },
     home: {
-      metaTitle: 'વાપી & દમણ 24x7 ઝેરોક્ષ અને પ્રિન્ટ | ₹1.5 થી | PrintKarr',
-      metaDescription: 'વાપી (ચાલા, ગુંજન, GIDC) અને દમણમાં 24x7 ઓપન. 30 સેકન્ડમાં PDF અપલોડ કરો — 15-45 મિનિટમાં ડિલિવરી કે ₹0 પિકઅપ. B&W ₹1.50–₹3, કલર ₹3.20–₹6.',
+      metaTitle: 'વાપી અને દમણ ઝેરોક્ષ, પ્રિન્ટ અને બાઈન્ડિંગ | PrintKarr',
+      metaDescription: 'વાપી (ચાલા, ગુંજન, GIDC) અને દમણમાં 24x7 ઓપન. 30 સેકન્ડમાં PDF અપલોડ કરો, 15-45 મિનિટમાં ડિલિવરી કે ₹0 પિકઅપ. B&W ₹1.50-₹3, કલર ₹3.20+, સ્પાયરલ ₹30.',
       heroEyebrow: '24x7 ડિલિવરી 15-45 મિનિટમાં · અડધી રાત હોય કે સવાર · વાપી અને દમણ',
-      heroTitleLine1: 'બજાર કરતા ઓછા ભાવે પ્રિન્ટ.',
-      heroTitleLine2: '24x7 માત્ર 15-45 મિનિટમાં ડિલિવરી.',
+      heroTitleLine1: 'દુકાન કરતા ઓછા ભાવે ઝેરોક્ષ અને PDF પ્રિન્ટ.',
+      heroTitleLine2: 'વાપી અને દમણમાં 15-45 મિનિટમાં ડિલિવરી.',
       heroSubtitle: 'અડધી રાત હોય કે વહેલી સવાર, ગમે ત્યારે PDF કે ફોટો અપલોડ કરો. અમે વાપી અને દમણમાં 15-45 મિનિટમાં ચોખ્ખી પ્રિન્ટ તમારા ઘરે પહોંચાડીએ છીએ, બજાર કરતા ઓછા ભાવે.',
       heroPrimaryCta: 'PDF અપલોડ અને ઓર્ડર કરો',
       heroSecondaryCta: 'બધા પ્રિન્ટ ભાવ જુઓ',
@@ -863,6 +869,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       prices: 'Rates',
       forShops: 'Shops ke liye',
       shopsShort: 'Shops',
+      refer: 'Refer & Earn',
       faq: 'FAQ',
       about: 'Hamare baare mein',
       contact: 'Contact',
@@ -888,6 +895,7 @@ export const COPY: Record<Lang, SiteCopy> = {
       printingVapi: 'Vapi mein printing',
       printingDaman: 'Daman mein printing',
       forPrintShops: 'Print shops ke liye',
+      referEarn: 'Refer & Earn',
       trackOrder: 'Order track karo',
       aboutLink: 'PrintKarr ke baare mein',
       contactLink: 'Contact aur help',

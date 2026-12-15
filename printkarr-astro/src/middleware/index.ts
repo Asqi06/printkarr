@@ -81,7 +81,10 @@ const securityHeaders = defineMiddleware(async (context, next) => {
   }
 
   if (NO_INDEX_PATHS.some(p => pathname.startsWith(p))) {
-    response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    const canFollow = pathname === '/order' || pathname === '/gu/order' || pathname === '/track' || pathname === '/gu/track';
+    response.headers.set('X-Robots-Tag', canFollow ? 'noindex, follow, noarchive' : 'noindex, nofollow, noarchive');
+  } else if (pathname === '/hinglish' || pathname.startsWith('/hinglish/')) {
+    response.headers.set('X-Robots-Tag', 'noindex, follow');
   }
 
   if (!import.meta.env.DEV) {
@@ -98,6 +101,9 @@ const securityHeaders = defineMiddleware(async (context, next) => {
       pathname.startsWith('/admit-card-printing') ||
       pathname.startsWith('/custom-printing-vapi') ||
       pathname.startsWith('/spiral-binding-vapi') ||
+      pathname.startsWith('/photo-printing-vapi') ||
+      pathname.startsWith('/custom-stickers-vapi') ||
+      pathname.startsWith('/certificate-card-printing-vapi') ||
       pathname.startsWith('/for-shops') ||
       pathname.startsWith('/about') ||
       pathname.startsWith('/faq') ||
@@ -227,7 +233,7 @@ const requireAuth = defineMiddleware(async (context, next) => {
     return new Response('Not Found', { status: 404 });
   }
   if (isCustomerPath && user.role !== 'customer') {
-    return redirect('/admin');
+    return redirect('/login');
   }
   if (isRiderPath && user.role !== 'rider') {
     return redirect('/login');

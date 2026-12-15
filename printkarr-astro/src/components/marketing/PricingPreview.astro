@@ -8,230 +8,229 @@ interface Props {
 const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].pricingCalc;
 const orderHref = localizePath('/order', lang);
+const tierQuickValues = [25, 50, 100, 200, 500];
 ---
 
 <section id="pricing" class="py-16 lg:py-24" aria-labelledby="pricing-title">
   <div class="container">
-    <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-      <!-- Left: Stepped Bulk Ladder -->
-      <div class="lg:col-span-6 pk-reveal">
+    <div class="grid gap-4 pb-8 lg:grid-cols-12 lg:items-end pk-reveal">
+      <div class="lg:col-span-7">
         <p class="text-xs font-medium text-ink-muted">{t.eyebrow}</p>
-        <h2 id="pricing-title" class="pk-display text-[clamp(2rem,4.2vw,3.3rem)] text-ink mt-3 mb-4">
+        <h2 id="pricing-title" class="pk-display mt-3 max-w-[18ch] text-[clamp(2rem,4.4vw,3.4rem)] text-ink">
           {t.title}
         </h2>
-        <p class="text-sm sm:text-base leading-relaxed text-ink-2 mb-8 max-w-md">
-          {t.subtitle}
-        </p>
+      </div>
+      <p class="max-w-md text-sm leading-relaxed text-ink-2 lg:col-span-5">
+        {t.subtitle}
+      </p>
+    </div>
 
-        <div class="border-t border-ink/15" data-bulk-ladder>
-          {t.tiers.map((tier) => (
-            <div
+    <div
+      class="pk-card overflow-hidden pk-reveal"
+      data-quote-card
+      data-str-bw={t.bwSidesPrefix}
+      data-str-color={t.colorSidesPrefix}
+      data-str-per-side={t.perSide}
+      data-str-base={t.standardRateLabel}
+      data-str-save={t.savePrefix}
+      data-str-next-prefix={t.nextTierHintPrefix}
+      data-str-next-suffix={t.nextTierHintSuffix}
+      data-str-best={t.bestRateUnlocked}
+    >
+      <!-- Top unified bulk-tier strip (clickable presets + live active highlight) -->
+      <div
+        class="grid grid-cols-2 border-b border-line bg-paper/75 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-line"
+        data-bulk-ladder
+        role="group"
+        aria-label="Volume pricing tiers"
+      >
+        {t.tiers.map((tier, idx) => {
+          const isDefault = tier.id === 2;
+          return (
+            <button
+              type="button"
               data-tier-row={tier.id}
+              data-preset={String(tierQuickValues[idx] ?? 100)}
+              aria-pressed={isDefault ? 'true' : 'false'}
               class:list={[
-                'border-b border-ink/15 py-4 transition-colors duration-200',
-                tier.id === 2 ? 'bg-ink/[0.035]' : '',
+                'group relative px-4 py-3.5 text-left transition-colors cursor-pointer focus-visible:outline-2',
+                idx === 4 ? 'col-span-2 sm:col-span-1' : '',
+                idx < 4 && idx % 2 === 0 ? 'border-r border-line sm:border-r-0' : '',
+                isDefault ? 'bg-sheet' : 'hover:bg-sheet/70',
               ]}
             >
-              <div class="flex items-center justify-between gap-3">
-                <span class="pk-num text-xs text-ink-muted">{tier.range}</span>
-                <div class="flex items-center gap-4 text-sm">
-                  <span class="pk-num text-ink font-medium">{tier.bw} <span class="font-normal text-ink-muted text-xs">B&amp;W</span></span>
-                  <span class="pk-num text-ink-2 text-xs">{tier.color} <span class="text-ink-muted">Col</span></span>
-                  <span class="w-16 text-right text-xs text-ink-muted">{tier.badge}</span>
-                </div>
-              </div>
-              <div class="mt-3 h-1 bg-ink/10 rounded-full overflow-hidden" aria-hidden="true">
-                <div
+              <span
+                class:list={[
+                  'absolute inset-x-0 top-0 h-[2.5px] transition-colors',
+                  isDefault ? 'bg-accent' : 'bg-transparent group-hover:bg-line-strong',
+                ]}
+                data-tier-bar={tier.id}
+                aria-hidden="true"
+              ></span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="pk-num text-[11px] font-medium text-ink-muted">{tier.range}</span>
+                <span
                   class:list={[
-                    'h-full w-full origin-left rounded-full transition-transform duration-300',
-                    tier.id === 2 ? 'bg-accent' : 'bg-ink/35',
+                    'text-[11px] font-medium',
+                    isDefault ? 'text-accent' : 'text-ink-muted',
                   ]}
-                  style={`transform: scaleX(${parseFloat(tier.width) / 100});`}
-                  data-tier-bar={tier.id}
-                ></div>
+                  data-tier-badge={tier.id}
+                >
+                  {tier.badge}
+                </span>
               </div>
-            </div>
-          ))}
-        </div>
-
-        <p class="mt-5 text-xs text-ink-muted leading-relaxed">
-          {t.hubNote}
-        </p>
+              <div class="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span class="whitespace-nowrap">
+                  <span class="pk-num text-base font-semibold text-ink">{tier.bw}</span>
+                  <span class="ml-0.5 text-[11px] text-ink-muted">B&amp;W</span>
+                </span>
+                <span class="whitespace-nowrap text-[11px] text-ink-muted">
+                  <span class="pk-num text-ink-2">{tier.color}</span> Col
+                </span>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
-      <!-- Right: Interactive Quote Ticket -->
-      <div class="lg:col-span-6 pk-reveal">
-        <div
-          class="pk-card p-6 sm:p-8"
-          data-quote-card
-          data-str-bw={t.bwSidesPrefix}
-          data-str-color={t.colorSidesPrefix}
-          data-str-per-side={t.perSide}
-          data-str-base={t.standardRateLabel}
-          data-str-save={t.savePrefix}
-          data-str-next-prefix={t.nextTierHintPrefix}
-          data-str-next-suffix={t.nextTierHintSuffix}
-          data-str-best={t.bestRateUnlocked}
-        >
-          <div class="mb-5">
-            <h3 class="text-xl font-medium tracking-[-0.02em] text-ink">{t.calcTitle}</h3>
-            <p class="mt-1 text-sm text-ink-muted">{t.calcSubtitle}</p>
+      <!-- Unified calculator body: Controls (left) + Live Receipt (right) -->
+      <form class="grid lg:grid-cols-12" data-quote-form>
+        <div class="space-y-6 p-6 sm:p-8 lg:col-span-7">
+          <div>
+            <div class="mb-2 flex items-center justify-between gap-2 text-sm">
+              <label for="q-bw-range" class="font-medium text-ink">{t.bwPagesLabel}</label>
+              <span class="pk-num text-sm font-semibold text-ink" data-bw-label>100</span>
+            </div>
+            <input id="q-bw-range" type="range" min="0" max="600" step="5" value="100" class="pk-range" data-bw-slider />
           </div>
 
-          <!-- Quick preset chips (21st.dev coss sliding pill style) -->
-          <div class="pk-seg w-full sm:w-auto mb-6 flex-wrap sm:flex-nowrap" data-pk-seg role="group" aria-label="Quick page presets">
-            {[25, 100, 250, 500].map((val, idx) => (
-              <button
-                type="button"
-                data-preset={String(val)}
-                aria-pressed={val === 100 ? 'true' : 'false'}
-                class:list={[
-                  'pk-seg-item flex-1 sm:flex-none min-h-[36px] px-3.5 py-1.5 rounded-[6px] text-xs font-medium transition-colors active:scale-95',
-                  val === 100
-                    ? 'is-active bg-ink text-paper'
-                    : 'text-ink-2 hover:text-ink',
-                ]}
-              >
-                {t.presets[idx]}
-              </button>
-            ))}
+          <div>
+            <span class="mb-2 block text-xs font-medium text-ink-muted">Paper quality</span>
+            <div class="pk-seg pk-seg-sheet grid w-full grid-cols-3" data-pk-seg role="radiogroup" aria-label="Paper quality">
+              <label class="pk-seg-item cursor-pointer">
+                <input type="radio" name="calcPaper" value="75gsm" checked class="sr-only peer" />
+                <span class="block rounded-[6px] px-2.5 py-2 text-center text-xs font-medium text-ink-2 transition-colors peer-checked:bg-sheet peer-checked:font-semibold peer-checked:text-ink">
+                  75 GSM Free
+                </span>
+              </label>
+              <label class="pk-seg-item cursor-pointer">
+                <input type="radio" name="calcPaper" value="100gsm" class="sr-only peer" />
+                <span class="block rounded-[6px] px-2.5 py-2 text-center text-xs font-medium text-ink-2 transition-colors peer-checked:bg-sheet peer-checked:font-semibold peer-checked:text-ink">
+                  100 GSM +₹0.50
+                </span>
+              </label>
+              <label class="pk-seg-item cursor-pointer">
+                <input type="radio" name="calcPaper" value="glossy" class="sr-only peer" />
+                <span class="block rounded-[6px] px-2.5 py-2 text-center text-xs font-medium text-ink-2 transition-colors peer-checked:bg-sheet peer-checked:font-semibold peer-checked:text-accent">
+                  Glossy Photo ₹17
+                </span>
+              </label>
+            </div>
+            <p class="mt-1.5 hidden text-[11px] font-medium text-accent" data-glossy-note>
+              Best for photos &amp; images · ₹17/page · Single-sided only
+            </p>
           </div>
 
-          <form class="space-y-5" data-quote-form>
-            <div>
-              <div class="flex items-center justify-between text-sm mb-2">
-                <label for="q-bw-range" class="font-medium text-ink">{t.bwPagesLabel}</label>
-                <span class="pk-num text-sm font-semibold text-ink" data-bw-label>100</span>
-              </div>
-              <input id="q-bw-range" type="range" min="0" max="600" step="5" value="100" class="pk-range" data-bw-slider />
-            </div>
+          <div class="grid grid-cols-3 gap-3">
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium text-ink-muted">{t.bwSidesLabel}</span>
+              <input
+                name="bwPages"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="1000"
+                step="1"
+                value="100"
+                required
+                class="pk-input pk-num"
+              />
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium text-ink-muted">{t.colorSidesLabel}</span>
+              <input
+                name="colorPages"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="1000"
+                step="1"
+                value="0"
+                required
+                class="pk-input pk-num"
+              />
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium text-ink-muted">{t.copiesLabel}</span>
+              <input
+                name="copies"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="200"
+                step="1"
+                value="1"
+                required
+                class="pk-input pk-num"
+              />
+            </label>
+          </div>
 
-            <div>
-              <span class="block text-xs font-medium text-ink-muted mb-2">Paper quality</span>
-              <div class="pk-seg pk-seg-sheet w-full grid grid-cols-3" data-pk-seg role="radiogroup" aria-label="Paper quality">
-                <label class="pk-seg-item cursor-pointer">
-                  <input type="radio" name="calcPaper" value="75gsm" checked class="sr-only peer" />
-                  <span class="block rounded-[6px] px-2.5 py-2 text-center text-xs font-medium text-ink-2 peer-checked:bg-sheet peer-checked:text-ink peer-checked:font-semibold transition-colors">
-                    75 GSM Free
-                  </span>
-                </label>
-                <label class="pk-seg-item cursor-pointer">
-                  <input type="radio" name="calcPaper" value="100gsm" class="sr-only peer" />
-                  <span class="block rounded-[6px] px-2.5 py-2 text-center text-xs font-medium text-ink-2 peer-checked:bg-sheet peer-checked:text-ink peer-checked:font-semibold transition-colors">
-                    100 GSM +₹0.50
-                  </span>
-                </label>
-                <label class="pk-seg-item cursor-pointer">
-                  <input type="radio" name="calcPaper" value="glossy" class="sr-only peer" />
-                  <span class="block rounded-[6px] px-2.5 py-2 text-center text-xs font-medium text-ink-2 peer-checked:bg-sheet peer-checked:text-accent peer-checked:font-semibold transition-colors">
-                    Glossy Photo ₹17
-                  </span>
-                </label>
-              </div>
-              <p class="hidden mt-1.5 text-[11px] font-medium text-accent" data-glossy-note>
-                Best for photos &amp; images · ₹17/page · Single-sided only
-              </p>
-            </div>
+          <p class="hidden text-xs font-medium text-error" data-quote-error role="alert"></p>
+          <p class="text-xs leading-relaxed text-ink-muted">{t.hubNote}</p>
+        </div>
 
-            <div class="grid grid-cols-3 gap-3">
-              <label class="flex flex-col gap-1.5">
-                <span class="text-xs font-medium text-ink-muted">{t.bwSidesLabel}</span>
-                <input
-                  name="bwPages"
-                  type="number"
-                  inputmode="numeric"
-                  min="0"
-                  max="1000"
-                  step="1"
-                  value="100"
-                  required
-                  class="pk-input pk-num"
-                />
-              </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="text-xs font-medium text-ink-muted">{t.colorSidesLabel}</span>
-                <input
-                  name="colorPages"
-                  type="number"
-                  inputmode="numeric"
-                  min="0"
-                  max="1000"
-                  step="1"
-                  value="0"
-                  required
-                  class="pk-input pk-num"
-                />
-              </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="text-xs font-medium text-ink-muted">{t.copiesLabel}</span>
-                <input
-                  name="copies"
-                  type="number"
-                  inputmode="numeric"
-                  min="1"
-                  max="200"
-                  step="1"
-                  value="1"
-                  required
-                  class="pk-input pk-num"
-                />
-              </label>
-            </div>
+        <!-- Right: Live Estimate Receipt -->
+        <div class="flex flex-col justify-between gap-5 border-t border-line bg-tray/50 p-6 sm:p-8 lg:col-span-5 lg:border-l lg:border-t-0">
+          <div class="space-y-3 text-sm">
+            <p class="text-xs font-medium text-ink-muted">{t.calcTitle}</p>
 
-            <p class="text-xs font-medium text-error hidden" data-quote-error role="alert"></p>
-
-            <hr class="pk-perforation" />
-
-            <div class="space-y-2.5 text-sm">
-              <div class="flex items-center justify-between">
-                <span class="text-ink-muted" data-quote-bw>{t.bwSidesPrefix} · 100 sides</span>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-ink-2" data-quote-bw>{t.bwSidesPrefix} · 100 sides</span>
                 <strong class="pk-num text-ink" data-quote-bw-rate>₹2.20 {t.perSide}</strong>
               </div>
-              <div class="flex items-center justify-between">
-                <span class="text-ink-muted" data-quote-color>{t.colorSidesPrefix} · 0 sides</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-ink-2" data-quote-color>{t.colorSidesPrefix} · 0 sides</span>
                 <strong class="pk-num text-ink" data-quote-color-rate>₹4.50 {t.perSide}</strong>
-              </div>
-
-              <div class="pt-3 mt-3 border-t border-line flex items-end justify-between gap-4">
-                <div>
-                  <span class="block text-xs text-ink-muted mb-0.5">{t.estimateLabel}</span>
-                  <strong class="pk-num text-3xl font-medium text-ink" data-quote-total>₹220</strong>
-                </div>
-                <div class="text-right">
-                  <span class="inline-flex items-center text-xs font-medium text-accent pk-num" data-quote-savings>
-                    {t.savePrefix} ₹80 (27%)
-                  </span>
-                  <span class="block text-xs text-ink-muted mt-1 pk-num line-through" data-quote-regular>₹300</span>
-                </div>
               </div>
             </div>
 
-            <!-- Real-time next-tier savings nudge -->
+            <hr class="pk-perforation my-3" />
+
+            <div class="flex items-end justify-between gap-4">
+              <div>
+                <span class="mb-0.5 block text-xs text-ink-muted">{t.estimateLabel}</span>
+                <strong class="pk-num text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-ink" data-quote-total>₹220</strong>
+              </div>
+              <div class="text-right">
+                <span class="inline-flex items-center text-xs font-semibold text-accent pk-num" data-quote-savings>
+                  {t.savePrefix} ₹80 (27%)
+                </span>
+                <span class="mt-0.5 block text-xs text-ink-muted pk-num line-through" data-quote-regular>₹300</span>
+              </div>
+            </div>
+
             <p
-              class="rounded-[8px] border border-line bg-tray/70 px-3.5 py-2.5 text-xs font-medium text-ink"
+              class="rounded-[8px] border border-line bg-sheet px-3.5 py-2.5 text-xs font-medium text-ink"
               data-next-tier-nudge
               aria-live="polite"
             >
               {t.nextTierHintPrefix} 100 {t.nextTierHintSuffix} ₹1.90/side
             </p>
+          </div>
 
-            <a href={orderHref} class="btn-accent w-full py-3.5 text-base">
+          <div class="space-y-2.5">
+            <a href={orderHref} class="btn-accent min-h-[48px] w-full py-3.5 text-sm sm:text-base">
               {t.uploadCta}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6"/>
               </svg>
             </a>
             <p class="text-center text-xs text-ink-muted">{t.recalcNote}</p>
-            <div class="rounded-[8px] border border-line bg-paper px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="text-ink-2"><strong class="text-ink">Brochures printing?</strong> Ask quote on Call or WhatsApp.</span>
-              <span class="flex items-center gap-3 font-semibold">
-                <a href="tel:+919016703180" class="text-ink hover:text-accent underline decoration-ink/30 underline-offset-4">Call</a>
-                <a href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20want%20a%20quote%20for%20Brochures%20printing" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline">WhatsApp</a>
-              </span>
-            </div>
-          </form>
+          </div>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 </section>
@@ -307,9 +306,9 @@ const orderHref = localizePath('/order', lang);
       const pct = regular > 0 ? Math.round((saved / regular) * 100) : 0;
 
       if (isGlossy) {
-        if (bwEl) bwEl.textContent = `Glossy Photo · ${totalSides.toLocaleString('en-IN')} pages (Single-sided)`;
+        if (bwEl) bwEl.textContent = `Glossy Photo · ${totalSides.toLocaleString('en-IN')} pages`;
         if (bwRateEl) bwRateEl.textContent = `₹17.00 / page`;
-        if (colorEl) colorEl.textContent = `Full photo colour · Flat rate`;
+        if (colorEl) colorEl.textContent = `Single-sided photo finish`;
         if (colorRateEl) colorRateEl.textContent = `Included`;
       } else {
         if (bwEl) bwEl.textContent = `${strBw} · ${bwSides.toLocaleString('en-IN')} sides`;
@@ -330,7 +329,7 @@ const orderHref = localizePath('/order', lang);
             ? `${strSave} ${formatRupees(Math.round(saved * 100) / 100)} (${pct}%)`
             : strBase;
         savingsEl.className = saved > 0
-          ? 'inline-flex items-center text-xs font-medium text-accent pk-num'
+          ? 'inline-flex items-center text-xs font-semibold text-accent pk-num'
           : 'inline-flex items-center text-xs font-medium text-ink-muted pk-num';
       }
 
@@ -363,14 +362,20 @@ const orderHref = localizePath('/order', lang);
         }
       }
 
-      document.querySelectorAll('[data-tier-row]').forEach((row) => {
+      card.querySelectorAll('[data-tier-row]').forEach((row) => {
         const active = Number(row.getAttribute('data-tier-row')) === tier.id;
-        row.classList.toggle('bg-ink/[0.035]', active);
+        row.classList.toggle('bg-sheet', active);
+        row.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      document.querySelectorAll('[data-tier-bar]').forEach((bar) => {
+      card.querySelectorAll('[data-tier-bar]').forEach((bar) => {
         const active = Number(bar.getAttribute('data-tier-bar')) === tier.id;
         bar.classList.toggle('bg-accent', active);
-        bar.classList.toggle('bg-ink/35', !active);
+        bar.classList.toggle('bg-transparent', !active);
+      });
+      card.querySelectorAll('[data-tier-badge]').forEach((badge) => {
+        const active = Number(badge.getAttribute('data-tier-badge')) === tier.id;
+        badge.classList.toggle('text-accent', active);
+        badge.classList.toggle('text-ink-muted', !active);
       });
     }
 
@@ -383,23 +388,12 @@ const orderHref = localizePath('/order', lang);
       if (e.target !== slider) update();
     });
 
-    document.querySelectorAll('[data-preset]').forEach((btn) => {
+    card.querySelectorAll('[data-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const val = btn.getAttribute('data-preset') || '100';
         if (bwInput) bwInput.value = val;
         if (colorInput) colorInput.value = '0';
         if (copiesInput) copiesInput.value = '1';
-
-        document.querySelectorAll('[data-preset]').forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.classList.toggle('bg-ink', active);
-          b.classList.toggle('text-paper', active);
-          b.classList.toggle('text-ink-2', !active);
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-        const seg = btn.closest('[data-pk-seg]');
-        if (seg && typeof window.pkSyncSeg === 'function') window.pkSyncSeg(seg);
         update();
       });
     });

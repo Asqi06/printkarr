@@ -3,60 +3,68 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /customer/
+Disallow: /partner/
 Disallow: /rider/
 Disallow: /account/
 Disallow: /cart/
-Disallow: /order$
 Disallow: /order/
-Disallow: /gu/order
-Disallow: /hinglish/order
-Disallow: /track$
-Disallow: /track/
-Disallow: /gu/track
-Disallow: /hinglish/track
 Disallow: /api/
 Disallow: /share/
 Disallow: /login$
 Disallow: /logout$
 Disallow: /auth/
 
-# Bingbot directives
+# Non-Google Search Engines (Bing, DuckDuckGo, Yahoo, Yandex, Apple)
 User-agent: bingbot
+User-agent: DuckDuckBot
+User-agent: Slurp
+User-agent: Yandex
+User-agent: Applebot
 Allow: /
 Disallow: /admin/
 Disallow: /customer/
+Disallow: /partner/
 Disallow: /rider/
 Disallow: /account/
-Disallow: /api/
-Disallow: /order$
+Disallow: /cart/
 Disallow: /order/
-Disallow: /track$
-Disallow: /track/
+Disallow: /api/
+Disallow: /share/
+Disallow: /login$
+Disallow: /logout$
+Disallow: /auth/
 
 # AI Search & Answer Engine Crawlers (AEO / GEO)
+# Grouped with private-route Disallow rules (RFC 9309 specific groups override *)
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
+User-agent: GPTBot
 User-agent: PerplexityBot
-Allow: /
-
+User-agent: Perplexity-User
 User-agent: ClaudeBot
-Allow: /
-
+User-agent: Claude-SearchBot
+User-agent: Claude-User
 User-agent: Google-Extended
-Allow: /
-
 User-agent: Applebot-Extended
-Allow: /
-
 User-agent: Amazonbot
+User-agent: Meta-ExternalAgent
+User-agent: MistralAI-User
 Allow: /
+Disallow: /admin/
+Disallow: /customer/
+Disallow: /partner/
+Disallow: /rider/
+Disallow: /account/
+Disallow: /cart/
+Disallow: /order/
+Disallow: /api/
+Disallow: /share/
+Disallow: /login$
+Disallow: /logout$
+Disallow: /auth/
 
 # AI Knowledge Base & Sitemaps
 # LLM guide: https://printkarr.in/llms.txt
 # Full reference: https://printkarr.in/llms-full.txt
 Sitemap: https://printkarr.in/sitemap.xml
-Sitemap: https://printkarr.in/sitemap-index.xml
+Sitemap: https://printkarr.in/rss.xml

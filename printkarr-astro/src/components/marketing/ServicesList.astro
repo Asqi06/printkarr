@@ -1,0 +1,106 @@
+---
+import { localizePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+
+interface ServiceRow {
+  name: string;
+  desc: string;
+  price: string;
+  href: string;
+}
+
+const copy: Record<
+  Lang,
+  { eyebrow: string; title: string; sub: string; cta: string; rows: ServiceRow[] }
+> = {
+  en: {
+    eyebrow: 'What we print',
+    title: 'Printing services for daily work',
+    sub: 'One upload for a single admit card or a 500-page batch. Rates below are per printed side unless said otherwise.',
+    cta: 'Order now',
+    rows: [
+      { name: 'Document printing', desc: 'PDFs, notes, forms and office documents on 75 GSM A4, 100 GSM on request.', price: 'B&W ₹3 · Colour ₹6', href: '/order' },
+      { name: 'Mixed colour + B&W in one PDF', desc: 'Only the pages you mark colour are billed at the colour rate.', price: 'Colour pages ₹6 · rest B&W', href: '/order' },
+      { name: 'Admit cards & exam prints', desc: 'Single-page orders included. No minimum, no queue at the shop.', price: 'From ₹3/side', href: '/admit-card-printing' },
+      { name: 'Spiral, wiro & hardcover binding', desc: 'Project and thesis binding with a clean finish, packed flat.', price: 'Spiral from ₹30/copy', href: '/spiral-binding-vapi' },
+      { name: 'Brochures, posters & cards', desc: 'Custom sizes and finishes for shops, coaching classes and events.', price: 'Quote on order page', href: '/custom-printing-vapi' },
+      { name: 'Photo prints on glossy', desc: 'Single-sided glossy photo paper for images and certificates.', price: '₹17/page', href: '/order' },
+    ],
+  },
+  gu: {
+    eyebrow: 'અમે શું પ્રિન્ટ કરીએ છીએ',
+    title: 'રોજિંદા કામ માટે પ્રિન્ટિંગ સેવાઓ',
+    sub: 'એક એડમિટ કાર્ડથી 500 પેજના બેચ સુધી, એક જ અપલોડ. ભાવ પ્રિન્ટ થયેલી દરેક સાઈડ પર છે, જ્યાં બીજું ન કહ્યું હોય ત્યાં.',
+    cta: 'હવે ઓર્ડર કરો',
+    rows: [
+      { name: 'ડોક્યુમેન્ટ પ્રિન્ટિંગ', desc: 'PDF, નોટ્સ, ફોર્મ અને ઓફિસ દસ્તાવેજ 75 GSM A4 પર, 100 GSM પણ ઉપલબ્ધ.', price: 'B&W ₹3 · કલર ₹6', href: '/order' },
+      { name: 'એક PDF માં કલર + B&W મિક્સ', desc: 'માત્ર કલર પેજ જ કલર ભાવે ગણાય છે.', price: 'કલર પેજ ₹6 · બાકી B&W', href: '/order' },
+      { name: 'એડમિટ કાર્ડ અને પરીક્ષા પ્રિન્ટ', desc: '1 પેજનો ઓર્ડર પણ. મિનિમમ નહીં, દુકાને લાઈન નહીં.', price: '₹3/સાઈડથી શરૂ', href: '/admit-card-printing' },
+      { name: 'સ્પાયરલ, વાયરો અને હાર્ડકવર બાઈન્ડિંગ', desc: 'પ્રોજેક્ટ અને થીસીસ બાઈન્ડિંગ, સાફ ફિનિશ સાથે.', price: 'સ્પાયરલ ₹30/કોપીથી', href: '/spiral-binding-vapi' },
+      { name: 'બ્રોશર, પોસ્ટર અને કાર્ડ', desc: 'દુકાનો, કોચિંગ વર્ગો અને કાર્યક્રમો માટે કસ્ટમ સાઈઝ અને ફિનિશ.', price: 'ભાવ ઓર્ડર પેજ પર', href: '/custom-printing-vapi' },
+      { name: 'ગ્લોસી પર ફોટો પ્રિન્ટ', desc: 'ફોટા અને પ્રમાણપત્રો માટે સિંગલ-સાઈડ ગ્લોસી પેપર.', price: '₹17/પેજ', href: '/order' },
+    ],
+  },
+  hinglish: {
+    eyebrow: 'Hum kya print karte hain',
+    title: 'Roz ke kaam ke liye printing services',
+    sub: 'Ek admit card se 500-page batch tak, ek hi upload. Rates per printed side hain, jahan alag na likha ho.',
+    cta: 'Order karo',
+    rows: [
+      { name: 'Document printing', desc: 'PDF, notes, forms aur office documents 75 GSM A4 par, 100 GSM bhi uplabdh.', price: 'B&W ₹3 · Colour ₹6', href: '/order' },
+      { name: 'Ek PDF mein colour + B&W mix', desc: 'Sirf colour mark kiye gaye pages hi colour rate par bill hote hain.', price: 'Colour pages ₹6 · baaki B&W', href: '/order' },
+      { name: 'Admit cards aur exam prints', desc: '1 page ka order bhi. Koi minimum nahi, shop par line nahi.', price: '₹3/side se shuru', href: '/admit-card-printing' },
+      { name: 'Spiral, wiro aur hardcover binding', desc: 'Project aur thesis binding, saaf finish ke saath.', price: 'Spiral ₹30/copy se', href: '/spiral-binding-vapi' },
+      { name: 'Brochures, posters aur cards', desc: 'Dukaan, coaching classes aur events ke liye custom size aur finish.', price: 'Rate order page par', href: '/custom-printing-vapi' },
+      { name: 'Glossy par photo prints', desc: 'Photos aur certificates ke liye single-sided glossy paper.', price: '₹17/page', href: '/order' },
+    ],
+  },
+};
+
+const c = copy[lang];
+
+const iconPaths = [
+  'M7 3h7l4 4v14H7zM14 3v4h4M9.5 12h5M9.5 16h5',
+  'M12 3l9 5-9 5-9-5 3zM3 13l9 5 9-5M3 17.5l9 5 9-5',
+  'M5 5h14v14H5zM5 10h14M9 15h2',
+  'M6 3h12v18H6zM9 7h6M9 11h6M9 15h4',
+  'M4 10v8l12-4zM4 10l3-6h13v16H7l-3-2',
+  'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M8.5 9.5h.01',
+];
+---
+
+<section class="bg-paper py-20 sm:py-24" aria-labelledby="services-title">
+  <div class="container">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-accent">{c.eyebrow}</p>
+      <h2 id="services-title" class="pk-display mt-4 text-[clamp(2rem,4.4vw,3.4rem)] text-ink">{c.title}</h2>
+      <p class="mt-4 text-sm leading-relaxed text-ink-2 sm:text-base">{c.sub}</p>
+    </div>
+
+    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {c.rows.map((row, i) => (
+        <a
+          href={localizePath(row.href, lang)}
+          class="pk-card pk-card-interactive group flex flex-col p-6 no-underline sm:p-7"
+        >
+          <span class="flex h-12 w-12 items-center justify-center rounded-full bg-accent-light text-accent" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d={iconPaths[i]} />
+            </svg>
+          </span>
+          <span class="mt-5 block text-lg font-semibold tracking-[-0.01em] text-ink">{row.name}</span>
+          <span class="mt-2 block flex-1 text-sm leading-relaxed text-ink-muted">{row.desc}</span>
+          <span class="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
+            <span class="pk-num text-sm font-semibold text-accent">{row.price}</span>
+            <span class="text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 transition-colors group-hover:text-accent">{c.cta}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,4 +1,4 @@
-import { validatePrintOffer } from './public/print-pricing.js';
+import { validatePrintOffer, offerActive, describePrintOffer } from './public/print-pricing.js';
 import { printPlan, printSides, printDescription } from './public/print-plan.js';
 import 'dotenv/config';
 import crypto from 'node:crypto';
@@ -27,7 +27,7 @@ import {
   COOKIE, verifyCredentials, createSession, getSessionUser,
   destroySession, parseCookies, demoLoginOn, customerDestination, hashPassword, passwordMatches
 } from './lib/auth.js';
-import { layout, esc, loginPage, loginOtpPage, staffLoginPage, completeProfilePage, setFestivalTheme } from './lib/views.js';
+import { layout, esc, loginPage, loginOtpPage, staffLoginPage, completeProfilePage, setFestivalTheme, setPromoItems } from './lib/views.js';
 import { analyzeUpload, orderFile, mimeFor, splitMixedPdf } from './lib/files.js';
 import { saveReview, deleteReview, publicReviews } from './lib/reviews.js';
 import { addPrint, cartFor, cartItems, cartQuote, createPurchase, confirmPurchase, printNet, checkPackQuota, cancelPurchase } from './lib/store.js';
@@ -37,18 +37,18 @@ import { customerDashboard, ordersList, orderDetail } from './lib/views_customer
 import { uploadStep, optionsStep, summaryStep, payStep, walletPage, profilePage } from './lib/views_order.js';
 import { canUseOwnerTestPrint } from './lib/owner-test.js';
 import { packsPage, packDashboardHtml, adminPacksPage } from './lib/views_packs.js';
-import { referralsPage, adminReferralsPage } from './lib/views_referrals.js';
+import { referralsPage, adminReferralsPage, activeOfferBannerText } from './lib/views_referrals.js';
 import {
   getConfig as referralConfig, codeFor as referralCodeFor, findReferrer,
   validateReferral, referralDiscountFor, createReferral, voidPendingForOrder,
   cashWalletOf, monthEarned, monthKey, qualifyForOrder, qualifyForPack,
-  qualifyForTopup, validUpiId
+  qualifyForTopup, validUpiId, referralProgress, myReferralStatus, shareSummary
 } from './lib/referrals.js';
 import { PACKS, BOOKING_FEE, packById, mySubs, dueOf, leftOf, usableOf, coverFor, deductSides, newSub, ensurePackSubs } from './lib/packs.js';
-import { campaignConfig, validateCampaign, eligibleWalletOffers, walletOf, adminWalletCredit, debitWallet, refundWallet, topupTerms, applyTopup, claimWalletFiles, fulfilWalletFiles, deliveryPlan, deliveryChoice, validateDestination, institutionAddress, batchPrice, settleWallets } from './lib/campus.js';
+import { campaignConfig, validateCampaign, eligibleWalletOffers, walletOf, walletPrintPerks, effectivePrintOffers, consumePrintPerks, restorePrintPerks, adminWalletCredit, debitWallet, refundWallet, topupTerms, applyTopup, claimWalletFiles, fulfilWalletFiles, deliveryPlan, deliveryChoice, validateDestination, institutionAddress, batchPrice, settleWallets } from './lib/campus.js';
 import { firstOffers } from './lib/offers.js';
 import { emailConfigured } from './lib/email.js';
-import { POSTS, vapiPage, damanPage, printPricesPage, landing, orderPage, phonePage, otpPage, howItWorksPage, aboutPage, contactPage, CONTACT_TOPICS, contactThankYouPage, notFoundPage, blogsPage, blogArticlePage, termsPage, privacyPage } from './lib/views_public.js';
+import { POSTS, vapiPage, damanPage, printPricesPage, landing, orderPage, phonePage, otpPage, howItWorksPage, aboutPage, contactPage, CONTACT_TOPICS, contactThankYouPage, notFoundPage, blogsPage, blogArticlePage, termsPage, privacyPage, referAndEarnPage } from './lib/views_public.js';
 import { discoveryRoutes, SITE } from './lib/seo.js';
 import QRCode from 'qrcode';
 import { buildOrderCover } from './agent/cover.js';
@@ -231,6 +231,12 @@ app.use(['/admin', '/customer', '/rider', '/order', '/cart', '/login', '/auth', 
   res.set('Cache-Control', 'private, no-store');
   next();
 });
+app.use((req, _res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api/') && !/\.[a-z0-9]{1,8}$/i.test(req.path)) {
+    try { syncPromoFeed(loadDb()); } catch {}
+  }
+  next();
+});
 
 // ---- Never serve internals: only public/ reaches the user ----
 app.get(['/*.md', '/server.mjs', '/package.json', '/package-lock.json'], (_req, res) =>
@@ -272,6 +278,9 @@ function requireRole(role) {
         })
       );
     }
+    if (role === 'admin' && adminGoogleOnly() && !isAdminEmail(user.email)) {
+      return res.redirect('/admin/login');
+    }
     req.user = user;
     next();
   };
@@ -294,10 +303,15 @@ function sessionCookie(req, token) {
   return [`${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secure}`, `pk_next=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`];
 }
 
+const ADMIN_SSO_EMAIL = 'printkarrvapi@gmail.com';
+const adminGoogleOnly = () => typeof GOOGLE !== 'undefined' && !!(GOOGLE.id && GOOGLE.secret);
+const allowedAdminEmail = () => adminGoogleOnly()
+  ? ADMIN_SSO_EMAIL
+  : String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const isAdminEmail = (email) => {
-  const norm = String(email||'').trim().toLowerCase();
-  const envAdmin = String(process.env.ADMIN_EMAIL||'').trim().toLowerCase();
-  return envAdmin && norm === envAdmin;
+  const norm = String(email || '').trim().toLowerCase();
+  const adminEmail = allowedAdminEmail();
+  return !!adminEmail && norm === adminEmail;
 };
 app.post('/login', loginLimiter, (req, res) => {
   res.status(401).send(loginView('Customers sign in only with Google. Continue with Google to print.'));
@@ -307,16 +321,53 @@ app.post('/login', loginLimiter, (req, res) => {
 app.post('/login/code-request', loginLimiter, (req, res) => res.redirect('/login'));
 app.post('/login/code-verify', loginLimiter, (req, res) => res.redirect('/login'));
 
+function ensureSingleSsoAdmin(db, name = 'Owner') {
+  let owner = db.users.find((u) => u.email.toLowerCase() === ADMIN_SSO_EMAIL) || db.users.find((u) => u.id === 'ADM-OWNER');
+  let changed = false;
+  for (const u of db.users) {
+    if (u.role === 'admin' && u !== owner && u.email.toLowerCase() !== ADMIN_SSO_EMAIL) {
+      u.role = 'customer';
+      delete u.passwordHash;
+      delete u.password;
+      db.sessions = (db.sessions || []).filter((s) => s.userId !== u.id);
+      changed = true;
+    }
+  }
+  if (!owner) {
+    owner = { id: 'ADM-OWNER', role: 'admin', name: String(name || 'Owner').slice(0, 60), email: ADMIN_SSO_EMAIL, phone: '', online: true };
+    db.users.push(owner);
+    changed = true;
+  } else {
+    if (owner.email.toLowerCase() !== ADMIN_SSO_EMAIL) {
+      owner.email = ADMIN_SSO_EMAIL;
+      db.sessions = (db.sessions || []).filter((s) => s.userId !== owner.id);
+      changed = true;
+    }
+    if (owner.role !== 'admin') { owner.role = 'admin'; changed = true; }
+    if (owner.passwordHash || owner.password) { delete owner.passwordHash; delete owner.password; changed = true; }
+  }
+  return { admin: owner, changed };
+}
+
 function staffLogin(role) {
   const home = HOME[role];
-  const mkPage = (err) => staffLoginPage(role, err);
+  const mkPage = (err) => staffLoginPage(role, err, role === 'admin' && adminGoogleOnly());
   return {
     show: (req, res) => {
       const user = currentUser(req);
-      if (user) return res.redirect(HOME[user.role] || '/');
+      if (user) {
+        if (role === 'admin' && user.role === 'admin' && adminGoogleOnly() && !isAdminEmail(user.email)) {
+          destroySession(parseCookies(req.headers.cookie)[COOKIE]);
+          return res.status(403).send(mkPage(`Access denied — only ${ADMIN_SSO_EMAIL} can open Admin with Google.`));
+        }
+        return res.redirect(HOME[user.role] || '/');
+      }
       res.send(mkPage(null));
     },
     run: async (req, res) => {
+      if (role === 'admin' && adminGoogleOnly()) {
+        return res.status(403).send(mkPage(`Admin access uses Google sign-in only (${ADMIN_SSO_EMAIL}).`));
+      }
       const user = await verifyCredentials(req.body.email, req.body.password);
       if (!user || user.role !== role) return res.status(401).send(mkPage('No match — check your email and password.'));
       const token = createSession(user.id);
@@ -338,9 +389,13 @@ for (const role of ['rider']) {
 
 app.get('/auth/google', loginLimiter, (req, res) => {
   if (!GOOGLE.id) return res.redirect('/login');
-  for (const [key,expiry] of oauthStates) if (expiry < Date.now()) oauthStates.delete(key);
+  for (const [key, entry] of oauthStates) {
+    const exp = typeof entry === 'object' && entry !== null ? entry.exp : entry;
+    if (exp < Date.now()) oauthStates.delete(key);
+  }
   const state = crypto.randomBytes(16).toString('hex');
-  oauthStates.set(state, Date.now() + 10 * 60_000);
+  const adminIntent = req.query.for === 'admin';
+  oauthStates.set(state, { exp: Date.now() + 10 * 60_000, adminIntent });
   res.setHeader('Set-Cookie', `g_state=${state}; Path=/; HttpOnly; SameSite=Lax; Max-Age=600${process.env.NODE_ENV === 'production' || req.protocol === 'https' ? '; Secure' : ''}`);
   const params = new URLSearchParams({
     client_id: GOOGLE.id,
@@ -353,14 +408,44 @@ app.get('/auth/google', loginLimiter, (req, res) => {
   res.redirect('https://accounts.google.com/o/oauth2/v2/auth?' + params.toString());
 });
 
+function setRefCookie(req, res, db, rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase().slice(0, 12);
+  if (!/^[A-Z2-9]{6,12}$/.test(code) || !findReferrer(db, code)) return '';
+  const secure = process.env.NODE_ENV === 'production' || req.protocol === 'https' ? '; Secure' : '';
+  res.append('Set-Cookie', `pk_ref=${code}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secure}`);
+  return code;
+}
+
+function autoLinkReferral(db, user, req, res) {
+  if (!user || user.role !== 'customer') return false;
+  const raw = String(req.query?.ref || parseCookies(req.headers.cookie).pk_ref || '').trim().toUpperCase().slice(0, 12);
+  if (!raw) return false;
+  const v = validateReferral(db, user, raw, 0);
+  if (!v.ok) {
+    if (parseCookies(req.headers.cookie).pk_ref && res) {
+      const secure = process.env.NODE_ENV === 'production' || req.protocol === 'https' ? '; Secure' : '';
+      res.append('Set-Cookie', `pk_ref=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
+    }
+    return false;
+  }
+  createReferral(db, { referrerId: v.referrer.id, refereeId: user.id, code: raw, friendDiscount: 0, sourceKind: 'link', sourceId: raw });
+  if (res) {
+    const secure = process.env.NODE_ENV === 'production' || req.protocol === 'https' ? '; Secure' : '';
+    res.append('Set-Cookie', `pk_ref=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
+  }
+  return true;
+}
+
 app.get('/auth/google/callback', asyncHandler(async (req, res) => {
   const fail = () => res.status(401).send(loginView('Google could not verify your account. Please try again.'));
   try {
     if (!GOOGLE.id || !GOOGLE.secret) return fail();
     const cookies = parseCookies(req.headers.cookie);
     const { code, state } = req.query;
-    const exp = oauthStates.get(state);
+    const rawState = oauthStates.get(state);
     oauthStates.delete(state);
+    const exp = typeof rawState === 'object' && rawState !== null ? rawState.exp : rawState;
+    const adminIntent = !!(typeof rawState === 'object' && rawState !== null && rawState.adminIntent);
     if (!code || !state || !exp || exp < Date.now() || cookies.g_state !== state) return fail();
     const tok = await (await fetch('https://oauth2.googleapis.com/token', {
       signal: AbortSignal.timeout(15000),
@@ -379,6 +464,16 @@ app.get('/auth/google/callback', asyncHandler(async (req, res) => {
     const email = String(info.email || '').toLowerCase();
     if (!email || info.email_verified !== true) return fail();
     const db = loadDb();
+    if (adminIntent) {
+      if (!isAdminEmail(email)) {
+        return res.status(403).send(staffLoginPage('admin', `Access denied — only ${allowedAdminEmail() || 'the authorized owner account'} can sign in to Admin with Google.`, adminGoogleOnly()));
+      }
+      const { admin, changed } = ensureSingleSsoAdmin(db, info.name || 'Owner');
+      if (changed) saveDb(db);
+      const token = createSession(admin.id);
+      res.setHeader('Set-Cookie', sessionCookie(req, token));
+      return res.redirect('/admin');
+    }
     let user = db.users.find((u) => u.email.toLowerCase() === email);
     // Customer OAuth never creates or signs in a staff account.
     if (isAdminEmail(email) || (user && user.role !== 'customer')) return res.redirect('/admin/login');
@@ -392,6 +487,9 @@ app.get('/auth/google/callback', asyncHandler(async (req, res) => {
       db.users.push(user);
       if (!db.wallets.some((w) => w.customerId === user.id)) db.wallets.push({ customerId: user.id, balance: 0 });
       referralCodeFor(db, user);
+      autoLinkReferral(db, user, req, res);
+      saveDb(db);
+    } else if (user.role === 'customer' && autoLinkReferral(db, user, req, res)) {
       saveDb(db);
     }
     const destination = user.role === 'customer' ? customerReturnTo(req) : HOME[user.role] || '/';
@@ -450,6 +548,7 @@ app.post('/account/complete', requireRole('customer'), siteOrigin, (req, res) =>
   mine.forEach((a) => { a.isDefault = a.id === savedId; });
   user.name = name;
   user.phone = '+91 ' + phone;
+  autoLinkReferral(db, user, req, res);
   saveDb(db);
   res.redirect(next);
 });
@@ -708,10 +807,124 @@ app.post('/admin/customers/:id/wallet-credit', requireRole('admin'), siteOrigin,
   res.redirect('/admin/customers/' + encodeURIComponent(req.params.id));
 });
 
+function sanitizePromoHref(raw) {
+  const s = String(raw || '').trim();
+  return /^\/(?!\/)[a-zA-Z0-9/_?&=%#-]*$/.test(s) ? s.slice(0, 120) : '/order';
+}
+
+function buildPromoItems(db) {
+  const items = [];
+  for (const a of db.settings?.promoUpdates || []) {
+    if (a && a.enabled !== false && offerActive(a) && a.text) {
+      items.push({ tag: a.tag || 'Update', text: a.text, href: sanitizePromoHref(a.href), cta: a.cta || 'View' });
+    }
+  }
+  for (const o of db.pricing?.printOffers || []) {
+    if (o && offerActive(o)) {
+      const msg = (o.tagline || describePrintOffer(o)) + (o.endsOn ? ` · till ${o.endsOn}` : '');
+      items.push({ tag: 'Offer', text: msg, href: '/order', cta: 'Claim offer' });
+    }
+  }
+  const rcfg = referralConfig(db);
+  if (rcfg.enabled) {
+    const repeatTotal = (rcfg.repeatStages || []).reduce((n, s) => n + (Number(s.referrerBonus) || 0), 0);
+    items.push({
+      tag: 'Refer & Earn',
+      text: `Give ₹${rcfg.friendOff} off and earn up to ₹${rcfg.referrerCredit + repeatTotal} on prints`,
+      href: '/refer-and-earn',
+      cta: 'Invite'
+    });
+  }
+  const bestWallet = (campaignConfig(db).wallets || [])
+    .filter((o) => o && offerActive(o) && (o.printOffer || o.bonus > 0 || o.freeFiles > 0))
+    .sort((a, b) => (b.printOffer ? 1 : 0) - (a.printOffer ? 1 : 0) || (b.bonus || 0) - (a.bonus || 0))[0];
+  if (bestWallet) {
+    const perk = bestWallet.printOffer
+      ? (bestWallet.printOffer.tagline || describePrintOffer(bestWallet.printOffer))
+      : bestWallet.bonus
+        ? `₹${bestWallet.amount + bestWallet.bonus} credit`
+        : `+${bestWallet.freeFiles} free files`;
+    items.push({
+      tag: 'Wallet',
+      text: `${bestWallet.name}: Pay ₹${bestWallet.amount} → ${perk}`,
+      href: '/customer/wallet',
+      cta: 'Top up'
+    });
+  }
+  return items;
+}
+
+function syncPromoFeed(db) {
+  if (!db) return;
+  setFestivalTheme(db.settings?.festivalTheme);
+  setPromoItems(buildPromoItems(db));
+}
+
 app.get('/admin/offers', requireRole('admin'), (req, res) => {
   const db = loadDb();
-  res.send(offersPage(req.user, db.pricing, campaignConfig(db)));
+  res.send(offersPage(req.user, db.pricing, campaignConfig(db), db.settings?.promoUpdates || []));
 });
+
+app.post('/admin/offers/announcement', requireRole('admin'), siteOrigin, (req, res) => {
+  const db = loadDb();
+  db.settings.promoUpdates ||= [];
+  const list = db.settings.promoUpdates;
+  const id = String(req.body.id || '').trim();
+  const existing = id ? list.find((a) => a.id === id) : null;
+  if (id && !existing) return res.status(400).send(oops(req.user, '/admin/offers', 'Update changed. Refresh and try again.'));
+  const text = String(req.body.text || '').trim().slice(0, 140);
+  if (!text) return res.status(400).send(oops(req.user, '/admin/offers', 'Enter banner text before saving.'));
+  const tag = ['Offer', 'Update', 'Important'].includes(req.body.tag) ? req.body.tag : 'Update';
+  const entry = {
+    id: existing?.id || crypto.randomUUID().slice(0, 12),
+    tag,
+    text,
+    cta: String(req.body.cta || 'View').trim().slice(0, 24) || 'View',
+    href: sanitizePromoHref(req.body.href),
+    enabled: req.body.enabled === '1',
+    startsOn: /^\d{4}-\d{2}-\d{2}$/.test(req.body.startsOn || '') ? req.body.startsOn : '',
+    endsOn: /^\d{4}-\d{2}-\d{2}$/.test(req.body.endsOn || '') ? req.body.endsOn : ''
+  };
+  if (existing) list[list.indexOf(existing)] = entry;
+  else list.unshift(entry);
+  if (list.length > 20) db.settings.promoUpdates = list.slice(0, 20);
+  saveDb(db);
+  syncPromoFeed(db);
+  res.redirect('/admin/offers');
+});
+
+app.post('/admin/offers/announcement/delete', requireRole('admin'), siteOrigin, (req, res) => {
+  const db = loadDb();
+  const id = String(req.body.id || '');
+  db.settings.promoUpdates = (db.settings.promoUpdates || []).filter((a) => a.id !== id);
+  saveDb(db);
+  syncPromoFeed(db);
+  res.redirect('/admin/offers');
+});
+
+function parsePrintRule(body, prefix = '') {
+  const k = (name) => prefix ? prefix + name[0].toUpperCase() + name.slice(1) : name;
+  const mode = String(body[k('mode')] || (prefix ? 'none' : 'bundle'));
+  if (prefix && mode === 'none') return null;
+  const rule = {
+    mode: ['rate', 'bogo', 'bundle'].includes(mode) ? mode : 'bundle',
+    type: body[k('type')] === 'color' ? 'color' : 'bw',
+    maxSides: Number(body[k('maxSides')] || 0),
+    tagline: String(body[k('tagline')] || '').trim()
+  };
+  if (rule.mode === 'rate') rule.rate = Number(body[k('rate')]);
+  else if (rule.mode === 'bogo') {
+    rule.buy = Number(body[k('buy')]);
+    rule.free = Number(body[k('free')]);
+    rule.repeat = body[k('repeat')] === '1';
+  } else {
+    rule.sides = Number(body[k('sides')]);
+    rule.price = Number(body[k('price')]);
+    rule.repeat = body[k('repeat')] === '1';
+  }
+  if (prefix) rule.benefitDays = Number(body.benefitDays || 0);
+  return rule;
+}
 
 app.post('/admin/offers/wallet', requireRole('admin'), siteOrigin, (req, res) => {
   const db = loadDb(), cfg = structuredClone(campaignConfig(db));
@@ -720,11 +933,25 @@ app.post('/admin/offers/wallet', requireRole('admin'), siteOrigin, (req, res) =>
     if (req.body.id && !existing) throw new Error('Offer changed. Refresh and try again.');
     const credit = Number(req.body.credit);
     if (!Number.isFinite(credit) || credit < Number(req.body.amount) || credit > 20000 || Math.abs(credit*100-Math.round(credit*100)) > 1e-6) throw new Error('Total wallet credit must cover the payment and have up to two decimals.');
-    const offer = {...existing, id: existing?.id || crypto.randomUUID().slice(0, 12), name: String(req.body.name || '').trim(), amount: Number(req.body.amount), bonus: Math.round((Number(req.body.credit) - Number(req.body.amount))*100)/100, enabled: req.body.enabled === '1', firstOnly: req.body.firstOnly === '1', startsOn: String(req.body.startsOn || ''), endsOn: String(req.body.endsOn || ''), validityDays: Number(req.body.validityDays)};
+    const printOffer = parsePrintRule(req.body, 'print');
+    const freeFiles = req.body.freeFiles != null ? Number(req.body.freeFiles || 0) : (existing?.freeFiles || 0);
+    const freeFirstBatch = req.body.freeFirstBatch != null ? req.body.freeFirstBatch === '1' : !!existing?.freeFirstBatch;
+    const offer = {...existing, id: existing?.id || crypto.randomUUID().slice(0, 12), name: String(req.body.name || '').trim(), amount: Number(req.body.amount), bonus: Math.round((Number(req.body.credit) - Number(req.body.amount))*100)/100, enabled: req.body.enabled === '1', firstOnly: req.body.firstOnly === '1', freeFiles, freeFirstBatch, startsOn: String(req.body.startsOn || ''), endsOn: String(req.body.endsOn || ''), validityDays: Number(req.body.validityDays)};
+    if (printOffer) offer.printOffer = printOffer;
+    else delete offer.printOffer;
     if (existing) cfg.wallets[cfg.wallets.indexOf(existing)] = offer; else cfg.wallets.push(offer);
     validateCampaign(cfg);
     db.settings.campaign = cfg;
   } catch (error) { return res.status(400).send(oops(req.user, '/admin/offers', esc(error.message))); }
+  saveDb(db);
+  res.redirect('/admin/offers');
+});
+
+app.post('/admin/offers/wallet/delete', requireRole('admin'), siteOrigin, (req, res) => {
+  const db = loadDb(), cfg = structuredClone(campaignConfig(db));
+  const id = String(req.body.id || '');
+  cfg.wallets = cfg.wallets.filter((o) => o.id !== id);
+  db.settings.campaign = cfg;
   saveDb(db);
   res.redirect('/admin/offers');
 });
@@ -734,11 +961,20 @@ app.post('/admin/offers/print', requireRole('admin'), siteOrigin, (req, res) => 
   try {
     const existing = req.body.id ? offers.find(o=>o.id===req.body.id) : null;
     if (req.body.id && !existing) throw new Error('Offer changed. Refresh and try again.');
-    const offer = validatePrintOffer({id:existing?.id || crypto.randomUUID().slice(0,12), name:String(req.body.name || '').trim(), enabled:req.body.enabled==='1', type:req.body.type, sides:Number(req.body.sides), price:Number(req.body.price), repeat:req.body.repeat==='1', startsOn:String(req.body.startsOn || ''), endsOn:String(req.body.endsOn || '')});
+    const rule = parsePrintRule(req.body);
+    const offer = validatePrintOffer({id:existing?.id || crypto.randomUUID().slice(0,12), name:String(req.body.name || '').trim(), enabled:req.body.enabled==='1', ...rule, startsOn:String(req.body.startsOn || ''), endsOn:String(req.body.endsOn || '')});
     if (existing) offers[offers.indexOf(existing)] = offer; else offers.push(offer);
     if (offers.length > 30) throw new Error('Use up to 30 print offers. Edit an existing offer.');
     db.pricing.printOffers = offers;
   } catch (error) { return res.status(400).send(oops(req.user, '/admin/offers', esc(error.message))); }
+  saveDb(db);
+  res.redirect('/admin/offers');
+});
+
+app.post('/admin/offers/print/delete', requireRole('admin'), siteOrigin, (req, res) => {
+  const db = loadDb();
+  const id = String(req.body.id || '');
+  db.pricing.printOffers = (db.pricing.printOffers || []).filter((o) => o.id !== id);
   saveDb(db);
   res.redirect('/admin/offers');
 });
@@ -1011,6 +1247,7 @@ function refundPaidOrder(db, order) {
     order.walletRefunded = true;
   }
   restorePackQuota(db, order);
+  restorePrintPerks(db, order.customerId, order);
 }
 
 app.get('/customer', requireRole('customer'), (req, res) => {
@@ -1047,7 +1284,7 @@ function printQuoteExtras(db, user, req) {
   const cart=(db.carts || []).find(c=>c.customerId===user.id);
   let otherSubtotal=0,otherPrintedSides=0,otherPrintCounts={bw:0,color:0},otherPrints=[],otherItemsSubtotal=0;try{if(cart && !cart.purchaseId){const contents=cartItems(db,cart,user.id);otherSubtotal=contents.subtotal;otherItemsSubtotal=contents.items.reduce((n,i)=>n+i.total,0);otherPrints=contents.prints.map(o=>({counts:printSides(o),pack:!!o.packSubId,firstPrintDiscount:o.firstPrintDiscount || 0,couponDiscount:o.couponDiscount || 0}));otherPrintCounts=contents.prints.reduce((n,o)=>{const s=printSides(o);return {bw:n.bw+s.bw,color:n.color+s.color};},{bw:0,color:0});otherPrintedSides=otherPrintCounts.bw+otherPrintCounts.color;}}catch{}
   let campusFee=5,campusSlot='';try{const plan=deliveryPlan(db,'school');campusSlot=plan.slot;campusFee=batchPrice(db,user.id,plan,0,5).fee;}catch{}
-  return {...extra,balance:walletOf(db,user.id).balance,gateway:gatewayOn(),firstPrintPages:first.print,packs,otherSubtotal,otherPrintedSides,otherPrintCounts,otherPrints,otherItemsSubtotal,campusFee,campusSlot};
+  return {...extra,balance:walletOf(db,user.id).balance,gateway:gatewayOn(),firstPrintPages:first.print,packs,otherSubtotal,otherPrintedSides,otherPrintCounts,otherPrints,otherItemsSubtotal,campusFee,campusSlot,printOffers:effectivePrintOffers(db,user.id),walletPerks:walletPrintPerks(db,user.id)};
 }
 
 function purchaseForDraft(db, customerId, draftId) {
@@ -1058,6 +1295,7 @@ function purchaseForDraft(db, customerId, draftId) {
 app.get('/customer/orders/new', requireRole('customer'), (req, res) => {
   offerDevice(req, res);
   const gateDb = loadDb(), gateUser = gateDb.users.find((u) => u.id === req.user.id) || req.user;
+  if (autoLinkReferral(gateDb, gateUser, req, res)) saveDb(gateDb);
   if (!profileComplete(gateDb, gateUser)) return res.redirect('/account/complete?next=/customer/orders/new');
   if (!req.query.draft && !req.query.repeat && !req.query.fresh) {
     const db = loadDb(), token = parseCookies(req.headers.cookie).pk_guest;
@@ -1220,7 +1458,7 @@ app.get('/customer/orders/new/summary', requireRole('customer'), (req, res) => {
     Object.assign(address, { address: plan.campusAddress, pin: plan.campusPin, area: plan.campusZone, lat: plan.campusPoint.lat, lng: plan.campusPoint.lng });
   }
   let q;
-  try { q = quote({ ...plan, pages: s.effPages, copies: s.copies, printType: s.printType, bwPages: s.bwPages, colorPages: s.colorPages, student: !!req.user.student, zone: s.zone, point: s.deliveryPoint }); }
+  try { q = quote({ ...plan, pages: s.effPages, copies: s.copies, printType: s.printType, bwPages: s.bwPages, colorPages: s.colorPages, student: !!req.user.student, zone: s.zone, point: s.deliveryPoint, customerId: req.user.id }); }
   catch (error) { return res.status(400).send(oops(req.user, `/customer/orders/new?draft=${d.id}`, esc(error.message))); }
   const batch = batchPrice(db, req.user.id, { ...plan, offerDevice: parseCookies(req.headers.cookie).pk_offer_device }, q.subtotal, q.deliveryFee);
   q = { ...q, deliveryFee: batch.fee, total: Math.round((q.total - q.deliveryFee + batch.fee) * 100) / 100 };
@@ -1317,7 +1555,7 @@ app.post('/customer/orders/new/place', requireRole('customer'), (req, res) => {
     Object.assign(address, { address: plan.campusAddress, pin: plan.campusPin, area: plan.campusZone, lat: plan.campusPoint.lat, lng: plan.campusPoint.lng });
   }
   let q;
-  try { q = quote({ ...plan, pages: s.effPages, copies: s.copies, printType: s.printType, bwPages: s.bwPages, colorPages: s.colorPages, student: !!req.user.student, zone: s.zone, point: s.deliveryPoint }); }
+  try { q = quote({ ...plan, pages: s.effPages, copies: s.copies, printType: s.printType, bwPages: s.bwPages, colorPages: s.colorPages, student: !!req.user.student, zone: s.zone, point: s.deliveryPoint, customerId: req.user.id }); }
   catch (error) { return res.status(400).send(oops(req.user, `/customer/orders/new?draft=${d.id}`, esc(error.message))); }
   const id = nextOrderId(db);
   const batch = batchPrice(db, req.user.id, { ...plan, offerDevice: parseCookies(req.headers.cookie).pk_offer_device }, q.subtotal, q.deliveryFee);
@@ -1460,6 +1698,7 @@ app.post('/customer/orders/:id/pay', requireRole('customer'), couponOnce, (req, 
   // notifies would clobber the first ping with a stale in-memory snapshot.)
   try { transition(o, 'PRINT_QUEUE', { by: 'system', note: 'auto-queued on payment' }); } catch {}
   consumePackQuota(db, o);
+  consumePrintPerks(db, req.user.id, printSides(o), o);
   saveDb(db);
   notifyState({ ...o, status: 'CONFIRMED' });
   if (o.status === 'PRINT_QUEUE') notifyState(o);
@@ -1493,8 +1732,10 @@ app.get('/customer/orders/:id', requireRole('customer'), (req, res) => {
   const o = db.orders.find((x) => x.id === req.params.id && x.customerId === req.user.id);
   if (!o) return res.status(404).send(oops(req.user, '/customer/orders', 'Order <em>not found.</em>'));
   const waUrl = waForwardUrl(db, req, o);
+  const share = shareSummary(db, req.user, baseUrl(req));
+  const activeOfferText = activeOfferBannerText(db.pricing);
   saveDb(db);
-  res.send(orderDetail(req.user, o, null, waUrl, req.query.fresh === '1'));
+  res.send(orderDetail(req.user, o, null, waUrl, req.query.fresh === '1', { share, activeOfferText }));
 });
 
 // Private order status for customer and admin tracking.
@@ -1572,14 +1813,16 @@ app.get('/customer/addresses', requireRole('customer'), (_req, res) => {
 app.get('/customer/wallet', requireRole('customer'), (req, res) => {
   res.set('Referrer-Policy', 'strict-origin');
   const db = loadDb();
+  autoLinkReferral(db, req.user, req, res);
   const w = walletOf(db, req.user.id);
   const tx = (db.walletTx || []).filter((t) => t.customerId === req.user.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 20);
   const cash = cashWalletOf(db, req.user.id).balance;
   const rcfg = referralConfig(db);
   const returnPurchase=(db.purchases || []).find(p=>p.id===req.query.purchase && p.customerId===req.user.id && p.status==='CREATED')?.id;
   const returnOrder = db.orders.find((o) => o.id === req.query.order && o.customerId === req.user.id && ['CREATED', 'PAYMENT_PENDING'].includes(o.status))?.id;
+  const share = shareSummary(db, req.user, baseUrl(req));
   saveDb(db);
-  res.send(walletPage(req.user, w, tx, db.pricing, { livePay: livePayFor(db), razorpay: gatewayOn(), cash, returnOrder, returnPurchase, selectedOffer: String(req.query.offer || '').slice(0, 32), refErr: req.query.referrError || null, refMin: rcfg.minTopup, refBonus: rcfg.friendOff, campaign: campaignConfig(db), firstBatchAvailable: batchPrice(db, req.user.id, { deliveryMode: 'batch', institutionDelivery: true }, 0, 10).firstBatchFree, bonusBalance: db.walletTx.filter((t) => t.customerId === req.user.id && t.remaining > 0).reduce((n, t) => n + t.remaining, 0), offers: eligibleWalletOffers(db, req.user.id), fileGifts: db.walletTx.filter((t) => t.customerId === req.user.id && t.freeFiles) }));
+  res.send(walletPage(req.user, w, tx, db.pricing, { livePay: livePayFor(db), razorpay: gatewayOn(), cash, returnOrder, returnPurchase, selectedOffer: String(req.query.offer || '').slice(0, 32), refErr: req.query.referrError || null, refMin: rcfg.minTopup, refBonus: rcfg.friendOff, myReferral: myReferralStatus(db, req.user.id), share, toppedUp: req.query.toppedUp === '1', campaign: campaignConfig(db), firstBatchAvailable: batchPrice(db, req.user.id, { deliveryMode: 'batch', institutionDelivery: true }, 0, 10).firstBatchFree, bonusBalance: db.walletTx.filter((t) => t.customerId === req.user.id && t.remaining > 0).reduce((n, t) => n + t.remaining, 0), offers: eligibleWalletOffers(db, req.user.id), walletPerks: walletPrintPerks(db, req.user.id), fileGifts: db.walletTx.filter((t) => t.customerId === req.user.id && t.freeFiles) }));
 });
 
 app.post('/customer/wallet/files/:txId/claim', requireRole('customer'), siteOrigin, (req, res) => {
@@ -1609,7 +1852,7 @@ app.post('/customer/wallet/add', requireRole('customer'), (req, res) => {
   saveDb(db);
   const order = db.orders.find((o) => o.id === req.body.orderId && o.customerId === req.user.id && ['CREATED', 'PAYMENT_PENDING'].includes(o.status));
   const purchase=(db.purchases || []).find(p=>p.id===req.body.purchaseId && p.customerId===req.user.id && p.status==='CREATED');
-  res.redirect(purchase ? `/customer/purchases/${encodeURIComponent(purchase.id)}` : order ? `/customer/orders/${encodeURIComponent(order.id)}/pay` : '/customer/wallet');
+  res.redirect(purchase ? `/customer/purchases/${encodeURIComponent(purchase.id)}` : order ? `/customer/orders/${encodeURIComponent(order.id)}/pay` : '/customer/wallet?toppedUp=1');
 });
 
 // ---- Semester packs (§-packs): ₹199 secures, rest in installments ----
@@ -1738,18 +1981,23 @@ function referralStats(db, customerId) {
 
 app.get('/customer/referrals', requireRole('customer'), (req, res) => {
   const db = loadDb();
+  autoLinkReferral(db, req.user, req, res);
   const cfg = referralConfig(db);
   const code = referralCodeFor(db, db.users.find((u) => u.id === req.user.id) || req.user);
   const cash = cashWalletOf(db, req.user.id);
   const credit = walletOf(db, req.user.id);
   const payouts = (db.payouts || []).filter((p) => p.customerId === req.user.id)
     .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const progress = referralProgress(db, req.user.id);
+  const myStatus = myReferralStatus(db, req.user.id);
+  const origin = baseUrl(req);
   saveDb(db);
   res.send(referralsPage(req.user, {
     cfg, code,
     stats: referralStats(db, req.user.id),
+    progress, myStatus, origin,
     cash, credit, payouts,
-    shareText: `Assignment ka print chahiye? PrintKarr pe PDF upload karo. Add ₹${cfg.minTopup}+ to your wallet and complete your first paid order to get ₹${cfg.friendOff} credit: ${baseUrl(req)}/order?ref=${code}`
+    shareText: `Assignment ya notes print karwane hain? PrintKarr pe mera invite link kholo (${origin}/r/${code}). Wallet mein ₹${cfg.minTopup}+ top-up aur 1st print deliver hote hi tumhe ₹${cfg.friendOff} print credit milega + repeat prints par extra bonus.`
   }));
 });
 
@@ -1806,6 +2054,16 @@ app.post('/admin/referrals/config', requireRole('admin'), (req, res) => {
     }) : [];
     if (new Set(parsed.map((m) => m.n)).size !== parsed.length) throw new Error('Milestone counts must be unique.');
     cfg.milestones = parsed.sort((a, b) => a.n - b.n);
+    const repeatRaw = String(req.body.repeatStages ?? cfg.repeatStages.map((s) => `${s.orderN}:${s.minOrder}:${s.friendBonus}:${s.referrerBonus}`).join(',')).trim();
+    const parsedRepeat = repeatRaw ? repeatRaw.split(',').map((part) => {
+      const match = part.trim().match(/^(\d+):(\d+(?:\.\d{1,2})?):(\d+(?:\.\d{1,2})?):(\d+(?:\.\d{1,2})?)$/);
+      if (!match || Number(match[1]) < 2 || Number(match[1]) > 100 || Number(match[2]) > 10000 || Number(match[3]) > 500 || Number(match[4]) > 500) {
+        throw new Error('Repeat stages format: orderN:minOrder:friendBonus:referrerBonus (orderN >= 2).');
+      }
+      return { orderN: Number(match[1]), minOrder: Number(match[2]), friendBonus: Number(match[3]), referrerBonus: Number(match[4]) };
+    }) : [];
+    if (new Set(parsedRepeat.map((s) => s.orderN)).size !== parsedRepeat.length) throw new Error('Repeat stage order numbers must be unique.');
+    cfg.repeatStages = parsedRepeat.sort((a, b) => a.orderN - b.orderN);
   } catch (error) { return res.status(400).send(oops(req.user, '/admin/referrals', esc(error.message))); }
   cfg.enabled = req.body.enabled === '1';
   cfg.friendOff = num(req.body.friendOff, cfg.friendOff, 500);
@@ -2021,11 +2279,7 @@ app.get('/order', (req, res) => {
   if (user?.role === 'customer') return res.redirect('/customer/orders/new');
   offerDevice(req, res);
   const db = loadDb();
-  const ref = String(req.query.ref || '').trim().toUpperCase();
-  if (/^[A-Z2-9]{6,12}$/.test(ref) && findReferrer(db, ref)) {
-    const secure = process.env.NODE_ENV === 'production' || req.protocol === 'https' ? '; Secure' : '';
-    res.append('Set-Cookie', `pk_ref=${ref}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secure}`);
-  }
+  setRefCookie(req, res, db, req.query.ref);
   const d = req.query.draft ? guestDraft(db, req) : null;
   if (req.query.draft && !d) return res.redirect('/order');
   if (d) return res.redirect('/customer/orders/new');
@@ -2259,7 +2513,7 @@ app.post('/order/otp-verify', otpLimiter, (req, res) => {
 });
 
 // Upload errors (too big, wrong type) get a designed page, not a stack trace.
-installStoreRoutes(app, { loadDb, saveDb, currentUser, requireRole, siteOrigin, validateCoupon, notifyState, restorePackQuota, voidPendingForOrder, qualifyForOrder, gateway: RAZORPAY });
+installStoreRoutes(app, { loadDb, saveDb, currentUser, requireRole, siteOrigin, validateCoupon, notifyState, restorePackQuota, voidPendingForOrder, qualifyForOrder, gateway: RAZORPAY, baseUrl });
 installDeliveryRoutes(app, { loadDb, saveDb, requireRole, siteOrigin, notifyState, qualifyForOrder });
 installNotificationRoutes(app, { loadDb, saveDb, currentUser, requireRole, siteOrigin });
 
@@ -2552,6 +2806,7 @@ function finishGatewayPayment(db, payment) {
     transition(record,'CONFIRMED',{by:record.customerId,note:'Captured Razorpay payment'});
     transition(record,'PRINT_QUEUE',{by:'system',note:'auto-queued on payment'});
     consumePackQuota(db,record);
+    consumePrintPerks(db,record.customerId,printSides(record),record);
   }
   return {target,changed:true};
 }
@@ -2631,7 +2886,7 @@ app.post('/customer/wallet/topup-verify', requireRole('customer'), asyncHandler(
   const db=loadDb(),result=finishGatewayPayment(db,payment);
   if(result.changed)saveDb(db);
   const pending=result.target.record;
-  res.redirect(pending.returnPurchaseId ? `/customer/purchases/${encodeURIComponent(pending.returnPurchaseId)}` : pending.returnOrderId ? `/customer/orders/${encodeURIComponent(pending.returnOrderId)}/pay` : '/customer/wallet');
+  res.redirect(pending.returnPurchaseId ? `/customer/purchases/${encodeURIComponent(pending.returnPurchaseId)}` : pending.returnOrderId ? `/customer/orders/${encodeURIComponent(pending.returnOrderId)}/pay` : '/customer/wallet?toppedUp=1');
 }));
 
 app.post('/customer/orders/:id/razorpay-verify', requireRole('customer'), couponOnce, asyncHandler(async (req,res) => {
@@ -2641,8 +2896,35 @@ app.post('/customer/orders/:id/razorpay-verify', requireRole('customer'), coupon
   const payment=await capturedPayment(RAZORPAY,orderId,paymentId,target.amount,signature,fetch);
   const db=loadDb(),result=finishGatewayPayment(db,payment);
   if(result.changed){paymentNotifications(db,result.target);saveDb(db);}
-  res.redirect(`/customer/orders/${encodeURIComponent(req.params.id)}`);
+  res.redirect(`/customer/orders/${encodeURIComponent(req.params.id)}?fresh=1`);
 }));
+
+app.get('/r/:code', (req, res) => {
+  const db = loadDb();
+  const code = setRefCookie(req, res, db, req.params.code);
+  const user = currentUser(req);
+  if (code && user?.role === 'customer') {
+    if (autoLinkReferral(db, user, req, res)) saveDb(db);
+    return res.redirect('/customer/wallet');
+  }
+  res.redirect(code ? `/refer-and-earn?ref=${encodeURIComponent(code)}` : '/refer-and-earn');
+});
+
+app.get('/refer-and-earn', (req, res) => {
+  const db = loadDb();
+  const refCode = setRefCookie(req, res, db, req.query.ref) || String(parseCookies(req.headers.cookie).pk_ref || '').trim().toUpperCase();
+  const referrer = refCode ? findReferrer(db, refCode) : null;
+  const referrerName = referrer ? String(referrer.name || '').trim().split(/\s+/)[0] : '';
+  res.send(referAndEarnPage({ cfg: referralConfig(db), refCode: referrer ? refCode : '', referrerName, pricing: db.pricing }));
+});
+
+function publicShareContext(db, req, user) {
+  const u = user?.role === 'customer' ? (db.users || []).find((x) => x.id === user.id) || user : null;
+  const hadCode = !!u?.referralCode;
+  const share = shareSummary(db, u, baseUrl(req));
+  if (u && !hadCode && u.referralCode) saveDb(db);
+  return share;
+}
 
 // The public home stays accessible to signed-in customers and review moderators.
 app.get('/', (req, res) => {
@@ -2650,16 +2932,26 @@ app.get('/', (req, res) => {
   res.set('Cache-Control', 'private, no-store');
   res.set('Referrer-Policy', 'strict-origin');
   const db = loadDb();
+  if (req.query.ref) setRefCookie(req, res, db, req.query.ref);
   const pagesPrinted = db.orders
     .filter((o) => o.paymentStatus === 'paid' && !['CANCELLED', 'REFUNDED'].includes(o.status))
     .reduce((s, o) => s + (Number(o.pages) || 0) * (Number(o.copies) || 1), 0);
-  res.send(landing({ signedIn: user?.role === 'customer', pagesPrinted, pricing: db.pricing, maxMb: db.settings.order.maxFileMb, campaign: campaignConfig(db), walletOffers: gatewayOn() || !livePayFor(db) ? eligibleWalletOffers(db) : [], reviews: publicReviews(db, user) }));
+  res.send(landing({ signedIn: user?.role === 'customer', pagesPrinted, pricing: db.pricing, maxMb: db.settings.order.maxFileMb, campaign: campaignConfig(db), walletOffers: gatewayOn() || !livePayFor(db) ? eligibleWalletOffers(db) : [], reviews: publicReviews(db, user), share: publicShareContext(db, req, user) }));
 });
 
 // Marketing pages — Grok workspace port (server-rendered, no auth).
-app.get('/printing-in-vapi', (_req, res) => res.send(vapiPage()));
-app.get('/printing-in-daman', (_req, res) => res.send(damanPage()));
-app.get('/printing-prices', (_req, res) => res.send(printPricesPage({ pricing:loadDb().pricing })));
+app.get('/printing-in-vapi', (req, res) => {
+  const db = loadDb();
+  res.send(vapiPage({ pricing: db.pricing, share: publicShareContext(db, req, currentUser(req)) }));
+});
+app.get('/printing-in-daman', (req, res) => {
+  const db = loadDb();
+  res.send(damanPage({ pricing: db.pricing, share: publicShareContext(db, req, currentUser(req)) }));
+});
+app.get('/printing-prices', (req, res) => {
+  const db = loadDb();
+  res.send(printPricesPage({ pricing: db.pricing, share: publicShareContext(db, req, currentUser(req)) }));
+});
 app.get('/how-it-works', (_req, res) => res.send(howItWorksPage()));
 app.get('/about', (_req, res) => res.send(aboutPage()));
 // Public enquiries: bounded fields, honeypot, origin check and per-IP throttling.
@@ -2772,7 +3064,8 @@ async function bootstrap() {
   if (!store.ok) {
     throw new Error(`Storage unavailable: ${store.error}`);
   }
-  setFestivalTheme(loadDb().settings?.festivalTheme);
+  const startDb = loadDb();
+  syncPromoFeed(startDb);
   console.log(`Storage OK — ${store.users} users, ${store.orders} orders.`);
   janitor(ROOT,undefined,DATA_FILE,path.join(DATA_DIR,'uploads')); // Remove expired/restored working files before accepting traffic.
   const vol = atlasEnabled ? { fresh: false } : diskCheck();
@@ -2797,7 +3090,13 @@ async function bootstrap() {
   if (touched) saveDb(db);
   // Always ensure the .env owner admin exists and has the current password
   // (covers the case where .env was updated after the DB was seeded)
-  if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
+  if (adminGoogleOnly()) {
+    const { changed } = ensureSingleSsoAdmin(db);
+    if (changed) {
+      saveDb(db);
+      console.log(`Enforced SSO-only owner admin (${ADMIN_SSO_EMAIL})`);
+    }
+  } else if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
     const normOwner = String(process.env.ADMIN_EMAIL).trim().toLowerCase();
     let owner = db.users.find(u => u.email.toLowerCase() === normOwner);
     if (!owner) {

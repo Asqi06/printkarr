@@ -36,5 +36,7 @@ describe('admin login isolation', () => {
       expect(content).not.toContain(ADMIN_LOGIN_PATH);
       expect(content.toLowerCase()).not.toContain('admin sign in');
     }
+    expect(readFileSync(resolve(root, 'src/components/layout/Header.astro'), 'utf8')).not.toContain("'/admin'");
+    expect(readFileSync(resolve(root, 'src/pages/login.astro'), 'utf8')).not.toContain("'/admin'");
   });
 });

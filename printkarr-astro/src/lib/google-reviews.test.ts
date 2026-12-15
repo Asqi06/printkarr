@@ -178,4 +178,56 @@ describe('Google Business Profile reviews integration', () => {
     );
     expect(failSync.ok).toBe(false);
   });
+
+  it('serves stale cached reviews without blocking SSR TTFB and refreshes via waitUntil', async () => {
+    const staleIso = new Date(Date.now() - 3 * 3600_000).toISOString();
+    const mock = createMockDb({
+      id: 1,
+      place_id: 'ChIJPrintkarrVapi123',
+      place_name: 'Printkarr Vapi',
+      rating: 4.9,
+      user_rating_count: 11,
+      maps_url: 'https://maps.google.com/?cid=999',
+      review_url: null,
+      reviews_json: '[{"id":"r1","authorName":"Karan","rating":5,"text":"Fast Vapi print","publishTime":"2026-12-10T10:00:00Z"}]',
+      synced_at: staleIso,
+      updated_at: staleIso,
+    });
+
+    let releaseFetch!: () => void;
+    const slowFetch = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          releaseFetch = () =>
+            resolve(
+              new Response(
+                JSON.stringify({
+                  id: 'ChIJPrintkarrVapi123',
+                  displayName: { text: 'Printkarr Vapi' },
+                  rating: 5.0,
+                  userRatingCount: 12,
+                  reviews: [],
+                }),
+                { status: 200 }
+              )
+            );
+        })
+    );
+    vi.stubGlobal('fetch', slowFetch);
+
+    const waitUntil = vi.fn();
+    const snap = await getGoogleReviewsSnapshot(
+      { DB: mock.db, GOOGLE_PLACES_API_KEY: 'test-key' },
+      { waitUntil }
+    );
+
+    expect(snap.rating).toBe(4.9);
+    expect(snap.userRatingCount).toBe(11);
+    expect(waitUntil).toHaveBeenCalledTimes(1);
+    // Let the background refresh advance past readCacheRow() to the outbound fetch
+    await new Promise((r) => setTimeout(r, 10));
+    expect(slowFetch).toHaveBeenCalledTimes(1);
+    releaseFetch();
+    await waitUntil.mock.calls[0][0];
+  });
 });

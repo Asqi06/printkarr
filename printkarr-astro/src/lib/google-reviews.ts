@@ -71,8 +71,12 @@ async function ensureCacheTable(db: D1Database): Promise<void> {
 }
 
 async function readCacheRow(db: D1Database): Promise<Record<string, any> | null> {
-  await ensureCacheTable(db);
-  return db.prepare('SELECT * FROM google_reviews_cache WHERE id = 1').first<Record<string, any>>();
+  try {
+    return await db.prepare('SELECT * FROM google_reviews_cache WHERE id = 1').first<Record<string, any>>();
+  } catch {
+    await ensureCacheTable(db);
+    return db.prepare('SELECT * FROM google_reviews_cache WHERE id = 1').first<Record<string, any>>();
+  }
 }
 
 function rowToSnapshot(row: Record<string, any> | null, env: GoogleReviewsEnv): GoogleReviewsSnapshot {
@@ -398,7 +402,10 @@ export async function syncGoogleReviews(
   };
 }
 
-export async function getGoogleReviewsSnapshot(env: GoogleReviewsEnv): Promise<GoogleReviewsSnapshot> {
+export async function getGoogleReviewsSnapshot(
+  env: GoogleReviewsEnv,
+  ctx?: { waitUntil?: (promise: Promise<unknown>) => void }
+): Promise<GoogleReviewsSnapshot> {
   if (!env?.DB) {
     return rowToSnapshot(null, env);
   }
@@ -410,7 +417,16 @@ export async function getGoogleReviewsSnapshot(env: GoogleReviewsEnv): Promise<G
     const apiKey = String(env.GOOGLE_PLACES_API_KEY || '').trim();
     const isStale = !snap.syncedAt || Date.now() - Date.parse(snap.syncedAt) >= CACHE_TTL_MS;
     if (apiKey && isStale) {
-      const refreshed = await syncGoogleReviews(env).catch(() => null);
+      if (snap.syncedAt) {
+        if (ctx?.waitUntil) {
+          ctx.waitUntil(syncGoogleReviews(env).catch(() => null));
+        }
+        return snap;
+      }
+      const refreshed = await Promise.race([
+        syncGoogleReviews(env).catch(() => null),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 900)),
+      ]);
       if (refreshed?.snapshot) return refreshed.snapshot;
     }
 
