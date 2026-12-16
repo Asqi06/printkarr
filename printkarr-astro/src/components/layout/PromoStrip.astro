@@ -31,7 +31,7 @@ if (env?.DB) {
         items = [
           ...activeOffers.slice(0, 2).map((o) => ({
             id: `offer-${o.id}`,
-            badge: o.ends_on ? `Till ${o.ends_on.slice(5)}` : 'Live Offer',
+            badge: o.ends_on ? `Until ${o.ends_on.slice(5)}` : 'Active offer',
             text: o.note || `${o.title || o.name} (${o.sides} sides ₹${o.price})`,
             cta: 'Order now',
             href: '/order',
@@ -52,11 +52,11 @@ const activeItems = items.filter((i) => i.enabled && i.text);
 
 {activeItems.length > 0 && (
   <div
-    class="relative z-40 border-b border-ink/15 bg-ink text-paper"
+    class="relative z-40 border-b border-line bg-accent text-on-accent"
     data-promo-strip
-    aria-label="Offers and important updates"
+    aria-label="Offers and updates"
   >
-    <div class:list={['container flex items-center justify-between gap-2', compact ? 'min-h-[34px] py-1' : 'min-h-[38px] py-1.5']}>
+    <div class:list={['container flex items-center justify-between gap-3', compact ? 'min-h-[36px] py-1.5' : 'min-h-[40px] py-2']}>
       <div class="flex-1 min-w-0">
         {activeItems.map((item, idx) => (
           <a
@@ -64,58 +64,53 @@ const activeItems = items.filter((i) => i.enabled && i.text);
             data-promo-slide
             data-active={idx === 0 ? 'true' : 'false'}
             class:list={[
-              'group flex items-center justify-center sm:justify-start gap-2 text-xs leading-snug no-underline transition-opacity focus:outline-none focus-visible:underline',
+              'group items-center justify-center sm:justify-start gap-2.5 text-xs leading-snug text-on-accent no-underline',
               idx === 0 ? 'flex' : 'hidden',
             ]}
           >
             {item.badge && (
-              <span
-                class:list={[
-                  'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider',
-                  item.tone === 'mint'
-                    ? 'bg-mint text-mint-ink'
-                    : item.tone === 'dark'
-                      ? 'bg-paper/15 text-paper'
-                      : 'bg-accent text-on-accent',
-                ]}
-              >
+              <span class="shrink-0 rounded-full bg-sheet px-2.5 py-0.5 text-xs font-medium text-ink">
                 {item.badge}
               </span>
             )}
-            <span class="truncate font-medium text-paper group-hover:text-paper/90">{item.text}</span>
+            <span class="truncate font-normal text-on-accent">{item.text}</span>
             {item.cta && (
-              <span class="hidden sm:inline-flex shrink-0 items-center gap-0.5 font-semibold text-accent-light underline decoration-accent-light/60 underline-offset-2 group-hover:decoration-paper">
-                {item.cta} →
+              <span class="hidden sm:inline shrink-0 font-medium underline underline-offset-4">
+                {item.cta}
               </span>
             )}
           </a>
         ))}
       </div>
 
-      <div class="flex shrink-0 items-center gap-1.5">
+      <div class="flex shrink-0 items-center gap-2">
         <a
           href="/refer-and-earn"
-          class="hidden md:inline-flex items-center rounded-full border border-paper/20 px-2.5 py-0.5 text-[11px] font-semibold text-paper hover:border-paper/45 hover:bg-paper/10 no-underline transition-colors"
+          class="hidden md:inline-flex items-center rounded-full border border-on-accent/25 px-3 py-0.5 text-xs font-medium text-on-accent no-underline hover:bg-on-accent/10 transition-colors"
         >
-          Refer &amp; Earn
+          Refer and earn
         </a>
         {activeItems.length > 1 && (
-          <div class="flex items-center gap-0.5" role="group" aria-label="Switch update">
+          <div class="flex items-center gap-1" role="group" aria-label="Switch announcement">
             <button
               type="button"
               data-promo-prev
               aria-label="Previous update"
-              class="inline-flex h-6 w-6 items-center justify-center rounded-full text-paper/75 hover:bg-paper/15 hover:text-paper transition-colors"
+              class="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-accent/80 hover:bg-on-accent/15 hover:text-on-accent transition-colors"
             >
-              ‹
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
             </button>
             <button
               type="button"
               data-promo-next
               aria-label="Next update"
-              class="inline-flex h-6 w-6 items-center justify-center rounded-full text-paper/75 hover:bg-paper/15 hover:text-paper transition-colors"
+              class="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-accent/80 hover:bg-on-accent/15 hover:text-on-accent transition-colors"
             >
-              ›
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
             </button>
           </div>
         )}
@@ -162,7 +157,7 @@ const activeItems = items.filter((i) => i.enabled && i.text);
     if (!reduced) {
       setInterval(() => {
         if (!paused) show(idx + 1);
-      }, 5500);
+      }, 6000);
     }
   })();
 </script>

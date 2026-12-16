@@ -32,6 +32,8 @@
     "@astrojs/mdx": "^8.0.3",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.6",
+    "@astryxdesign/core": "^0.7.26",
+    "@astryxdesign/theme-neutral": "^0.7.26",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "7.3.8",
     "jose": "^5.9.0",

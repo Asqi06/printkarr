@@ -60,16 +60,16 @@ const isHome = detected.basePath === '/';
 const isOrderFlow = detected.basePath === '/order' || detected.basePath.startsWith('/order/') || detected.basePath.startsWith('/pay/');
 const fontsHref =
   resolvedLang === 'gu'
-    ? 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap'
-    : 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Instrument+Serif:ital@0;1&display=swap';
+    ? 'https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap'
+    : '';
 ---
 
 <!DOCTYPE html>
-<html lang={langMeta.htmlLang}>
+<html lang={langMeta.htmlLang} data-astryx-theme="neutral" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F4F1EA">
+  <meta name="theme-color" content="#f1f1f1">
 
   <title>{title.includes('PrintKarr') ? title : `${title} | PrintKarr`}</title>
   <meta name="description" content={description}>
@@ -117,20 +117,24 @@ const fontsHref =
   <link rel="alternate" type="application/rss+xml" title="PrintKarr Vapi &amp; Daman Updates" href={`${siteUrl}/rss.xml`}>
   <link rel="alternate" type="text/plain" title="PrintKarr LLMs.txt AI Knowledge Guide" href={`${siteUrl}/llms.txt`}>
 
-  <!-- Instrument Sans carries the print-desk voice; Instrument Serif italic gives one editorial accent. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link id="pk-google-fonts" rel="stylesheet" href={fontsHref} media="print">
-  <script is:inline>
-    (function () {
-      var l = document.getElementById('pk-google-fonts');
-      if (l) {
-        if (l.sheet) l.media = 'all';
-        else l.addEventListener('load', function () { l.media = 'all'; });
-      }
-    })();
-  </script>
-  <noscript><link rel="stylesheet" href={fontsHref}></noscript>
+  <!-- Figtree is self-hosted locally via @astryxdesign/theme-neutral/fonts.css; only load Noto Sans Gujarati when needed. -->
+  {fontsHref && (
+    <>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link id="pk-google-fonts" rel="stylesheet" href={fontsHref} media="print">
+      <script is:inline>
+        (function () {
+          var l = document.getElementById('pk-google-fonts');
+          if (l) {
+            if (l.sheet) l.media = 'all';
+            else l.addEventListener('load', function () { l.media = 'all'; });
+          }
+        })();
+      </script>
+      <noscript><link rel="stylesheet" href={fontsHref}></noscript>
+    </>
+  )}
 
   <script type="speculationrules" is:inline>
     {
@@ -167,7 +171,7 @@ const fontsHref =
 </head>
 <body
   class="min-h-dvh flex flex-col bg-paper text-ink antialiased"
-  style={resolvedLang === 'gu' ? "font-family: 'Noto Sans Gujarati', 'Instrument Sans', system-ui, sans-serif;" : undefined}
+  style={resolvedLang === 'gu' ? "font-family: 'Noto Sans Gujarati', var(--font-family-body);" : undefined}
 >
   <a href="#main" class="skip-link">Skip to main content</a>
 

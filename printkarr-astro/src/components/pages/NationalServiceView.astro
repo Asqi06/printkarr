@@ -96,19 +96,18 @@ const crumbs = [
       <div class="max-w-4xl mx-auto">
         <Breadcrumbs items={crumbs} />
 
-        <header class="mb-8 pk-enter">
-          <p class="text-xs font-medium text-accent">{service.eyebrow}</p>
-          <h1 class="pk-display mt-3 text-[clamp(2.2rem,5vw,3.8rem)] text-ink">
+        <header class="mb-8">
+          <h1 class="pk-display text-[clamp(2rem,1.3rem+2.8vw,3.4rem)] text-ink">
             {service.h1}
           </h1>
-          <p class="mt-4 mb-6 text-sm sm:text-base leading-relaxed text-ink-2">
+          <p class="mt-4 mb-6 max-w-[62ch] text-sm sm:text-base leading-relaxed text-ink-2">
             {service.subtitle}
           </p>
           <div class="flex flex-wrap gap-3">
-            <a href={waHref} target="_blank" rel="noopener noreferrer" class="btn-accent px-6 py-3 text-base">
-              Get Pan-India Quote on WhatsApp →
+            <a href={waHref} target="_blank" rel="noopener noreferrer" class="btn-primary px-6 py-3 text-sm sm:text-base">
+              Get Pan-India quote on WhatsApp
             </a>
-            <a href={service.primaryCtaHref} class="btn-primary px-5 py-3 text-sm">
+            <a href={service.primaryCtaHref} class="btn-secondary px-5 py-3 text-sm">
               {service.primaryCtaLabel}
             </a>
             <a href="/printing-prices" class="btn-secondary px-5 py-3 text-sm">
@@ -118,8 +117,8 @@ const crumbs = [
         </header>
 
         <!-- Direct AEO / AI Overview Summary -->
-        <aside class="mb-8 rounded-[12px] border border-line-strong bg-sheet p-5 pk-enter">
-          <p class="text-xs font-semibold text-accent mb-1">Quick overview · Pan-India commercial printing</p>
+        <aside class="mb-8 rounded-[12px] border border-line bg-sheet p-5">
+          <p class="text-xs font-medium text-ink-muted mb-1">Summary</p>
           <p class="text-sm text-ink leading-relaxed">{service.directAnswer}</p>
         </aside>
 

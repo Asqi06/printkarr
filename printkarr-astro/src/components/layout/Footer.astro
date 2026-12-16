@@ -19,41 +19,41 @@ const { basePath } = stripLangPrefix(Astro.url.pathname);
 const year = new Date().getFullYear();
 ---
 
-<footer class="relative mt-8 overflow-clip border-t border-ink/15" role="contentinfo">
-  <div class="container relative pb-32 pt-14 sm:pb-36 lg:pt-20">
+<footer class="relative border-t border-line bg-sheet text-ink" role="contentinfo">
+  <div class="container relative pb-24 pt-14 sm:pb-16 lg:pt-18">
     <div class="grid gap-12 lg:grid-cols-12 lg:gap-8">
       <div class="lg:col-span-5">
-        <Brand href={localizePath('/', lang)} size="lg" />
-        <p class="mt-6 max-w-md text-[1.55rem] font-semibold leading-[1.15] tracking-[-0.04em] text-ink sm:text-[2rem]">
-          {t.taglineStart} <span class="text-ink-muted">{t.taglineEnd}</span>
+        <Brand href={localizePath('/', lang)} size="md" />
+        <p class="mt-4 max-w-md text-xl font-semibold leading-snug tracking-[-0.025em] text-ink sm:text-2xl">
+          {t.taglineStart} <span class="text-ink-2">{t.taglineEnd}</span>
         </p>
-        <p class="mt-4 max-w-sm text-sm leading-relaxed text-ink-2">
+        <p class="mt-3 max-w-sm text-sm leading-relaxed text-ink-2">
           {t.blurb}
         </p>
-        <div class="mt-6 flex flex-wrap items-center gap-2">
+        <div class="mt-5 flex flex-wrap items-center gap-2">
           <a
             href="https://wa.me/919016703180"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-ink/25 px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+            class="btn-primary min-h-[38px] px-4 py-1.5 text-xs"
           >
             WhatsApp
           </a>
           <a
             href="tel:+919016703180"
-            class="pk-num inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-ink/20 px-3.5 py-2 text-xs font-medium text-ink-2 transition-colors hover:border-ink hover:text-ink"
+            class="pk-num btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs"
           >
             +91 90167 03180
           </a>
           <a
             href="mailto:team@printkarr.in"
-            class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-ink/20 px-3.5 py-2 text-xs font-medium text-ink-2 transition-colors hover:border-ink hover:text-ink"
+            class="btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs"
           >
             team@printkarr.in
           </a>
         </div>
 
-        <div class="mt-5 flex flex-wrap items-center pk-seg bg-sheet" data-pk-seg role="group" aria-label="Language switcher">
+        <div class="mt-5 flex flex-wrap items-center pk-seg bg-paper" data-pk-seg role="group" aria-label="Language switcher">
           {SUPPORTED_LANGS.map((code) => {
             const active = code === lang;
             const meta = LANG_META[code];
@@ -67,7 +67,7 @@ const year = new Date().getFullYear();
                 class:list={[
                   'pk-seg-item inline-flex min-h-[34px] items-center rounded-[6px] px-2.5 text-xs font-medium no-underline transition-colors',
                   active
-                    ? 'bg-ink text-paper'
+                    ? 'bg-accent text-on-accent'
                     : 'text-ink-2 hover:text-ink',
                 ]}
               >
@@ -129,27 +129,23 @@ const year = new Date().getFullYear();
       </nav>
     </div>
 
-    <div class="relative mt-16 border-t border-ink/15 pt-10 sm:mt-24">
-      <p class="pk-display select-none pb-6 text-[clamp(4rem,17.5vw,15rem)] leading-[0.78] text-ink" aria-hidden="true">
-        printkarr<span class="text-accent">.</span>
+    <div class="mt-12 border-t border-line pt-6">
+      <p class="max-w-4xl text-xs leading-relaxed text-ink-muted">
+        <strong class="font-semibold text-ink">{t.seoLineTitle}</strong>{' '}
+        {t.seoLineBody}
       </p>
-    </div>
 
-    <p class="mt-8 max-w-5xl text-xs leading-relaxed text-ink-muted">
-      <strong class="font-semibold text-ink">{t.seoLineTitle}</strong>{' '}
-      {t.seoLineBody}
-    </p>
-
-    <div class="mt-6 flex flex-col items-start justify-between gap-3 border-t border-ink/15 pt-6 text-xs text-ink-muted sm:flex-row sm:items-center">
-      <p>&copy; {year} PrintKarr Technologies Private Limited · Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191 · +91 90167 03180 · Open 24x7</p>
-      <div class="flex items-center gap-4">
-        <p class="pk-num text-ink-muted">B&amp;W ₹1.50–₹3 · Colour ₹3.20–₹6 · Chala hub</p>
-        <a href="#main" class="inline-flex items-center gap-1 font-semibold text-ink-2 transition-colors hover:text-accent">
-          {t.top}
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 19V5M5 12l7-7 7 7" />
-          </svg>
-        </a>
+      <div class="mt-5 flex flex-col items-start justify-between gap-3 border-t border-line pt-5 text-xs text-ink-muted sm:flex-row sm:items-center">
+        <p>&copy; {year} PrintKarr Technologies Private Limited, Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191, +91 90167 03180</p>
+        <div class="flex items-center gap-5">
+          <p class="pk-num text-ink-muted">Open 24x7 online</p>
+          <a href="#main" class="inline-flex items-center gap-1 font-medium text-ink-2 no-underline transition-colors hover:text-ink">
+            <span>{t.top}</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </a>
+        </div>
       </div>
     </div>
   </div>
