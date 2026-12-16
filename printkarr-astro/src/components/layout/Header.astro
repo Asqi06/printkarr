@@ -40,6 +40,7 @@ const accountHref = isCustomerSession ? '/customer' : '/login';
 
 const desktopLinks = [
   { href: localizePath('/printing-prices', lang), base: '/printing-prices', label: t.prices },
+  { href: '/business-printing-india', base: '/business-printing-india', label: 'Business (India)' },
   { href: localizePath('/how-it-works', lang), base: '/how-it-works', label: t.howItWorks },
   { href: '/refer-and-earn', base: '/refer-and-earn', label: t.refer },
   { href: localizePath('/printing-in-vapi', lang), base: '/printing-in-vapi', label: 'Vapi' },
@@ -51,6 +52,10 @@ const desktopLinks = [
 const menuLinks = [
   { href: localizePath('/', lang), base: '/', label: t.home },
   { href: localizePath('/printing-prices', lang), base: '/printing-prices', label: t.prices },
+  { href: '/business-printing-india', base: '/business-printing-india', label: 'Business printing (Pan-India)' },
+  { href: '/brochure-printing-india', base: '/brochure-printing-india', label: 'Brochures & catalogues (India)' },
+  { href: '/custom-sticker-printing-india', base: '/custom-sticker-printing-india', label: 'Custom stickers & labels (India)' },
+  { href: '/online-bulk-printing-india', base: '/online-bulk-printing-india', label: 'Bulk PDF & book printing (India)' },
   { href: '/refer-and-earn', base: '/refer-and-earn', label: t.refer },
   ...(isCustomerSession ? [{ href: '/customer/referrals', base: '/customer/referrals', label: 'My Referral Tracker' }] : []),
   { href: localizePath('/how-it-works', lang), base: '/how-it-works', label: t.howItWorks },

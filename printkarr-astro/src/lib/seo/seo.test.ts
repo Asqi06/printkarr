@@ -4,7 +4,8 @@ import { describe, it, expect } from 'vitest';
 import { COPY, getHreflangAlternates, SUPPORTED_LANGS } from '../i18n';
 import { INNER_COPY } from '../i18n/pages';
 import { LOCAL_SERVICE_LIST } from './local-services';
-import { buildLocalBusinessNode, buildProductOfferNode, BUSINESS_NAP } from './schema';
+import { NATIONAL_SERVICE_LIST } from './national-services';
+import { buildLocalBusinessNode, buildOrganizationNode, buildProductOfferNode, BUSINESS_NAP } from './schema';
 
 function renderedTitleLength(title: string): number {
   return title.includes('PrintKarr') ? title.length : title.length + ' | PrintKarr'.length;
@@ -100,5 +101,33 @@ describe('SEO title & local service metadata invariants', () => {
     expect(llms).not.toContain('https://printkarr.in/hinglish');
     expect(llmsFull).toContain('21 × 29.7 cm');
     expect(indexNowKey).toBe('pk94indexnow2026vapi');
+  });
+
+  it('keeps Pan-India commercial pages valid, linked in sitemap/llms/IndexNow, without diluting Vapi LocalBusiness', () => {
+    expect(NATIONAL_SERVICE_LIST.length).toBeGreaterThanOrEqual(4);
+    const sitemapSrc = readFileSync(resolve(process.cwd(), 'src/pages/sitemap.xml.js'), 'utf8');
+    const llms = readFileSync(resolve(process.cwd(), 'public/llms.txt'), 'utf8');
+    const llmsFull = readFileSync(resolve(process.cwd(), 'public/llms-full.txt'), 'utf8');
+    const indexNow = readFileSync(resolve(process.cwd(), 'scripts/ping-indexnow.mjs'), 'utf8');
+
+    for (const service of NATIONAL_SERVICE_LIST) {
+      expect(renderedTitleLength(service.metaTitle), service.slug).toBeLessThanOrEqual(60);
+      expect(service.metaDesc.length, `${service.slug} metaDesc`).toBeGreaterThanOrEqual(110);
+      expect(service.metaDesc.length, `${service.slug} metaDesc`).toBeLessThanOrEqual(165);
+      expect(service.faqs.length, `${service.slug} faqs`).toBeGreaterThanOrEqual(4);
+      expect(service.directAnswer.length, `${service.slug} directAnswer`).toBeGreaterThanOrEqual(80);
+      expect(sitemapSrc).toContain(`'/${service.slug}'`);
+      expect(llms).toContain(`/${service.slug}`);
+      expect(llmsFull).toContain(`/${service.slug}`);
+      expect(indexNow).toContain(`'/${service.slug}'`);
+    }
+
+    const org = buildOrganizationNode();
+    expect(org.contactPoint.areaServed).toContain('India');
+    expect(org.contactPoint.areaServed).toContain('Vapi');
+
+    const biz = buildLocalBusinessNode();
+    expect(biz.address.addressLocality).toBe('Vapi');
+    expect(biz.address.postalCode).toBe('396191');
   });
 });

@@ -104,6 +104,11 @@ const securityHeaders = defineMiddleware(async (context, next) => {
       pathname.startsWith('/photo-printing-vapi') ||
       pathname.startsWith('/custom-stickers-vapi') ||
       pathname.startsWith('/certificate-card-printing-vapi') ||
+      pathname.startsWith('/business-printing-india') ||
+      pathname.startsWith('/brochure-printing-india') ||
+      pathname.startsWith('/custom-sticker-printing-india') ||
+      pathname.startsWith('/online-bulk-printing-india') ||
+      pathname.startsWith('/refer-and-earn') ||
       pathname.startsWith('/for-shops') ||
       pathname.startsWith('/about') ||
       pathname.startsWith('/faq') ||

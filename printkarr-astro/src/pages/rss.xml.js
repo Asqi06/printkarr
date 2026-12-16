@@ -5,6 +5,30 @@ export async function GET() {
 
   const guides = [
     {
+      title: 'Business & Commercial Printing Online Across India (GST Invoice & Courier)',
+      link: '/business-printing-india',
+      pubDate: new Date('2026-12-16'),
+      description: 'Order brochures, custom stickers, visiting cards, bill books, envelopes, and corporate bulk printing across India from our Vapi GIDC hub with GST invoice.',
+    },
+    {
+      title: 'Business Brochure, Catalogue & Pamphlet Printing Online in India',
+      link: '/brochure-printing-india',
+      pubDate: new Date('2026-12-16'),
+      description: 'Tri-fold, bi-fold brochures, pamphlets, and multi-page company catalogues on 130–300 GSM art paper with tracked Pan-India shipping.',
+    },
+    {
+      title: 'Custom Sticker Sheets, Waterproof Vinyl & Product Labels Online India',
+      link: '/custom-sticker-printing-india',
+      pubDate: new Date('2026-12-16'),
+      description: 'A4 glossy sticker sheets (₹69/sheet, zero MOQ) plus waterproof vinyl die-cut, metallic, UV, and packaging labels shipped across India.',
+    },
+    {
+      title: 'Online Bulk PDF, Xerox & Book Printing Delivery Across India (From ₹1.50/side)',
+      link: '/online-bulk-printing-india',
+      pubDate: new Date('2026-12-16'),
+      description: 'B&W from ₹1.50/side, colour from ₹3.20/side, mixed Colour+B&W PDF splitting, and spiral/wiro/hardcover binding couriered across India.',
+    },
+    {
       title: 'Passport Size Photos & Glossy Photo Printing in Vapi & Daman (₹17+)',
       link: '/photo-printing-vapi',
       pubDate: new Date('2026-12-15'),
