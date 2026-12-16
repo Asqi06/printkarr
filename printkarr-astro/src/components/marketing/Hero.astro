@@ -1,5 +1,6 @@
 ---
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
+import PrintOrderButton from '../ui/PrintOrderButton.astro';
 
 interface Props {
   signedIn?: boolean;
@@ -13,23 +14,28 @@ const { lang = 'en', rating = null, reviewCount = 0 } = Astro.props;
 const t = COPY[lang].home;
 
 const rateRows = [
-  { label: 'A4 B&W printing', detail: '75 GSM included', price: '₹1.50 to ₹3' },
-  { label: 'A4 colour printing', detail: 'Mixed PDF split supported', price: '₹3.20 to ₹6' },
-  { label: 'Custom A4 sticker sheets', detail: 'No minimum order', price: '₹69 / sheet' },
-  { label: '250 GSM cards and certificates', detail: 'Optional lamination ₹30', price: '₹25 / sheet' },
-  { label: 'Spiral, wiro, hardcover binding', detail: 'Packed flat for delivery', price: '₹30 / ₹45 / ₹120' },
-  { label: 'Same-day local delivery', detail: 'Vapi ₹15, Daman ₹25, Chala pickup ₹0', price: 'From ₹0' },
+  { label: 'A4 B&W printing', detail: '75 GSM included', price: '₹1.50 – ₹3', href: '/printing-prices' },
+  { label: 'A4 colour printing', detail: 'Mixed colour + B&W PDF split', price: '₹3.20 – ₹6', href: '/printing-prices' },
+  { label: 'Custom A4 sticker sheets', detail: 'Zero minimum order', price: '₹69 / sheet', href: '/custom-sticker-printing-india' },
+  { label: '250 GSM cards & certificates', detail: 'Lamination optional (+₹30)', price: '₹25 / sheet', href: '/certificate-card-printing-vapi' },
+  { label: 'Spiral, wiro & hardcover', detail: 'Bound flat for safe delivery', price: '₹30 – ₹120', href: '/spiral-binding-vapi' },
+  { label: 'Same-day Vapi & Daman', detail: '₹15 Vapi · ₹25 Daman · ₹0 Chala pickup', price: 'From ₹0', href: '/printing-in-vapi' },
 ];
 ---
 
-<section class="border-b border-line bg-sheet py-12 sm:py-16 lg:py-20" aria-labelledby="home-title">
+<section class="pk-hero-stage border-b border-line py-12 sm:py-16 lg:py-20" aria-labelledby="home-title">
   <div class="container">
     <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-      <!-- Left: Calm architectural typography + primary conversion path -->
-      <div class="lg:col-span-7 min-w-0">
+      <!-- Left: Crisp modern Figtree typography + custom PrintOrderButton -->
+      <div class="lg:col-span-7 min-w-0 pk-enter">
+        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-line-strong bg-sheet/90 px-3.5 py-1.5 text-xs font-medium text-ink shadow-[var(--shadow-low)]">
+          <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span>Open 24x7 in Vapi &amp; Daman · Pan-India B2B courier</span>
+        </div>
+
         <h1
           id="home-title"
-          class="pk-display text-[clamp(2.25rem,1.4rem+3.2vw,3.75rem)] text-ink"
+          class="pk-display text-[clamp(2.35rem,1.45rem+3.2vw,3.9rem)] text-ink"
         >
           {t.heroTitleLine1} {t.heroTitleLine2}
         </h1>
@@ -38,67 +44,79 @@ const rateRows = [
           {t.heroSubtitle}
         </p>
 
-        <div class="mt-7 flex flex-wrap items-center gap-3">
-          <a href={localizePath('/order', lang)} class="btn-primary px-6 py-3 text-sm sm:text-base">
-            <span>{t.heroPrimaryCta}</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </a>
-          <a href="#pricing" class="btn-secondary px-5 py-3 text-sm sm:text-base">
+        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+          <PrintOrderButton
+            href={localizePath('/order', lang)}
+            label={t.heroPrimaryCta}
+            size="lg"
+            variant="cobalt"
+          />
+          <a href="#pricing" data-magnetic class="btn-secondary min-h-[52px] px-6 py-3 text-sm sm:text-base">
             {t.heroSecondaryCta}
           </a>
         </div>
 
-        <dl class="mt-9 grid grid-cols-3 gap-4 border-t border-line pt-6 max-w-xl">
+        <dl class="mt-10 grid grid-cols-3 gap-4 border-t border-line pt-6 max-w-xl">
           <div>
-            <dt class="text-xs text-ink-muted">Turnaround</dt>
-            <dd class="mt-1 text-sm font-semibold text-ink">24x7 print desk</dd>
+            <dt class="text-xs text-ink-muted">Dispatch speed</dt>
+            <dd class="mt-1 text-sm font-semibold text-ink">15–45 mins local</dd>
           </div>
           <div>
-            <dt class="text-xs text-ink-muted">Billing</dt>
+            <dt class="text-xs text-ink-muted">Business billing</dt>
             <dd class="mt-1 text-sm font-semibold text-ink">GST tax invoices</dd>
           </div>
           <div>
-            <dt class="text-xs text-ink-muted">Reach</dt>
+            <dt class="text-xs text-ink-muted">Verified trust</dt>
             <dd class="mt-1 text-sm font-semibold text-ink">
               {rating != null && reviewCount > 0 ? (
-                <a href="#google-reviews" class="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                <a href="#google-reviews" class="text-action-ink underline decoration-line-strong underline-offset-4 hover:decoration-action">
                   {rating.toFixed(1)}★ ({reviewCount} reviews)
                 </a>
               ) : (
-                'Vapi, Daman & India'
+                <a href="/business-printing-india" class="text-action-ink underline decoration-line-strong underline-offset-4 hover:decoration-action">
+                  Pan-India shipping
+                </a>
               )}
             </dd>
           </div>
         </dl>
       </div>
 
-      <!-- Right: Live Swiss Print Desk Specimen Card (instant price & service clarity) -->
-      <div class="lg:col-span-5 min-w-0">
-        <div class="pk-card overflow-hidden bg-sheet">
-          <div class="flex items-center justify-between gap-3 border-b border-line bg-paper px-5 py-3.5">
-            <span class="text-sm font-semibold text-ink">Standard print rate card</span>
-            <span class="pk-num text-xs text-ink-muted">INR, taxes included</span>
+      <!-- Right: Dark Obsidian High-Contrast Live Print Desk Specimen -->
+      <div class="lg:col-span-5 min-w-0 pk-enter pk-enter-d1">
+        <div class="pk-specimen-dark overflow-hidden">
+          <div class="flex items-center justify-between gap-3 border-b border-on-dark/12 px-5 py-4">
+            <div>
+              <span class="block text-sm font-semibold text-on-dark">Live print rate card</span>
+              <span class="block text-xs text-on-dark/65">Tap any format to see details</span>
+            </div>
+            <span class="pk-num rounded-full bg-on-dark/10 px-2.5 py-1 text-xs font-medium text-on-dark/90">
+              INR incl. GST
+            </span>
           </div>
 
-          <ul class="divide-y divide-line px-5" role="list">
+          <ul class="divide-y divide-on-dark/10 px-2 py-1" role="list">
             {rateRows.map((row) => (
-              <li class="flex items-baseline justify-between gap-4 py-3.5">
-                <div class="min-w-0">
-                  <span class="block text-sm font-medium text-ink">{row.label}</span>
-                  <span class="block text-xs text-ink-muted">{row.detail}</span>
-                </div>
-                <span class="pk-num shrink-0 text-sm font-semibold text-ink">{row.price}</span>
+              <li>
+                <a
+                  href={row.href}
+                  class="pk-specimen-row flex items-baseline justify-between gap-4 rounded-[8px] px-3 py-3 text-on-dark no-underline"
+                >
+                  <div class="min-w-0">
+                    <span class="block text-sm font-medium text-on-dark">{row.label}</span>
+                    <span class="block text-xs text-on-dark/65">{row.detail}</span>
+                  </div>
+                  <span class="pk-num shrink-0 text-sm font-semibold text-sky">{row.price}</span>
+                </a>
               </li>
             ))}
           </ul>
 
-          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-paper px-5 py-3.5">
-            <span class="text-xs text-ink-2">Brochures, bulk stickers, and corporate printing shipped across India</span>
+          <div class="flex items-center justify-between gap-3 border-t border-on-dark/12 bg-on-dark/5 px-5 py-3.5">
+            <span class="text-xs text-on-dark/75">Brochures, stickers &amp; bulk courier across India</span>
             <a
               href="/business-printing-india"
-              class="text-xs font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink shrink-0"
+              class="shrink-0 text-xs font-semibold text-sky underline decoration-sky/40 underline-offset-4 hover:decoration-sky"
             >
               Business India
             </a>

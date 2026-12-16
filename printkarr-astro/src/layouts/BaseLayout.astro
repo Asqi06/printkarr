@@ -435,11 +435,11 @@ const fontsHref =
     (function () {
       var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // 1. Progressive IntersectionObserver fallback when CSS scroll-driven view() is unavailable
-      if (!prefersReduced && typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && !CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
-        var revealEls = document.querySelectorAll('.pk-reveal');
-        if (revealEls.length && 'IntersectionObserver' in window) {
-          document.documentElement.classList.add('pk-reveal-ready');
+      // 1. Progressive spring scroll reveal (always visible without JS; zero hidden traps)
+      if (!prefersReduced && 'IntersectionObserver' in window) {
+        var revealEls = Array.from(document.querySelectorAll('.pk-reveal'));
+        if (revealEls.length) {
+          document.documentElement.classList.add('pk-js-motion');
           var io = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
               if (entry.isIntersecting) {
@@ -447,8 +447,120 @@ const fontsHref =
                 io.unobserve(entry.target);
               }
             });
-          }, { rootMargin: '0px 0px -36px 0px', threshold: 0.05 });
-          revealEls.forEach(function (el) { io.observe(el); });
+          }, { rootMargin: '0px 0px -32px 0px', threshold: 0.04 });
+          revealEls.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.top < window.innerHeight * 0.96) el.classList.add('is-visible');
+            else io.observe(el);
+          });
+        }
+      }
+
+      // 1B. 60fps Scroll-Velocity Engine (drives velocity marquee tracks & subtle card depth lag)
+      if (!prefersReduced) {
+        var tracks = Array.from(document.querySelectorAll('[data-velocity-track]')).map(function (row) {
+          var inner = row.querySelector('.pk-vel-inner');
+          return {
+            row: row,
+            inner: inner,
+            baseSpeed: Number(row.getAttribute('data-base-speed') || '0.4'),
+            dir: Number(row.getAttribute('data-dir') || '1'),
+            x: 0,
+            paused: false,
+            loopWidth: 0,
+          };
+        }).filter(function (t) { return Boolean(t.inner); });
+
+        var velCards = Array.from(document.querySelectorAll('[data-velocity-card]')).map(function (el) {
+          return { el: el, depth: Number(el.getAttribute('data-vel-depth') || '0.4') };
+        });
+
+        tracks.forEach(function (t) {
+          t.row.addEventListener('mouseenter', function () { t.paused = true; });
+          t.row.addEventListener('mouseleave', function () { t.paused = false; });
+        });
+
+        function measureTracks() {
+          tracks.forEach(function (t) {
+            t.loopWidth = (t.inner.scrollWidth || 0) / 3;
+          });
+        }
+        measureTracks();
+        window.addEventListener('resize', measureTracks, { passive: true });
+
+        var lastY = window.scrollY || 0;
+        var rawVel = 0;
+        var smoothVel = 0;
+        var rafId = 0;
+
+        function tickVelocity() {
+          var nowY = window.scrollY || 0;
+          var dy = nowY - lastY;
+          lastY = nowY;
+          rawVel = Math.max(-45, Math.min(45, dy));
+          smoothVel += (rawVel - smoothVel) * 0.14;
+          if (Math.abs(smoothVel) < 0.02 && Math.abs(rawVel) < 0.02) smoothVel = 0;
+
+          if (tracks.length) {
+            var skew = Math.max(-3.6, Math.min(3.6, smoothVel * 0.16));
+            tracks.forEach(function (t) {
+              if (!t.loopWidth) t.loopWidth = (t.inner.scrollWidth || 0) / 3;
+              if (!t.paused) {
+                var speed = t.baseSpeed + Math.abs(smoothVel) * 0.18;
+                var dir = smoothVel < -1.5 ? -t.dir : t.dir;
+                t.x -= speed * dir;
+                if (t.loopWidth > 0) {
+                  if (t.x <= -t.loopWidth) t.x += t.loopWidth;
+                  if (t.x > 0) t.x -= t.loopWidth;
+                }
+              }
+              t.inner.style.transform = 'translate3d(' + t.x.toFixed(2) + 'px, 0, 0) skewX(' + (skew * t.dir).toFixed(2) + 'deg)';
+            });
+          }
+
+          if (velCards.length) {
+            velCards.forEach(function (c) {
+              if (c.el.classList.contains('pk-reveal') && !c.el.classList.contains('is-visible')) return;
+              var lagY = Math.max(-7, Math.min(7, smoothVel * c.depth * 0.35));
+              if (Math.abs(lagY) < 0.05) {
+                if (c.el.style.transform) c.el.style.transform = '';
+              } else {
+                c.el.style.transform = 'translate3d(0, ' + lagY.toFixed(2) + 'px, 0)';
+              }
+            });
+          }
+
+          if (tracks.length || Math.abs(smoothVel) > 0.02) {
+            rafId = requestAnimationFrame(tickVelocity);
+          } else {
+            rafId = 0;
+          }
+        }
+
+        if (tracks.length || velCards.length) {
+          window.addEventListener('scroll', function () {
+            if (!rafId) rafId = requestAnimationFrame(tickVelocity);
+          }, { passive: true });
+          if (tracks.length) rafId = requestAnimationFrame(tickVelocity);
+        }
+
+        // 1C. Subtle magnetic side-glide on fine pointer desktop buttons (clears on press so :active squash plays cleanly)
+        if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          document.querySelectorAll('[data-magnetic]').forEach(function (el) {
+            el.addEventListener('pointermove', function (e) {
+              if (e.buttons > 0) return;
+              var rect = el.getBoundingClientRect();
+              var relX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 7;
+              var relY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 4;
+              el.style.transform = 'translate3d(' + relX.toFixed(1) + 'px, ' + relY.toFixed(1) + 'px, 0)';
+            });
+            el.addEventListener('pointerdown', function () {
+              el.style.transform = '';
+            });
+            el.addEventListener('pointerleave', function () {
+              el.style.transform = '';
+            });
+          });
         }
       }
 

@@ -1,5 +1,6 @@
 ---
 import { localizePath, type Lang } from '../../lib/i18n';
+import PrintOrderButton from '../ui/PrintOrderButton.astro';
 
 interface Props {
   lang?: Lang;
@@ -163,13 +164,8 @@ const steps = t.steps;
         </p>
 
         <div class="mt-7 flex flex-wrap items-center gap-3">
-          <a href={localizePath('/order', lang)} class="btn-primary px-6 py-3 text-sm">
-            <span>{t.ctaPrimary}</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6"/>
-            </svg>
-          </a>
-          <a href={localizePath('/printing-prices', lang)} class="btn-secondary px-5 py-3 text-sm">{t.ctaSecondary}</a>
+          <PrintOrderButton href={localizePath('/order', lang)} label={t.ctaPrimary} size="md" variant="cobalt" />
+          <a href={localizePath('/printing-prices', lang)} data-magnetic class="btn-secondary px-5 py-3 text-sm">{t.ctaSecondary}</a>
         </div>
       </div>
 

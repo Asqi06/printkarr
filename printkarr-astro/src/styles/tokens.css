@@ -1,5 +1,5 @@
-/* Hallmark · redesign: full · theme: astryx-neutral · idea: "Swiss-grade Indian print house specimen sheet on Astryx neutral surfaces" · vibe: "calm, architectural, tactile, exact, conversion-first" · paper: light · display: figtree-grotesk · accent: astryx-monochrome-ink */
-/* Critique: Eliminates warm-beige/clay AI cliché, blur-char text, shine sweeps, spotlight cards, eyebrows, and heavy footer watermark in favour of official @astryxdesign/theme-neutral tokens and Figtree typography. */
+/* Hallmark · redesign: full · theme: astryx-neutral · idea: "Kinetic Swiss-grade Indian print studio on Astryx neutral surfaces with spring press physics and scroll-velocity motion" · vibe: "modern, tactile, crisp, kinetic, effortless" · paper: light · display: figtree-grotesk · accent: astryx-cobalt-and-obsidian */
+/* Critique: Keeps official @astryxdesign/theme-neutral CSS custom properties and Figtree fonts while upgrading flat monochrome chrome with tactile squash-and-side-move spring buttons, bespoke printer-sheet Order CTA, obsidian hero specimen contrast, and 60fps scroll-velocity motion. */
 
 @layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
 
@@ -13,7 +13,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @theme inline {
-  /* Semantic print-desk aliases bound 100% to official @astryxdesign/theme-neutral CSS custom properties */
+  /* Semantic print-desk aliases bound to official @astryxdesign/theme-neutral CSS custom properties */
   --color-paper: var(--color-background-body);
   --color-sheet: var(--color-background-surface);
   --color-tray: var(--color-background-muted);
@@ -32,10 +32,11 @@
   --color-primary-light: var(--color-background-gray);
   --color-on-primary: var(--color-on-accent);
 
-  --color-accent: var(--color-accent);
-  --color-accent-hover: var(--color-text-primary);
+  /* Astryx cobalt accent (#0074e2) for vibrant modern focal contrast + Astryx obsidian (#1b1b1b) for primary ink */
+  --color-accent: var(--color-info);
+  --color-accent-hover: var(--color-text-info);
   --color-accent-light: var(--color-background-blue);
-  --color-on-accent: var(--color-on-accent);
+  --color-on-accent: var(--color-on-info);
   --color-action: var(--color-info);
   --color-action-ink: var(--color-text-info);
 
@@ -67,7 +68,7 @@
   --font-mono: var(--font-family-code);
   --font-marker: var(--font-family-heading);
 
-  /* Comfortable readable type scale backed by Astryx size tokens (WCAG 1.4.4 compliant) */
+  /* Comfortable readable type scale backed by Astryx size tokens */
   --text-xs: var(--font-size-sm);
   --text-sm: var(--font-size-base);
   --text-base: 1rem;
@@ -90,10 +91,11 @@
   --shadow-desk: var(--shadow-med);
   --shadow-float: var(--shadow-high);
 
-  /* Astryx motion curves & tempo */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Tactile spring & Emil Kowalski motion curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring-snappy: cubic-bezier(0.22, 1.35, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -175,8 +177,8 @@
   }
 
   ::selection {
-    background-color: var(--color-accent);
-    color: var(--color-on-accent);
+    background-color: var(--color-info);
+    color: var(--color-on-info);
   }
 
   .skip-link {
@@ -232,8 +234,8 @@
   .pk-display {
     font-family: var(--font-family-heading);
     font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1.06;
+    letter-spacing: -0.036em;
+    line-height: 1.05;
     text-wrap: balance;
     overflow-wrap: break-word;
     min-width: 0;
@@ -245,74 +247,169 @@
     letter-spacing: -0.02em;
   }
 
-  /* Crisp Astryx surface cards */
+  /* Frosted modern sticky Astryx header */
+  .pk-glass-header {
+    background-color: color-mix(in srgb, var(--color-background-surface) 84%, transparent);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+  }
+
+  /* Hero subtle daylight studio stage (derived purely from Astryx surface + blue/gray tokens) */
+  .pk-hero-stage {
+    background-color: var(--color-background-surface);
+    background-image:
+      radial-gradient(64% 80% at 88% 14%, color-mix(in srgb, var(--color-background-blue) 42%, transparent), transparent 68%),
+      radial-gradient(50% 65% at 8% 92%, color-mix(in srgb, var(--color-background-green) 24%, transparent), transparent 64%);
+  }
+
+  /* Dark obsidian high-contrast specimen card in Hero */
+  .pk-specimen-dark {
+    background-color: var(--color-on-light);
+    color: var(--color-on-dark);
+    border: 1px solid color-mix(in srgb, var(--color-on-dark) 14%, transparent);
+    border-radius: calc(var(--radius-container) + 4px);
+    corner-shape: squircle;
+    box-shadow: var(--shadow-high);
+  }
+
+  .pk-specimen-row {
+    transition: background-color 180ms var(--ease-out), transform 220ms var(--ease-spring-snappy);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pk-specimen-row:hover {
+      background-color: color-mix(in srgb, var(--color-on-dark) 6%, transparent);
+      transform: translate3d(4px, 0, 0);
+    }
+  }
+
+  /* Crisp Astryx surface cards with tactile spring lift */
   .pk-card {
     background-color: var(--color-background-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-container);
+    border-radius: calc(var(--radius-container) + 2px);
     corner-shape: squircle;
     box-shadow: var(--shadow-low);
-    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+    transition:
+      border-color 180ms var(--ease-out),
+      box-shadow 260ms var(--ease-out),
+      transform 280ms var(--ease-spring-snappy);
   }
 
   .pk-card-tray {
     background-color: var(--color-background-muted);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-container);
+    border-radius: calc(var(--radius-container) + 2px);
     corner-shape: squircle;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .pk-card-interactive:hover {
       border-color: var(--color-border-emphasized);
-      box-shadow: var(--shadow-med);
-      transform: translateY(-2px);
+      box-shadow: var(--shadow-high);
+      transform: translate3d(0, -4px, 0);
     }
   }
 
   .pk-card-interactive:active {
-    transform: translateY(0);
+    transform: scale3d(1.01, 0.98, 1);
   }
 
-  /* Astryx buttons — primary dark fill, crisp bordered secondary, zero shine gimmicks */
+  /* =====================================================================
+   * SQUASH + SIDE-MOVE KINETIC BUTTONS (.btn-primary, .btn-accent, .btn-secondary)
+   * Hover: horizontal fill glide + crisp spring side-move
+   * Active: physical squash-and-stretch (wider X, compressed Y) + rebound
+   * ===================================================================== */
   .btn-primary,
   .btn-accent,
   .pk-shiny-btn {
     position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-block-size: 44px;
-    padding: 0.7rem 1.4rem;
+    padding: 0.7rem 1.45rem;
     border-radius: var(--radius-full);
-    background-color: var(--color-accent);
-    color: var(--color-on-accent);
+    background-color: var(--color-on-light);
+    color: var(--color-on-dark);
     font-family: var(--font-family-body);
     font-weight: 500;
     font-size: 0.9375rem;
     line-height: 1.25;
     text-decoration: none;
-    border: 1px solid var(--color-accent);
+    border: 1px solid var(--color-on-light);
     box-shadow: var(--shadow-low);
-    transition: background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transition:
+      transform 240ms var(--ease-spring),
+      box-shadow 220ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      color 180ms var(--ease-out);
+  }
+
+  .btn-accent {
+    background-color: var(--color-info);
+    border-color: var(--color-info);
+    color: var(--color-on-info);
+  }
+
+  /* Side-move sweeping kinetic layer inside primary/accent buttons */
+  .btn-primary::before,
+  .btn-accent::before,
+  .pk-shiny-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--color-info);
+    transform: translate3d(-102%, 0, 0);
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .btn-accent::before {
+    background-color: var(--color-on-light);
+  }
+
+  .btn-primary svg,
+  .btn-accent svg {
+    transition: transform 240ms var(--ease-spring-snappy);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .btn-primary:hover:not(:disabled),
     .btn-accent:hover:not(:disabled),
     .pk-shiny-btn:hover:not(:disabled) {
-      background-color: var(--color-text-primary);
-      border-color: var(--color-text-primary);
+      border-color: var(--color-info);
       box-shadow: var(--shadow-med);
-      transform: translateY(-1px);
+      transform: translate3d(2px, -1px, 0) scale3d(1.015, 1.015, 1);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      border-color: var(--color-on-light);
+    }
+
+    .btn-primary:hover:not(:disabled)::before,
+    .btn-accent:hover:not(:disabled)::before,
+    .pk-shiny-btn:hover:not(:disabled)::before {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .btn-primary:hover:not(:disabled) svg,
+    .btn-accent:hover:not(:disabled) svg {
+      transform: translate3d(4px, 0, 0);
     }
   }
 
+  /* Physical Squash on Press */
   .btn-primary:active:not(:disabled),
   .btn-accent:active:not(:disabled),
   .pk-shiny-btn:active:not(:disabled) {
-    transform: translateY(0) scale(0.985);
+    transform: translate3d(0, 1px, 0) scale3d(1.045, 0.92, 1);
+    transition-duration: 95ms;
   }
 
   .btn-primary:disabled,
@@ -328,7 +425,11 @@
     display: none;
   }
 
+  /* Secondary Button with Squash & Side-Move */
   .btn-secondary {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -344,19 +445,40 @@
     line-height: 1.25;
     text-decoration: none;
     border: 1px solid var(--color-border-emphasized);
-    transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transition:
+      transform 240ms var(--ease-spring),
+      border-color 180ms var(--ease-out),
+      box-shadow 200ms var(--ease-out),
+      color 180ms var(--ease-out);
+  }
+
+  .btn-secondary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--color-background-body);
+    transform: translate3d(-102%, 0, 0);
+    transition: transform 280ms var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .btn-secondary:hover:not(:disabled) {
-      background-color: var(--color-background-body);
       border-color: var(--color-text-primary);
-      transform: translateY(-1px);
+      box-shadow: var(--shadow-low);
+      transform: translate3d(2px, -1px, 0);
+    }
+
+    .btn-secondary:hover:not(:disabled)::before {
+      transform: translate3d(0, 0, 0);
     }
   }
 
   .btn-secondary:active:not(:disabled) {
-    transform: translateY(0) scale(0.985);
+    transform: translate3d(0, 1px, 0) scale3d(1.04, 0.93, 1);
+    transition-duration: 95ms;
   }
 
   .btn-secondary:disabled {
@@ -365,7 +487,200 @@
     transform: none;
   }
 
-  /* Quiet Astryx tag pills — sentence case, zero uppercase tracking */
+  /* =====================================================================
+   * CUSTOM ORDER PRINT BUTTON (PrintOrderButton.astro)
+   * Animated printer feeds a paper sheet out on hover, squashes & dispatches on click
+   * ===================================================================== */
+  .pk-print-btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    border-radius: var(--radius-full);
+    font-family: var(--font-family-body);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    box-shadow: var(--shadow-med);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transition:
+      transform 260ms var(--ease-spring),
+      box-shadow 220ms var(--ease-out),
+      border-color 180ms var(--ease-out);
+  }
+
+  .pk-print-btn--cobalt {
+    background-color: var(--color-info);
+    border: 1px solid var(--color-info);
+    color: var(--color-on-info);
+  }
+
+  .pk-print-btn--obsidian {
+    background-color: var(--color-on-light);
+    border: 1px solid var(--color-on-light);
+    color: var(--color-on-dark);
+  }
+
+  .pk-print-btn__glide {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--color-on-light);
+    transform: translate3d(-104%, 0, 0);
+    transition: transform 340ms var(--ease-out);
+  }
+
+  .pk-print-btn--obsidian .pk-print-btn__glide {
+    background-color: var(--color-info);
+  }
+
+  .pk-print-btn__printer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    transition: transform 280ms var(--ease-spring-snappy);
+  }
+
+  .pk-print-btn__sheet {
+    transform: translate3d(0, -3.5px, 0);
+    transition: transform 320ms var(--ease-spring-snappy);
+  }
+
+  .pk-print-btn__ink-1,
+  .pk-print-btn__ink-2 {
+    opacity: 0.45;
+    transform-origin: left center;
+    transform: scaleX(0.35);
+    transition: transform 260ms var(--ease-out), opacity 200ms ease;
+  }
+
+  .pk-print-btn__ink-2 {
+    transition-delay: 55ms;
+  }
+
+  .pk-print-btn__led {
+    color: var(--color-background-green);
+  }
+
+  .pk-print-btn__label {
+    transition: transform 260ms var(--ease-spring-snappy);
+  }
+
+  .pk-print-btn__arrow {
+    display: inline-flex;
+    align-items: center;
+    transition: transform 260ms var(--ease-spring);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pk-print-btn:hover {
+      box-shadow: var(--shadow-high);
+      transform: translate3d(2px, -2px, 0) scale3d(1.02, 1.02, 1);
+    }
+
+    .pk-print-btn--cobalt:hover {
+      border-color: var(--color-on-light);
+    }
+
+    .pk-print-btn--obsidian:hover {
+      border-color: var(--color-info);
+    }
+
+    .pk-print-btn:hover .pk-print-btn__glide {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .pk-print-btn:hover .pk-print-btn__printer {
+      transform: translate3d(2px, -1px, 0) rotate(-3deg);
+    }
+
+    .pk-print-btn:hover .pk-print-btn__sheet {
+      transform: translate3d(0, 1.5px, 0);
+    }
+
+    .pk-print-btn:hover .pk-print-btn__ink-1,
+    .pk-print-btn:hover .pk-print-btn__ink-2 {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .pk-print-btn:hover .pk-print-btn__label {
+      transform: translate3d(2px, 0, 0);
+    }
+
+    .pk-print-btn:hover .pk-print-btn__arrow {
+      transform: translate3d(5px, 0, 0);
+    }
+  }
+
+  /* Physical Squash & Paper Eject on Press / Click */
+  .pk-print-btn:active {
+    transform: translate3d(0, 1px, 0) scale3d(1.055, 0.91, 1);
+    transition-duration: 90ms;
+  }
+
+  .pk-print-btn.is-printing {
+    transform: scale3d(1.04, 0.94, 1);
+  }
+
+  .pk-print-btn.is-printing .pk-print-btn__glide {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .pk-print-btn.is-printing .pk-print-btn__sheet {
+    transform: translate3d(0, 4px, 0);
+  }
+
+  .pk-print-btn.is-printing .pk-print-btn__arrow {
+    transform: translate3d(14px, 0, 0);
+    opacity: 0;
+  }
+
+  /* =====================================================================
+   * SCROLL-VELOCITY KINETIC RIBBON (VelocityMarquee.astro)
+   * ===================================================================== */
+  .pk-vel-row {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .pk-vel-inner {
+    display: flex;
+    width: max-content;
+    gap: 0.75rem;
+    will-change: transform;
+  }
+
+  .pk-vel-chip {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    padding: 0.45rem 1rem;
+    border-radius: var(--radius-full);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    border: 1px solid var(--color-border);
+  }
+
+  .pk-vel-chip--primary {
+    background-color: var(--color-background-surface);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-low);
+  }
+
+  .pk-vel-chip--muted {
+    background-color: color-mix(in srgb, var(--color-background-surface) 60%, transparent);
+    color: var(--color-text-secondary);
+  }
+
+  /* Quiet Astryx tag pills */
   .pk-pill {
     display: inline-flex;
     align-items: center;
@@ -382,9 +697,9 @@
   }
 
   .pk-pill-dark {
-    background-color: var(--color-accent);
-    border-color: var(--color-accent);
-    color: var(--color-on-accent);
+    background-color: var(--color-on-light);
+    border-color: var(--color-on-light);
+    color: var(--color-on-dark);
   }
 
   .pk-num {
@@ -414,7 +729,7 @@
     list-style: none;
     cursor: pointer;
     color: var(--color-text-primary);
-    transition: color var(--duration-fast) var(--ease-out);
+    transition: color 160ms var(--ease-out);
   }
 
   .pk-accordion summary:hover {
@@ -426,7 +741,7 @@
     display: none;
   }
 
-  /* Segmented controls */
+  /* Segmented controls with spring pill slide */
   .pk-seg {
     position: relative;
     display: inline-flex;
@@ -448,11 +763,11 @@
     left: 0;
     height: calc(100% - 6px);
     border-radius: var(--radius-inner);
-    background-color: var(--color-accent);
+    background-color: var(--color-on-light);
     pointer-events: none;
     z-index: 0;
     opacity: 0;
-    transition: transform var(--duration-medium) var(--ease-out), opacity var(--duration-fast) ease;
+    transition: transform 320ms var(--ease-spring-snappy), opacity 140ms ease;
   }
 
   .pk-seg-sheet .pk-seg-indicator {
@@ -480,23 +795,24 @@
 
   /* Dropzone & form controls */
   .pk-dropzone {
-    transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 220ms var(--ease-spring-snappy);
   }
 
   .pk-dropzone[data-dragging="true"] {
     border-color: var(--color-info);
     background-color: var(--color-background-blue);
+    transform: scale3d(1.01, 1.01, 1);
   }
 
   .pk-dropzone-icon {
-    transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+    transition: transform 220ms var(--ease-spring), background-color 180ms ease, color 180ms ease;
   }
 
   .pk-dropzone[data-dragging="true"] .pk-dropzone-icon {
-    transform: translateY(-2px);
-    background-color: var(--color-accent);
-    border-color: var(--color-accent);
-    color: var(--color-on-accent);
+    transform: translateY(-4px) scale(1.06);
+    background-color: var(--color-info);
+    border-color: var(--color-info);
+    color: var(--color-on-info);
   }
 
   .pk-input {
@@ -508,7 +824,7 @@
     background-color: var(--color-background-surface);
     border: 1px solid var(--color-border-emphasized);
     border-radius: var(--radius-element);
-    transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
   }
 
   .pk-input:focus {
@@ -535,26 +851,30 @@
   .pk-range::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: var(--radius-full);
-    background: var(--color-accent);
+    background: var(--color-info);
     border: 3px solid var(--color-background-surface);
-    box-shadow: var(--shadow-low);
-    transition: transform var(--duration-fast) var(--ease-out);
+    box-shadow: var(--shadow-med);
+    transition: transform 180ms var(--ease-spring);
   }
 
   .pk-range::-webkit-slider-thumb:hover {
-    transform: scale(1.1);
+    transform: scale(1.16);
+  }
+
+  .pk-range::-webkit-slider-thumb:active {
+    transform: scale3d(1.22, 0.92, 1);
   }
 
   .pk-range::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: var(--radius-full);
-    background: var(--color-accent);
+    background: var(--color-info);
     border: 3px solid var(--color-background-surface);
-    box-shadow: var(--shadow-low);
+    box-shadow: var(--shadow-med);
   }
 
   /* Floating mobile dock */
@@ -569,8 +889,8 @@
     gap: 0.25rem;
     padding: 0.375rem;
     border-radius: var(--radius-full);
-    background-color: var(--color-accent);
-    border: 1px solid var(--color-border);
+    background-color: var(--color-on-light);
+    border: 1px solid color-mix(in srgb, var(--color-on-dark) 12%, transparent);
     box-shadow: var(--shadow-high);
     max-width: calc(100vw - 1rem);
   }
@@ -582,18 +902,23 @@
     white-space: nowrap;
     padding: 0.5rem 0.75rem;
     border-radius: var(--radius-full);
-    color: var(--color-on-accent);
+    color: var(--color-on-dark);
     opacity: 0.86;
     font-size: 0.75rem;
     font-weight: 500;
     text-decoration: none;
-    transition: opacity var(--duration-fast) ease, background-color var(--duration-fast) ease;
+    transition: opacity 160ms ease, background-color 160ms ease, transform 200ms var(--ease-spring);
+  }
+
+  .pk-dock-link:active,
+  .pk-dock-login:active {
+    transform: scale3d(1.04, 0.93, 1);
   }
 
   .pk-dock-link:hover,
   .pk-dock-link[aria-current="page"] {
     opacity: 1;
-    background-color: var(--color-overlay-pressed);
+    background-color: color-mix(in srgb, var(--color-on-dark) 14%, transparent);
   }
 
   .pk-dock-menu {
@@ -630,7 +955,7 @@
     font-weight: 600;
     text-decoration: none;
     border: 1px solid var(--color-background-surface);
-    transition: background-color var(--duration-fast) ease;
+    transition: background-color 160ms ease, transform 200ms var(--ease-spring);
   }
 
   .pk-dock-login:hover {
@@ -638,17 +963,46 @@
   }
 }
 
-/* Neutralized legacy visual gimmicks — content always visible without scripting */
-.pk-reveal,
-.pk-reveal-ready .pk-reveal,
-.pk-reveal-io,
-.pk-enter,
-.pk-blur-char,
-.pk-shiny-text {
-  opacity: 1;
-  filter: none;
-  transform: none;
-  animation: none;
+/* =====================================================================
+ * SPRING SCROLL REVEALS & VELOCITY TILT (JS-progressive: 100% visible without JS!)
+ * ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .pk-js-motion .pk-reveal {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.975);
+    transition:
+      opacity 460ms var(--ease-out),
+      transform 560ms var(--ease-spring-snappy);
+  }
+
+  .pk-js-motion .pk-reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .pk-enter {
+    animation: pk-spring-in 520ms var(--ease-spring-snappy) both;
+  }
+
+  .pk-enter-d1 { animation-delay: 70ms; }
+  .pk-enter-d2 { animation-delay: 140ms; }
+  .pk-enter-d3 { animation-delay: 210ms; }
+}
+
+@keyframes pk-spring-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Velocity scroll-lag cards */
+[data-velocity-card] {
+  will-change: transform;
 }
 
 .pk-hero-grid,
@@ -656,24 +1010,6 @@
 .pk-magic-surface,
 .pk-magic-spotlight {
   display: none;
-}
-
-.pk-magic-card {
-  position: relative;
-  background-color: var(--color-background-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-container);
-  corner-shape: squircle;
-  box-shadow: var(--shadow-low);
-  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out), transform var(--duration-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pk-magic-card:hover {
-    border-color: var(--color-border-emphasized);
-    box-shadow: var(--shadow-med);
-    transform: translateY(-2px);
-  }
 }
 
 /* Menu drawer dialog */
@@ -709,7 +1045,7 @@
 }
 
 .pk-toast {
-  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  transition: opacity 220ms var(--ease-out), transform 280ms var(--ease-spring-snappy);
 }
 
 @media (prefers-reduced-motion: reduce) {

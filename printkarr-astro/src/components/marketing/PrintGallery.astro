@@ -41,7 +41,9 @@ const hrefs = [
         return (
           <a
             href={hrefs[idx] || localizePath('/order', lang)}
-            class="pk-card pk-card-interactive group block min-w-0 overflow-hidden p-3 no-underline"
+            data-velocity-card
+            data-vel-depth={String(((idx % 2) === 0 ? 1 : -1) * 0.45)}
+            class="pk-card pk-card-interactive pk-reveal group block min-w-0 overflow-hidden p-3 no-underline"
             aria-label={work.ariaLabel}
           >
             <div class="relative aspect-[3/4] overflow-hidden rounded-[8px] border border-line bg-paper">

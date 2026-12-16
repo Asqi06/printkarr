@@ -1,0 +1,69 @@
+---
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+
+const rowA =
+  lang === 'gu'
+    ? [
+        'A4 B&W પ્રિન્ટ ₹1.50 થી',
+        'કલર પ્રિન્ટ ₹3.20 થી',
+        'કસ્ટમ સ્ટીકર શીટ ₹69',
+        '250 GSM કાર્ડ ₹25',
+        'બિઝનેસ બ્રોશર (ઓલ ઇન્ડિયા)',
+        'GST બિલ ઉપલબ્ધ',
+      ]
+    : [
+        'A4 B&W from ₹1.50 / side',
+        'A4 Colour from ₹3.20 / side',
+        'Custom Sticker Sheets ₹69',
+        '250 GSM Cards & Certificates ₹25',
+        'Business Brochures Pan-India',
+        'GST Tax Invoices Included',
+      ];
+
+const rowB =
+  lang === 'gu'
+    ? [
+        'વાપી સેમ-ડે ડિલિવરી ₹15',
+        'દમણ સેમ-ડે ડિલિવરી ₹25',
+        'ચાલા હબ પિકઅપ ₹0',
+        'સ્પાયરલ ₹30 · હાર્ડકવર ₹120',
+        '24x7 ઓનલાઇન પ્રિન્ટ ડેસ્ક',
+        'પેન-ઇન્ડિયા કુરિયર ડિસ્પેચ',
+      ]
+    : [
+        'Same-Day Delivery ₹15 Vapi',
+        'Same-Day Delivery ₹25 Daman',
+        'Zero-Fee Chala Hub Pickup',
+        'Spiral ₹30 · Wiro ₹45 · Hardcover ₹120',
+        'Open 24x7 Online Print Desk',
+        'Tracked Pan-India B2B Courier',
+      ];
+---
+
+<section
+  class="pk-vel-band border-b border-line bg-paper py-5 overflow-hidden select-none"
+  aria-label="PrintKarr capabilities and rates"
+  data-velocity-band
+>
+  <div class="pk-vel-row" data-velocity-track data-base-speed="0.42" data-dir="1">
+    <div class="pk-vel-inner">
+      {[...rowA, ...rowA, ...rowA].map((item) => (
+        <span class="pk-vel-chip pk-vel-chip--primary">{item}</span>
+      ))}
+    </div>
+  </div>
+
+  <div class="pk-vel-row mt-2.5" data-velocity-track data-base-speed="0.34" data-dir="-1">
+    <div class="pk-vel-inner">
+      {[...rowB, ...rowB, ...rowB].map((item) => (
+        <span class="pk-vel-chip pk-vel-chip--muted">{item}</span>
+      ))}
+    </div>
+  </div>
+</section>

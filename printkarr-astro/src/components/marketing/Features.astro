@@ -22,7 +22,7 @@ const t = COPY[lang].home;
 
     <div class="grid lg:grid-cols-12 gap-5">
       <!-- Card 1 (7 cols): Mixed B&W and Colour -->
-      <article class="lg:col-span-7 pk-card p-6 sm:p-8 flex flex-col justify-between">
+      <article class="lg:col-span-7 pk-card pk-reveal p-6 sm:p-8 flex flex-col justify-between" data-velocity-card data-vel-depth="0.3">
         <div>
           <h3 class="text-xl font-semibold tracking-[-0.02em] text-ink mb-2">
             {t.featureMixedTitle}
@@ -55,7 +55,7 @@ const t = COPY[lang].home;
       </article>
 
       <!-- Card 2 (5 cols): Paper & Binding -->
-      <article class="lg:col-span-5 pk-card p-6 sm:p-8 flex flex-col justify-between">
+      <article class="lg:col-span-5 pk-card pk-reveal pk-reveal-d1 p-6 sm:p-8 flex flex-col justify-between" data-velocity-card data-vel-depth="0.55">
         <div>
           <h3 class="text-xl font-semibold tracking-[-0.02em] text-ink mb-2">
             {t.featureBindingTitle}
@@ -75,7 +75,7 @@ const t = COPY[lang].home;
       </article>
 
       <!-- Card 3 (12 cols): Delivery Timeline Strip (single clean surface, no nested cards) -->
-      <article class="lg:col-span-12 pk-card p-6 sm:p-8">
+      <article class="lg:col-span-12 pk-card pk-reveal pk-reveal-d2 p-6 sm:p-8" data-velocity-card data-vel-depth="0.22">
         <div class="grid lg:grid-cols-12 gap-6 items-center">
           <div class="lg:col-span-5">
             <h3 class="text-xl font-semibold tracking-[-0.02em] text-ink mb-2">

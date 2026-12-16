@@ -1,5 +1,6 @@
 ---
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
+import PrintOrderButton from '../ui/PrintOrderButton.astro';
 
 interface Props {
   lang?: Lang;
@@ -220,12 +221,7 @@ const tierQuickValues = [25, 50, 100, 200, 500];
           </div>
 
           <div class="space-y-2.5">
-            <a href={orderHref} class="btn-accent min-h-[48px] w-full py-3.5 text-sm sm:text-base">
-              {t.uploadCta}
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6"/>
-              </svg>
-            </a>
+            <PrintOrderButton href={orderHref} label={t.uploadCta} size="md" variant="cobalt" fullWidth />
             <p class="text-center text-xs text-ink-muted">{t.recalcNote}</p>
           </div>
         </div>
