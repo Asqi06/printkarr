@@ -6,7 +6,7 @@ import { useApp } from '../store';
 import { ReadyProductCard } from './HomeScreen';
 
 export function ShopScreen({ initialCategory }: { initialCategory?: string }) {
-  const { categories, products, navigate } = useApp();
+  const { categories, products, navigate, t } = useApp();
   const [activeCat, setActiveCat] = useState(initialCategory || 'all');
   const [langFilter, setLangFilter] = useState('all');
   const [under60, setUnder60] = useState(false);
@@ -105,10 +105,10 @@ export function ShopScreen({ initialCategory }: { initialCategory?: string }) {
         <div style={{ padding: 10 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
             <h1 style={{ fontSize: 16 }}>
-              {railCategories.find((c) => c.id === activeCat)?.name || 'Ready prints'}
+              {activeCat === 'all' ? t.app.allProducts : railCategories.find((c) => c.id === activeCat)?.name || t.app.readyPrints}
             </h1>
             <span className="pk-num" style={{ fontSize: 12, color: 'var(--pk-grey)' }}>
-              {filtered.length} items
+              {filtered.length} {filtered.length === 1 ? t.app.item : t.app.items}
             </span>
           </div>
 
@@ -142,7 +142,7 @@ export function ShopScreen({ initialCategory }: { initialCategory?: string }) {
 }
 
 export function ProductScreen({ slug }: { slug: string }) {
-  const { products, addProduct, navigate, showToast } = useApp();
+  const { products, addProduct, showToast, t } = useApp();
   const product = products.find((p) => p.slug === slug || p.id === slug) || products[0];
   const [selectedLang, setSelectedLang] = useState(product.languages[0] || 'English');
   const [qty, setQty] = useState(1);
@@ -216,7 +216,7 @@ export function ProductScreen({ slug }: { slug: string }) {
 
         {product.languages.length > 1 && (
           <div>
-            <p style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 700 }}>Language</p>
+            <p style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 700 }}>{t.app.selectLanguage}</p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {product.languages.map((l) => (
                 <Chip key={l} selected={selectedLang === l} onClick={() => setSelectedLang(l)}>
@@ -229,26 +229,68 @@ export function ProductScreen({ slug }: { slug: string }) {
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div>
-            <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>Quantity</p>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>{t.app.copies}</p>
             <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--pk-grey)' }}>Printed fresh in Chala, Vapi</p>
           </div>
-          <Stepper value={qty} min={1} max={200} label="Quantity" onChange={setQty} />
+          <Stepper value={qty} min={1} max={200} label={t.app.copies} onChange={setQty} />
         </div>
 
         {product.multiCopyTiers && product.multiCopyTiers.length > 0 && (
           <div>
             <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 700, color: 'var(--pk-green)' }}>
-              Multi-copy discounts
+              {t.app.bulkCopySave}
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {product.multiCopyTiers.map((t) => (
-                <Chip key={t.minQty} selected={qty === t.minQty} onClick={() => setQty(t.minQty)} style={{ minHeight: 38, fontSize: 12 }}>
-                  {t.label}
+              {product.multiCopyTiers.map((tier) => (
+                <Chip key={tier.minQty} selected={qty === tier.minQty} onClick={() => setQty(tier.minQty)} style={{ minHeight: 38, fontSize: 12 }}>
+                  {tier.label}
                 </Chip>
               ))}
             </div>
           </div>
         )}
+
+        {/* Clear Product Specifications Table — What the buyer receives */}
+        <div
+          className="pk-card"
+          style={{
+            padding: 14,
+            background: 'var(--pk-mist)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+          }}
+        >
+          <h2 style={{ fontSize: 15, margin: 0 }}>{t.app.whatYouGet}</h2>
+          <dl
+            style={{
+              margin: 0,
+              display: 'grid',
+              gridTemplateColumns: '112px 1fr',
+              rowGap: 8,
+              columnGap: 10,
+              fontSize: 13,
+            }}
+          >
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specPages}</dt>
+            <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 600 }}>{product.pages}</dd>
+
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specPaper}</dt>
+            <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 600 }}>{product.paper}</dd>
+
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specBinding}</dt>
+            <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 600 }}>{product.binding}</dd>
+
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specPrintType}</dt>
+            <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 600 }}>Sharp laser print (ready to use)</dd>
+
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specLanguages}</dt>
+            <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 600 }}>{product.languages.join(', ')}</dd>
+
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specPacking}</dt>
+            <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 500 }}>{t.app.specPackingVal}</dd>
+          </dl>
+        </div>
 
         <div style={{ borderTop: '1px solid var(--pk-line)', paddingTop: 12 }}>
           <h2 style={{ fontSize: 15, marginBottom: 4 }}>About this pack</h2>
@@ -258,7 +300,7 @@ export function ProductScreen({ slug }: { slug: string }) {
 
       {paired.length > 0 && (
         <section style={{ paddingTop: 20 }}>
-          <h2 style={{ fontSize: 16, padding: '0 16px 10px' }}>Saath mein lo</h2>
+          <h2 style={{ fontSize: 16, padding: '0 16px 10px' }}>{t.app.beforeCheckout}</h2>
           <div style={{ display: 'flex', gap: 10, overflowX: 'auto', padding: '0 16px', scrollbarWidth: 'none' }}>
             {paired.map((p) => (
               <ReadyProductCard key={p.id} product={p} compact />
@@ -267,7 +309,7 @@ export function ProductScreen({ slug }: { slug: string }) {
         </section>
       )}
 
-      {/* Sticky Add Bar */}
+      {/* Sticky Add Bar — permanently anchored to viewport bottom */}
       <div
         style={{
           position: 'fixed',
@@ -278,12 +320,13 @@ export function ProductScreen({ slug }: { slug: string }) {
           maxWidth: 'var(--pk-max-width)',
           background: 'var(--pk-paper)',
           borderTop: '1px solid var(--pk-line)',
-          padding: '12px 16px',
+          padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 12,
-          zIndex: 35,
+          zIndex: 45,
+          boxShadow: '0 -4px 16px rgba(20, 22, 31, 0.08)',
         }}
       >
         <div>
@@ -300,11 +343,11 @@ export function ProductScreen({ slug }: { slug: string }) {
           className="pk-shimmer"
           onClick={() => {
             addProduct(product, qty, selectedLang);
-            showToast(`Added ${product.shortName} ×${qty} to cart`, 'success');
+            showToast(`${t.app.addedToCart}: ${product.shortName} ×${qty}`, 'success');
           }}
           style={{ padding: '0 24px', fontSize: 15 }}
         >
-          Add to cart
+          {t.app.addToCart}
         </Button>
       </div>
     </div>

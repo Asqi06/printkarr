@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Check, ChevronRight, PhoneCall, MessageSquare } from 'lucide-react';
 import { formatINR, type Lang } from '@printkarr/core';
-import { Button, Chip, Karru, OrderConfirmedStamp, OrderStatusScene, PaperConfetti } from '@printkarr/ui';
+import { Button, Chip, HoldToDeleteButton, Karru, OrderConfirmedStamp, OrderStatusScene, PaperConfetti } from '@printkarr/ui';
 import { useApp } from '../store';
 
 const RiderLiveMap = lazy(() =>
@@ -23,13 +23,13 @@ function stepIndexFor(status: string): number {
 }
 
 export function OrdersScreen() {
-  const { orders, navigate } = useApp();
+  const { orders, navigate, t } = useApp();
   const active = orders.filter((o) => !['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status));
   const past = orders.filter((o) => ['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status));
 
   return (
     <div style={{ padding: '16px 16px 140px', display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <h1 style={{ fontSize: 24 }}>Orders</h1>
+      <h1 style={{ fontSize: 24 }}>{t.app.ordersTitle}</h1>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h2 style={{ fontSize: 16 }}>Active</h2>
@@ -239,15 +239,21 @@ export function TrackScreen({ orderId }: { orderId: string }) {
 }
 
 export function AccountScreen() {
-  const { user, setUser, lang, setLang, navigate, config, showToast } = useApp();
+  const { user, setUser, savedAddress, setSavedAddress, lang, setLang, navigate, config, showToast, t } = useApp();
 
   return (
     <div style={{ padding: '16px 16px 140px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div className="pk-card" style={{ padding: 16 }}>
-        <h1 style={{ fontSize: 20 }}>{user ? user.name : 'Account'}</h1>
+        <h1 style={{ fontSize: 20 }}>{user ? user.name : t.app.accountTitle}</h1>
         <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--pk-grey)' }}>
           {user ? (user.phone ? `+91 ${user.phone}` : user.email) : 'Browse freely — phone OTP happens only at payment.'}
         </p>
+        {savedAddress?.address && (
+          <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 10, background: 'var(--pk-mist)', fontSize: 12, color: 'var(--pk-ink)' }}>
+            <strong style={{ display: 'block', marginBottom: 2 }}>{t.app.savedDetails}</strong>
+            <span>{savedAddress.address} · {savedAddress.pin}</span>
+          </div>
+        )}
       </div>
 
       {/* Language Switcher */}
@@ -331,17 +337,19 @@ export function AccountScreen() {
         Hours: {config.hoursText} · {config.hubAddress}
       </p>
 
-      {user && (
-        <Button
-          variant="secondary"
+      {(user || savedAddress) && (
+        <HoldToDeleteButton
+          holdSeconds={5}
           fullWidth
-          onClick={() => {
+          label={t.app.holdSignOut}
+          holdingLabel={t.app.keepHolding}
+          earlyReleaseHint={t.app.holdFullHint}
+          onConfirm={() => {
             setUser(null);
-            showToast('Signed out', 'info');
+            setSavedAddress(null);
+            showToast('Signed out & saved profile cleared', 'info');
           }}
-        >
-          Log out
-        </Button>
+        />
       )}
     </div>
   );

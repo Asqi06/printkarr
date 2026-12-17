@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import type { DbEnv, Order } from '../../../../lib/db';
-import { deleteOrderFile, getShopByAgentToken, touchShopAgentHeartbeat } from '../../../../lib/shops';
+import { getShopByAgentToken, touchShopAgentHeartbeat } from '../../../../lib/shops';
+import { purgeOrderFilesAfterPrint } from '../../../../lib/privacy/purge-files';
 
 export const prerender = false;
 
@@ -111,9 +112,10 @@ export const POST: APIRoute = async ({ params, request }) => {
     )
       .bind(drained ? 0 : 1, now, now, orderId, shop.id)
       .run();
-    // Immediately wipe customer's private file from R2 once the printer queue drained cleanly.
-    const fileDeleted = drained ? await deleteOrderFile(env, order.stored_filename) : false;
-    return json({ ok: true, status: 'PRINTED', verificationRequired: !drained, fileDeleted });
+    // Immediately wipe customer's private files + drafts from R2 once the printer queue drained cleanly.
+    const purge = drained ? await purgeOrderFilesAfterPrint(env, orderId) : null;
+    const fileDeleted = Boolean(purge && (purge.deletedKeys.length > 0 || purge.alreadyDeleted));
+    return json({ ok: true, status: 'PRINTED', verificationRequired: !drained, fileDeleted, deletedKeys: purge?.deletedKeys || [] });
   }
 
   if (action === 'failed') {

@@ -4,6 +4,7 @@ import { getOrderById, updateOrder, type DbEnv, type OrderStatus } from '../../.
 import { CHALA_HUB } from '../../../lib/pricing';
 import { getSessionUser, isLocalDevOrigin } from '../../../lib/auth/session';
 import { getMobileAuth } from '../../../lib/mobile';
+import { purgeOrderFilesAfterPrint, PURGE_TRIGGER_STATUSES } from '../../../lib/privacy/purge-files';
 
 export const prerender = false;
 
@@ -95,6 +96,7 @@ export const GET: APIRoute = async ({ request, cookies, url }) => {
     SESSION?: KVNamespace;
     SESSIONS?: KVNamespace;
     SESSION_SECRET?: string;
+    UPLOADS?: R2Bucket;
   };
   const kv = runtime.SESSION || runtime.SESSIONS;
 
@@ -215,6 +217,7 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
     SESSION?: KVNamespace;
     SESSIONS?: KVNamespace;
     SESSION_SECRET?: string;
+    UPLOADS?: R2Bucket;
   };
 
   const auth = await resolveOperatorAuth(request, cookies, url, runtime);
@@ -293,6 +296,9 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
     // 3. Optional status advance by Rider/Admin APK
     if (body.status && RIDER_ALLOWED_STATUSES.has(body.status) && runtime.DB) {
       await updateOrder(runtime, orderId, { status: body.status });
+      if (PURGE_TRIGGER_STATUSES.has(body.status)) {
+        await purgeOrderFilesAfterPrint(runtime, orderId);
+      }
     }
 
     return new Response(JSON.stringify({ ok: true, orderId, rider: telemetry }), { status: 200, headers });

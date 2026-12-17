@@ -5,7 +5,6 @@ import { todayInIST, validateIndianPhone } from '../../../lib/compliance';
 import { getMobileAuth, sendFcmPushToTokens } from '../../../lib/mobile';
 import {
   activateShopPlan,
-  deleteOrderFile,
   getShopById,
   getShopEntitlements,
   isAgentOnline,
@@ -16,6 +15,7 @@ import {
   updateShopSettings,
   type PaidShopPlanKey,
 } from '../../../lib/shops';
+import { purgeOrderFilesAfterPrint, PURGE_TRIGGER_STATUSES } from '../../../lib/privacy/purge-files';
 
 export const prerender = false;
 
@@ -369,8 +369,8 @@ export const POST: APIRoute = async ({ request }) => {
       const updates: Partial<Order> = { status };
       if (status === 'DELIVERED') updates.payment_status = 'paid';
       await updateOrder(env, orderId, updates);
-      if (status === 'DELIVERED' || status === 'CANCELLED') {
-        await deleteOrderFile(env, order.stored_filename);
+      if (PURGE_TRIGGER_STATUSES.has(status)) {
+        await purgeOrderFilesAfterPrint(env, orderId);
       }
       return json({ ok: true, orderId, status });
     }
@@ -511,11 +511,12 @@ export const POST: APIRoute = async ({ request }) => {
     }
     if (action === 'mark_ready') {
       await updateOrder(env, order.id, { status: 'READY_FOR_PICKUP', print_awaiting_verification: false });
+      await purgeOrderFilesAfterPrint(env, order.id);
       return json({ ok: true, orderId: order.id, status: 'READY_FOR_PICKUP' });
     }
     if (action === 'mark_collected') {
       await updateOrder(env, order.id, { status: 'DELIVERED', payment_status: 'paid', print_awaiting_verification: false });
-      await deleteOrderFile(env, order.stored_filename);
+      await purgeOrderFilesAfterPrint(env, order.id);
       const { processReferralOnOrderDelivered } = await import('../../../lib/referrals');
       await processReferralOnOrderDelivered(env, order.id).catch(() => null);
       return json({ ok: true, orderId: order.id, status: 'DELIVERED' });
@@ -526,7 +527,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
     if (action === 'cancel') {
       await updateOrder(env, order.id, { status: 'CANCELLED', print_stop_requested: true, print_awaiting_verification: false });
-      await deleteOrderFile(env, order.stored_filename);
+      await purgeOrderFilesAfterPrint(env, order.id);
       return json({ ok: true, orderId: order.id, status: 'CANCELLED' });
     }
 
@@ -575,6 +576,7 @@ export const POST: APIRoute = async ({ request }) => {
       )
         .bind(auth.userId, lat, lng, now, now, order.id)
         .run();
+      await purgeOrderFilesAfterPrint(env, order.id);
       return json({ ok: true, orderId: order.id, status: 'OUT_FOR_DELIVERY' });
     }
 
@@ -585,7 +587,7 @@ export const POST: APIRoute = async ({ request }) => {
       )
         .bind(auth.userId, codCollected ? 1 : 0, now, order.id)
         .run();
-      await deleteOrderFile(env, order.stored_filename);
+      await purgeOrderFilesAfterPrint(env, order.id);
       const { processReferralOnOrderDelivered } = await import('../../../lib/referrals');
       await processReferralOnOrderDelivered(env, order.id).catch(() => null);
       return json({ ok: true, orderId: order.id, status: 'DELIVERED' });

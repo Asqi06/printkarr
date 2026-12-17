@@ -12,18 +12,45 @@ import {
 import { Button, Chip, CountingPagesBadge, PaperSheet, RollingPrice, Stepper } from '@printkarr/ui';
 import { useApp } from '../store';
 
+function parsePageRanges(raw: string, maxPages: number): Set<number> {
+  const out = new Set<number>();
+  for (const part of raw.split(/[,\s]+/)) {
+    const clean = part.trim();
+    if (!clean) continue;
+    const rangeMatch = clean.match(/^(\d+)-(\d+)$/);
+    if (rangeMatch) {
+      const a = Math.max(1, Math.min(maxPages, Number(rangeMatch[1])));
+      const b = Math.max(1, Math.min(maxPages, Number(rangeMatch[2])));
+      const [lo, hi] = a <= b ? [a, b] : [b, a];
+      for (let p = lo; p <= hi; p++) out.add(p);
+    } else if (/^\d+$/.test(clean)) {
+      const p = Number(clean);
+      if (p >= 1 && p <= maxPages) out.add(p);
+    }
+  }
+  return out;
+}
+
+function formatPageSet(set: Set<number>): string {
+  return Array.from(set).sort((a, b) => a - b).join(', ');
+}
+
 export function SettingsScreen({ draftId }: { draftId: string }) {
-  const { drafts, cart, config, addOrUpdateFile, navigate, showToast } = useApp();
+  const { drafts, upsertDraft, cart, config, addOrUpdateFile, navigate, showToast, t } = useApp();
   const existingCartFile = cart.files.find((f) => f.draftId === draftId);
   const draft = drafts.find((d) => d.draftId === draftId);
 
   const fileName = existingCartFile?.name || draft?.name || 'Document.pdf';
   const fileExt = existingCartFile?.fileExt || draft?.fileExt || 'pdf';
-  const pages = existingCartFile?.pages || draft?.pages || 1;
+  const initialPages = Math.max(1, existingCartFile?.pages || draft?.pages || 1);
+  const [pages, setPagesState] = useState<number>(initialPages);
 
   const [printType, setPrintType] = useState<PrintColorMode>(existingCartFile?.printType || 'bw');
   const [colorPagesSet, setColorPagesSet] = useState<Set<number>>(
     () => new Set(existingCartFile?.colorPageList || [])
+  );
+  const [mixedInput, setMixedInput] = useState<string>(() =>
+    existingCartFile?.colorPageList?.length ? existingCartFile.colorPageList.join(', ') : ''
   );
   const [sides, setSides] = useState<PrintSides>(existingCartFile?.sides || 'double');
   const [copies, setCopies] = useState<number>(existingCartFile?.copies || 1);
@@ -57,13 +84,32 @@ export function SettingsScreen({ draftId }: { draftId: string }) {
 
   const nextSlab = getNextSlabSaving(quote.totalSides, config.pricing.slabs);
 
+  const setPages = (nextPages: number) => {
+    const clamped = Math.max(1, Math.min(500, Math.round(nextPages)));
+    setPagesState(clamped);
+    setColorPagesSet((prev) => {
+      const pruned = new Set(Array.from(prev).filter((p) => p <= clamped));
+      setMixedInput(formatPageSet(pruned));
+      return pruned;
+    });
+    if (draft) {
+      upsertDraft({ ...draft, pages: clamped });
+    }
+  };
+
   const toggleColorPage = (pg: number) => {
     setColorPagesSet((prev) => {
       const next = new Set(prev);
       if (next.has(pg)) next.delete(pg);
       else next.add(pg);
+      setMixedInput(formatPageSet(next));
       return next;
     });
+  };
+
+  const handleMixedTextChange = (val: string) => {
+    setMixedInput(val);
+    setColorPagesSet(parsePageRanges(val, pages));
   };
 
   const handleAdd = () => {
@@ -176,27 +222,60 @@ export function SettingsScreen({ draftId }: { draftId: string }) {
 
       {/* Primary Choices (Fewer choices at once — Master Prompt §5) */}
       <div>
-        <p style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 700 }}>Colour</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} role="group" aria-label="Colour option">
+        <p style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 700 }}>{t.app.colourMode}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} role="group" aria-label={t.app.colourMode}>
           <Chip selected={printType === 'bw'} onClick={() => setPrintType('bw')}>
-            B&amp;W · ₹{config.pricing.slabs[0]?.bwRate ?? 3}
+            {t.app.bwOption} · ₹{config.pricing.slabs[0]?.bwRate ?? 3}
           </Chip>
           <Chip selected={printType === 'color'} onClick={() => setPrintType('color')}>
-            Colour · ₹{config.pricing.slabs[0]?.colorRate ?? 6}
+            {t.app.colourOption} · ₹{config.pricing.slabs[0]?.colorRate ?? 6}
           </Chip>
-          <Chip selected={printType === 'mixed'} disabled={pages <= 1} onClick={() => setPrintType('mixed')}>
-            Mixed pages
+          <Chip
+            selected={printType === 'mixed'}
+            onClick={() => {
+              setPrintType('mixed');
+              if (colorPagesSet.size === 0 && pages >= 1) {
+                const init = new Set([1]);
+                setColorPagesSet(init);
+                setMixedInput('1');
+              }
+            }}
+          >
+            {t.app.mixedOption}
           </Chip>
         </div>
 
-        {printType === 'mixed' && pages > 1 && (
-          <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: 'var(--pk-mist)', border: '1px solid var(--pk-line)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>Tap colour page numbers</span>
-              <span className="pk-num" style={{ fontSize: 12, fontWeight: 700, color: 'var(--pk-cobalt)' }}>
-                {colorPagesSet.size} colour
+        {printType === 'mixed' && (
+          <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: 'var(--pk-mist)', border: '1px solid var(--pk-line)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--pk-ink)' }}>{t.app.mixedHint}</span>
+              <span className="pk-num" style={{ fontSize: 12, fontWeight: 700, color: 'var(--pk-cobalt)', whiteSpace: 'nowrap' }}>
+                {colorPagesSet.size}/{pages} {t.app.colourOption}
               </span>
             </div>
+            <input
+              type="text"
+              value={mixedInput}
+              onChange={(e) => handleMixedTextChange(e.target.value)}
+              placeholder={t.app.mixedInputPlaceholder}
+              aria-label="Colour page numbers or ranges"
+              style={{
+                width: '100%',
+                minHeight: 42,
+                padding: '0 12px',
+                borderRadius: 10,
+                border: '1px solid var(--pk-line)',
+                background: '#FFFFFF',
+                fontSize: 14,
+                color: 'var(--pk-ink)',
+              }}
+            />
+            {pages <= 1 && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '8px 10px', borderRadius: 8, background: '#FFFFFF', border: '1px solid var(--pk-line)' }}>
+                <span style={{ fontSize: 12, color: 'var(--pk-grey)' }}>PDF has more pages? Set total pages:</span>
+                <Stepper value={pages} min={1} max={500} label={t.app.totalPages} onChange={setPages} />
+              </div>
+            )}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 6 }}>
               {Array.from({ length: Math.min(pages, 60) }, (_, i) => i + 1).map((pg) => {
                 const selected = colorPagesSet.has(pg);
@@ -226,26 +305,37 @@ export function SettingsScreen({ draftId }: { draftId: string }) {
         )}
       </div>
 
+      {/* Total pages adjustment (helpful for compressed PDFs where page count was estimated) */}
+      <div className="pk-card" style={{ padding: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div>
+          <span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{t.app.totalPages}</span>
+          <span className="pk-num" style={{ fontSize: 12, color: 'var(--pk-grey)' }}>
+            Auto-detected · tap + / − if needed
+          </span>
+        </div>
+        <Stepper value={pages} min={1} max={500} label={t.app.totalPages} onChange={setPages} />
+      </div>
+
       <div>
-        <p style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 700 }}>Sides</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} role="group" aria-label="Print sides">
+        <p style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 700 }}>{t.app.sides}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} role="group" aria-label={t.app.sides}>
           <Chip selected={sides === 'double'} onClick={() => setSides('double')}>
-            Double side
+            {t.app.doubleSide}
           </Chip>
           <Chip selected={sides === 'single'} onClick={() => setSides('single')}>
-            Single side
+            {t.app.singleSide}
           </Chip>
         </div>
       </div>
 
       <div className="pk-card" style={{ padding: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div>
-          <span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>Copies</span>
+          <span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{t.app.copies}</span>
           <span className="pk-num" style={{ fontSize: 12, color: 'var(--pk-grey)' }}>
             {quote.totalSides} printed sides
           </span>
         </div>
-        <Stepper value={copies} min={1} max={200} label="Copies" onChange={setCopies} />
+        <Stepper value={copies} min={1} max={200} label={t.app.copies} onChange={setCopies} />
       </div>
 
       {/* Honest next-slab saving callout */}
@@ -320,7 +410,7 @@ export function SettingsScreen({ draftId }: { draftId: string }) {
         )}
       </div>
 
-      {/* Sticky Live Price + Add to Cart */}
+      {/* Sticky Live Price + Add to Cart (anchored solidly to viewport bottom) */}
       <div
         style={{
           position: 'fixed',
@@ -331,12 +421,13 @@ export function SettingsScreen({ draftId }: { draftId: string }) {
           maxWidth: 'var(--pk-max-width)',
           background: 'var(--pk-paper)',
           borderTop: '1px solid var(--pk-line)',
-          padding: '12px 16px',
+          padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 12,
-          zIndex: 35,
+          zIndex: 45,
+          boxShadow: '0 -4px 16px rgba(20, 22, 31, 0.08)',
         }}
       >
         <div>
@@ -349,7 +440,7 @@ export function SettingsScreen({ draftId }: { draftId: string }) {
           />
         </div>
         <Button variant="primary" onClick={handleAdd} style={{ padding: '0 24px', fontSize: 15 }}>
-          Add to cart
+          {t.app.addToCart}
         </Button>
       </div>
     </div>

@@ -10,7 +10,7 @@ import { AccountScreen, HelpScreen, OrdersScreen, TrackScreen } from './screens/
 import { SpecialtyGuideScreen } from './screens/SpecialtyGuideScreen';
 
 function AppRouter() {
-  const { route, navDir, navKey, cartDropKey } = useApp();
+  const { route, navDir, navKey, cartDropKey, t } = useApp();
 
   const isSubScreen =
     route.name === 'settings' ||
@@ -22,13 +22,13 @@ function AppRouter() {
     route.name === 'help';
 
   const titles: Record<string, string> = {
-    settings: 'Print settings',
-    product: 'Ready print',
-    search: 'Search',
-    guide: 'Print guide',
-    cart: 'Cart',
-    track: 'Track order',
-    help: 'Help',
+    settings: t.app.settingsTitle,
+    product: t.app.readyPrints,
+    search: t.app.searchPrefix,
+    guide: t.app.specialtyTitle,
+    cart: t.app.cartTitle,
+    track: t.app.trackOrder,
+    help: t.app.helpSupport,
   };
 
   return (

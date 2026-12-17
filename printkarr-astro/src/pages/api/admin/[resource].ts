@@ -25,6 +25,7 @@ import { canTransitionOrderStatus } from '../../../lib/compliance';
 import { hashPassword, validatePassword } from '../../../lib/auth/password';
 import { getAllowedAdminEmail, isAllowedAdminEmail } from '../../../lib/auth/admin';
 import { isLocalDevOrigin } from '../../../lib/auth/session';
+import { purgeOrderFilesAfterPrint, PURGE_TRIGGER_STATUSES } from '../../../lib/privacy/purge-files';
 
 export const prerender = false;
 
@@ -463,6 +464,9 @@ const handle: APIRoute = async ({ params, request, locals, url }) => {
         if (body.notes !== undefined) updates.notes = str(body.notes, 300);
         if (Object.keys(updates).length > 0) {
           await updateOrder(env, id, updates);
+          if (updates.status && PURGE_TRIGGER_STATUSES.has(String(updates.status))) {
+            await purgeOrderFilesAfterPrint(env, id);
+          }
         }
         // Admin-only order fields outside customer-facing ORDER_UPDATABLE_COLS
         const extraSets: string[] = [];
@@ -492,6 +496,7 @@ const handle: APIRoute = async ({ params, request, locals, url }) => {
       if (method === 'DELETE') {
         const id = str(body.id, 40);
         if (!id) return json({ error: 'Order id required.' }, 400);
+        await purgeOrderFilesAfterPrint(env, id);
         await env.DB.prepare('UPDATE orders SET is_deleted = 1, updated_at = ? WHERE id = ?')
           .bind(new Date().toISOString(), id).run();
         return json({ ok: true, deleted: id });

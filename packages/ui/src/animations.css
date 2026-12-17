@@ -123,17 +123,17 @@
  */
 @keyframes pk-screen-push-in {
   0% { transform: translateX(18px); opacity: 0.01; }
-  100% { transform: translateX(0); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 
 @keyframes pk-screen-pop-in {
   0% { transform: translateX(-14px); opacity: 0.01; }
-  100% { transform: translateX(0); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 
 @keyframes pk-screen-tab-in {
   0% { transform: translateY(6px); opacity: 0.3; }
-  100% { transform: translateY(0); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 
 @keyframes pk-bar-slide-up {
@@ -171,16 +171,18 @@
   100% { opacity: 1; }
 }
 
+/* Use animation-fill-mode: backwards (NOT both/forwards) so transform reverts to none
+ * immediately after entrance — otherwise CSS breaks position:fixed bottom bars inside screens. */
 .pk-screen-push {
-  animation: pk-screen-push-in 210ms cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+  animation: pk-screen-push-in 210ms cubic-bezier(0.23, 1, 0.32, 1) 1 backwards;
 }
 
 .pk-screen-pop {
-  animation: pk-screen-pop-in 190ms cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+  animation: pk-screen-pop-in 190ms cubic-bezier(0.23, 1, 0.32, 1) 1 backwards;
 }
 
 .pk-screen-tab {
-  animation: pk-screen-tab-in 155ms cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+  animation: pk-screen-tab-in 155ms cubic-bezier(0.23, 1, 0.32, 1) 1 backwards;
 }
 
 .pk-anim-bar-in {

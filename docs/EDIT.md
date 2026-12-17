@@ -23,6 +23,7 @@ Ye sab live database + `/api/config` se aata hai. **Admin Panel (`https://printk
 | **Gujarati UI text** | `packages/core/src/i18n/gu.ts` |
 | **Hinglish UI text** | `packages/core/src/i18n/hinglish.ts` |
 | **Ready Prints catalog & prices fallback** | `packages/core/src/catalog.ts` |
+| **Festival / Offer Home Banner image** | `apps/app/public/images/festival-banner.webp` (16:5 ratio, e.g. 960×300px) |
 | **ETA speed / binding time formula** | `packages/core/src/eta.ts` |
 | **Live backend URL (APK kis server se baat kare)** | `apps/app/.env.production` (`VITE_API_BASE_URL=https://printkarr.in`) |
 | **App Icon (folded sheet vector)** | `apps/app/android/app/src/main/res/drawable/ic_launcher_foreground.xml` |

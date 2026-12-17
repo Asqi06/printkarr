@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Search, Upload, ShieldCheck, RotateCcw, PhoneCall, Minus, Plus, ChevronRight } from 'lucide-react';
-import { formatINR, getDictionary, type ReadyProduct } from '@printkarr/core';
+import { Search, Upload, ShieldCheck, RotateCcw, PhoneCall, Minus, Plus, ChevronRight, Sparkles } from 'lucide-react';
+import { formatINR, type ReadyProduct } from '@printkarr/core';
 import { Button } from '@printkarr/ui';
 import { useApp } from '../store';
 import type { SpecialtySlug } from './SpecialtyGuideScreen';
@@ -189,18 +189,21 @@ export function ReadyProductCard({
 }
 
 export function HomeScreen() {
-  const { navigate, lang, config, categories, products, orders } = useApp();
-  const dict = getDictionary(lang);
+  const { navigate, t, config, categories, products, orders } = useApp();
   const bwRate = config.pricing.slabs[0]?.bwRate ?? 3;
   const colRate = config.pricing.slabs[0]?.colorRate ?? 6;
   const slab2Rate = config.pricing.slabs[1]?.bwRate ?? 2.5;
   const [hintIdx, setHintIdx] = useState(0);
+  const [bannerImgFailed, setBannerImgFailed] = useState(false);
+
+  const activeAdminBanner = config.banners.find((b) => b.active);
+  const festivalImgSrc = (activeAdminBanner as any)?.imageUrl || '/images/festival-banner.webp';
 
   useEffect(() => {
-    const t = setInterval(() => {
+    const timer = setInterval(() => {
       setHintIdx((i) => (i + 1) % ROTATING_SEARCH_HINTS.length);
     }, 2600);
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   }, []);
 
   const readyRow = products.filter((p) => p.rowGroup === 'ready');
@@ -213,7 +216,7 @@ export function HomeScreen() {
       <div
         style={{
           position: 'sticky',
-          top: 58,
+          top: 66,
           zIndex: 20,
           background: 'var(--pk-paper)',
           padding: '10px 16px',
@@ -241,7 +244,7 @@ export function HomeScreen() {
         >
           <Search size={18} strokeWidth={1.85} aria-hidden="true" style={{ flexShrink: 0 }} />
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap' }}>
-            <span>Search</span>
+            <span>{t.app.searchPrefix}</span>
             <strong key={hintIdx} className="pk-search-roll" style={{ color: 'var(--pk-ink)', fontWeight: 600 }}>
               "{ROTATING_SEARCH_HINTS[hintIdx]}"
             </strong>
@@ -249,19 +252,94 @@ export function HomeScreen() {
         </button>
       </div>
 
+      {/* Festival / Offers Image Banner Slot (between Search Bar & Upload Card — swap /images/festival-banner.webp or Admin banner) */}
+      <section style={{ padding: '12px 16px 0' }} aria-label="Festival and offers banner">
+        <button
+          type="button"
+          onClick={() => navigate({ name: 'upload' }, 'tab')}
+          style={{
+            width: '100%',
+            padding: 0,
+            borderRadius: 12,
+            border: '1px solid var(--pk-line)',
+            background: '#FFFBEA',
+            overflow: 'hidden',
+            display: 'block',
+            textAlign: 'left',
+          }}
+        >
+          {!bannerImgFailed ? (
+            <img
+              src={festivalImgSrc}
+              alt={activeAdminBanner?.title || t.app.festivalTitle}
+              onError={() => setBannerImgFailed(true)}
+              style={{ width: '100%', height: 92, objectFit: 'cover', display: 'block' }}
+            />
+          ) : (
+            <div
+              style={{
+                padding: '11px 14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                background: 'var(--pk-highlighter)',
+              }}
+            >
+              <div style={{ minWidth: 0 }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    fontSize: 10,
+                    fontWeight: 800,
+                    color: 'var(--pk-cobalt)',
+                    letterSpacing: '0.04em',
+                  }}
+                >
+                  <Sparkles size={11} aria-hidden="true" />
+                  <span>{t.app.festivalTag}</span>
+                </span>
+                <p style={{ margin: '2px 0 0', fontSize: 14, fontWeight: 800, color: 'var(--pk-ink)', lineHeight: 1.2 }}>
+                  {activeAdminBanner?.title || t.app.festivalTitle}
+                </p>
+                <p style={{ margin: '2px 0 0', fontSize: 11, fontWeight: 600, color: 'var(--pk-ink)', opacity: 0.82 }}>
+                  {activeAdminBanner?.body || t.app.festivalSub}
+                </p>
+              </div>
+              <span
+                style={{
+                  padding: '7px 10px',
+                  borderRadius: 10,
+                  background: 'var(--pk-ink)',
+                  color: '#FFFFFF',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  flexShrink: 0,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {t.app.festivalCta}
+              </span>
+            </div>
+          )}
+        </button>
+      </section>
+
       {/* Cobalt Upload Card with visible rates + subtle shimmer on CTA */}
-      <section style={{ padding: '16px 16px 0' }}>
+      <section style={{ padding: '12px 16px 0' }}>
         <div style={{ borderRadius: 12, background: 'var(--pk-cobalt)', color: '#FFFFFF', padding: 16 }}>
-          <h1 style={{ color: '#FFFFFF', fontSize: 22, lineHeight: 1.2 }}>{dict.app.uploadHeadline}</h1>
+          <h1 style={{ color: '#FFFFFF', fontSize: 22, lineHeight: 1.2 }}>{t.app.uploadHeadline}</h1>
           <p className="pk-num" style={{ margin: '6px 0 14px', fontSize: 13, color: 'rgba(255,255,255,0.88)' }}>
-            B&amp;W {formatINR(bwRate)} · Colour {formatINR(colRate)} · 50+ sides {formatINR(slab2Rate, true)}
+            {t.app.bwOption} {formatINR(bwRate)} · {t.app.colourOption} {formatINR(colRate)} · 50+ sides {formatINR(slab2Rate, true)}
           </p>
           <Button variant="highlighter" fullWidth className="pk-shimmer" onClick={() => navigate({ name: 'upload' }, 'tab')}>
             <Upload size={18} strokeWidth={2.2} aria-hidden="true" />
-            <span>{dict.app.uploadCta}</span>
+            <span>{t.app.uploadCta}</span>
           </Button>
           <p style={{ margin: '10px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.82)' }}>
-            PDF, JPG, PNG up to 20 MB · Multiple files supported
+            {t.app.uploadSub}
           </p>
         </div>
       </section>
@@ -271,13 +349,13 @@ export function HomeScreen() {
         <section style={{ padding: '12px 16px 0' }}>
           <div className="pk-card" style={{ padding: 12, background: 'var(--pk-mist)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <div style={{ minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--pk-cobalt)' }}>Recent order</span>
+              <span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--pk-cobalt)' }}>{t.app.recentOrder}</span>
               <span style={{ display: 'block', fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {orders[0].document}
               </span>
             </div>
             <Button variant="secondary" onClick={() => navigate({ name: 'orders' })} style={{ minHeight: 38, padding: '0 12px', fontSize: 12 }}>
-              View
+              {t.app.view}
             </Button>
           </div>
         </section>
@@ -285,7 +363,7 @@ export function HomeScreen() {
 
       {/* 2x4 Category Tiles */}
       <section style={{ padding: '24px 16px 0' }}>
-        <h2 style={{ fontSize: 18, marginBottom: 12 }}>Categories</h2>
+        <h2 style={{ fontSize: 18, marginBottom: 12 }}>{t.app.categories}</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
           {categories.map((cat) => (
             <button
@@ -320,9 +398,8 @@ export function HomeScreen() {
 
       {/* Dedicated Custom Print Guides Strip (Stickers, Brochures, Certificates, etc.) */}
       <section style={{ paddingTop: 20 }}>
-        <div style={{ padding: '0 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h2 style={{ fontSize: 17 }}>Custom print guides</h2>
-          <span style={{ fontSize: 11, color: 'var(--pk-grey)' }}>Step-by-step + Call help</span>
+        <div style={{ padding: '0 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <h2 style={{ fontSize: 17 }}>{t.app.specialtyTitle}</h2>
         </div>
         <div style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '0 16px', scrollbarWidth: 'none' }}>
           {SPECIALTY_TILES.map((item) => (
@@ -352,28 +429,13 @@ export function HomeScreen() {
         </div>
       </section>
 
-      {/* Admin-managed Banner (only rendered if server config enables one) */}
-      {config.banners.filter((b) => b.active).slice(0, 1).map((banner) => (
-        <section key={banner.id} style={{ padding: '20px 16px 0' }}>
-          <div style={{ borderRadius: 12, background: 'var(--pk-highlighter)', padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <div style={{ minWidth: 0 }}>
-              <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--pk-ink)' }}>{banner.title}</p>
-              <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--pk-ink)' }}>{banner.body}</p>
-            </div>
-            <Button variant="ink" onClick={() => navigate({ name: 'shop' })} style={{ minHeight: 38, padding: '0 12px', fontSize: 12, flexShrink: 0 }}>
-              Shop
-            </Button>
-          </div>
-        </section>
-      ))}
-
       {/* Horizontal Rows */}
       {[
-        { title: 'Ready prints', cat: 'kids', items: readyRow },
+        { title: t.app.readyPrints, cat: 'kids', items: readyRow },
         { title: 'Student essentials', cat: 'study', items: studentRow },
         { title: 'Pooja & festival books', cat: 'pooja', items: poojaRow },
       ].map((row) => (
-        <section key={row.title} style={{ paddingTop: 24 }}>
+        <section key={row.cat} style={{ paddingTop: 24 }}>
           <div style={{ padding: '0 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <h2 style={{ fontSize: 18 }}>{row.title}</h2>
             <button
@@ -381,7 +443,7 @@ export function HomeScreen() {
               onClick={() => navigate({ name: 'shop', category: row.cat })}
               style={{ border: 0, background: 'transparent', color: 'var(--pk-cobalt)', fontSize: 13, fontWeight: 600, padding: 4 }}
             >
-              See all
+              {t.app.seeAll}
             </button>
           </div>
           <div style={{ display: 'flex', gap: 10, overflowX: 'auto', padding: '0 16px', scrollbarWidth: 'none' }}>
@@ -398,20 +460,18 @@ export function HomeScreen() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
           <div style={{ padding: 10, borderRadius: 12, background: 'var(--pk-mist)' }}>
             <RotateCcw size={16} color="#0B7A44" aria-hidden="true" />
-            <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }}>Free reprint</p>
-            <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--pk-grey)' }}>On print defects</p>
+            <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }}>{t.app.reprintTrust}</p>
           </div>
           <div style={{ padding: 10, borderRadius: 12, background: 'var(--pk-mist)' }}>
             <ShieldCheck size={16} color="#2440E6" aria-hidden="true" />
-            <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }}>Private files</p>
-            <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--pk-grey)' }}>Auto-deleted</p>
+            <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }}>{t.app.privacyTrust}</p>
           </div>
           <a
             href={`tel:${config.supportPhone.replace(/\s+/g, '')}`}
             style={{ padding: 10, borderRadius: 12, background: 'var(--pk-mist)', textDecoration: 'none', color: 'inherit' }}
           >
             <PhoneCall size={16} color="#14161F" aria-hidden="true" />
-            <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }}>Local help</p>
+            <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }}>{t.app.callDesk}</p>
             <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--pk-grey)' }}>Chala, Vapi</p>
           </a>
         </div>

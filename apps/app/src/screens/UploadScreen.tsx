@@ -1,17 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, FileText, FolderOpen, Image as ImageIcon, RefreshCw, Trash2, Upload } from 'lucide-react';
-import { Button, CountingPagesBadge, Karru, UploadingPrinterScene } from '@printkarr/ui';
+import { Camera, FileText, FolderOpen, Image as ImageIcon, RefreshCw, Upload } from 'lucide-react';
+import { Button, CountingPagesBadge, HoldToDeleteButton, Karru, UploadingPrinterScene } from '@printkarr/ui';
 import { useApp, type UploadedDraft } from '../store';
 
 const MAX_MB = 20;
 
 async function inspectPdfClient(file: File): Promise<{ encrypted: boolean; pages: number }> {
   try {
-    const buf = await file.slice(0, Math.min(file.size, 2 * 1024 * 1024)).arrayBuffer();
+    const buf = await file.slice(0, Math.min(file.size, 3 * 1024 * 1024)).arrayBuffer();
     const text = new TextDecoder('latin1').decode(buf);
     if (/\/Encrypt\b/.test(text)) return { encrypted: true, pages: 0 };
-    const matches = text.match(/\/Type\s*\/Page\b/g);
-    return { encrypted: false, pages: matches && matches.length > 0 ? matches.length : 1 };
+    const pageTagMatches = text.match(/\/Type\s*\/Page\b(?!s)/g)?.length || 0;
+    let maxPagesTreeCount = 0;
+    const countRe = /\/Count\s+(\d{1,4})\b/g;
+    let m: RegExpExecArray | null;
+    while ((m = countRe.exec(text)) !== null) {
+      const n = Number(m[1]);
+      if (Number.isFinite(n) && n > maxPagesTreeCount && n <= 2000) {
+        maxPagesTreeCount = n;
+      }
+    }
+    const detected = Math.max(pageTagMatches, maxPagesTreeCount, 1);
+    return { encrypted: false, pages: detected };
   } catch {
     return { encrypted: false, pages: 1 };
   }
@@ -27,6 +37,7 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
     showToast,
     incomingSharedFile,
     consumeSharedFile,
+    t,
   } = useApp();
   const [rightsOk, setRightsOk] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -44,7 +55,7 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
       return;
     }
     if (file.size > MAX_MB * 1024 * 1024) {
-      setErrorMsg('File 20MB se badi hai. Compress karke dobara daalo.');
+      setErrorMsg(`File is larger than ${MAX_MB} MB. Please compress it and try again.`);
       return;
     }
 
@@ -52,7 +63,7 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
     if (ext === 'pdf') {
       const check = await inspectPdfClient(file);
       if (check.encrypted) {
-        setErrorMsg('Yeh PDF password-protected hai. Password hata kar dobara upload karo.');
+        setErrorMsg('This PDF is password-protected. Please unlock it and upload again.');
         return;
       }
       estPages = check.pages;
@@ -114,7 +125,7 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
           ...baseDraft,
           status: 'failed',
           progress: 0,
-          error: 'Yeh PDF password-protected hai. Password hata kar dobara upload karo.',
+          error: 'This PDF is password-protected. Please unlock it and upload again.',
         });
         return;
       }
@@ -178,9 +189,9 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
       </ol>
 
       <div>
-        <h1 style={{ fontSize: 24 }}>Upload files to print</h1>
+        <h1 style={{ fontSize: 24 }}>{t.app.uploadTitle}</h1>
         <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--pk-grey)' }}>
-          PDF, JPG, or PNG up to {MAX_MB} MB each. Add one or multiple files.
+          {t.app.uploadDropSub}
         </p>
       </div>
 
@@ -246,8 +257,8 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
         <span style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--pk-cobalt)', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
           <Upload size={22} strokeWidth={2} aria-hidden="true" />
         </span>
-        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--pk-ink)' }}>Tap to pick PDF or photos</span>
-        <span style={{ fontSize: 12, color: 'var(--pk-grey)' }}>Multiple files allowed · Max {MAX_MB} MB each</span>
+        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--pk-ink)' }}>{t.app.uploadDropTitle}</span>
+        <span style={{ fontSize: 12, color: 'var(--pk-grey)' }}>{t.app.uploadDropSub}</span>
       </button>
 
       {/* 3 Source Triggers */}
@@ -302,14 +313,16 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
                     </div>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => removeDraft(d.draftId)}
-                  aria-label={`Remove ${d.name}`}
-                  style={{ width: 40, height: 40, borderRadius: 10, border: 0, background: 'transparent', color: 'var(--pk-grey)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
-                >
-                  <Trash2 size={17} aria-hidden="true" />
-                </button>
+                <HoldToDeleteButton
+                  compact
+                  holdSeconds={5}
+                  label={t.app.holdRemove}
+                  holdingLabel={t.app.keepHolding}
+                  earlyReleaseHint={t.app.holdFullHint}
+                  aria-label={`Hold 5 seconds to remove ${d.name}`}
+                  onConfirm={() => removeDraft(d.draftId)}
+                  style={{ flexShrink: 0 }}
+                />
               </div>
 
               {d.status === 'uploading' && (
@@ -344,7 +357,7 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
                   disabled={!rightsOk}
                   onClick={() => navigate({ name: 'settings', draftId: d.draftId })}
                 >
-                  Choose print settings →
+                  {t.app.configurePrint} →
                 </Button>
               )}
             </div>
@@ -361,9 +374,9 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
           style={{ width: 20, height: 20, marginTop: 2, accentColor: '#2440E6', flexShrink: 0 }}
         />
         <span style={{ fontSize: 13, color: 'var(--pk-ink)', lineHeight: 1.4 }}>
-          Is file ko print karne ka mujhe haq hai.
+          {t.app.rightsConfirm}
           <span style={{ display: 'block', fontSize: 11, color: 'var(--pk-grey)', marginTop: 2 }}>
-            Files stay in private storage and auto-delete after printing.
+            {t.app.privacyTrust}
           </span>
         </span>
       </label>

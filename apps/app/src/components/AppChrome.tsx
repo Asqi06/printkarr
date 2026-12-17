@@ -1,19 +1,22 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowLeft,
   ChevronDown,
   ChevronRight,
+  Clock,
   FileText,
   Home,
   LocateFixed,
   MapPin,
   ShoppingBag,
+  Trash2,
   Upload,
   User,
   WifiOff,
+  X,
 } from 'lucide-react';
-import { formatINR, getDictionary } from '@printkarr/core';
-import { BottomSheet, Button, Karru, RollingPrice } from '@printkarr/ui';
+import { calculateDeliveryQuote, estimateOrderEta, formatINR } from '@printkarr/core';
+import { BottomSheet, Button, HoldToDeleteButton, Karru, RollingPrice } from '@printkarr/ui';
 import { useApp, type LocationState } from '../store';
 
 const LOCALITY_OPTIONS: ReadonlyArray<LocationState> = [
@@ -40,15 +43,29 @@ export function AppHeader({
     navigate,
     lang,
     setLang,
+    t,
     location,
     setLocSheetOpen,
     config,
     online,
+    user,
+    savedAddress,
   } = useApp();
 
   const cycleLang = () => {
-    setLang(lang === 'hinglish' ? 'en' : lang === 'en' ? 'gu' : 'hinglish');
+    setLang(lang === 'en' ? 'gu' : lang === 'gu' ? 'hinglish' : 'en');
   };
+
+  const eta = estimateOrderEta({
+    status: 'CONFIRMED',
+    pages: 10,
+    copies: 1,
+    printType: 'bw',
+    binding: 'none',
+    deliveryMode: location.id === 'pickup' ? 'pickup' : 'address',
+    fallbackKm: location.km,
+    shopStatus: config.shopStatus,
+  });
 
   const dotColor = !location.serviceable
     ? 'var(--pk-red)'
@@ -58,11 +75,21 @@ export function AppHeader({
         ? 'var(--pk-grey)'
         : 'var(--pk-green)';
 
-  const subLabel = !location.serviceable
-    ? 'Abhi yahan nahi aate'
+  const etaHeadline = !location.serviceable
+    ? 'Outside service area'
+    : config.shopStatus === 'closed'
+      ? 'Opens at 8:00 AM'
+      : `${eta.minEtaMinutes}–${eta.maxEtaMinutes} ${t.app.mins}`;
+
+  const etaTopLabel = !location.serviceable
+    ? 'Vapi & Daman only'
     : location.id === 'pickup'
-      ? 'Self-pickup at Chala Hub · ₹0'
-      : config.etaText;
+      ? t.app.pickupReadyIn
+      : t.app.deliveringIn;
+
+  const displayAddress = savedAddress?.address
+    ? `${location.label} · ${savedAddress.address.slice(0, 18)}`
+    : location.label;
 
   return (
     <>
@@ -161,7 +188,7 @@ export function AppHeader({
             </button>
           </div>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 58, padding: '0 16px', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 66, padding: '8px 14px', gap: 8 }}>
             <button
               type="button"
               onClick={() => setLocSheetOpen(true)}
@@ -170,22 +197,26 @@ export function AppHeader({
                 flexDirection: 'column',
                 alignItems: 'flex-start',
                 justifyContent: 'center',
-                minHeight: 44,
+                minHeight: 48,
                 minWidth: 0,
+                flex: 1,
                 border: 0,
                 background: 'transparent',
                 padding: 0,
                 textAlign: 'left',
               }}
             >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 15, fontWeight: 700, color: 'var(--pk-ink)', maxWidth: 230 }}>
-                <MapPin size={16} strokeWidth={2} color="#2440E6" style={{ flexShrink: 0 }} aria-hidden="true" />
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{location.label}</span>
-                <ChevronDown size={14} strokeWidth={2} color="#555B6B" style={{ flexShrink: 0 }} aria-hidden="true" />
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 2, fontSize: 12, color: 'var(--pk-grey)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 700, color: 'var(--pk-grey)', letterSpacing: '0.01em' }}>
                 <span style={{ width: 7, height: 7, borderRadius: 99, background: dotColor, display: 'inline-block', flexShrink: 0 }} />
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{subLabel}</span>
+                <span>{etaTopLabel}</span>
+              </span>
+              <span className="pk-num" style={{ fontSize: 19, fontWeight: 800, color: 'var(--pk-ink)', lineHeight: 1.1, marginTop: 1, fontFamily: 'var(--font-display)' }}>
+                {etaHeadline}
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 2, fontSize: 12, fontWeight: 600, color: 'var(--pk-cobalt)', maxWidth: '100%' }}>
+                <MapPin size={13} strokeWidth={2.2} style={{ flexShrink: 0 }} aria-hidden="true" />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayAddress}</span>
+                <ChevronDown size={13} strokeWidth={2.4} style={{ flexShrink: 0 }} aria-hidden="true" />
               </span>
             </button>
 
@@ -196,14 +227,14 @@ export function AppHeader({
                 aria-label="Switch language"
                 style={{
                   minWidth: 44,
-                  minHeight: 44,
+                  minHeight: 42,
                   padding: '0 10px',
                   borderRadius: 12,
                   border: '1px solid var(--pk-line)',
                   background: 'var(--pk-mist)',
                   color: 'var(--pk-ink)',
                   fontSize: 12,
-                  fontWeight: 600,
+                  fontWeight: 700,
                 }}
               >
                 {lang === 'gu' ? 'ગુજ' : lang === 'en' ? 'EN' : 'Hi'}
@@ -211,20 +242,22 @@ export function AppHeader({
               <button
                 type="button"
                 onClick={() => navigate({ name: 'account' })}
-                aria-label="Account"
+                aria-label={t.nav.account}
                 style={{
-                  width: 44,
-                  height: 44,
+                  width: 42,
+                  height: 42,
                   borderRadius: 99,
-                  border: 0,
-                  background: 'var(--pk-mist)',
-                  color: 'var(--pk-ink)',
+                  border: user ? '1.5px solid var(--pk-cobalt)' : '1px solid var(--pk-line)',
+                  background: user ? 'var(--pk-cobalt)' : 'var(--pk-mist)',
+                  color: user ? '#FFFFFF' : 'var(--pk-ink)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  fontSize: 15,
+                  fontWeight: 800,
                 }}
               >
-                <User size={18} strokeWidth={1.85} aria-hidden="true" />
+                {user?.name ? user.name.trim()[0].toUpperCase() : <User size={18} strokeWidth={1.85} aria-hidden="true" />}
               </button>
             </div>
           </div>
@@ -235,8 +268,10 @@ export function AppHeader({
 }
 
 export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) {
-  const { cart, cartItemCount, cartEstimate, navigate, route, lang } = useApp();
-  const dict = getDictionary(lang);
+  const { cart, cartItemCount, cartEstimate, clearCart, navigate, route, showToast, t } = useApp();
+  const [clearRevealed, setClearRevealed] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const startXRef = useRef<number | null>(null);
 
   if (cartItemCount <= 0 || route.name === 'cart' || route.name === 'settings') return null;
 
@@ -246,13 +281,13 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
   ];
   const primaryLabel =
     itemNames.length <= 1
-      ? itemNames[0] || '1 item'
-      : `${itemNames[0]} + ${itemNames.length - 1} more`;
+      ? itemNames[0] || `1 ${t.app.item}`
+      : `${itemNames[0]} + ${itemNames.length - 1}`;
 
   const countParts: string[] = [];
   if (cart.files.length > 0) countParts.push(`${cart.files.length} ${cart.files.length === 1 ? 'print' : 'prints'}`);
   const prodCount = cart.products.reduce((s, p) => s + p.qty, 0);
-  if (prodCount > 0) countParts.push(`${prodCount} ${prodCount === 1 ? 'item' : 'items'}`);
+  if (prodCount > 0) countParts.push(`${prodCount} ${prodCount === 1 ? t.app.item : t.app.items}`);
 
   const previewThumbs = cart.products.slice(0, 2);
 
@@ -271,141 +306,278 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
         pointerEvents: 'none',
       }}
     >
-      <button
-        type="button"
-        onClick={() => navigate({ name: 'cart' }, 'push')}
-        aria-live="polite"
-        className="pk-shimmer"
-        style={{
-          pointerEvents: 'auto',
-          width: '100%',
-          minHeight: 58,
-          padding: '8px 14px',
-          borderRadius: 14,
-          border: 0,
-          background: 'var(--pk-ink)',
-          color: '#FFFFFF',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          boxShadow: '0 8px 24px rgba(20, 22, 31, 0.28)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
-          {/* Stacked mini previews showing what's inside the cart */}
-          <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-            {cart.files.length > 0 && (
-              <span
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 10,
-                  background: 'var(--pk-cobalt)',
-                  color: '#FFFFFF',
-                  border: '2px solid var(--pk-ink)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <FileText size={16} strokeWidth={2.2} aria-hidden="true" />
-              </span>
-            )}
-            {previewThumbs.map((p, idx) => (
-              <img
-                key={`${p.id}_${p.language}`}
-                src={p.image}
-                alt=""
-                width={34}
-                height={34}
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 10,
-                  objectFit: 'cover',
-                  border: '2px solid var(--pk-ink)',
-                  marginLeft: idx > 0 || cart.files.length > 0 ? -10 : 0,
-                  background: '#FFFFFF',
-                }}
-              />
-            ))}
-            {cart.files.length === 0 && previewThumbs.length === 0 && (
-              <span
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 10,
-                  background: 'rgba(255,255,255,0.12)',
-                  color: 'var(--pk-highlighter)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <ShoppingBag size={17} strokeWidth={2} aria-hidden="true" />
-              </span>
-            )}
-          </div>
-
-          <div style={{ textAlign: 'left', minWidth: 0, flex: 1 }}>
-            <span
-              style={{
-                display: 'block',
-                fontSize: 12,
-                fontWeight: 600,
-                color: 'rgba(255,255,255,0.88)',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {primaryLabel}
-            </span>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 1 }}>
-              <RollingPrice
-                value={formatINR(cartEstimate.itemsSubtotal)}
-                style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}
-              />
-              <span className="pk-num" style={{ fontSize: 11, color: 'rgba(255,255,255,0.68)' }}>
-                · {countParts.join(' · ')}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <span
+      {clearRevealed ? (
+        <div
           style={{
-            display: 'inline-flex',
+            pointerEvents: 'auto',
+            width: '100%',
+            minHeight: 58,
+            padding: '8px 10px',
+            borderRadius: 14,
+            background: '#FFF5F5',
+            border: '1.5px solid #F0C4C2',
+            display: 'flex',
             alignItems: 'center',
-            gap: 3,
-            padding: '7px 10px',
-            borderRadius: 10,
-            background: 'var(--pk-highlighter)',
-            color: 'var(--pk-ink)',
-            fontSize: 12,
-            fontWeight: 700,
-            flexShrink: 0,
+            gap: 8,
+            boxShadow: '0 8px 24px rgba(179, 38, 30, 0.2)',
           }}
         >
-          {dict.app.viewCart}
-          <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" />
-        </span>
-      </button>
+          <HoldToDeleteButton
+            holdSeconds={5}
+            fullWidth
+            label={t.app.holdClearCart}
+            holdingLabel={t.app.keepHolding}
+            earlyReleaseHint={t.app.holdFullHint}
+            onConfirm={() => {
+              clearCart();
+              setClearRevealed(false);
+              showToast('Cart cleared', 'info');
+            }}
+          />
+          <button
+            type="button"
+            aria-label="Cancel clear cart"
+            onClick={() => setClearRevealed(false)}
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              border: '1px solid var(--pk-line)',
+              background: '#FFFFFF',
+              color: 'var(--pk-ink)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
+        <div
+          onPointerDown={(e) => {
+            startXRef.current = e.clientX;
+            setDragX(0);
+          }}
+          onPointerMove={(e) => {
+            if (startXRef.current === null) return;
+            const dx = e.clientX - startXRef.current;
+            if (dx < 0) setDragX(Math.max(-96, dx));
+          }}
+          onPointerUp={() => {
+            if (dragX <= -48) {
+              setClearRevealed(true);
+            }
+            startXRef.current = null;
+            setDragX(0);
+          }}
+          onPointerCancel={() => {
+            startXRef.current = null;
+            setDragX(0);
+          }}
+          style={{
+            pointerEvents: 'auto',
+            position: 'relative',
+            borderRadius: 14,
+            overflow: 'hidden',
+            background: 'var(--pk-red)',
+            boxShadow: '0 8px 24px rgba(20, 22, 31, 0.28)',
+            touchAction: 'pan-y',
+          }}
+        >
+          {/* Red swipe-reveal backdrop */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              paddingRight: 16,
+              color: '#FFFFFF',
+              fontSize: 12,
+              fontWeight: 700,
+              gap: 6,
+            }}
+          >
+            <Trash2 size={15} />
+            <span>Clear</span>
+          </div>
+
+          <div
+            style={{
+              position: 'relative',
+              transform: `translateX(${dragX}px)`,
+              transition: dragX === 0 ? 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1)' : 'none',
+              background: 'var(--pk-ink)',
+              color: '#FFFFFF',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '6px 8px 6px 12px',
+              minHeight: 58,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                if (Math.abs(dragX) < 10) navigate({ name: 'cart' }, 'push');
+              }}
+              aria-live="polite"
+              className="pk-shimmer"
+              style={{
+                flex: 1,
+                minWidth: 0,
+                border: 0,
+                background: 'transparent',
+                color: '#FFFFFF',
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                textAlign: 'left',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0, flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                  {cart.files.length > 0 && (
+                    <span
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: 10,
+                        background: 'var(--pk-cobalt)',
+                        color: '#FFFFFF',
+                        border: '2px solid var(--pk-ink)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <FileText size={16} strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                  )}
+                  {previewThumbs.map((p, idx) => (
+                    <img
+                      key={`${p.id}_${p.language}`}
+                      src={p.image}
+                      alt=""
+                      width={34}
+                      height={34}
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: 10,
+                        objectFit: 'cover',
+                        border: '2px solid var(--pk-ink)',
+                        marginLeft: idx > 0 || cart.files.length > 0 ? -10 : 0,
+                        background: '#FFFFFF',
+                      }}
+                    />
+                  ))}
+                  {cart.files.length === 0 && previewThumbs.length === 0 && (
+                    <span
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: 10,
+                        background: 'rgba(255,255,255,0.12)',
+                        color: 'var(--pk-highlighter)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <ShoppingBag size={17} strokeWidth={2} aria-hidden="true" />
+                    </span>
+                  )}
+                </div>
+
+                <div style={{ textAlign: 'left', minWidth: 0, flex: 1 }}>
+                  <span
+                    style={{
+                      display: 'block',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: 'rgba(255,255,255,0.88)',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {primaryLabel}
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, marginTop: 1 }}>
+                    <RollingPrice
+                      value={formatINR(cartEstimate.itemsSubtotal)}
+                      style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}
+                    />
+                    <span className="pk-num" style={{ fontSize: 11, color: 'rgba(255,255,255,0.68)', whiteSpace: 'nowrap' }}>
+                      · {countParts.join(' · ')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 3,
+                  padding: '7px 10px',
+                  borderRadius: 10,
+                  background: 'var(--pk-highlighter)',
+                  color: 'var(--pk-ink)',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  flexShrink: 0,
+                }}
+              >
+                {t.app.viewCart}
+                <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" />
+              </span>
+            </button>
+
+            {/* Quick clear trigger (or swipe left on the entire bar) */}
+            <button
+              type="button"
+              aria-label={t.app.slideToClear}
+              title={t.app.slideToClear}
+              onClick={() => setClearRevealed(true)}
+              style={{
+                width: 34,
+                height: 40,
+                borderRadius: 10,
+                border: 0,
+                background: 'rgba(255,255,255,0.1)',
+                color: 'rgba(255,255,255,0.78)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Trash2 size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 export function BottomNav() {
-  const { route, navigate, lang } = useApp();
-  const dict = getDictionary(lang);
+  const { route, navigate, t } = useApp();
 
   const items = [
-    { key: 'home' as const, label: dict.nav.home, Icon: Home, active: route.name === 'home' },
-    { key: 'shop' as const, label: dict.nav.shop, Icon: ShoppingBag, active: route.name === 'shop' || route.name === 'product' },
-    { key: 'upload' as const, label: dict.nav.upload, Icon: Upload, active: route.name === 'upload' },
-    { key: 'orders' as const, label: dict.nav.orders, Icon: FileText, active: route.name === 'orders' || route.name === 'track' },
-    { key: 'account' as const, label: dict.nav.account, Icon: User, active: route.name === 'account' || route.name === 'help' },
+    { key: 'home' as const, label: t.nav.home, Icon: Home, active: route.name === 'home' },
+    { key: 'shop' as const, label: t.nav.shop, Icon: ShoppingBag, active: route.name === 'shop' || route.name === 'product' },
+    { key: 'upload' as const, label: t.nav.upload, Icon: Upload, active: route.name === 'upload' },
+    { key: 'orders' as const, label: t.nav.orders, Icon: FileText, active: route.name === 'orders' || route.name === 'track' },
+    { key: 'account' as const, label: t.nav.account, Icon: User, active: route.name === 'account' || route.name === 'help' },
   ];
 
   const activeIdx = Math.max(0, items.findIndex((x) => x.active));
@@ -571,7 +743,7 @@ export function BottomNav() {
 }
 
 export function LocationModal() {
-  const { locSheetOpen, setLocSheetOpen, location, setLocation, setDeliveryMode, showToast, config } = useApp();
+  const { locSheetOpen, setLocSheetOpen, location, setLocation, setDeliveryMode, showToast, config, savedAddress, t } = useApp();
   const [gpsMsg, setGpsMsg] = useState('');
   const [showUnserviceable, setShowUnserviceable] = useState(false);
 
@@ -580,7 +752,7 @@ export function LocationModal() {
       setGpsMsg('GPS unavailable on this device. Choose an area below.');
       return;
     }
-    setGpsMsg('Checking your location…');
+    setGpsMsg(t.app.locating);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const lat = pos.coords.latitude;
@@ -595,7 +767,7 @@ export function LocationModal() {
 
         if (km > 18) {
           setShowUnserviceable(true);
-          setGpsMsg(`Abhi yahan nahi aate (${km} km from Chala, Vapi).`);
+          setGpsMsg(`Outside current delivery zone (${km} km from Chala, Vapi).`);
           setLocation({ id: 'outside', label: 'Outside Vapi/Daman', km, zone: 'vapi', serviceable: false });
           return;
         }
@@ -614,15 +786,22 @@ export function LocationModal() {
   return (
     <BottomSheet
       open={locSheetOpen}
-      title="Select delivery area"
+      title={t.app.chooseArea}
       subtitle="Vapi & Daman · PrintKarr Chala Hub"
       onClose={() => setLocSheetOpen(false)}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <Button variant="primary" fullWidth onClick={useGps}>
           <LocateFixed size={18} strokeWidth={2} aria-hidden="true" />
-          <span>Location use karo</span>
+          <span>{t.app.useGps}</span>
         </Button>
+
+        {savedAddress?.address && (
+          <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--pk-green-soft)', border: '1px solid rgba(11,122,68,0.22)', fontSize: 12, color: 'var(--pk-green)' }}>
+            <strong style={{ display: 'block', marginBottom: 2 }}>{t.app.savedDetails}</strong>
+            <span>{savedAddress.name ? `${savedAddress.name} · ` : ''}{savedAddress.address} ({savedAddress.pin})</span>
+          </div>
+        )}
 
         {gpsMsg ? (
           <p role="status" style={{ margin: 0, fontSize: 12, color: 'var(--pk-grey)' }}>
@@ -633,6 +812,22 @@ export function LocationModal() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
           {LOCALITY_OPTIONS.map((opt) => {
             const active = location.id === opt.id;
+            const optEta = estimateOrderEta({
+              status: 'CONFIRMED',
+              pages: 10,
+              copies: 1,
+              printType: 'bw',
+              binding: 'none',
+              deliveryMode: opt.id === 'pickup' ? 'pickup' : 'address',
+              fallbackKm: opt.km,
+              shopStatus: config.shopStatus,
+            });
+            const feeRes = calculateDeliveryQuote({
+              mode: opt.id === 'pickup' ? 'pickup' : 'address',
+              subtotal: 0,
+              distanceKm: opt.km,
+              config: config.pricing.delivery,
+            });
             return (
               <button
                 key={opt.id}
@@ -645,8 +840,8 @@ export function LocationModal() {
                 }}
                 style={{
                   width: '100%',
-                  minHeight: 48,
-                  padding: '8px 12px',
+                  minHeight: 54,
+                  padding: '10px 12px',
                   borderRadius: 12,
                   border: active ? '1.5px solid var(--pk-cobalt)' : '1px solid var(--pk-line)',
                   background: active ? 'var(--pk-cobalt-soft)' : 'var(--pk-paper)',
@@ -655,12 +850,32 @@ export function LocationModal() {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   textAlign: 'left',
-                  gap: 8,
+                  gap: 10,
                 }}
               >
-                <span style={{ fontSize: 14, fontWeight: 600 }}>{opt.label}</span>
-                <span className="pk-num" style={{ fontSize: 12, color: 'var(--pk-grey)', flexShrink: 0 }}>
-                  {opt.km === 0 ? '₹0' : `~${opt.km} km`}
+                <div style={{ minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {opt.label}
+                  </span>
+                  <span className="pk-num" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--pk-grey)', marginTop: 2 }}>
+                    <Clock size={11} aria-hidden="true" />
+                    <span>{optEta.minEtaMinutes}–{optEta.maxEtaMinutes} {t.app.mins}</span>
+                    {opt.km > 0 ? <span>· ~{opt.km} km</span> : null}
+                  </span>
+                </div>
+                <span
+                  className="pk-num"
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 700,
+                    padding: '4px 8px',
+                    borderRadius: 8,
+                    background: opt.km === 0 ? 'var(--pk-green-soft)' : 'var(--pk-mist)',
+                    color: opt.km === 0 ? 'var(--pk-green)' : 'var(--pk-ink)',
+                    flexShrink: 0,
+                  }}
+                >
+                  {opt.km === 0 ? t.app.freePickup : formatINR(feeRes.deliveryFee ?? 20)}
                 </span>
               </button>
             );
@@ -682,15 +897,15 @@ export function LocationModal() {
               textAlign: 'left',
             }}
           >
-            Mera area list mein nahi hai
+            My area is not listed
           </button>
         </div>
 
         {showUnserviceable && (
           <div style={{ padding: 14, borderRadius: 12, background: 'var(--pk-mist)', border: '1px solid var(--pk-line)' }}>
-            <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--pk-ink)' }}>Abhi yahan nahi aate</p>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--pk-ink)' }}>Not delivering here yet</p>
             <p style={{ margin: '4px 0 12px', fontSize: 13, color: 'var(--pk-grey)' }}>
-              Apna area WhatsApp par bhej do — delivery shuru hote hi notify karenge.
+              Send your area on WhatsApp — we will notify you as soon as we start delivering there.
             </p>
             <a
               href={`https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent('Hi PrintKarr, please notify me when delivery starts in my area.')}`}
@@ -699,7 +914,7 @@ export function LocationModal() {
               className="pk-btn pk-btn--primary"
               style={{ width: '100%' }}
             >
-              WhatsApp par notify karo
+              Notify me on WhatsApp
             </a>
           </div>
         )}

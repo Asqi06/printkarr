@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Banknote, Clock, CreditCard, FileText, Minus, Moon, PhoneCall, Plus, RotateCcw, ShieldCheck, Tag, Trash2, Wallet } from 'lucide-react';
+import { Banknote, Clock, CreditCard, FileText, Minus, Moon, PhoneCall, Plus, RotateCcw, ShieldCheck, Tag, Wallet } from 'lucide-react';
 import { calculateAppCouponDiscount, calculateFilePrice, formatINR, getEffectiveProductUnitPrice, getNextSlabSaving, LOCALITY_COORDS } from '@printkarr/core';
-import { BottomSheet, Button, Chip, Karru, PaymentProcessingBanner, RollingPrice } from '@printkarr/ui';
+import { BottomSheet, Button, Chip, HoldToDeleteButton, Karru, PaymentProcessingBanner, RollingPrice } from '@printkarr/ui';
 import { useApp } from '../store';
 
 function loadRazorpaySdk(): Promise<boolean> {
@@ -37,17 +37,20 @@ export function CartScreen() {
     clearCart,
     user,
     setUser,
+    savedAddress,
+    setSavedAddress,
     api,
     recordOrder,
     navigate,
     showToast,
+    t,
   } = useApp();
 
-  const [name, setName] = useState(user?.name || '');
-  const [phone, setPhone] = useState(user?.phone || '');
-  const [street, setStreet] = useState('');
+  const [name, setName] = useState(savedAddress?.name || user?.name || '');
+  const [phone, setPhone] = useState(savedAddress?.phone || user?.phone || '');
+  const [street, setStreet] = useState(savedAddress?.address || '');
   const [landmark, setLandmark] = useState('');
-  const [pin, setPin] = useState('396191');
+  const [pin, setPin] = useState(savedAddress?.pin || '396191');
   const [submitting, setSubmitting] = useState(false);
   const [checkoutErr, setCheckoutErr] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'wallet' | 'cod'>('razorpay');
@@ -84,16 +87,16 @@ export function CartScreen() {
       <div style={{ padding: '32px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div className="pk-card" style={{ padding: '24px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <Karru pose="waiting" size={112} label="Karru holding a blank sheet" />
-          <h1 style={{ fontSize: 20, marginTop: 12 }}>Your cart is empty</h1>
+          <h1 style={{ fontSize: 20, marginTop: 12 }}>{t.app.emptyCartTitle}</h1>
           <p style={{ margin: '6px 0 18px', fontSize: 14, color: 'var(--pk-grey)' }}>
-            Upload a PDF/photo or add ready prints — both deliver in one order.
+            {t.app.emptyCartSub}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
             <Button variant="primary" fullWidth onClick={() => navigate({ name: 'upload' })}>
-              Upload a file
+              {t.app.emptyCartCta}
             </Button>
             <Button variant="secondary" fullWidth onClick={() => navigate({ name: 'shop' })}>
-              Browse ready prints
+              {t.app.allProducts}
             </Button>
           </div>
         </div>
@@ -212,9 +215,16 @@ export function CartScreen() {
       return;
     }
     if (!location.serviceable && deliveryMode === 'address') {
-      setCheckoutErr('Abhi is area mein delivery nahi hai. Chala Hub Pickup chuno ya area badlo.');
+      setCheckoutErr('Delivery is not available in this area yet. Select Chala Hub Pickup or change area.');
       return;
     }
+    setSavedAddress({
+      name: name.trim(),
+      phone: cleanPhone,
+      address: street.trim(),
+      pin: pin.trim() || '396191',
+      locationId: location.id,
+    });
     if (!user && !verifiedPhone) {
       setOtpPhone(cleanPhone);
       setOtpStep('phone');
@@ -430,21 +440,25 @@ export function CartScreen() {
                 <p className="pk-num" style={{ margin: '2px 0 6px', fontSize: 12, color: 'var(--pk-grey)' }}>
                   {f.pages}p × {f.copies} · {f.printType.toUpperCase()} · {f.sides} · {f.binding}
                 </p>
-                <div style={{ display: 'flex', gap: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                   <button
                     type="button"
                     onClick={() => navigate({ name: 'settings', draftId: f.draftId })}
-                    style={{ border: 0, background: 'transparent', padding: 0, color: 'var(--pk-cobalt)', fontSize: 12, fontWeight: 600 }}
+                    style={{ border: 0, background: 'transparent', padding: 0, color: 'var(--pk-cobalt)', fontSize: 12, fontWeight: 700, minHeight: 34 }}
                   >
                     Edit
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => removeFile(f.draftId)}
-                    style={{ border: 0, background: 'transparent', padding: 0, color: 'var(--pk-red)', fontSize: 12, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 3 }}
-                  >
-                    <Trash2 size={12} aria-hidden="true" /> Remove
-                  </button>
+                  <HoldToDeleteButton
+                    compact
+                    holdSeconds={5}
+                    label={t.app.holdRemove}
+                    holdingLabel={t.app.keepHolding}
+                    earlyReleaseHint={t.app.holdFullHint}
+                    onConfirm={() => {
+                      removeFile(f.draftId);
+                      showToast(`Removed ${f.name}`, 'info');
+                    }}
+                  />
                 </div>
               </div>
             </div>
@@ -783,7 +797,7 @@ export function CartScreen() {
 
       {/* Itemized Bill Card */}
       <div className="pk-card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <h2 style={{ fontSize: 15 }}>Bill details</h2>
+        <h2 style={{ fontSize: 15 }}>{t.app.billDetails}</h2>
         {cartEstimate.printSubtotal > 0 && (
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--pk-grey)' }}>
             <span>Printing</span>
@@ -835,14 +849,14 @@ export function CartScreen() {
         )}
         <hr className="pk-perf" style={{ margin: '4px 0' }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 16, fontWeight: 700 }}>
-          <span>To pay</span>
+          <span>{t.app.grandTotal}</span>
           <RollingPrice value={formatINR(finalPayable)} />
         </div>
       </div>
 
       {/* Payment Method Selector: Razorpay, PrintKarr Wallet, Cash on Delivery */}
       <div className="pk-card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>Payment method</p>
+        <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>{t.app.paymentMethod}</p>
         <div role="radiogroup" aria-label="Payment method" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {(
             [
@@ -926,15 +940,28 @@ export function CartScreen() {
       {/* Trust Strip Right Beside Pay (Master Prompt §5: reprint, file deletion, support number) */}
       <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--pk-mist)', display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 12, color: 'var(--pk-grey)' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-          <RotateCcw size={14} color="#0B7A44" aria-hidden="true" /> Free reprint guarantee
+          <RotateCcw size={14} color="#0B7A44" aria-hidden="true" /> {t.app.reprintTrust}
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-          <ShieldCheck size={14} color="#2440E6" aria-hidden="true" /> Files auto-deleted
+          <ShieldCheck size={14} color="#2440E6" aria-hidden="true" /> {t.app.privacyTrust}
         </span>
         <a href={`tel:${config.supportPhone.replace(/\s+/g, '')}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--pk-ink)', fontWeight: 600, textDecoration: 'none' }}>
           <PhoneCall size={14} aria-hidden="true" /> {config.supportPhone}
         </a>
       </div>
+
+      {/* Hold 5 seconds to clear entire cart */}
+      <HoldToDeleteButton
+        holdSeconds={5}
+        fullWidth
+        label={t.app.holdClearCart}
+        holdingLabel={t.app.keepHolding}
+        earlyReleaseHint={t.app.holdFullHint}
+        onConfirm={() => {
+          clearCart();
+          showToast('Cart cleared', 'info');
+        }}
+      />
 
       {checkoutErr && (
         <div role="alert" style={{ padding: 12, borderRadius: 12, background: 'var(--pk-red-soft)', color: 'var(--pk-red)', fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -945,7 +972,7 @@ export function CartScreen() {
 
       {submitting && <PaymentProcessingBanner />}
 
-      {/* Sticky Pay Bar */}
+      {/* Sticky Pay Bar — anchored solidly to viewport bottom */}
       <div
         style={{
           position: 'fixed',
@@ -956,12 +983,13 @@ export function CartScreen() {
           maxWidth: 'var(--pk-max-width)',
           background: 'var(--pk-paper)',
           borderTop: '1px solid var(--pk-line)',
-          padding: '12px 16px',
+          padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 12,
-          zIndex: 35,
+          zIndex: 45,
+          boxShadow: '0 -4px 16px rgba(20, 22, 31, 0.08)',
         }}
       >
         <div>

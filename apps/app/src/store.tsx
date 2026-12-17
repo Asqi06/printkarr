@@ -14,17 +14,27 @@ import {
   createApiClient,
   DEFAULT_CATEGORIES,
   DEFAULT_PRICING_CONFIG,
+  getDictionary,
   READY_PRODUCTS,
   type CartFileItem,
   type CartProductItem,
   type CartState,
   type DeliveryMode,
+  type Dictionary,
   type Lang,
   type OrderRecord,
   type ReadyProduct,
   type ServerConfig,
   type UserProfile,
 } from '@printkarr/core';
+
+export interface SavedAddress {
+  name: string;
+  phone: string;
+  address: string;
+  pin: string;
+  locationId?: string;
+}
 
 export interface LocationState {
   id: string;
@@ -69,8 +79,9 @@ const KEYS = {
   cart: 'pk_app_cart_v2',
   loc: 'pk_app_loc_v2',
   user: 'pk_app_user_v2',
+  address: 'pk_app_addr_v2',
   orders: 'pk_app_orders_v2',
-  lang: 'pk_app_lang_v2',
+  lang: 'pk_app_lang_v3',
   drafts: 'pk_app_drafts_v2',
   recentSearch: 'pk_app_recent_search_v2',
 };
@@ -126,6 +137,7 @@ interface AppContextValue {
   goBack: () => void;
   lang: Lang;
   setLang: (l: Lang) => void;
+  t: Dictionary;
   online: boolean;
   config: ServerConfig;
   products: ReadonlyArray<ReadyProduct>;
@@ -138,6 +150,8 @@ interface AppContextValue {
   setLocSheetOpen: (open: boolean) => void;
   user: UserProfile | null;
   setUser: (u: UserProfile | null) => void;
+  savedAddress: SavedAddress | null;
+  setSavedAddress: (addr: SavedAddress | null) => void;
   drafts: UploadedDraft[];
   upsertDraft: (d: UploadedDraft) => void;
   removeDraft: (draftId: string) => void;
@@ -178,12 +192,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [navKey, setNavKey] = useState(1);
   const route = history[history.length - 1];
 
-  const [lang, setLangState] = useState<Lang>(() => loadJson<Lang>(KEYS.lang, 'hinglish'));
+  const [lang, setLangState] = useState<Lang>(() => loadJson<Lang>(KEYS.lang, 'en'));
+  const t = useMemo(() => getDictionary(lang), [lang]);
   const [online, setOnline] = useState<boolean>(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [config, setConfig] = useState<ServerConfig>(FALLBACK_CONFIG);
   const [location, setLocationState] = useState<LocationState>(() => loadJson(KEYS.loc, DEFAULT_LOCATION));
   const [locSheetOpen, setLocSheetOpen] = useState(false);
   const [user, setUserState] = useState<UserProfile | null>(() => loadJson<UserProfile | null>(KEYS.user, null));
+  const [savedAddress, setSavedAddressState] = useState<SavedAddress | null>(() =>
+    loadJson<SavedAddress | null>(KEYS.address, null)
+  );
   const [drafts, setDrafts] = useState<UploadedDraft[]>(() => loadJson<UploadedDraft[]>(KEYS.drafts, []));
   const [cart, setCart] = useState<CartState>(() => loadJson<CartState>(KEYS.cart, { files: [], products: [] }));
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('address');
@@ -234,9 +252,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     saveJson(KEYS.loc, loc);
   }, []);
 
+  const setSavedAddress = useCallback((addr: SavedAddress | null) => {
+    setSavedAddressState(addr);
+    saveJson(KEYS.address, addr);
+  }, []);
+
   const setUser = useCallback((u: UserProfile | null) => {
     setUserState(u);
     saveJson(KEYS.user, u);
+    if (u) {
+      setSavedAddressState((prev) => {
+        const merged: SavedAddress = {
+          name: prev?.name || u.name || '',
+          phone: prev?.phone || u.phone || '',
+          address: prev?.address || '',
+          pin: prev?.pin || '396191',
+          locationId: prev?.locationId,
+        };
+        saveJson(KEYS.address, merged);
+        return merged;
+      });
+    }
   }, []);
 
   // Online / Offline listeners + Capacitor Android native bridge (Back button, Deep links, Share-PDF intent)
@@ -422,6 +458,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     goBack,
     lang,
     setLang,
+    t,
     online,
     config,
     products: READY_PRODUCTS,
@@ -434,6 +471,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLocSheetOpen,
     user,
     setUser,
+    savedAddress,
+    setSavedAddress,
     drafts,
     upsertDraft,
     removeDraft,

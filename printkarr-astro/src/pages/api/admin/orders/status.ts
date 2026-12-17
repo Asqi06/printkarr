@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { getOrderById, updateOrder, type DbEnv } from '../../../../lib/db';
 import { canTransitionOrderStatus } from '../../../../lib/compliance';
+import { purgeOrderFilesAfterPrint, PURGE_TRIGGER_STATUSES } from '../../../../lib/privacy/purge-files';
 
 export const prerender = false;
 
@@ -21,7 +22,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     });
   }
 
-  const env = cfEnv as unknown as DbEnv;
+  const env = cfEnv as unknown as DbEnv & { UPLOADS?: R2Bucket };
   if (!env?.DB) {
     return new Response(JSON.stringify({ error: 'Database not bound' }), {
       status: 503,
@@ -57,7 +58,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     await updateOrder(env, orderId, { status: nextStatus as any });
-    return new Response(JSON.stringify({ ok: true, orderId, status: nextStatus }), {
+    let fileDeleted = false;
+    if (PURGE_TRIGGER_STATUSES.has(nextStatus)) {
+      const purge = await purgeOrderFilesAfterPrint(env, orderId);
+      fileDeleted = purge.deletedKeys.length > 0 || purge.alreadyDeleted;
+    }
+    return new Response(JSON.stringify({ ok: true, orderId, status: nextStatus, fileDeleted }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
