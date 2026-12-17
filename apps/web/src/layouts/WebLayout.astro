@@ -1,0 +1,92 @@
+---
+import '@printkarr/ui/fonts.css';
+import '@printkarr/ui/tokens.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: 'en' | 'gu' | 'hinglish';
+}
+
+const {
+  title,
+  description = 'PrintKarr — Doorstep document printing and spiral binding from Chala, Vapi for Vapi and Daman.',
+  lang = 'en',
+} = Astro.props;
+const htmlLang = lang === 'gu' ? 'gu-IN' : lang === 'hinglish' ? 'hi-Latn-IN' : 'en-IN';
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2440E6" />
+    <title>{title} | PrintKarr</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <div class="pk-column">
+      <header class="web-header">
+        <a href="/" class="web-brand">
+          <span class="web-mark" aria-hidden="true">PK</span>
+          <span>PrintKarr</span>
+        </a>
+        <a href="/order" class="pk-btn pk-btn--primary" style="min-height: 40px; padding: 0 14px; font-size: 13px;">
+          Upload &amp; print
+        </a>
+      </header>
+
+      <main id="main" style="flex: 1;">
+        <slot />
+      </main>
+
+      <footer class="web-footer">
+        <p style="margin: 0; font-size: 12px; color: var(--pk-grey);">
+          PrintKarr · Chala, Vapi · Website editorial shell (Phase 1)
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style>
+  .web-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--pk-paper);
+    border-bottom: 1px solid var(--pk-line);
+  }
+  .web-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--pk-ink);
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .web-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--pk-cobalt);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .web-footer {
+    padding: 24px 16px 40px;
+    border-top: 1px solid var(--pk-line);
+    background: var(--pk-mist);
+  }
+</style>

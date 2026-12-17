@@ -20,3 +20,9 @@ mobile/*.apk
 mobile-customer/android/
 mobile-customer/ios/
 mobile-customer/*.apk
+apps/*/dist/
+apps/*/.astro/
+packages/*/dist/
+*.keystore
+*.jks
+rzp-key.csv

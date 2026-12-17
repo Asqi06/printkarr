@@ -1,0 +1,377 @@
+/* PrintKarr Shared Design Tokens & Paper-and-Ink System (@printkarr/ui)
+ * Master Prompt §3:
+ * Colors: Cobalt #2440E6, Ink #14161F, Grey #555B6B, Paper #FFFFFF, Mist #F3F4F8, Line #D9DCE5, Highlighter #FFE14D, Green #0B7A44, Red #B3261E
+ * Type: Bricolage Grotesque (headings), Figtree (body), Noto Sans Gujarati
+ * Spacing: 4 / 8 / 12 / 16 / 24 / 40 / 56
+ * Radii: button 12, card 12, sheet 20, paper 4
+ * Touch targets: >= 44px | Text contrast: >= 4.5:1
+ */
+
+:root {
+  /* Core Palette */
+  --pk-cobalt: #2440E6;
+  --pk-cobalt-dark: #1B32BE;
+  --pk-cobalt-soft: #EEF1FE;
+  --pk-ink: #14161F;
+  --pk-grey: #555B6B;
+  --pk-paper: #FFFFFF;
+  --pk-mist: #F3F4F8;
+  --pk-backdrop: #EAEDF4;
+  --pk-line: #D9DCE5;
+  --pk-highlighter: #FFE14D;
+  --pk-highlighter-dark: #F2D126;
+  --pk-green: #0B7A44;
+  --pk-green-soft: #EAF7F0;
+  --pk-red: #B3261E;
+  --pk-red-soft: #FDECEB;
+
+  /* Typography */
+  --font-heading: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, sans-serif;
+  --font-gu: 'Noto Sans Gujarati', 'Figtree', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Spacing scale (4 / 8 / 12 / 16 / 24 / 40 / 56) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-10: 40px;
+  --space-14: 56px;
+
+  /* Radii */
+  --radius-paper: 4px;
+  --radius-btn: 12px;
+  --radius-card: 12px;
+  --radius-sheet: 20px;
+  --radius-chip: 22px;
+
+  /* Motion (transform & opacity only, <= 240ms UI transitions) */
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+
+  /* Frame */
+  --pk-max-width: 430px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--pk-ink);
+  background-color: var(--pk-backdrop);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[lang="gu"],
+html[lang="gu-IN"] {
+  font-family: var(--font-gu);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--pk-backdrop);
+  color: var(--pk-ink);
+  font-size: 14px;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  color: var(--pk-ink);
+  margin: 0;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+h1 {
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 20px;
+  line-height: 1.22;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+button,
+a[href],
+select,
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pk-cobalt);
+  outline-offset: 2px;
+}
+
+/* Native <dialog> modal scroll containment (modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(20, 22, 31, 0.48);
+}
+
+/* Mobile-only centered 430px column on desktop */
+.pk-column {
+  position: relative;
+  width: 100%;
+  max-width: var(--pk-max-width);
+  min-height: 100dvh;
+  margin-inline: auto;
+  background-color: var(--pk-paper);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 431px) {
+  .pk-column {
+    border-inline: 1px solid var(--pk-line);
+    box-shadow: 0 12px 32px rgba(20, 22, 31, 0.06);
+  }
+}
+
+.pk-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Paper-and-Ink visual primitives */
+.pk-card {
+  background-color: var(--pk-paper);
+  border: 1px solid var(--pk-line);
+  border-radius: var(--radius-card);
+}
+
+.pk-paper-sheet {
+  position: relative;
+  background-color: var(--pk-paper);
+  border: 1px solid var(--pk-line);
+  border-radius: var(--radius-paper);
+}
+
+/* Folded cobalt corner accent (paper & ink motif) */
+.pk-paper-sheet--folded::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(225deg, var(--pk-mist) 48%, var(--pk-cobalt) 50%);
+  border-bottom-left-radius: 3px;
+}
+
+.pk-perf {
+  border: 0;
+  border-top: 1px dashed var(--pk-line);
+  margin: 0;
+}
+
+/* Buttons (>= 44px touch target, 12px radius) */
+.pk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-btn);
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-ui),
+    border-color var(--dur-fast) var(--ease-ui),
+    color var(--dur-fast) var(--ease-ui),
+    transform var(--dur-fast) var(--ease-ui);
+}
+
+.pk-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.pk-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pk-btn--primary {
+  background-color: var(--pk-cobalt);
+  color: #FFFFFF;
+  border-color: var(--pk-cobalt);
+}
+
+.pk-btn--primary:hover:not(:disabled) {
+  background-color: var(--pk-cobalt-dark);
+  border-color: var(--pk-cobalt-dark);
+}
+
+.pk-btn--highlighter {
+  background-color: var(--pk-highlighter);
+  color: var(--pk-ink);
+  border-color: var(--pk-highlighter);
+  font-weight: 700;
+}
+
+.pk-btn--highlighter:hover:not(:disabled) {
+  background-color: var(--pk-highlighter-dark);
+}
+
+.pk-btn--secondary {
+  background-color: var(--pk-paper);
+  color: var(--pk-ink);
+  border-color: var(--pk-line);
+}
+
+.pk-btn--secondary:hover:not(:disabled) {
+  background-color: var(--pk-mist);
+}
+
+.pk-btn--ink {
+  background-color: var(--pk-ink);
+  color: #FFFFFF;
+  border-color: var(--pk-ink);
+}
+
+/* Option Chips (>= 44px touch height) */
+.pk-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--pk-line);
+  background-color: var(--pk-paper);
+  color: var(--pk-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-ui),
+    border-color var(--dur-fast) var(--ease-ui),
+    color var(--dur-fast) var(--ease-ui);
+}
+
+.pk-chip[aria-pressed="true"] {
+  background-color: var(--pk-cobalt-soft);
+  border-color: var(--pk-cobalt);
+  color: var(--pk-cobalt);
+}
+
+/* Stepper */
+.pk-stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  min-width: 104px;
+  border-radius: var(--radius-btn);
+  background-color: var(--pk-cobalt);
+  color: #FFFFFF;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.pk-stepper button {
+  width: 36px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: #FFFFFF;
+}
+
+/* Bottom sheet (<dialog class="pk-sheet">) */
+dialog.pk-sheet {
+  margin: auto auto 0 auto;
+  padding: 0;
+  width: 100%;
+  max-width: min(100vw, var(--pk-max-width));
+  max-height: 86dvh;
+  border: 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background-color: var(--pk-paper);
+  color: var(--pk-ink);
+  box-shadow: 0 -8px 28px rgba(20, 22, 31, 0.16);
+  transform: translateY(16px);
+  opacity: 0;
+  transition: transform var(--dur-base) var(--ease-ui), opacity var(--dur-base) var(--ease-ui);
+}
+
+dialog.pk-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.pk-sheet[open] {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+.pk-sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--pk-line);
+  margin: 10px auto 4px;
+}
+
+/* Marked Real Photo Slot (links to docs/PHOTOS.md) */
+.pk-photo-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--pk-mist);
+  border: 1px dashed var(--pk-line);
+  border-radius: var(--radius-paper);
+  color: var(--pk-grey);
+  text-align: center;
+  padding: 24px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

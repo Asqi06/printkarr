@@ -1,0 +1,78 @@
+---
+import WebLayout from '../layouts/WebLayout.astro';
+import { DEFAULT_PRICING_CONFIG, formatINR, getDictionary } from '@printkarr/core';
+
+const t = getDictionary('hinglish');
+const slabs = DEFAULT_PRICING_CONFIG.slabs;
+---
+
+<WebLayout title="Online Printing in Vapi & Daman" lang="hinglish">
+  <!-- Phase 1 Editorial Story Shell (No product grid, no cart bar, no app bottom nav) -->
+  <section style="padding: 24px 16px 40px;">
+    <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--pk-grey); margin-bottom: 12px;">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="4.5" stroke="#2440E6" stroke-width="1.25" />
+        <line x1="8" y1="1" x2="8" y2="15" stroke="#2440E6" stroke-width="1.25" />
+        <line x1="1" y1="8" x2="15" y2="8" stroke="#2440E6" stroke-width="1.25" />
+      </svg>
+      <span>Chala, Vapi · Print &amp; delivery</span>
+    </div>
+
+    <h1 style="font-size: 32px; line-height: 1.12; margin-bottom: 12px;">
+      {t.web.heroTitle}
+    </h1>
+    <p style="margin: 0 0 24px; font-size: 15px; color: var(--pk-grey); line-height: 1.55;">
+      {t.web.heroSub}
+    </p>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <a href="/order" class="pk-btn pk-btn--highlighter" style="flex: 1 1 160px;">
+        {t.web.heroPrimaryCta}
+      </a>
+      <a href="#how-it-works" class="pk-btn pk-btn--secondary" style="flex: 1 1 120px;">
+        {t.web.heroSecondaryCta}
+      </a>
+    </div>
+
+    <!-- Paper & Ink Story Specimen -->
+    <div class="pk-paper-sheet pk-paper-sheet--folded" style="margin-top: 24px; padding: 16px;">
+      <p style="margin: 0 0 12px; font-size: 13px; font-weight: 700; color: var(--pk-ink);">
+        Open print rates (from @printkarr/core)
+      </p>
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--pk-line); text-align: left; color: var(--pk-grey);">
+            <th style="padding: 6px 0; font-weight: 600;">Sides</th>
+            <th style="padding: 6px 0; font-weight: 600; text-align: right;">B&amp;W</th>
+            <th style="padding: 6px 0; font-weight: 600; text-align: right;">Colour</th>
+          </tr>
+        </thead>
+        <tbody>
+          {slabs.map((s) => (
+            <tr style="border-bottom: 1px solid var(--pk-mist);">
+              <td class="pk-num" style="padding: 8px 0; color: var(--pk-ink);">
+                {s.maxSides ? `${s.minSides}–${s.maxSides}` : `${s.minSides}+`}
+              </td>
+              <td class="pk-num" style="padding: 8px 0; text-align: right; font-weight: 600;">
+                {formatINR(s.bwRate, true)}
+              </td>
+              <td class="pk-num" style="padding: 8px 0; text-align: right; font-weight: 600;">
+                {formatINR(s.colorRate, true)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p style="margin: 12px 0 0; font-size: 12px; color: var(--pk-grey);">
+        {t.app.deliveryPending}
+      </p>
+    </div>
+  </section>
+
+  <section id="how-it-works" style="padding: 0 16px 40px;">
+    <div class="pk-photo-slot" style="aspect-ratio: 4 / 3;">
+      <strong style="font-size: 14px; color: var(--pk-ink);">Hub &amp; print desk photo slot</strong>
+      <span class="pk-num" style="font-size: 12px;">hub-counter.webp — see docs/PHOTOS.md</span>
+    </div>
+  </section>
+</WebLayout>
