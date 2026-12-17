@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/store.tsx","./src/components/appchrome.tsx","./src/screens/cartscreen.tsx","./src/screens/homescreen.tsx","./src/screens/ordersandaccountscreens.tsx","./src/screens/settingsscreen.tsx","./src/screens/shopscreens.tsx","./src/screens/uploadscreen.tsx"],"version":"5.9.3"}

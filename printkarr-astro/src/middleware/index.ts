@@ -58,7 +58,7 @@ const securityHeaders = defineMiddleware(async (context, next) => {
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('X-Frame-Options', pathname === '/api/order/preview' ? 'SAMEORIGIN' : 'DENY');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+  response.headers.set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(self)');
 
   if (!import.meta.env.DEV) {
     response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');

@@ -1,0 +1,568 @@
+import { useState } from 'react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  FileText,
+  Home,
+  LocateFixed,
+  MapPin,
+  ShoppingBag,
+  Upload,
+  User,
+  WifiOff,
+} from 'lucide-react';
+import { formatINR, getDictionary } from '@printkarr/core';
+import { BottomSheet, Button } from '@printkarr/ui';
+import { useApp, type LocationState } from '../store';
+
+const LOCALITY_OPTIONS: ReadonlyArray<LocationState> = [
+  { id: 'pickup', label: 'Chala Hub Self-Pickup (₹0)', km: 0, zone: 'vapi', serviceable: true },
+  { id: 'chala', label: 'Chala / Sarjan Residency', km: 1.0, zone: 'vapi', serviceable: true },
+  { id: 'rofel', label: 'ROFEL / Namdha Hostels', km: 2.2, zone: 'vapi', serviceable: true },
+  { id: 'gunjan', label: 'Gunjan / Koparli Road', km: 2.8, zone: 'vapi', serviceable: true },
+  { id: 'station', label: 'Vapi Railway Station / Bazar', km: 3.6, zone: 'vapi', serviceable: true },
+  { id: 'gidc', label: 'GIDC Phase 1–3 / VIA', km: 4.5, zone: 'vapi', serviceable: true },
+  { id: 'chanod', label: 'Chanod Colony / Dungra', km: 6.2, zone: 'vapi', serviceable: true },
+  { id: 'daman_nani', label: 'Nani Daman / Kachigam', km: 9.5, zone: 'daman', serviceable: true },
+  { id: 'daman_moti', label: 'Moti Daman / Fort', km: 13.5, zone: 'daman', serviceable: true },
+];
+
+export function AppHeader({
+  showBack = false,
+  title,
+}: {
+  showBack?: boolean;
+  title?: string;
+}) {
+  const {
+    goBack,
+    navigate,
+    lang,
+    setLang,
+    location,
+    setLocSheetOpen,
+    config,
+    online,
+  } = useApp();
+
+  const cycleLang = () => {
+    setLang(lang === 'hinglish' ? 'en' : lang === 'en' ? 'gu' : 'hinglish');
+  };
+
+  const dotColor = !location.serviceable
+    ? 'var(--pk-red)'
+    : config.shopStatus === 'busy'
+      ? 'var(--pk-highlighter-dark)'
+      : config.shopStatus === 'closed'
+        ? 'var(--pk-grey)'
+        : 'var(--pk-green)';
+
+  const subLabel = !location.serviceable
+    ? 'Abhi yahan nahi aate'
+    : location.id === 'pickup'
+      ? 'Self-pickup at Chala Hub · ₹0'
+      : config.etaText;
+
+  return (
+    <>
+      {!online && (
+        <div
+          role="alert"
+          style={{
+            background: 'var(--pk-ink)',
+            color: '#FFFFFF',
+            padding: '8px 16px',
+            fontSize: 12,
+            fontWeight: 600,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          <WifiOff size={15} aria-hidden="true" />
+          <span>You are offline. Reconnect to upload or pay.</span>
+        </div>
+      )}
+
+      <header
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 25,
+          background: 'var(--pk-paper)',
+          borderBottom: '1px solid var(--pk-line)',
+        }}
+      >
+        {showBack ? (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 56, padding: '0 8px 0 6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+              <button
+                type="button"
+                onClick={goBack}
+                aria-label="Go back"
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 12,
+                  border: 0,
+                  background: 'transparent',
+                  color: 'var(--pk-ink)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <ArrowLeft size={20} strokeWidth={2} aria-hidden="true" />
+              </button>
+              <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--pk-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {title || 'PrintKarr'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate({ name: 'help' })}
+              style={{
+                minHeight: 44,
+                padding: '0 12px',
+                borderRadius: 12,
+                border: 0,
+                background: 'transparent',
+                color: 'var(--pk-grey)',
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              Help
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 58, padding: '0 16px', gap: 8 }}>
+            <button
+              type="button"
+              onClick={() => setLocSheetOpen(true)}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                justifyContent: 'center',
+                minHeight: 44,
+                minWidth: 0,
+                border: 0,
+                background: 'transparent',
+                padding: 0,
+                textAlign: 'left',
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 15, fontWeight: 700, color: 'var(--pk-ink)', maxWidth: 230 }}>
+                <MapPin size={16} strokeWidth={2} color="#2440E6" style={{ flexShrink: 0 }} aria-hidden="true" />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{location.label}</span>
+                <ChevronDown size={14} strokeWidth={2} color="#555B6B" style={{ flexShrink: 0 }} aria-hidden="true" />
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 2, fontSize: 12, color: 'var(--pk-grey)' }}>
+                <span style={{ width: 7, height: 7, borderRadius: 99, background: dotColor, display: 'inline-block', flexShrink: 0 }} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{subLabel}</span>
+              </span>
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+              <button
+                type="button"
+                onClick={cycleLang}
+                aria-label="Switch language"
+                style={{
+                  minWidth: 44,
+                  minHeight: 44,
+                  padding: '0 10px',
+                  borderRadius: 12,
+                  border: '1px solid var(--pk-line)',
+                  background: 'var(--pk-mist)',
+                  color: 'var(--pk-ink)',
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
+                {lang === 'gu' ? 'ગુજ' : lang === 'en' ? 'EN' : 'Hi'}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate({ name: 'account' })}
+                aria-label="Account"
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 99,
+                  border: 0,
+                  background: 'var(--pk-mist)',
+                  color: 'var(--pk-ink)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <User size={18} strokeWidth={1.85} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+    </>
+  );
+}
+
+export function StickyCartBar({ bottomOffset = 72 }: { bottomOffset?: number }) {
+  const { cart, cartItemCount, cartEstimate, navigate, route, lang } = useApp();
+  const dict = getDictionary(lang);
+
+  if (cartItemCount <= 0 || route.name === 'cart' || route.name === 'settings') return null;
+
+  const parts: string[] = [];
+  if (cart.files.length > 0) parts.push(`${cart.files.length} ${cart.files.length === 1 ? 'file' : 'files'}`);
+  const prodCount = cart.products.reduce((s, p) => s + p.qty, 0);
+  if (prodCount > 0) parts.push(`${prodCount} ${prodCount === 1 ? 'item' : 'items'}`);
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        bottom: bottomOffset,
+        width: '100%',
+        maxWidth: 'var(--pk-max-width)',
+        padding: '0 12px',
+        zIndex: 28,
+        pointerEvents: 'none',
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => navigate({ name: 'cart' })}
+        aria-live="polite"
+        style={{
+          pointerEvents: 'auto',
+          width: '100%',
+          minHeight: 54,
+          padding: '8px 14px',
+          borderRadius: 12,
+          border: 0,
+          background: 'var(--pk-ink)',
+          color: '#FFFFFF',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          boxShadow: '0 6px 20px rgba(20, 22, 31, 0.24)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          <span
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 10,
+              background: 'rgba(255,255,255,0.12)',
+              color: 'var(--pk-highlighter)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <ShoppingBag size={18} strokeWidth={2} aria-hidden="true" />
+          </span>
+          <div style={{ textAlign: 'left', minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 12, color: 'rgba(255,255,255,0.78)' }}>
+              {parts.join(' · ')}
+            </span>
+            <span className="pk-num" style={{ display: 'block', fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>
+              {formatINR(cartEstimate.itemsSubtotal)}
+            </span>
+          </div>
+        </div>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 14, fontWeight: 700, color: 'var(--pk-highlighter)', flexShrink: 0 }}>
+          {dict.app.viewCart}
+          <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
+        </span>
+      </button>
+    </div>
+  );
+}
+
+export function BottomNav() {
+  const { route, navigate, lang } = useApp();
+  const dict = getDictionary(lang);
+
+  const items = [
+    { key: 'home' as const, label: dict.nav.home, Icon: Home, active: route.name === 'home' },
+    { key: 'shop' as const, label: dict.nav.shop, Icon: ShoppingBag, active: route.name === 'shop' || route.name === 'product' },
+    { key: 'upload' as const, label: dict.nav.upload, Icon: Upload, active: route.name === 'upload', center: true },
+    { key: 'orders' as const, label: dict.nav.orders, Icon: FileText, active: route.name === 'orders' || route.name === 'track' },
+    { key: 'account' as const, label: dict.nav.account, Icon: User, active: route.name === 'account' || route.name === 'help' },
+  ];
+
+  return (
+    <nav
+      aria-label="App navigation"
+      style={{
+        position: 'fixed',
+        bottom: 0,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '100%',
+        maxWidth: 'var(--pk-max-width)',
+        background: 'var(--pk-paper)',
+        borderTop: '1px solid var(--pk-line)',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(5, 1fr)',
+        alignItems: 'end',
+        height: 64,
+        padding: '0 4px',
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        zIndex: 30,
+      }}
+    >
+      {items.map((item) => {
+        const Icon = item.Icon;
+        if (item.center) {
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => navigate({ name: 'upload' })}
+              aria-current={item.active ? 'page' : undefined}
+              style={{
+                border: 0,
+                background: 'transparent',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                paddingBottom: 6,
+                marginTop: -16,
+                gap: 4,
+              }}
+            >
+              <span
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 14,
+                  background: item.active ? 'var(--pk-ink)' : 'var(--pk-cobalt)',
+                  color: item.active ? 'var(--pk-highlighter)' : '#FFFFFF',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 4px 12px rgba(36, 64, 230, 0.28)',
+                }}
+              >
+                <Icon size={22} strokeWidth={2} aria-hidden="true" />
+              </span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: item.active ? 'var(--pk-ink)' : 'var(--pk-cobalt)' }}>
+                {item.label}
+              </span>
+            </button>
+          );
+        }
+        return (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => navigate({ name: item.key })}
+            aria-current={item.active ? 'page' : undefined}
+            style={{
+              border: 0,
+              background: 'transparent',
+              minHeight: 56,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 4,
+              color: item.active ? 'var(--pk-cobalt)' : 'var(--pk-grey)',
+              fontWeight: item.active ? 600 : 500,
+            }}
+          >
+            <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+            <span style={{ fontSize: 11, lineHeight: 1 }}>{item.label}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function LocationModal() {
+  const { locSheetOpen, setLocSheetOpen, location, setLocation, setDeliveryMode, showToast, config } = useApp();
+  const [gpsMsg, setGpsMsg] = useState('');
+  const [showUnserviceable, setShowUnserviceable] = useState(false);
+
+  const useGps = () => {
+    if (!navigator.geolocation) {
+      setGpsMsg('GPS unavailable on this device. Choose an area below.');
+      return;
+    }
+    setGpsMsg('Checking your location…');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const R = 6371;
+        const dLat = ((lat - 20.3872) * Math.PI) / 180;
+        const dLng = ((lng - 72.8885) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos((20.3872 * Math.PI) / 180) * Math.cos((lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+        const km = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+
+        if (km > 18) {
+          setShowUnserviceable(true);
+          setGpsMsg(`Abhi yahan nahi aate (${km} km from Chala, Vapi).`);
+          setLocation({ id: 'outside', label: 'Outside Vapi/Daman', km, zone: 'vapi', serviceable: false });
+          return;
+        }
+        const label = km <= 2 ? 'Chala, Vapi' : km <= 8 ? `Vapi (~${km} km)` : `Daman (~${km} km)`;
+        setLocation({ id: 'gps', label, km, zone: km > 7.5 ? 'daman' : 'vapi', serviceable: true });
+        setDeliveryMode('address');
+        setGpsMsg('');
+        setLocSheetOpen(false);
+        showToast(`Location set: ${label}`, 'success');
+      },
+      () => setGpsMsg('Permission denied. Choose an area from the list below.'),
+      { timeout: 7000 }
+    );
+  };
+
+  return (
+    <BottomSheet
+      open={locSheetOpen}
+      title="Select delivery area"
+      subtitle="Vapi & Daman · PrintKarr Chala Hub"
+      onClose={() => setLocSheetOpen(false)}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <Button variant="primary" fullWidth onClick={useGps}>
+          <LocateFixed size={18} strokeWidth={2} aria-hidden="true" />
+          <span>Location use karo</span>
+        </Button>
+
+        {gpsMsg ? (
+          <p role="status" style={{ margin: 0, fontSize: 12, color: 'var(--pk-grey)' }}>
+            {gpsMsg}
+          </p>
+        ) : null}
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
+          {LOCALITY_OPTIONS.map((opt) => {
+            const active = location.id === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setLocation(opt);
+                  setDeliveryMode(opt.id === 'pickup' ? 'pickup' : 'address');
+                  setLocSheetOpen(false);
+                  showToast(`Area set: ${opt.label}`, 'success');
+                }}
+                style={{
+                  width: '100%',
+                  minHeight: 48,
+                  padding: '8px 12px',
+                  borderRadius: 12,
+                  border: active ? '1.5px solid var(--pk-cobalt)' : '1px solid var(--pk-line)',
+                  background: active ? 'var(--pk-cobalt-soft)' : 'var(--pk-paper)',
+                  color: 'var(--pk-ink)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  textAlign: 'left',
+                  gap: 8,
+                }}
+              >
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{opt.label}</span>
+                <span className="pk-num" style={{ fontSize: 12, color: 'var(--pk-grey)', flexShrink: 0 }}>
+                  {opt.km === 0 ? '₹0' : `~${opt.km} km`}
+                </span>
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setShowUnserviceable((v) => !v)}
+            style={{
+              width: '100%',
+              minHeight: 46,
+              padding: '8px 12px',
+              borderRadius: 12,
+              border: '1px dashed var(--pk-line)',
+              background: 'var(--pk-mist)',
+              color: 'var(--pk-grey)',
+              fontSize: 13,
+              fontWeight: 600,
+              textAlign: 'left',
+            }}
+          >
+            Mera area list mein nahi hai
+          </button>
+        </div>
+
+        {showUnserviceable && (
+          <div style={{ padding: 14, borderRadius: 12, background: 'var(--pk-mist)', border: '1px solid var(--pk-line)' }}>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--pk-ink)' }}>Abhi yahan nahi aate</p>
+            <p style={{ margin: '4px 0 12px', fontSize: 13, color: 'var(--pk-grey)' }}>
+              Apna area WhatsApp par bhej do — delivery shuru hote hi notify karenge.
+            </p>
+            <a
+              href={`https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent('Hi PrintKarr, please notify me when delivery starts in my area.')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pk-btn pk-btn--primary"
+              style={{ width: '100%' }}
+            >
+              WhatsApp par notify karo
+            </a>
+          </div>
+        )}
+      </div>
+    </BottomSheet>
+  );
+}
+
+export function ToastBanner() {
+  const { toast } = useApp();
+  if (!toast) return null;
+
+  const bg =
+    toast.tone === 'success'
+      ? 'var(--pk-green)'
+      : toast.tone === 'error'
+        ? 'var(--pk-red)'
+        : 'var(--pk-ink)';
+
+  return (
+    <div
+      role={toast.tone === 'error' ? 'alert' : 'status'}
+      style={{
+        position: 'fixed',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        bottom: 136,
+        width: 'calc(100% - 32px)',
+        maxWidth: 'calc(var(--pk-max-width) - 32px)',
+        background: bg,
+        color: '#FFFFFF',
+        padding: '12px 14px',
+        borderRadius: 12,
+        fontSize: 13,
+        fontWeight: 600,
+        zIndex: 50,
+        boxShadow: '0 6px 20px rgba(20, 22, 31, 0.22)',
+      }}
+    >
+      {toast.text}
+    </div>
+  );
+}

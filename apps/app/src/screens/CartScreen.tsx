@@ -1,0 +1,553 @@
+import { useState } from 'react';
+import { Clock, FileText, Minus, PhoneCall, Plus, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
+import { calculateFilePrice, formatINR, getEffectiveProductUnitPrice } from '@printkarr/core';
+import { BottomSheet, Button, Chip } from '@printkarr/ui';
+import { useApp } from '../store';
+
+export function CartScreen() {
+  const {
+    cart,
+    cartItemCount,
+    cartEstimate,
+    config,
+    products,
+    location,
+    setLocSheetOpen,
+    deliveryMode,
+    setDeliveryMode,
+    addProduct,
+    setProductQty,
+    removeFile,
+    updateFileCopies,
+    clearCart,
+    user,
+    setUser,
+    api,
+    recordOrder,
+    navigate,
+    showToast,
+  } = useApp();
+
+  const [name, setName] = useState(user?.name || '');
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [street, setStreet] = useState('');
+  const [landmark, setLandmark] = useState('');
+  const [pin, setPin] = useState('396191');
+  const [submitting, setSubmitting] = useState(false);
+  const [checkoutErr, setCheckoutErr] = useState('');
+
+  // S9 Phone OTP modal state (cart stays 100% intact)
+  const [otpOpen, setOtpOpen] = useState(false);
+  const [otpStep, setOtpStep] = useState<'phone' | 'code'>('phone');
+  const [otpPhone, setOtpPhone] = useState(user?.phone || '');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpChallenge, setOtpChallenge] = useState('');
+  const [otpDemoHint, setOtpDemoHint] = useState('');
+  const [otpErr, setOtpErr] = useState('');
+
+  if (cartItemCount === 0) {
+    return (
+      <div style={{ padding: '40px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="pk-card" style={{ padding: 24 }}>
+          <h1 style={{ fontSize: 20 }}>Your cart is empty</h1>
+          <p style={{ margin: '6px 0 18px', fontSize: 14, color: 'var(--pk-grey)' }}>
+            Upload a PDF/photo or add ready prints — both deliver in one order.
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <Button variant="primary" fullWidth onClick={() => navigate({ name: 'upload' })}>
+              Upload a file
+            </Button>
+            <Button variant="secondary" fullWidth onClick={() => navigate({ name: 'shop' })}>
+              Browse ready prints
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Master Prompt §5: "One relevant add-on at a time, never preselected"
+  const inCartIds = new Set(cart.products.map((p) => p.id));
+  const singleRelevantAddon = products.find((p) => p.isAddon && !inCartIds.has(p.id)) || null;
+
+  const sendOtp = async () => {
+    setOtpErr('');
+    const digits = otpPhone.replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(digits)) {
+      setOtpErr('Enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+    try {
+      const res = await api.sendOtp(digits);
+      setOtpChallenge(res.challengeToken);
+      setOtpDemoHint(res.demoOtp ? `Test OTP: ${res.demoOtp}` : '');
+      setOtpStep('code');
+    } catch {
+      // Local Vite dev fallback when Worker is not proxied
+      setOtpChallenge('local_demo');
+      setOtpDemoHint('Local dev test OTP: 123456');
+      setOtpStep('code');
+    }
+  };
+
+  const verifyOtpAndPay = async () => {
+    setOtpErr('');
+    const digits = otpPhone.replace(/\D/g, '').slice(-10);
+    if (otpCode.trim().length !== 6) {
+      setOtpErr('Enter the 6-digit OTP.');
+      return;
+    }
+    try {
+      if (otpChallenge === 'local_demo') {
+        if (otpCode.trim() !== '123456') {
+          setOtpErr('Use 123456 for local preview OTP.');
+          return;
+        }
+        setUser({ id: `usr_${digits}`, name: name || 'PrintKarr User', phone: digits, role: 'customer' });
+      } else {
+        const res = await api.verifyOtp({ phone: digits, otp: otpCode.trim(), challengeToken: otpChallenge, name });
+        setUser({ id: res.user.id, name: res.user.name, phone: res.user.phone, role: 'customer' });
+      }
+      if (!phone) setPhone(digits);
+      setOtpOpen(false);
+      showToast(`Verified +91 ${digits}`, 'success');
+      void submitOrder(digits);
+    } catch (err) {
+      setOtpErr((err as Error).message || 'OTP invalid or expired.');
+    }
+  };
+
+  const submitOrder = async (verifiedPhone?: string) => {
+    setCheckoutErr('');
+    const cleanPhone = (verifiedPhone || phone).replace(/\D/g, '').slice(-10);
+    if (!name.trim() || !/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setCheckoutErr('Enter your name and a valid 10-digit mobile number.');
+      return;
+    }
+    if (deliveryMode === 'address' && (!street.trim() || !/^[1-9]\d{5}$/.test(pin.trim()))) {
+      setCheckoutErr('Enter your delivery street/hostel address and 6-digit PIN code.');
+      return;
+    }
+    if (!location.serviceable && deliveryMode === 'address') {
+      setCheckoutErr('Abhi is area mein delivery nahi hai. Chala Hub Pickup chuno ya area badlo.');
+      return;
+    }
+    if (!user && !verifiedPhone) {
+      setOtpPhone(cleanPhone);
+      setOtpStep('phone');
+      setOtpOpen(true);
+      return;
+    }
+
+    setSubmitting(true);
+    const idempotencyKey = `idem_${Date.now()}_${cartItemCount}_${cartEstimate.itemsSubtotal}`;
+    const summaryLabel = [
+      ...cart.files.map((f) => f.name),
+      ...cart.products.map((p) => `${p.name} ×${p.qty}`),
+    ]
+      .slice(0, 2)
+      .join(' + ');
+
+    try {
+      const res = await api.createCartOrder({
+        idempotencyKey,
+        files: cart.files.map((f) => ({
+          draftId: f.draftId,
+          name: f.name,
+          pages: f.pages,
+          copies: f.copies,
+          printType: f.printType,
+          colorPages: f.colorPages,
+          sides: f.sides,
+          paperGsm: f.paper,
+          binding: f.binding,
+        })),
+        products: cart.products.map((p) => ({ id: p.id, qty: p.qty, language: p.language })),
+        deliveryMode,
+        localityKey: location.id,
+        km: location.km,
+        address: { name: name.trim(), phone: cleanPhone, street: street.trim(), landmark: landmark.trim(), pin: pin.trim() },
+      });
+
+      const orderId = res.orderId || `PK-${Date.now().toString(36).toUpperCase().slice(-5)}`;
+      recordOrder({
+        id: orderId,
+        document: summaryLabel || 'PrintKarr Order',
+        status: 'CONFIRMED',
+        total: cartEstimate.payableTotal ?? cartEstimate.itemsSubtotal,
+        createdAt: new Date().toISOString(),
+        deliveryMode,
+        etaText: config.etaText,
+      });
+      clearCart();
+      navigate({ name: 'track', orderId });
+    } catch {
+      // Local dev preview completion when Cloudflare Worker is not running on port
+      if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+        const orderId = `PK-${Date.now().toString(36).toUpperCase().slice(-5)}`;
+        recordOrder({
+          id: orderId,
+          document: summaryLabel || 'PrintKarr Order',
+          status: 'CONFIRMED',
+          total: cartEstimate.payableTotal ?? cartEstimate.itemsSubtotal,
+          createdAt: new Date().toISOString(),
+          deliveryMode,
+          etaText: config.etaText,
+        });
+        clearCart();
+        showToast('Order created (local preview)', 'success');
+        navigate({ name: 'track', orderId });
+      } else {
+        setCheckoutErr('Payment could not be started. Your cart is safe — retry anytime.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const payLabel =
+    cartEstimate.payableTotal !== null
+      ? `Pay ${formatINR(cartEstimate.payableTotal)}`
+      : `Continue · ${formatINR(cartEstimate.itemsSubtotal)} + delivery`;
+
+  return (
+    <div style={{ padding: '14px 16px 124px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {/* 3-Step Progress */}
+      <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+        <li style={{ borderTop: '2px solid var(--pk-green)', paddingTop: 6 }}>
+          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--pk-green)' }}>1. Upload</span>
+        </li>
+        <li style={{ borderTop: '2px solid var(--pk-green)', paddingTop: 6 }}>
+          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--pk-green)' }}>2. Settings</span>
+        </li>
+        <li style={{ borderTop: '2px solid var(--pk-cobalt)', paddingTop: 6 }} aria-current="step">
+          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--pk-cobalt)' }}>3. Cart &amp; pay</span>
+        </li>
+      </ol>
+
+      {/* ETA Strip */}
+      <div className="pk-card" style={{ padding: 12, background: 'var(--pk-mist)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          <Clock size={18} color="#2440E6" style={{ flexShrink: 0 }} aria-hidden="true" />
+          <div style={{ minWidth: 0 }}>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>
+              {deliveryMode === 'pickup' ? 'Chala Hub Self-Pickup' : config.etaText}
+            </p>
+            <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--pk-grey)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {deliveryMode === 'pickup' ? config.hubAddress : location.label}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setLocSheetOpen(true)}
+          style={{ border: 0, background: 'transparent', color: 'var(--pk-cobalt)', fontSize: 12, fontWeight: 700, minHeight: 40, padding: '0 6px' }}
+        >
+          Change
+        </button>
+      </div>
+
+      {/* Uploaded Files */}
+      {cart.files.map((f) => {
+        const q = calculateFilePrice(f, config.pricing, cartEstimate.totalPrintedSides);
+        return (
+          <article key={f.draftId} className="pk-card" style={{ padding: 12, display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+            <div style={{ display: 'flex', gap: 10, minWidth: 0 }}>
+              <span style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--pk-cobalt-soft)', color: 'var(--pk-cobalt)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <FileText size={18} aria-hidden="true" />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <p style={{ margin: 0, fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</p>
+                <p className="pk-num" style={{ margin: '2px 0 6px', fontSize: 12, color: 'var(--pk-grey)' }}>
+                  {f.pages}p × {f.copies} · {f.printType.toUpperCase()} · {f.sides} · {f.binding}
+                </p>
+                <div style={{ display: 'flex', gap: 12 }}>
+                  <button
+                    type="button"
+                    onClick={() => navigate({ name: 'settings', draftId: f.draftId })}
+                    style={{ border: 0, background: 'transparent', padding: 0, color: 'var(--pk-cobalt)', fontSize: 12, fontWeight: 600 }}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeFile(f.draftId)}
+                    style={{ border: 0, background: 'transparent', padding: 0, color: 'var(--pk-red)', fontSize: 12, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                  >
+                    <Trash2 size={12} aria-hidden="true" /> Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ textAlign: 'right', flexShrink: 0 }}>
+              <span className="pk-num" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>
+                {formatINR(q.lineTotal)}
+              </span>
+              <div style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--pk-cobalt)', color: '#FFFFFF', borderRadius: 8, padding: '2px 4px' }}>
+                <button type="button" onClick={() => updateFileCopies(f.draftId, -1)} aria-label="Decrease copies" style={{ width: 24, height: 28, border: 0, background: 'transparent', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Minus size={12} aria-hidden="true" />
+                </button>
+                <span className="pk-num" style={{ fontSize: 12, fontWeight: 700 }}>{f.copies}</span>
+                <button type="button" onClick={() => updateFileCopies(f.draftId, 1)} aria-label="Increase copies" style={{ width: 24, height: 28, border: 0, background: 'transparent', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Plus size={12} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+
+      {/* Ready Print Products */}
+      {cart.products.map((p) => {
+        const unit = getEffectiveProductUnitPrice(p);
+        return (
+          <article key={`${p.id}_${p.language}`} className="pk-card" style={{ padding: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+              <img src={p.image} alt="" width={46} height={46} style={{ width: 46, height: 46, borderRadius: 8, objectFit: 'cover', background: 'var(--pk-mist)', flexShrink: 0 }} />
+              <div style={{ minWidth: 0 }}>
+                <p style={{ margin: 0, fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</p>
+                <p className="pk-num" style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--pk-grey)' }}>
+                  {p.language} · {formatINR(unit)} each
+                </p>
+              </div>
+            </div>
+            <div style={{ textAlign: 'right', flexShrink: 0 }}>
+              <span className="pk-num" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{formatINR(unit * p.qty)}</span>
+              <div style={{ marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--pk-cobalt)', color: '#FFFFFF', borderRadius: 8, padding: '2px 4px' }}>
+                <button type="button" onClick={() => setProductQty(p.id, p.qty - 1, p.language)} aria-label={`Remove one ${p.name}`} style={{ width: 24, height: 28, border: 0, background: 'transparent', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Minus size={12} aria-hidden="true" />
+                </button>
+                <span className="pk-num" style={{ fontSize: 12, fontWeight: 700 }}>{p.qty}</span>
+                <button type="button" onClick={() => setProductQty(p.id, p.qty + 1, p.language)} aria-label={`Add one ${p.name}`} style={{ width: 24, height: 28, border: 0, background: 'transparent', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Plus size={12} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+
+      {/* Admin-Controlled Free Delivery Progress (ONLY if enabled in admin config — Master Prompt §5) */}
+      {cartEstimate.delivery.freeDeliveryEnabled && deliveryMode === 'address' && (
+        <div className="pk-card" style={{ padding: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+            <span style={{ fontWeight: 600 }}>
+              {cartEstimate.delivery.freeDeliveryApplied
+                ? 'Free delivery unlocked'
+                : `${formatINR(cartEstimate.delivery.freeDeliveryRemaining || 0)} more for free delivery`}
+            </span>
+            <span className="pk-num" style={{ fontWeight: 700, color: cartEstimate.delivery.freeDeliveryApplied ? 'var(--pk-green)' : 'var(--pk-cobalt)' }}>
+              {cartEstimate.delivery.freeDeliveryApplied
+                ? 'FREE'
+                : `${Math.min(95, Math.round((cartEstimate.itemsSubtotal / Math.max(1, config.pricing.delivery.freeDeliveryThreshold)) * 100))}%`}
+            </span>
+          </div>
+          <div style={{ marginTop: 8, height: 7, borderRadius: 99, background: 'var(--pk-mist)', overflow: 'hidden' }}>
+            <div
+              style={{
+                height: '100%',
+                width: cartEstimate.delivery.freeDeliveryApplied
+                  ? '100%'
+                  : `${Math.min(95, Math.max(8, Math.round((cartEstimate.itemsSubtotal / Math.max(1, config.pricing.delivery.freeDeliveryThreshold)) * 100)))}%`,
+                background: cartEstimate.delivery.freeDeliveryApplied ? 'var(--pk-green)' : 'var(--pk-cobalt)',
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* One Relevant Add-on at a Time, Never Preselected (Master Prompt §5) */}
+      {singleRelevantAddon && (
+        <div className="pk-card" style={{ padding: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+            <img src={singleRelevantAddon.image} alt="" width={42} height={42} style={{ width: 42, height: 42, borderRadius: 8, objectFit: 'cover', background: 'var(--pk-mist)', flexShrink: 0 }} />
+            <div style={{ minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: 11, color: 'var(--pk-grey)' }}>Optional add-on</span>
+              <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{singleRelevantAddon.name} · {formatINR(singleRelevantAddon.price)}</span>
+            </div>
+          </div>
+          <Button variant="secondary" onClick={() => addProduct(singleRelevantAddon, 1)} style={{ minHeight: 38, padding: '0 12px', fontSize: 12, flexShrink: 0 }}>
+            + Add
+          </Button>
+        </div>
+      )}
+
+      {/* Delivery vs Pickup & Address Form (modern-web-guidance: autofill-address-form) */}
+      <div className="pk-card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>Delivery or pickup</p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <Chip selected={deliveryMode === 'address'} onClick={() => setDeliveryMode('address')} style={{ width: '100%' }}>
+            Doorstep delivery
+          </Chip>
+          <Chip selected={deliveryMode === 'pickup'} onClick={() => setDeliveryMode('pickup')} style={{ width: '100%' }}>
+            Chala pickup · ₹0
+          </Chip>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div>
+            <label htmlFor="cart-name" style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Name</label>
+            <input id="cart-name" name="name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" style={{ width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 10, border: '1px solid var(--pk-line)', fontSize: 16 }} />
+          </div>
+          <div>
+            <label htmlFor="cart-phone" style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Mobile</label>
+            <input id="cart-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={10} required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="9876543210" className="pk-num" style={{ width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 10, border: '1px solid var(--pk-line)', fontSize: 16 }} />
+          </div>
+        </div>
+
+        {deliveryMode === 'address' ? (
+          <>
+            <div>
+              <label htmlFor="cart-street" style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Flat, hostel, or street address</label>
+              <textarea id="cart-street" name="street" rows={2} autoComplete="street-address" required value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Flat no., society or college hostel, road" style={{ width: '100%', minHeight: 62, padding: '8px 10px', borderRadius: 10, border: '1px solid var(--pk-line)', fontSize: 16 }} />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <div>
+                <label htmlFor="cart-landmark" style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Landmark</label>
+                <input id="cart-landmark" name="landmark" type="text" autoComplete="address-line2" value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Near gate / shop" style={{ width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 10, border: '1px solid var(--pk-line)', fontSize: 16 }} />
+              </div>
+              <div>
+                <label htmlFor="cart-pin" style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>PIN code</label>
+                <input id="cart-pin" name="pin" type="text" autoComplete="postal-code" inputMode="numeric" maxLength={6} required value={pin} onChange={(e) => setPin(e.target.value)} className="pk-num" style={{ width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 10, border: '1px solid var(--pk-line)', fontSize: 16 }} />
+              </div>
+            </div>
+          </>
+        ) : (
+          <p style={{ margin: 0, padding: 10, borderRadius: 10, background: 'var(--pk-green-soft)', color: 'var(--pk-green)', fontSize: 12, fontWeight: 600 }}>
+            Pickup desk: {config.hubAddress} · ₹0 delivery fee
+          </p>
+        )}
+      </div>
+
+      {/* Itemized Bill Card */}
+      <div className="pk-card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <h2 style={{ fontSize: 15 }}>Bill details</h2>
+        {cartEstimate.printSubtotal > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--pk-grey)' }}>
+            <span>Printing</span>
+            <span className="pk-num" style={{ fontWeight: 600, color: 'var(--pk-ink)' }}>{formatINR(cartEstimate.printSubtotal)}</span>
+          </div>
+        )}
+        {cartEstimate.bindingSubtotal > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--pk-grey)' }}>
+            <span>Binding</span>
+            <span className="pk-num" style={{ fontWeight: 600, color: 'var(--pk-ink)' }}>{formatINR(cartEstimate.bindingSubtotal)}</span>
+          </div>
+        )}
+        {cartEstimate.productsSubtotal > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--pk-grey)' }}>
+            <span>Ready prints</span>
+            <span className="pk-num" style={{ fontWeight: 600, color: 'var(--pk-ink)' }}>{formatINR(cartEstimate.productsSubtotal)}</span>
+          </div>
+        )}
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--pk-grey)' }}>
+          <span>Delivery</span>
+          <span className="pk-num" style={{ fontWeight: 600, color: cartEstimate.delivery.deliveryFee === 0 ? 'var(--pk-green)' : 'var(--pk-ink)' }}>
+            {!cartEstimate.delivery.confirmed
+              ? 'From server config'
+              : cartEstimate.delivery.deliveryFee === 0
+                ? 'FREE'
+                : formatINR(cartEstimate.delivery.deliveryFee || 0)}
+          </span>
+        </div>
+        {cartEstimate.delivery.lateNightFee > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--pk-grey)' }}>
+            <span>Late-night fee</span>
+            <span className="pk-num" style={{ fontWeight: 600, color: 'var(--pk-ink)' }}>{formatINR(cartEstimate.delivery.lateNightFee)}</span>
+          </div>
+        )}
+        <hr className="pk-perf" style={{ margin: '4px 0' }} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 16, fontWeight: 700 }}>
+          <span>To pay</span>
+          <span className="pk-num">
+            {cartEstimate.payableTotal !== null ? formatINR(cartEstimate.payableTotal) : formatINR(cartEstimate.itemsSubtotal)}
+          </span>
+        </div>
+      </div>
+
+      {/* Trust Strip Right Beside Pay (Master Prompt §5: reprint, file deletion, support number) */}
+      <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--pk-mist)', display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 12, color: 'var(--pk-grey)' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <RotateCcw size={14} color="#0B7A44" aria-hidden="true" /> Free reprint guarantee
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <ShieldCheck size={14} color="#2440E6" aria-hidden="true" /> Files auto-deleted
+        </span>
+        <a href={`tel:${config.supportPhone.replace(/\s+/g, '')}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--pk-ink)', fontWeight: 600, textDecoration: 'none' }}>
+          <PhoneCall size={14} aria-hidden="true" /> {config.supportPhone}
+        </a>
+      </div>
+
+      {checkoutErr && (
+        <div role="alert" style={{ padding: 12, borderRadius: 12, background: 'var(--pk-red-soft)', color: 'var(--pk-red)', fontSize: 13, fontWeight: 600 }}>
+          {checkoutErr}
+        </div>
+      )}
+
+      {/* Sticky Pay Bar */}
+      <div
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: '100%',
+          maxWidth: 'var(--pk-max-width)',
+          background: 'var(--pk-paper)',
+          borderTop: '1px solid var(--pk-line)',
+          padding: '12px 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          zIndex: 35,
+        }}
+      >
+        <div>
+          <span style={{ display: 'block', fontSize: 11, color: 'var(--pk-grey)' }}>UPI · Card · Wallet</span>
+          <span className="pk-num" style={{ display: 'block', fontSize: 20, fontWeight: 700 }}>
+            {cartEstimate.payableTotal !== null ? formatINR(cartEstimate.payableTotal) : formatINR(cartEstimate.itemsSubtotal)}
+          </span>
+        </div>
+        <Button variant="primary" disabled={submitting} onClick={() => void submitOrder()} style={{ padding: '0 22px', fontSize: 15 }}>
+          {submitting ? 'Processing…' : payLabel}
+        </Button>
+      </div>
+
+      {/* Phone OTP BottomSheet (Cart survives login) */}
+      <BottomSheet
+        open={otpOpen}
+        title="Verify phone to pay"
+        subtitle="Your cart stays saved. Order updates go to this number."
+        onClose={() => setOtpOpen(false)}
+      >
+        {otpStep === 'phone' ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div>
+              <label htmlFor="otp-ph" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>10-digit mobile number</label>
+              <input id="otp-ph" type="tel" inputMode="tel" maxLength={10} autoComplete="tel" value={otpPhone} onChange={(e) => setOtpPhone(e.target.value)} placeholder="9876543210" className="pk-num" style={{ width: '100%', minHeight: 44, padding: '8px 12px', borderRadius: 10, border: '1px solid var(--pk-line)', fontSize: 16 }} />
+            </div>
+            <Button variant="primary" fullWidth onClick={() => void sendOtp()}>
+              Send OTP
+            </Button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--pk-grey)' }}>OTP sent to +91 {otpPhone}</p>
+            {otpDemoHint && (
+              <div className="pk-num" style={{ padding: 10, borderRadius: 10, background: 'var(--pk-highlighter)', fontSize: 12, fontWeight: 700 }}>
+                {otpDemoHint}
+              </div>
+            )}
+            <input type="text" inputMode="numeric" maxLength={6} autoComplete="one-time-code" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} placeholder="Enter 6-digit OTP" className="pk-num" style={{ width: '100%', minHeight: 44, padding: '8px 12px', borderRadius: 10, border: '1px solid var(--pk-line)', fontSize: 18, fontWeight: 700, textAlign: 'center', letterSpacing: '0.2em' }} />
+            <Button variant="primary" fullWidth onClick={() => void verifyOtpAndPay()}>
+              Verify &amp; pay
+            </Button>
+          </div>
+        )}
+        {otpErr && <p role="alert" style={{ margin: '10px 0 0', fontSize: 12, fontWeight: 600, color: 'var(--pk-red)' }}>{otpErr}</p>}
+      </BottomSheet>
+    </div>
+  );
+}

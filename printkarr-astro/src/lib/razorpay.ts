@@ -24,6 +24,37 @@ export function getRazorpayCreds(runtime: Record<string, any>) {
   return { keyId, keySecret, ready: Boolean(keyId && keySecret) };
 }
 
+export async function createRazorpayOrder(
+  runtime: Record<string, any>,
+  opts: { amountPaise: number; receipt: string; notes?: Record<string, string> }
+): Promise<{ ok: true; order: { id: string; amount: number; currency: string } } | { ok: false; error: string }> {
+  const { keyId, keySecret, ready } = getRazorpayCreds(runtime);
+  if (!ready) return { ok: false, error: 'Razorpay credentials not configured' };
+  try {
+    const auth = btoa(`${keyId}:${keySecret}`);
+    const res = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${auth}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: Math.max(100, Math.round(opts.amountPaise)),
+        currency: 'INR',
+        receipt: opts.receipt.slice(0, 40),
+        notes: opts.notes || {},
+      }),
+    });
+    const data = (await res.json()) as any;
+    if (!res.ok || !data?.id) {
+      return { ok: false, error: data?.error?.description || 'Failed to create Razorpay order' };
+    }
+    return { ok: true, order: { id: data.id, amount: Number(data.amount), currency: data.currency || 'INR' } };
+  } catch (err) {
+    return { ok: false, error: String((err as Error)?.message || 'Razorpay network error') };
+  }
+}
+
 export async function verifyRazorpaySignature(
   razorpayOrderId: string,
   razorpayPaymentId: string,
@@ -42,6 +73,31 @@ export async function verifyRazorpaySignature(
     key,
     new TextEncoder().encode(`${razorpayOrderId}|${razorpayPaymentId}`)
   );
+  const expected = Array.from(new Uint8Array(mac))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  if (expected.length !== signature.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) {
+    diff |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export async function verifyRazorpayWebhookSignature(
+  rawBody: string,
+  signature: string,
+  webhookSecret: string
+): Promise<boolean> {
+  if (!rawBody || !signature || !webhookSecret) return false;
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(webhookSecret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(rawBody));
   const expected = Array.from(new Uint8Array(mac))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');

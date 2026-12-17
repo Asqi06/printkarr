@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { verifyRazorpayOrderPayment } from './razorpay';
+import { verifyRazorpayOrderPayment, verifyRazorpayWebhookSignature } from './razorpay';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -90,5 +90,25 @@ describe('verifyRazorpayOrderPayment', () => {
       minAmountPaise: 14500,
     });
     expect(okRes).toEqual({ ok: true, paidPaise: 14500 });
+  });
+});
+
+describe('verifyRazorpayWebhookSignature', () => {
+  it('verifies valid webhook HMAC-SHA256 signature and rejects tampered payload', async () => {
+    const secret = 'whsec_test_987654321';
+    const rawBody = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_1', notes: { orderId: 'PK-123' } } } } });
+    const key = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(rawBody));
+    const sig = Array.from(new Uint8Array(mac), (b) => b.toString(16).padStart(2, '0')).join('');
+
+    expect(await verifyRazorpayWebhookSignature(rawBody, sig, secret)).toBe(true);
+    expect(await verifyRazorpayWebhookSignature(rawBody + ' ', sig, secret)).toBe(false);
+    expect(await verifyRazorpayWebhookSignature(rawBody, 'bad_sig', secret)).toBe(false);
   });
 });

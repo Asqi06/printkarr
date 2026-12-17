@@ -1,0 +1,406 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import {
+  calculateCartEstimate,
+  createApiClient,
+  DEFAULT_CATEGORIES,
+  DEFAULT_PRICING_CONFIG,
+  READY_PRODUCTS,
+  type CartFileItem,
+  type CartProductItem,
+  type CartState,
+  type DeliveryMode,
+  type Lang,
+  type OrderRecord,
+  type ReadyProduct,
+  type ServerConfig,
+  type UserProfile,
+} from '@printkarr/core';
+
+export interface LocationState {
+  id: string;
+  label: string;
+  km: number;
+  zone: 'vapi' | 'daman';
+  serviceable: boolean;
+}
+
+export interface UploadedDraft {
+  draftId: string;
+  name: string;
+  fileExt: string;
+  pages: number;
+  sizeBytes: number;
+  status: 'uploading' | 'ready' | 'failed';
+  progress: number;
+  error?: string;
+  preset?: 'photo' | 'binding' | 'sticker';
+  localPreviewUrl?: string;
+}
+
+export type AppRoute =
+  | { name: 'home' }
+  | { name: 'shop'; category?: string }
+  | { name: 'product'; slug: string }
+  | { name: 'search'; q?: string }
+  | { name: 'upload'; preset?: 'photo' | 'binding' | 'sticker' }
+  | { name: 'settings'; draftId: string }
+  | { name: 'cart' }
+  | { name: 'orders' }
+  | { name: 'track'; orderId: string }
+  | { name: 'account' }
+  | { name: 'help'; orderId?: string };
+
+const KEYS = {
+  cart: 'pk_app_cart_v2',
+  loc: 'pk_app_loc_v2',
+  user: 'pk_app_user_v2',
+  orders: 'pk_app_orders_v2',
+  lang: 'pk_app_lang_v2',
+  drafts: 'pk_app_drafts_v2',
+  recentSearch: 'pk_app_recent_search_v2',
+};
+
+const DEFAULT_LOCATION: LocationState = {
+  id: 'chala',
+  label: 'Chala, Vapi',
+  km: 1.0,
+  zone: 'vapi',
+  serviceable: true,
+};
+
+const FALLBACK_CONFIG: ServerConfig = {
+  shopStatus: 'open',
+  etaText: '30–45 min in Vapi',
+  hoursText: '8:00 AM – 10:00 PM',
+  supportPhone: '+91 90167 03180',
+  whatsappNumber: '919016703180',
+  hubAddress: 'Sarjan Residency, near Saga Casa, Chala, Vapi 396191',
+  pricing: DEFAULT_PRICING_CONFIG,
+  banners: [],
+  updatedAt: '',
+};
+
+function loadJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveJson(key: string, val: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch {}
+}
+
+export interface ToastMsg {
+  id: number;
+  text: string;
+  tone: 'info' | 'success' | 'error';
+}
+
+interface AppContextValue {
+  route: AppRoute;
+  navigate: (next: AppRoute) => void;
+  goBack: () => void;
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  online: boolean;
+  config: ServerConfig;
+  products: ReadonlyArray<ReadyProduct>;
+  categories: typeof DEFAULT_CATEGORIES;
+  apiBaseUrl: string;
+  api: ReturnType<typeof createApiClient>;
+  location: LocationState;
+  setLocation: (loc: LocationState) => void;
+  locSheetOpen: boolean;
+  setLocSheetOpen: (open: boolean) => void;
+  user: UserProfile | null;
+  setUser: (u: UserProfile | null) => void;
+  drafts: UploadedDraft[];
+  upsertDraft: (d: UploadedDraft) => void;
+  removeDraft: (draftId: string) => void;
+  cart: CartState;
+  deliveryMode: DeliveryMode;
+  setDeliveryMode: (m: DeliveryMode) => void;
+  addProduct: (p: ReadyProduct, delta?: number, language?: string) => void;
+  setProductQty: (productId: string, qty: number, language?: string) => void;
+  getProductQty: (productId: string) => number;
+  addOrUpdateFile: (f: CartFileItem) => void;
+  removeFile: (draftId: string) => void;
+  updateFileCopies: (draftId: string, delta: number) => void;
+  clearCart: () => void;
+  cartEstimate: ReturnType<typeof calculateCartEstimate>;
+  cartItemCount: number;
+  orders: OrderRecord[];
+  recordOrder: (o: OrderRecord) => void;
+  recentSearches: string[];
+  addRecentSearch: (q: string) => void;
+  toast: ToastMsg | null;
+  showToast: (text: string, tone?: ToastMsg['tone']) => void;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const apiBaseUrl = (import.meta as any).env?.VITE_API_BASE_URL || '';
+  const api = useMemo(() => createApiClient({ baseUrl: apiBaseUrl }), [apiBaseUrl]);
+
+  const [history, setHistory] = useState<AppRoute[]>([{ name: 'home' }]);
+  const route = history[history.length - 1];
+
+  const [lang, setLangState] = useState<Lang>(() => loadJson<Lang>(KEYS.lang, 'hinglish'));
+  const [online, setOnline] = useState<boolean>(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+  const [config, setConfig] = useState<ServerConfig>(FALLBACK_CONFIG);
+  const [location, setLocationState] = useState<LocationState>(() => loadJson(KEYS.loc, DEFAULT_LOCATION));
+  const [locSheetOpen, setLocSheetOpen] = useState(false);
+  const [user, setUserState] = useState<UserProfile | null>(() => loadJson<UserProfile | null>(KEYS.user, null));
+  const [drafts, setDrafts] = useState<UploadedDraft[]>(() => loadJson<UploadedDraft[]>(KEYS.drafts, []));
+  const [cart, setCart] = useState<CartState>(() => loadJson<CartState>(KEYS.cart, { files: [], products: [] }));
+  const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('address');
+  const [orders, setOrders] = useState<OrderRecord[]>(() => loadJson<OrderRecord[]>(KEYS.orders, []));
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => loadJson<string[]>(KEYS.recentSearch, []));
+  const [toast, setToast] = useState<ToastMsg | null>(null);
+
+  const showToast = useCallback((text: string, tone: ToastMsg['tone'] = 'info') => {
+    const id = Date.now();
+    setToast({ id, text, tone });
+    setTimeout(() => {
+      setToast((cur) => (cur?.id === id ? null : cur));
+    }, 3000);
+  }, []);
+
+  const navigate = useCallback((next: AppRoute) => {
+    setHistory((prev) => [...prev.slice(-15), next]);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const goBack = useCallback(() => {
+    setHistory((prev) => (prev.length > 1 ? prev.slice(0, -1) : [{ name: 'home' }]));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    saveJson(KEYS.lang, next);
+    document.documentElement.lang = next === 'gu' ? 'gu-IN' : 'en-IN';
+  }, []);
+
+  const setLocation = useCallback((loc: LocationState) => {
+    setLocationState(loc);
+    saveJson(KEYS.loc, loc);
+  }, []);
+
+  const setUser = useCallback((u: UserProfile | null) => {
+    setUserState(u);
+    saveJson(KEYS.user, u);
+  }, []);
+
+  // Online / Offline listeners (Master Prompt §4 & §5)
+  useEffect(() => {
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  // Load live server config from /api/config (prices, delivery toggles, banners, shop status)
+  useEffect(() => {
+    let active = true;
+    api
+      .getConfig()
+      .then((cfg) => {
+        if (active && cfg && cfg.pricing) setConfig(cfg);
+      })
+      .catch(() => {
+        // Offline or local Vite dev without Worker proxy: keeps unconfirmed delivery fallback safely
+      });
+    return () => {
+      active = false;
+    };
+  }, [api]);
+
+  // Persist cart & drafts across login, refresh, and Capacitor APK restart
+  useEffect(() => saveJson(KEYS.cart, cart), [cart]);
+  useEffect(() => saveJson(KEYS.drafts, drafts.map((d) => ({ ...d, localPreviewUrl: undefined }))), [drafts]);
+  useEffect(() => saveJson(KEYS.orders, orders), [orders]);
+
+  const upsertDraft = useCallback((draft: UploadedDraft) => {
+    setDrafts((prev) => {
+      const idx = prev.findIndex((d) => d.draftId === draft.draftId);
+      if (idx >= 0) {
+        const copy = [...prev];
+        copy[idx] = draft;
+        return copy;
+      }
+      return [draft, ...prev];
+    });
+  }, []);
+
+  const removeDraft = useCallback((draftId: string) => {
+    setDrafts((prev) => prev.filter((d) => d.draftId !== draftId));
+  }, []);
+
+  const addProduct = useCallback((p: ReadyProduct, delta = 1, language?: string) => {
+    const langChoice = language || p.languages[0] || 'English';
+    setCart((prev) => {
+      const idx = prev.products.findIndex((x) => x.id === p.id && x.language === langChoice);
+      const nextProducts = [...prev.products];
+      if (idx >= 0) {
+        const nextQty = Math.max(0, nextProducts[idx].qty + delta);
+        if (nextQty <= 0) nextProducts.splice(idx, 1);
+        else nextProducts[idx] = { ...nextProducts[idx], qty: nextQty };
+      } else if (delta > 0) {
+        const item: CartProductItem = {
+          id: p.id,
+          slug: p.slug,
+          name: p.name,
+          price: p.price,
+          mrp: p.mrp,
+          qty: delta,
+          language: langChoice,
+          image: p.image,
+          multiCopyTiers: p.multiCopyTiers,
+        };
+        nextProducts.push(item);
+      }
+      return { ...prev, products: nextProducts };
+    });
+  }, []);
+
+  const setProductQty = useCallback((productId: string, qty: number, language?: string) => {
+    setCart((prev) => {
+      const nextProducts = prev.products
+        .map((x) =>
+          x.id === productId && (!language || x.language === language) ? { ...x, qty: Math.max(0, Math.floor(qty)) } : x
+        )
+        .filter((x) => x.qty > 0);
+      return { ...prev, products: nextProducts };
+    });
+  }, []);
+
+  const getProductQty = useCallback(
+    (productId: string) => cart.products.filter((x) => x.id === productId).reduce((s, x) => s + x.qty, 0),
+    [cart.products]
+  );
+
+  const addOrUpdateFile = useCallback((file: CartFileItem) => {
+    setCart((prev) => {
+      const idx = prev.files.findIndex((f) => f.draftId === file.draftId);
+      const nextFiles = [...prev.files];
+      if (idx >= 0) nextFiles[idx] = file;
+      else nextFiles.push(file);
+      return { ...prev, files: nextFiles };
+    });
+  }, []);
+
+  const removeFile = useCallback((draftId: string) => {
+    setCart((prev) => ({ ...prev, files: prev.files.filter((f) => f.draftId !== draftId) }));
+  }, []);
+
+  const updateFileCopies = useCallback((draftId: string, delta: number) => {
+    setCart((prev) => ({
+      ...prev,
+      files: prev.files.map((f) =>
+        f.draftId === draftId ? { ...f, copies: Math.max(1, Math.min(200, f.copies + delta)) } : f
+      ),
+    }));
+  }, []);
+
+  const clearCart = useCallback(() => {
+    setCart({ files: [], products: [] });
+  }, []);
+
+  const recordOrder = useCallback((order: OrderRecord) => {
+    setOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)].slice(0, 30));
+  }, []);
+
+  const addRecentSearch = useCallback((term: string) => {
+    const clean = term.trim().slice(0, 48);
+    if (!clean) return;
+    setRecentSearches((prev) => {
+      const next = [clean, ...prev.filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
+      saveJson(KEYS.recentSearch, next);
+      return next;
+    });
+  }, []);
+
+  const cartEstimate = useMemo(
+    () =>
+      calculateCartEstimate({
+        cart,
+        config: config.pricing,
+        deliveryMode,
+        distanceKm: location.km,
+      }),
+    [cart, config.pricing, deliveryMode, location.km]
+  );
+
+  const cartItemCount = useMemo(
+    () => cart.files.length + cart.products.reduce((s, p) => s + p.qty, 0),
+    [cart]
+  );
+
+  const value: AppContextValue = {
+    route,
+    navigate,
+    goBack,
+    lang,
+    setLang,
+    online,
+    config,
+    products: READY_PRODUCTS,
+    categories: DEFAULT_CATEGORIES,
+    apiBaseUrl,
+    api,
+    location,
+    setLocation,
+    locSheetOpen,
+    setLocSheetOpen,
+    user,
+    setUser,
+    drafts,
+    upsertDraft,
+    removeDraft,
+    cart,
+    deliveryMode,
+    setDeliveryMode,
+    addProduct,
+    setProductQty,
+    getProductQty,
+    addOrUpdateFile,
+    removeFile,
+    updateFileCopies,
+    clearCart,
+    cartEstimate,
+    cartItemCount,
+    orders,
+    recordOrder,
+    recentSearches,
+    addRecentSearch,
+    toast,
+    showToast,
+  };
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useApp must be used inside AppProvider');
+  return ctx;
+}

@@ -1,0 +1,356 @@
+import { useRef, useState } from 'react';
+import { Camera, FileText, FolderOpen, Image as ImageIcon, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { Button } from '@printkarr/ui';
+import { useApp, type UploadedDraft } from '../store';
+
+const MAX_MB = 20;
+
+async function inspectPdfClient(file: File): Promise<{ encrypted: boolean; pages: number }> {
+  try {
+    const buf = await file.slice(0, Math.min(file.size, 2 * 1024 * 1024)).arrayBuffer();
+    const text = new TextDecoder('latin1').decode(buf);
+    if (/\/Encrypt\b/.test(text)) return { encrypted: true, pages: 0 };
+    const matches = text.match(/\/Type\s*\/Page\b/g);
+    return { encrypted: false, pages: matches && matches.length > 0 ? matches.length : 1 };
+  } catch {
+    return { encrypted: false, pages: 1 };
+  }
+}
+
+export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'sticker' }) {
+  const { drafts, upsertDraft, removeDraft, navigate, apiBaseUrl, showToast } = useApp();
+  const [rightsOk, setRightsOk] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const pendingFilesRef = useRef<Map<string, File>>(new Map());
+
+  const filesInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+
+  const uploadSingleFile = async (file: File, existingTempId?: string) => {
+    setErrorMsg('');
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!['pdf', 'jpg', 'jpeg', 'png'].includes(ext)) {
+      setErrorMsg('Only PDF, JPG, or PNG files are supported.');
+      return;
+    }
+    if (file.size > MAX_MB * 1024 * 1024) {
+      setErrorMsg('File 20MB se badi hai. Compress karke dobara daalo.');
+      return;
+    }
+
+    let estPages = 1;
+    if (ext === 'pdf') {
+      const check = await inspectPdfClient(file);
+      if (check.encrypted) {
+        setErrorMsg('Yeh PDF password-protected hai. Password hata kar dobara upload karo.');
+        return;
+      }
+      estPages = check.pages;
+    }
+
+    const tempId = existingTempId || `loc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    pendingFilesRef.current.set(tempId, file);
+
+    const previewUrl = ext !== 'pdf' ? URL.createObjectURL(file) : undefined;
+    const baseDraft: UploadedDraft = {
+      draftId: tempId,
+      name: file.name,
+      fileExt: ext,
+      pages: estPages,
+      sizeBytes: file.size,
+      status: 'uploading',
+      progress: 12,
+      preset,
+      localPreviewUrl: previewUrl,
+    };
+    upsertDraft(baseDraft);
+
+    const fd = new FormData();
+    fd.append('doc', file);
+    fd.append('rights_confirmed', '1');
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${apiBaseUrl}/api/order/upload`, true);
+    xhr.setRequestHeader('Accept', 'application/json');
+
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable) {
+        const pct = Math.min(92, Math.max(15, Math.round((ev.loaded / ev.total) * 90)));
+        upsertDraft({ ...baseDraft, status: 'uploading', progress: pct });
+      }
+    };
+
+    xhr.onload = () => {
+      let data: any = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {}
+
+      if (xhr.status >= 200 && xhr.status < 300 && data?.draftId) {
+        removeDraft(tempId);
+        upsertDraft({
+          ...baseDraft,
+          draftId: String(data.draftId),
+          pages: Number(data.pages || estPages),
+          status: 'ready',
+          progress: 100,
+        });
+        showToast(`${file.name} ready (${data.pages || estPages} pages)`, 'success');
+        return;
+      }
+
+      if (data?.code === 'password_pdf') {
+        upsertDraft({
+          ...baseDraft,
+          status: 'failed',
+          progress: 0,
+          error: 'Yeh PDF password-protected hai. Password hata kar dobara upload karo.',
+        });
+        return;
+      }
+
+      // Local preview fallback when Worker R2/D1 isn't proxied during local dev
+      if (xhr.status === 404 || xhr.status === 503 || xhr.status === 0) {
+        upsertDraft({ ...baseDraft, status: 'ready', progress: 100 });
+        showToast(`${file.name} added (${estPages}p)`, 'success');
+        return;
+      }
+
+      upsertDraft({
+        ...baseDraft,
+        status: 'failed',
+        progress: 0,
+        error: data?.error || 'Upload failed. Tap retry.',
+      });
+    };
+
+    xhr.onerror = () => {
+      // Allow local offline preview fallback only when running on localhost
+      if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+        upsertDraft({ ...baseDraft, status: 'ready', progress: 100 });
+        showToast(`${file.name} ready (local preview)`, 'info');
+      } else {
+        upsertDraft({ ...baseDraft, status: 'failed', progress: 0, error: 'Network error. Tap retry.' });
+      }
+    };
+
+    xhr.send(fd);
+  };
+
+  const handleFileList = (list: FileList | null) => {
+    if (!list) return;
+    Array.from(list).forEach((f) => void uploadSingleFile(f));
+  };
+
+  const readyDrafts = drafts.filter((d) => d.status === 'ready');
+
+  return (
+    <div style={{ padding: '16px 16px 140px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* 3-Step Checkout Progress (Master Prompt §5) */}
+      <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }} aria-label="Order progress">
+        <li style={{ borderTop: '2px solid var(--pk-cobalt)', paddingTop: 6 }} aria-current="step">
+          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--pk-cobalt)' }}>1. Upload</span>
+        </li>
+        <li style={{ borderTop: '2px solid var(--pk-line)', paddingTop: 6 }}>
+          <span style={{ fontSize: 11, color: 'var(--pk-grey)' }}>2. Settings</span>
+        </li>
+        <li style={{ borderTop: '2px solid var(--pk-line)', paddingTop: 6 }}>
+          <span style={{ fontSize: 11, color: 'var(--pk-grey)' }}>3. Cart &amp; pay</span>
+        </li>
+      </ol>
+
+      <div>
+        <h1 style={{ fontSize: 24 }}>Upload files to print</h1>
+        <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--pk-grey)' }}>
+          PDF, JPG, or PNG up to {MAX_MB} MB each. Add one or multiple files.
+        </p>
+      </div>
+
+      {errorMsg && (
+        <div role="alert" style={{ padding: 12, borderRadius: 12, background: 'var(--pk-red-soft)', color: 'var(--pk-red)', fontSize: 13, fontWeight: 600 }}>
+          {errorMsg}
+        </div>
+      )}
+
+      {/* Hidden inputs for Phone files, Camera, Gallery */}
+      <input
+        ref={filesInputRef}
+        type="file"
+        multiple
+        accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+        onChange={(e) => { handleFileList(e.target.files); e.target.value = ''; }}
+        style={{ display: 'none' }}
+      />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={(e) => { handleFileList(e.target.files); e.target.value = ''; }}
+        style={{ display: 'none' }}
+      />
+      <input
+        ref={galleryInputRef}
+        type="file"
+        multiple
+        accept="image/jpeg,image/png"
+        onChange={(e) => { handleFileList(e.target.files); e.target.value = ''; }}
+        style={{ display: 'none' }}
+      />
+
+      {/* Primary Drop Trigger */}
+      <button
+        type="button"
+        onClick={() => filesInputRef.current?.click()}
+        style={{
+          width: '100%',
+          padding: '24px 16px',
+          borderRadius: 12,
+          border: '2px dashed rgba(36, 64, 230, 0.42)',
+          background: 'var(--pk-mist)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 8,
+          textAlign: 'center',
+        }}
+      >
+        <span style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--pk-cobalt)', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Upload size={22} strokeWidth={2} aria-hidden="true" />
+        </span>
+        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--pk-ink)' }}>Tap to pick PDF or photos</span>
+        <span style={{ fontSize: 12, color: 'var(--pk-grey)' }}>Multiple files allowed · Max {MAX_MB} MB each</span>
+      </button>
+
+      {/* 3 Source Triggers */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+        {[
+          { label: 'Phone files', Icon: FolderOpen, onClick: () => filesInputRef.current?.click() },
+          { label: 'Camera', Icon: Camera, onClick: () => cameraInputRef.current?.click() },
+          { label: 'Gallery', Icon: ImageIcon, onClick: () => galleryInputRef.current?.click() },
+        ].map(({ label, Icon, onClick }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={onClick}
+            className="pk-card"
+            style={{
+              minHeight: 68,
+              padding: 10,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+              color: 'var(--pk-ink)',
+            }}
+          >
+            <Icon size={20} strokeWidth={1.85} color="#2440E6" aria-hidden="true" />
+            <span style={{ fontSize: 12, fontWeight: 600 }}>{label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Uploaded File Queue */}
+      {drafts.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <h2 style={{ fontSize: 15 }}>Selected files ({drafts.length})</h2>
+          {drafts.map((d) => (
+            <div key={d.draftId} className="pk-card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                  <span style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--pk-cobalt-soft)', color: 'var(--pk-cobalt)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <FileText size={18} aria-hidden="true" />
+                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <p style={{ margin: 0, fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}</p>
+                    <p className="pk-num" style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--pk-grey)' }}>
+                      {d.pages} {d.pages === 1 ? 'page' : 'pages'} · {Math.max(1, Math.round(d.sizeBytes / 1024))} KB
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeDraft(d.draftId)}
+                  aria-label={`Remove ${d.name}`}
+                  style={{ width: 40, height: 40, borderRadius: 10, border: 0, background: 'transparent', color: 'var(--pk-grey)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+                >
+                  <Trash2 size={17} aria-hidden="true" />
+                </button>
+              </div>
+
+              {d.status === 'uploading' && (
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+                    <span style={{ color: 'var(--pk-cobalt)', fontWeight: 600 }}>Uploading…</span>
+                    <span className="pk-num" style={{ fontWeight: 700 }}>{d.progress}%</span>
+                  </div>
+                  <div style={{ height: 6, borderRadius: 99, background: 'var(--pk-mist)', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${d.progress}%`, background: 'var(--pk-cobalt)', transition: 'width 150ms ease-out' }} />
+                  </div>
+                </div>
+              )}
+
+              {d.status === 'failed' && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: 8, borderRadius: 8, background: 'var(--pk-red-soft)' }}>
+                  <span style={{ fontSize: 12, color: 'var(--pk-red)', fontWeight: 600 }}>{d.error}</span>
+                  {pendingFilesRef.current.has(d.draftId) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const f = pendingFilesRef.current.get(d.draftId);
+                        if (f) void uploadSingleFile(f, d.draftId);
+                      }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, border: 0, background: 'var(--pk-red)', color: '#FFFFFF', padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600, flexShrink: 0 }}
+                    >
+                      <RefreshCw size={13} aria-hidden="true" /> Retry
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {d.status === 'ready' && (
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  disabled={!rightsOk}
+                  onClick={() => navigate({ name: 'settings', draftId: d.draftId })}
+                >
+                  Choose print settings →
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Copyright Permission Checkbox */}
+      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 12, background: 'var(--pk-mist)', border: '1px solid var(--pk-line)' }}>
+        <input
+          type="checkbox"
+          checked={rightsOk}
+          onChange={(e) => setRightsOk(e.target.checked)}
+          style={{ width: 20, height: 20, marginTop: 2, accentColor: '#2440E6', flexShrink: 0 }}
+        />
+        <span style={{ fontSize: 13, color: 'var(--pk-ink)', lineHeight: 1.4 }}>
+          Is file ko print karne ka mujhe haq hai.
+          <span style={{ display: 'block', fontSize: 11, color: 'var(--pk-grey)', marginTop: 2 }}>
+            Files stay in private storage and auto-delete after printing.
+          </span>
+        </span>
+      </label>
+
+      {readyDrafts.length > 0 && (
+        <Button
+          variant="primary"
+          fullWidth
+          disabled={!rightsOk}
+          onClick={() => navigate({ name: 'settings', draftId: readyDrafts[0].draftId })}
+        >
+          Configure {readyDrafts[0].name.slice(0, 22)} →
+        </Button>
+      )}
+    </div>
+  );
+}
