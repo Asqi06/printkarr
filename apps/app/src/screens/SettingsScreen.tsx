@@ -9,7 +9,7 @@ import {
   type PrintColorMode,
   type PrintSides,
 } from '@printkarr/core';
-import { Button, Chip, PaperSheet, Stepper } from '@printkarr/ui';
+import { Button, Chip, CountingPagesBadge, PaperSheet, RollingPrice, Stepper } from '@printkarr/ui';
 import { useApp } from '../store';
 
 export function SettingsScreen({ draftId }: { draftId: string }) {
@@ -116,15 +116,37 @@ export function SettingsScreen({ draftId }: { draftId: string }) {
             flexShrink: 0,
           }}
         >
-          {/* Spiral or staple preview */}
+          {/* Animated binding spine preview (Master Prompt §4: Preview gets spiral or staple) */}
           {binding === 'spiral' || binding === 'wiro' ? (
-            <div style={{ position: 'absolute', left: -5, top: 8, bottom: 8, width: 10, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div
+              key={binding}
+              className="pk-anim-bind-enter"
+              style={{ position: 'absolute', left: -5, top: 8, bottom: 8, width: 10, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+            >
               {[0, 1, 2, 3, 4].map((ring) => (
-                <span key={ring} style={{ height: 4, borderRadius: 99, background: 'var(--pk-ink)', display: 'block' }} />
+                <span
+                  key={ring}
+                  style={{
+                    height: binding === 'wiro' ? 5 : 4,
+                    borderRadius: 99,
+                    background: binding === 'wiro' ? 'var(--pk-cobalt)' : 'var(--pk-ink)',
+                    display: 'block',
+                  }}
+                />
               ))}
             </div>
           ) : binding === 'staple' ? (
-            <span style={{ position: 'absolute', left: 3, top: 6, width: 8, height: 2, background: 'var(--pk-grey)', transform: 'rotate(-45deg)' }} />
+            <span
+              key="staple"
+              className="pk-anim-bind-enter"
+              style={{ position: 'absolute', left: 3, top: 6, width: 10, height: 2.5, borderRadius: 1, background: 'var(--pk-ink)', transform: 'rotate(-45deg)' }}
+            />
+          ) : binding === 'hardcover' ? (
+            <span
+              key="hardcover"
+              className="pk-anim-bind-enter"
+              style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 7, borderRadius: '3px 0 0 3px', background: 'var(--pk-cobalt)' }}
+            />
           ) : null}
 
           <span style={{ height: 6, borderRadius: 2, background: printType === 'bw' ? '#14161F' : '#2440E6', width: '75%' }} />
@@ -140,9 +162,12 @@ export function SettingsScreen({ draftId }: { draftId: string }) {
           <p style={{ margin: 0, fontSize: 15, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {fileName}
           </p>
-          <p className="pk-num" style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--pk-grey)' }}>
-            {pages} {pages === 1 ? 'page' : 'pages'} · {printType === 'mixed' ? `${colorPagesSet.size} colour, ${pages - colorPagesSet.size} B&W` : printType.toUpperCase()} · {sides === 'double' ? 'Double side' : 'Single side'}
-          </p>
+          <div style={{ margin: '4px 0 0', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, fontSize: 12, color: 'var(--pk-grey)' }}>
+            <CountingPagesBadge targetPages={pages} />
+            <span className="pk-num">
+              · {printType === 'mixed' ? `${colorPagesSet.size} colour, ${pages - colorPagesSet.size} B&W` : printType.toUpperCase()} · {sides === 'double' ? 'Double side' : 'Single side'}
+            </span>
+          </div>
           <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--pk-cobalt)', fontWeight: 600 }}>
             {paper.toUpperCase()} · {binding === 'none' ? 'No binding' : `${binding} binding`}
           </p>
@@ -318,9 +343,10 @@ export function SettingsScreen({ draftId }: { draftId: string }) {
           <span style={{ display: 'block', fontSize: 12, color: 'var(--pk-grey)' }}>
             {quote.bindingCost > 0 ? `Print ${formatINR(quote.printCost)} + Bind ${formatINR(quote.bindingCost)}` : `${quote.totalSides} sides`}
           </span>
-          <span className="pk-num" style={{ display: 'block', fontSize: 20, fontWeight: 700, color: 'var(--pk-ink)' }}>
-            {formatINR(quote.lineTotal)}
-          </span>
+          <RollingPrice
+            value={formatINR(quote.lineTotal)}
+            style={{ display: 'block', fontSize: 20, fontWeight: 700, color: 'var(--pk-ink)' }}
+          />
         </div>
         <Button variant="primary" onClick={handleAdd} style={{ padding: '0 24px', fontSize: 15 }}>
           Add to cart

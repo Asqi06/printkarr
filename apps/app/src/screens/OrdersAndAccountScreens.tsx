@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, ChevronRight, PhoneCall, MessageSquare } from 'lucide-react';
 import { formatINR, type Lang } from '@printkarr/core';
-import { Button, Chip } from '@printkarr/ui';
+import { Button, Chip, Karru, OrderConfirmedStamp, OrderStatusScene } from '@printkarr/ui';
 import { useApp } from '../store';
 
 const TRACK_STEPS = [
@@ -49,14 +49,17 @@ export function OrdersScreen() {
             </article>
           ))
         ) : (
-          <div className="pk-card" style={{ padding: 16, background: 'var(--pk-mist)' }}>
-            <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>No active orders</p>
-            <p style={{ margin: '4px 0 12px', fontSize: 12, color: 'var(--pk-grey)' }}>
-              Upload a file or pick ready prints to place an order.
-            </p>
-            <Button variant="primary" onClick={() => navigate({ name: 'upload' })}>
-              Upload a file
-            </Button>
+          <div className="pk-card" style={{ padding: 18, background: 'var(--pk-mist)', display: 'flex', alignItems: 'center', gap: 14 }}>
+            <Karru pose="waving" size={76} label="Karru waving" />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>No active orders</p>
+              <p style={{ margin: '4px 0 10px', fontSize: 12, color: 'var(--pk-grey)' }}>
+                Upload a file or pick ready prints to place an order.
+              </p>
+              <Button variant="primary" onClick={() => navigate({ name: 'upload' })} style={{ minHeight: 40, fontSize: 13 }}>
+                Upload a file
+              </Button>
+            </div>
           </div>
         )}
       </section>
@@ -108,14 +111,17 @@ export function TrackScreen({ orderId }: { orderId: string }) {
 
   return (
     <div style={{ padding: '16px 16px 100px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="pk-card" style={{ padding: 14, background: 'var(--pk-green-soft)', borderColor: 'rgba(11, 122, 68, 0.25)' }}>
-        <p className="pk-num" style={{ margin: 0, fontSize: 12, fontWeight: 700, color: 'var(--pk-green)' }}>
-          {order.id}
-        </p>
-        <h1 style={{ fontSize: 20, marginTop: 4 }}>{order.document}</h1>
-        <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--pk-green)', fontWeight: 600 }}>
-          {order.deliveryMode === 'pickup' ? 'Chala Hub Pickup' : config.etaText}
-        </p>
+      <div className="pk-card" style={{ padding: 16, background: 'var(--pk-paper)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+          <div style={{ minWidth: 0 }}>
+            <h1 style={{ fontSize: 20, margin: 0 }}>{order.document}</h1>
+            <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--pk-green)', fontWeight: 600 }}>
+              {order.deliveryMode === 'pickup' ? 'Chala Hub Pickup' : config.etaText}
+            </p>
+          </div>
+          <OrderConfirmedStamp orderId={order.id} />
+        </div>
+        <OrderStatusScene status={order.status} />
       </div>
 
       {/* 4-Step Tracker */}

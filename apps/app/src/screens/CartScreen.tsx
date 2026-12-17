@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Clock, FileText, Minus, PhoneCall, Plus, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
 import { calculateFilePrice, formatINR, getEffectiveProductUnitPrice } from '@printkarr/core';
-import { BottomSheet, Button, Chip } from '@printkarr/ui';
+import { BottomSheet, Button, Chip, Karru, PaymentProcessingBanner, RollingPrice } from '@printkarr/ui';
 import { useApp } from '../store';
 
 export function CartScreen() {
@@ -47,13 +47,14 @@ export function CartScreen() {
 
   if (cartItemCount === 0) {
     return (
-      <div style={{ padding: '40px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div className="pk-card" style={{ padding: 24 }}>
-          <h1 style={{ fontSize: 20 }}>Your cart is empty</h1>
+      <div style={{ padding: '32px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="pk-card" style={{ padding: '24px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <Karru pose="waiting" size={112} label="Karru holding a blank sheet" />
+          <h1 style={{ fontSize: 20, marginTop: 12 }}>Your cart is empty</h1>
           <p style={{ margin: '6px 0 18px', fontSize: 14, color: 'var(--pk-grey)' }}>
             Upload a PDF/photo or add ready prints — both deliver in one order.
           </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
             <Button variant="primary" fullWidth onClick={() => navigate({ name: 'upload' })}>
               Upload a file
             </Button>
@@ -460,9 +461,9 @@ export function CartScreen() {
         <hr className="pk-perf" style={{ margin: '4px 0' }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 16, fontWeight: 700 }}>
           <span>To pay</span>
-          <span className="pk-num">
-            {cartEstimate.payableTotal !== null ? formatINR(cartEstimate.payableTotal) : formatINR(cartEstimate.itemsSubtotal)}
-          </span>
+          <RollingPrice
+            value={cartEstimate.payableTotal !== null ? formatINR(cartEstimate.payableTotal) : formatINR(cartEstimate.itemsSubtotal)}
+          />
         </div>
       </div>
 
@@ -480,10 +481,13 @@ export function CartScreen() {
       </div>
 
       {checkoutErr && (
-        <div role="alert" style={{ padding: 12, borderRadius: 12, background: 'var(--pk-red-soft)', color: 'var(--pk-red)', fontSize: 13, fontWeight: 600 }}>
-          {checkoutErr}
+        <div role="alert" style={{ padding: 12, borderRadius: 12, background: 'var(--pk-red-soft)', color: 'var(--pk-red)', fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Karru pose="confused" size={48} />
+          <span style={{ flex: 1 }}>{checkoutErr}</span>
         </div>
       )}
+
+      {submitting && <PaymentProcessingBanner />}
 
       {/* Sticky Pay Bar */}
       <div
@@ -506,9 +510,10 @@ export function CartScreen() {
       >
         <div>
           <span style={{ display: 'block', fontSize: 11, color: 'var(--pk-grey)' }}>UPI · Card · Wallet</span>
-          <span className="pk-num" style={{ display: 'block', fontSize: 20, fontWeight: 700 }}>
-            {cartEstimate.payableTotal !== null ? formatINR(cartEstimate.payableTotal) : formatINR(cartEstimate.itemsSubtotal)}
-          </span>
+          <RollingPrice
+            value={cartEstimate.payableTotal !== null ? formatINR(cartEstimate.payableTotal) : formatINR(cartEstimate.itemsSubtotal)}
+            style={{ display: 'block', fontSize: 20, fontWeight: 700 }}
+          />
         </div>
         <Button variant="primary" disabled={submitting} onClick={() => void submitOrder()} style={{ padding: '0 22px', fontSize: 15 }}>
           {submitting ? 'Processing…' : payLabel}

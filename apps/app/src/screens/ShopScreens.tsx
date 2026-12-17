@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { formatINR, getEffectiveProductUnitPrice, searchReadyProducts } from '@printkarr/core';
-import { Button, Chip, Stepper } from '@printkarr/ui';
+import { Button, Chip, Karru, RollingPrice, Stepper } from '@printkarr/ui';
 import { useApp } from '../store';
 import { ReadyProductCard } from './HomeScreen';
 
@@ -119,12 +119,13 @@ export function ShopScreen({ initialCategory }: { initialCategory?: string }) {
               ))}
             </div>
           ) : (
-            <div className="pk-card" style={{ padding: 20, textAlign: 'center', marginTop: 12 }}>
-              <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>No matching packs</p>
+            <div className="pk-card" style={{ padding: 20, textAlign: 'center', marginTop: 12, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <Karru pose="confused" size={82} label="No matching packs" />
+              <p style={{ margin: '10px 0 0', fontSize: 15, fontWeight: 700 }}>No matching packs</p>
               <p style={{ margin: '4px 0 12px', fontSize: 13, color: 'var(--pk-grey)' }}>
                 Reset filters or upload your own file to print.
               </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
                 <Button variant="secondary" fullWidth onClick={() => { setActiveCat('all'); setLangFilter('all'); setUnder60(false); }}>
                   Reset filters
                 </Button>
@@ -289,9 +290,10 @@ export function ProductScreen({ slug }: { slug: string }) {
           <span style={{ display: 'block', fontSize: 12, color: 'var(--pk-grey)' }}>
             {qty} {qty === 1 ? 'copy' : 'copies'} · {selectedLang}
           </span>
-          <span className="pk-num" style={{ display: 'block', fontSize: 20, fontWeight: 700 }}>
-            {formatINR(unitPrice * qty)}
-          </span>
+          <RollingPrice
+            value={formatINR(unitPrice * qty)}
+            style={{ display: 'block', fontSize: 20, fontWeight: 700 }}
+          />
         </div>
         <Button
           variant="primary"
@@ -390,14 +392,15 @@ export function SearchScreen() {
           </div>
         </div>
       ) : (
-        <div className="pk-card" style={{ padding: 20, textAlign: 'center' }}>
-          <p style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>No matching ready print</p>
+        <div className="pk-card" style={{ padding: 20, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <Karru pose="confused" size={92} label="No matching ready print" />
+          <p style={{ margin: '10px 0 0', fontSize: 16, fontWeight: 700 }}>No matching ready print</p>
           <p style={{ margin: '6px 0 16px', fontSize: 13, color: 'var(--pk-grey)' }}>
             Upload your own PDF or photo to print, or request this item on WhatsApp.
           </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
             <Button variant="primary" fullWidth onClick={() => navigate({ name: 'upload' })}>
-              Apni file upload karo
+              Upload a file
             </Button>
             <a
               href={`https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(`Hi PrintKarr, please add this ready print: ${query}`)}`}

@@ -140,6 +140,7 @@ interface AppContextValue {
   removeFile: (draftId: string) => void;
   updateFileCopies: (draftId: string, delta: number) => void;
   clearCart: () => void;
+  cartDropKey: number;
   cartEstimate: ReturnType<typeof calculateCartEstimate>;
   cartItemCount: number;
   orders: OrderRecord[];
@@ -171,6 +172,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<OrderRecord[]>(() => loadJson<OrderRecord[]>(KEYS.orders, []));
   const [recentSearches, setRecentSearches] = useState<string[]>(() => loadJson<string[]>(KEYS.recentSearch, []));
   const [toast, setToast] = useState<ToastMsg | null>(null);
+  const [cartDropKey, setCartDropKey] = useState(0);
 
   const showToast = useCallback((text: string, tone: ToastMsg['tone'] = 'info') => {
     const id = Date.now();
@@ -257,6 +259,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const addProduct = useCallback((p: ReadyProduct, delta = 1, language?: string) => {
     const langChoice = language || p.languages[0] || 'English';
+    if (delta > 0) setCartDropKey((k) => k + 1);
     setCart((prev) => {
       const idx = prev.products.findIndex((x) => x.id === p.id && x.language === langChoice);
       const nextProducts = [...prev.products];
@@ -299,6 +302,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const addOrUpdateFile = useCallback((file: CartFileItem) => {
+    setCartDropKey((k) => k + 1);
     setCart((prev) => {
       const idx = prev.files.findIndex((f) => f.draftId === file.draftId);
       const nextFiles = [...prev.files];
@@ -386,6 +390,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     removeFile,
     updateFileCopies,
     clearCart,
+    cartDropKey,
     cartEstimate,
     cartItemCount,
     orders,

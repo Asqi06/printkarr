@@ -13,7 +13,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { formatINR, getDictionary } from '@printkarr/core';
-import { BottomSheet, Button } from '@printkarr/ui';
+import { BottomSheet, Button, Karru, RollingPrice } from '@printkarr/ui';
 import { useApp, type LocationState } from '../store';
 
 const LOCALITY_OPTIONS: ReadonlyArray<LocationState> = [
@@ -72,16 +72,39 @@ export function AppHeader({
           style={{
             background: 'var(--pk-ink)',
             color: '#FFFFFF',
-            padding: '8px 16px',
+            padding: '10px 14px',
             fontSize: 12,
             fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
-            gap: 8,
+            justifyContent: 'space-between',
+            gap: 10,
           }}
         >
-          <WifiOff size={15} aria-hidden="true" />
-          <span>You are offline. Reconnect to upload or pay.</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <Karru pose="confused" size={38} label="Offline" />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <WifiOff size={14} aria-hidden="true" style={{ flexShrink: 0 }} />
+              <span>You are offline. Reconnect to upload or pay.</span>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            style={{
+              minHeight: 34,
+              padding: '0 10px',
+              borderRadius: 8,
+              border: '1px solid rgba(255,255,255,0.35)',
+              background: 'transparent',
+              color: '#FFFFFF',
+              fontSize: 12,
+              fontWeight: 700,
+              flexShrink: 0,
+            }}
+          >
+            Retry
+          </button>
         </div>
       )}
 
@@ -276,9 +299,10 @@ export function StickyCartBar({ bottomOffset = 72 }: { bottomOffset?: number }) 
             <span style={{ display: 'block', fontSize: 12, color: 'rgba(255,255,255,0.78)' }}>
               {parts.join(' · ')}
             </span>
-            <span className="pk-num" style={{ display: 'block', fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>
-              {formatINR(cartEstimate.itemsSubtotal)}
-            </span>
+            <RollingPrice
+              value={formatINR(cartEstimate.itemsSubtotal)}
+              style={{ display: 'block', fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}
+            />
           </div>
         </div>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 14, fontWeight: 700, color: 'var(--pk-highlighter)', flexShrink: 0 }}>

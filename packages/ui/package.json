@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./tokens.css": "./src/tokens.css",
-    "./fonts.css": "./src/fonts.css"
+    "./fonts.css": "./src/fonts.css",
+    "./animations.css": "./src/animations.css"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^5.2.5",

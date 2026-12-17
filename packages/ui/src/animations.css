@@ -1,0 +1,139 @@
+/* PrintKarr Phase 3 State Animations — CSS/SVG transform + opacity ONLY
+ * Master Prompt §4:
+ * - Only animate transform and opacity
+ * - One-shot animations strictly < 1.2s
+ * - Respect prefers-reduced-motion
+ * - Never block taps (pointer-events: none on transient overlays)
+ */
+
+@keyframes pk-karru-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-16deg); }
+  55% { transform: rotate(10deg); }
+  80% { transform: rotate(-10deg); }
+}
+
+@keyframes pk-karru-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes pk-sheet-feed {
+  0% { transform: translateY(-14px); opacity: 0; }
+  25% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
+}
+
+@keyframes pk-page-flip {
+  0% { transform: scaleX(1) translateX(0); opacity: 1; }
+  45% { transform: scaleX(0.15) translateX(-4px); opacity: 0.65; }
+  100% { transform: scaleX(1) translateX(0); opacity: 1; }
+}
+
+@keyframes pk-scooter-glide {
+  0%, 100% { transform: translateX(-2px) translateY(0); }
+  50% { transform: translateX(3px) translateY(-1.5px); }
+}
+
+@keyframes pk-road-dash {
+  0% { transform: translateX(12px); opacity: 0; }
+  25% { opacity: 0.8; }
+  85% { opacity: 0.8; }
+  100% { transform: translateX(-18px); opacity: 0; }
+}
+
+@keyframes pk-stamp-land {
+  0% { transform: scale(1.65) rotate(-14deg); opacity: 0; }
+  65% { transform: scale(0.95) rotate(-3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+}
+
+@keyframes pk-fold-to-cart {
+  0% { transform: translate(-50%, 0) scale(1) rotate(0deg); opacity: 0.96; }
+  45% { transform: translate(-50%, 90px) scale(0.72) rotate(-8deg); opacity: 0.92; }
+  100% { transform: translate(-50%, 185px) scale(0.32) rotate(-14deg); opacity: 0; }
+}
+
+@keyframes pk-digit-roll {
+  0% { transform: translateY(6px); opacity: 0.35; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes pk-pay-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.55; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes pk-bind-enter {
+  0% { transform: translateX(-6px) scale(0.9); opacity: 0; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+
+.pk-anim-wave {
+  transform-origin: 86px 74px;
+  animation: pk-karru-wave 950ms cubic-bezier(0.2, 0, 0, 1) 1;
+}
+
+.pk-anim-float {
+  animation: pk-karru-float 2.2s ease-in-out infinite;
+}
+
+.pk-anim-feed {
+  animation: pk-sheet-feed 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.pk-anim-flip {
+  transform-origin: center;
+  animation: pk-page-flip 650ms cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+.pk-anim-scooter {
+  animation: pk-scooter-glide 1.4s ease-in-out infinite;
+}
+
+.pk-anim-road {
+  animation: pk-road-dash 1.1s linear infinite;
+}
+
+.pk-anim-stamp {
+  animation: pk-stamp-land 460ms cubic-bezier(0.2, 0, 0, 1) 1 both;
+}
+
+.pk-anim-fold-drop {
+  pointer-events: none;
+  animation: pk-fold-to-cart 640ms cubic-bezier(0.2, 0, 0, 1) 1 forwards;
+}
+
+.pk-anim-digit-roll {
+  display: inline-block;
+  animation: pk-digit-roll 220ms cubic-bezier(0.2, 0, 0, 1) 1;
+}
+
+.pk-anim-pay-dot {
+  animation: pk-pay-pulse 1.2s ease-in-out infinite;
+}
+
+.pk-anim-bind-enter {
+  animation: pk-bind-enter 240ms cubic-bezier(0.2, 0, 0, 1) 1 both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-anim-wave,
+  .pk-anim-float,
+  .pk-anim-feed,
+  .pk-anim-flip,
+  .pk-anim-scooter,
+  .pk-anim-road,
+  .pk-anim-stamp,
+  .pk-anim-fold-drop,
+  .pk-anim-digit-roll,
+  .pk-anim-pay-dot,
+  .pk-anim-bind-enter {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pk-anim-fold-drop {
+    display: none !important;
+  }
+}

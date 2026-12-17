@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Camera, FileText, FolderOpen, Image as ImageIcon, RefreshCw, Trash2, Upload } from 'lucide-react';
-import { Button } from '@printkarr/ui';
+import { Button, CountingPagesBadge, Karru, UploadingPrinterScene } from '@printkarr/ui';
 import { useApp, type UploadedDraft } from '../store';
 
 const MAX_MB = 20;
@@ -168,8 +168,18 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
       </div>
 
       {errorMsg && (
-        <div role="alert" style={{ padding: 12, borderRadius: 12, background: 'var(--pk-red-soft)', color: 'var(--pk-red)', fontSize: 13, fontWeight: 600 }}>
-          {errorMsg}
+        <div role="alert" style={{ padding: 12, borderRadius: 12, background: 'var(--pk-red-soft)', color: 'var(--pk-red)', fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Karru pose="confused" size={52} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ margin: 0 }}>{errorMsg}</p>
+            <button
+              type="button"
+              onClick={() => filesInputRef.current?.click()}
+              style={{ marginTop: 6, border: 0, background: 'transparent', padding: 0, color: 'var(--pk-ink)', fontSize: 12, fontWeight: 700, textDecoration: 'underline' }}
+            >
+              Choose another file
+            </button>
+          </div>
         </div>
       )}
 
@@ -265,9 +275,14 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
                   </span>
                   <div style={{ minWidth: 0 }}>
                     <p style={{ margin: 0, fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}</p>
-                    <p className="pk-num" style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--pk-grey)' }}>
-                      {d.pages} {d.pages === 1 ? 'page' : 'pages'} · {Math.max(1, Math.round(d.sizeBytes / 1024))} KB
-                    </p>
+                    <div style={{ margin: '3px 0 0', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--pk-grey)' }}>
+                      {d.status === 'ready' ? (
+                        <CountingPagesBadge targetPages={d.pages} />
+                      ) : (
+                        <span className="pk-num">{d.pages} {d.pages === 1 ? 'page' : 'pages'}</span>
+                      )}
+                      <span className="pk-num">· {Math.max(1, Math.round(d.sizeBytes / 1024))} KB</span>
+                    </div>
                   </div>
                 </div>
                 <button
@@ -281,20 +296,15 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
               </div>
 
               {d.status === 'uploading' && (
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
-                    <span style={{ color: 'var(--pk-cobalt)', fontWeight: 600 }}>Uploading…</span>
-                    <span className="pk-num" style={{ fontWeight: 700 }}>{d.progress}%</span>
-                  </div>
-                  <div style={{ height: 6, borderRadius: 99, background: 'var(--pk-mist)', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${d.progress}%`, background: 'var(--pk-cobalt)', transition: 'width 150ms ease-out' }} />
-                  </div>
-                </div>
+                <UploadingPrinterScene progress={d.progress} fileName={d.name} />
               )}
 
               {d.status === 'failed' && (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: 8, borderRadius: 8, background: 'var(--pk-red-soft)' }}>
-                  <span style={{ fontSize: 12, color: 'var(--pk-red)', fontWeight: 600 }}>{d.error}</span>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 10, borderRadius: 10, background: 'var(--pk-red-soft)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                    <Karru pose="confused" size={44} />
+                    <span style={{ fontSize: 12, color: 'var(--pk-red)', fontWeight: 600 }}>{d.error}</span>
+                  </div>
                   {pendingFilesRef.current.has(d.draftId) && (
                     <button
                       type="button"
