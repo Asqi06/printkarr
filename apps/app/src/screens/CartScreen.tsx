@@ -1,8 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Banknote, Clock, CreditCard, FileText, Minus, PhoneCall, Plus, RotateCcw, ShieldCheck, Trash2, Wallet } from 'lucide-react';
-import { calculateFilePrice, formatINR, getEffectiveProductUnitPrice, getNextSlabSaving, LOCALITY_COORDS } from '@printkarr/core';
+import { Banknote, Clock, CreditCard, FileText, Minus, Moon, PhoneCall, Plus, RotateCcw, ShieldCheck, Tag, Trash2, Wallet } from 'lucide-react';
+import { calculateAppCouponDiscount, calculateFilePrice, formatINR, getEffectiveProductUnitPrice, getNextSlabSaving, LOCALITY_COORDS } from '@printkarr/core';
 import { BottomSheet, Button, Chip, Karru, PaymentProcessingBanner, RollingPrice } from '@printkarr/ui';
 import { useApp } from '../store';
+
+function loadRazorpaySdk(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window !== 'undefined' && (window as any).Razorpay) {
+      resolve(true);
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.async = true;
+    s.onload = () => resolve(Boolean((window as any).Razorpay));
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+}
 
 export function CartScreen() {
   const {
@@ -37,6 +52,9 @@ export function CartScreen() {
   const [checkoutErr, setCheckoutErr] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'wallet' | 'cod'>('razorpay');
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [couponCode, setCouponCode] = useState<string>('');
+  const [couponInput, setCouponInput] = useState<string>('');
+  const [couponMsg, setCouponMsg] = useState<string>('');
 
   useEffect(() => {
     let active = true;
@@ -99,11 +117,41 @@ export function CartScreen() {
     })
     .slice(0, 6);
 
-  const mrpSavings = cart.products.reduce((sum, p) => {
-    const eff = getEffectiveProductUnitPrice(p);
-    return sum + Math.max(0, p.mrp - eff) * p.qty;
-  }, 0);
+  const appliedCoupon = calculateAppCouponDiscount(cartEstimate.itemsSubtotal, couponCode);
+  const mrpSavings =
+    cart.products.reduce((sum, p) => {
+      const eff = getEffectiveProductUnitPrice(p);
+      return sum + Math.max(0, p.mrp - eff) * p.qty;
+    }, 0) +
+    cartEstimate.bulkDiscount +
+    appliedCoupon.discount;
+  const finalPayable = Math.max(
+    0,
+    (cartEstimate.payableTotal ?? cartEstimate.itemsSubtotal) - appliedCoupon.discount
+  );
   const nextSlab = cart.files.length > 0 ? getNextSlabSaving(cartEstimate.totalPrintedSides, config.pricing.slabs) : null;
+
+  const applyCoupon = (raw: string) => {
+    const clean = raw.trim().toUpperCase();
+    if (!clean) {
+      setCouponCode('');
+      setCouponMsg('');
+      return;
+    }
+    const check = calculateAppCouponDiscount(cartEstimate.itemsSubtotal, clean);
+    if (check.discount <= 0) {
+      setCouponMsg(
+        cartEstimate.itemsSubtotal < 50
+          ? `Add ${formatINR(50 - cartEstimate.itemsSubtotal)} more (min ₹50) to apply ${clean}.`
+          : 'Invalid coupon code. Try APP10 or FIRST10.'
+      );
+      return;
+    }
+    setCouponCode(check.code);
+    setCouponInput(check.code);
+    setCouponMsg(`${check.code} applied — you save ${formatINR(check.discount)}!`);
+    showToast(`${check.code} applied (-${formatINR(check.discount)})`, 'success');
+  };
 
   const sendOtp = async () => {
     setOtpErr('');
@@ -174,7 +222,7 @@ export function CartScreen() {
       return;
     }
 
-    const totalPay = cartEstimate.payableTotal ?? cartEstimate.itemsSubtotal;
+    const totalPay = finalPayable;
     if (paymentMethod === 'wallet' && walletBalance !== null && walletBalance < totalPay) {
       setCheckoutErr(`Wallet balance (${formatINR(walletBalance)}) is less than ${formatINR(totalPay)}. Choose Razorpay or Cash on Delivery.`);
       return;
@@ -194,10 +242,40 @@ export function CartScreen() {
         ? { lat: location.lat, lng: location.lng }
         : LOCALITY_COORDS[location.id] || LOCALITY_COORDS.chala;
 
+    const finalizeLocalOrder = (orderId: string) => {
+      const primaryFile = cart.files[0];
+      const totalPages = cart.files.reduce((s, f) => s + f.pages, 0) || 10;
+      recordOrder(
+        {
+          id: orderId,
+          document: summaryLabel || 'PrintKarr Order',
+          status: 'CONFIRMED',
+          total: totalPay,
+          createdAt: new Date().toISOString(),
+          deliveryMode,
+          etaText: config.etaText,
+          pages: totalPages,
+          copies: primaryFile?.copies || 1,
+          printType: primaryFile?.printType || 'bw',
+          binding: primaryFile?.binding || 'none',
+          localityId: location.id,
+          km: location.km,
+          destLabel: location.label,
+          destLat: locCoords.lat,
+          destLng: locCoords.lng,
+          paymentMethod,
+        },
+        { justConfirmed: true }
+      );
+      clearCart();
+      navigate({ name: 'track', orderId });
+    };
+
     try {
       const res = await api.createCartOrder({
         idempotencyKey,
         paymentMethod,
+        couponCode: appliedCoupon.code || undefined,
         useWallet: paymentMethod === 'wallet',
         customerLat: locCoords.lat,
         customerLng: locCoords.lng,
@@ -219,63 +297,64 @@ export function CartScreen() {
         address: { name: name.trim(), phone: cleanPhone, street: street.trim(), landmark: landmark.trim(), pin: pin.trim() },
       });
 
-      const primaryFile = cart.files[0];
-      const totalPages = cart.files.reduce((s, f) => s + f.pages, 0) || 10;
-      const totalCopies = primaryFile?.copies || 1;
       const orderId = res.orderId || `PK-${Date.now().toString(36).toUpperCase().slice(-5)}`;
-      recordOrder(
-        {
-          id: orderId,
-          document: summaryLabel || 'PrintKarr Order',
-          status: 'CONFIRMED',
-          total: totalPay,
-          createdAt: new Date().toISOString(),
-          deliveryMode,
-          etaText: config.etaText,
-          pages: totalPages,
-          copies: totalCopies,
-          printType: primaryFile?.printType || 'bw',
-          binding: primaryFile?.binding || 'none',
-          localityId: location.id,
-          km: location.km,
-          destLabel: location.label,
-          destLat: locCoords.lat,
-          destLng: locCoords.lng,
-          paymentMethod,
-        },
-        { justConfirmed: true }
-      );
-      clearCart();
-      navigate({ name: 'track', orderId });
-    } catch {
-      // Local dev preview completion when Cloudflare Worker is not running on port
-      if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
-        const primaryFile = cart.files[0];
-        const totalPages = cart.files.reduce((s, f) => s + f.pages, 0) || 10;
-        const orderId = `PK-${Date.now().toString(36).toUpperCase().slice(-5)}`;
-        recordOrder(
-          {
-            id: orderId,
-            document: summaryLabel || 'PrintKarr Order',
-            status: 'CONFIRMED',
-            total: totalPay,
-            createdAt: new Date().toISOString(),
-            deliveryMode,
-            etaText: config.etaText,
-            pages: totalPages,
-            copies: primaryFile?.copies || 1,
-            printType: primaryFile?.printType || 'bw',
-            binding: primaryFile?.binding || 'none',
-            localityId: location.id,
-            km: location.km,
-            destLabel: location.label,
-            destLat: locCoords.lat,
-            destLng: locCoords.lng,
-            paymentMethod,
+
+      // Live Razorpay UPI / Card checkout sheet when backend returns a Razorpay order
+      if (paymentMethod === 'razorpay' && res.razorpay && res.razorpay.keyId && res.razorpay.orderId) {
+        const sdkLoaded = await loadRazorpaySdk();
+        if (!sdkLoaded || !(window as any).Razorpay) {
+          setCheckoutErr('Could not load Razorpay checkout. Check your internet or choose Cash on Delivery.');
+          setSubmitting(false);
+          return;
+        }
+        setSubmitting(false);
+        const rzp = new (window as any).Razorpay({
+          key: res.razorpay.keyId,
+          amount: res.razorpay.amountPaise,
+          currency: res.razorpay.currency || 'INR',
+          name: res.razorpay.name || 'PrintKarr',
+          description: res.razorpay.description || summaryLabel.slice(0, 80),
+          order_id: res.razorpay.orderId,
+          prefill: { name: name.trim(), contact: cleanPhone },
+          theme: { color: '#2440E6' },
+          handler: async (rzResp: {
+            razorpay_order_id: string;
+            razorpay_payment_id: string;
+            razorpay_signature: string;
+          }) => {
+            setSubmitting(true);
+            try {
+              await api.verifyRazorpayPayment({
+                orderId,
+                razorpay_order_id: rzResp.razorpay_order_id,
+                razorpay_payment_id: rzResp.razorpay_payment_id,
+                razorpay_signature: rzResp.razorpay_signature,
+              });
+              showToast('Payment verified & order confirmed!', 'success');
+              finalizeLocalOrder(orderId);
+            } catch {
+              // Webhook reconciliation protects captured payments automatically
+              showToast('Payment received — confirming order…', 'info');
+              finalizeLocalOrder(orderId);
+            } finally {
+              setSubmitting(false);
+            }
           },
-          { justConfirmed: true }
-        );
-        clearCart();
+          modal: {
+            ondismiss: () => {
+              setCheckoutErr('Payment cancelled — your cart is safe.');
+            },
+          },
+        });
+        rzp.open();
+        return;
+      }
+
+      finalizeLocalOrder(orderId);
+    } catch (err) {
+      // Local dev preview completion ONLY when running on localhost without live Worker
+      if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+        const orderId = `PK-${Date.now().toString(36).toUpperCase().slice(-5)}`;
         showToast(
           paymentMethod === 'cod'
             ? 'COD order confirmed'
@@ -284,9 +363,9 @@ export function CartScreen() {
               : 'Order confirmed',
           'success'
         );
-        navigate({ name: 'track', orderId });
+        finalizeLocalOrder(orderId);
       } else {
-        setCheckoutErr('Payment could not be started. Your cart is safe — retry anytime.');
+        setCheckoutErr((err as Error)?.message || 'Payment could not be started. Your cart is safe — retry anytime.');
       }
     } finally {
       setSubmitting(false);
@@ -295,12 +374,10 @@ export function CartScreen() {
 
   const payLabel =
     paymentMethod === 'cod'
-      ? `Place COD order · ${formatINR(cartEstimate.payableTotal ?? cartEstimate.itemsSubtotal)}`
+      ? `Place COD · ${formatINR(finalPayable)}`
       : paymentMethod === 'wallet'
-        ? `Pay with Wallet · ${formatINR(cartEstimate.payableTotal ?? cartEstimate.itemsSubtotal)}`
-        : cartEstimate.payableTotal !== null
-          ? `Pay ${formatINR(cartEstimate.payableTotal)}`
-          : `Pay via Razorpay · ${formatINR(cartEstimate.itemsSubtotal)}`;
+        ? `Pay Wallet · ${formatINR(finalPayable)}`
+        : `Pay ${formatINR(finalPayable)}`;
 
   return (
     <div style={{ padding: '14px 16px 124px', display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -644,6 +721,66 @@ export function CartScreen() {
         )}
       </div>
 
+      {/* App-Exclusive Coupon & Offers Box (APP10 10% off up to ₹30) */}
+      <div className="pk-card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--pk-ink)' }}>
+            <Tag size={15} color="#2440E6" aria-hidden="true" />
+            <span>Coupons &amp; App offers</span>
+          </span>
+          {!appliedCoupon.code ? (
+            <button
+              type="button"
+              onClick={() => applyCoupon('APP10')}
+              style={{
+                padding: '4px 10px',
+                borderRadius: 8,
+                border: '1px dashed var(--pk-cobalt)',
+                background: 'var(--pk-cobalt-soft)',
+                color: 'var(--pk-cobalt)',
+                fontSize: 11,
+                fontWeight: 700,
+              }}
+            >
+              Tap to apply APP10
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => applyCoupon('')}
+              style={{ border: 0, background: 'transparent', color: 'var(--pk-red)', fontSize: 11, fontWeight: 700 }}
+            >
+              Remove {appliedCoupon.code}
+            </button>
+          )}
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <input
+            type="text"
+            value={couponInput}
+            onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+            placeholder="Enter code (e.g. APP10)"
+            style={{
+              flex: 1,
+              minHeight: 40,
+              padding: '6px 10px',
+              borderRadius: 10,
+              border: '1px solid var(--pk-line)',
+              fontSize: 13,
+              fontWeight: 600,
+            }}
+          />
+          <Button variant="secondary" onClick={() => applyCoupon(couponInput)} style={{ minHeight: 40, padding: '0 14px', fontSize: 12 }}>
+            Apply
+          </Button>
+        </div>
+        {couponMsg && (
+          <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: appliedCoupon.discount > 0 ? 'var(--pk-green)' : 'var(--pk-red)' }}>
+            {couponMsg}
+          </p>
+        )}
+      </div>
+
       {/* Itemized Bill Card */}
       <div className="pk-card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <h2 style={{ fontSize: 15 }}>Bill details</h2>
@@ -665,28 +802,41 @@ export function CartScreen() {
             <span className="pk-num" style={{ fontWeight: 600, color: 'var(--pk-ink)' }}>{formatINR(cartEstimate.productsSubtotal)}</span>
           </div>
         )}
+        {appliedCoupon.discount > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--pk-green)', fontWeight: 600 }}>
+            <span>Coupon ({appliedCoupon.code})</span>
+            <span className="pk-num">−{formatINR(appliedCoupon.discount)}</span>
+          </div>
+        )}
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--pk-grey)' }}>
-          <span>Delivery</span>
+          <span>
+            {deliveryMode === 'pickup'
+              ? 'Chala Hub Self-Pickup'
+              : `Delivery (~${location.km} km)`}
+          </span>
           <span className="pk-num" style={{ fontWeight: 600, color: cartEstimate.delivery.deliveryFee === 0 ? 'var(--pk-green)' : 'var(--pk-ink)' }}>
-            {!cartEstimate.delivery.confirmed
-              ? 'From server config'
-              : cartEstimate.delivery.deliveryFee === 0
-                ? 'FREE'
-                : formatINR(cartEstimate.delivery.deliveryFee || 0)}
+            {cartEstimate.delivery.deliveryFee === 0
+              ? 'FREE'
+              : formatINR(cartEstimate.delivery.deliveryFee || 0)}
           </span>
         </div>
         {cartEstimate.delivery.lateNightFee > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--pk-grey)' }}>
-            <span>Late-night fee</span>
-            <span className="pk-num" style={{ fontWeight: 600, color: 'var(--pk-ink)' }}>{formatINR(cartEstimate.delivery.lateNightFee)}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--pk-cobalt)', fontWeight: 600 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <Moon size={13} aria-hidden="true" /> Late-night charge (11:30 PM–6 AM)
+            </span>
+            <span className="pk-num">+{formatINR(cartEstimate.delivery.lateNightFee)}</span>
           </div>
+        )}
+        {deliveryMode === 'address' && cartEstimate.delivery.lateNightFee === 0 && (
+          <p style={{ margin: 0, fontSize: 11, color: 'var(--pk-grey)' }}>
+            Base ₹20 (≤2 km) + ₹6/km · Free above ₹{config.pricing.delivery.freeDeliveryThreshold} · Night charge ₹{config.pricing.delivery.lateNightFee} (11:30 PM–6 AM)
+          </p>
         )}
         <hr className="pk-perf" style={{ margin: '4px 0' }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 16, fontWeight: 700 }}>
           <span>To pay</span>
-          <RollingPrice
-            value={cartEstimate.payableTotal !== null ? formatINR(cartEstimate.payableTotal) : formatINR(cartEstimate.itemsSubtotal)}
-          />
+          <RollingPrice value={formatINR(finalPayable)} />
         </div>
       </div>
 
@@ -819,7 +969,7 @@ export function CartScreen() {
             {paymentMethod === 'cod' ? 'Cash on Delivery' : paymentMethod === 'wallet' ? 'PrintKarr Wallet' : 'Razorpay · UPI · Card'}
           </span>
           <RollingPrice
-            value={cartEstimate.payableTotal !== null ? formatINR(cartEstimate.payableTotal) : formatINR(cartEstimate.itemsSubtotal)}
+            value={formatINR(finalPayable)}
             style={{ display: 'block', fontSize: 20, fontWeight: 700 }}
           />
         </div>

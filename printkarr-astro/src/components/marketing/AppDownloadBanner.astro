@@ -1,0 +1,112 @@
+---
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+
+const COPY_MAP = {
+  en: {
+    badge: 'PrintKarr Android App · Code APP10',
+    title: 'Faster uploads, live rider map & 10% off on the PrintKarr App',
+    sub: 'Skip browser tabs. Share any PDF directly from WhatsApp to PrintKarr, track your rider live in the Android Notification Centre, and unlock app-only savings.',
+    cta: 'Download Android App (APK)',
+    hint: 'Direct APK download (~6.4 MB) · Works on Android 8+ · Use code APP10 in Cart',
+    perks: [
+      { title: 'Extra 10% OFF (Code: APP10)', body: 'Instant discount up to ₹30 on app orders ₹50+.' },
+      { title: 'Free delivery above ₹149', body: 'Same transparent Vapi & Daman rates + ₹0 Chala pickup.' },
+      { title: 'WhatsApp Share-to-Print', body: 'Tap Share on any PDF or photo → pick PrintKarr directly.' },
+      { title: 'Live Rider Map & Notif Tracker', body: 'MapLibre route + silent distance updates every 5–6s.' },
+    ],
+  },
+  gu: {
+    badge: 'PrintKarr Android એપ · કોડ APP10',
+    title: 'ઝડપી અપલોડ, લાઈવ રાઈડર મેપ અને એપ પર ૧૦% ડિસ્કાઉન્ટ',
+    sub: 'WhatsApp માંથી સીધી PDF શેર કરો, નોટિફિકેશન સેન્ટરમાં લાઈવ રાઈડર ટ્રેક કરો અને એપ-એક્સક્લુઝિવ બચત મેળવો.',
+    cta: 'Android એપ ડાઉનલોડ કરો (APK)',
+    hint: 'ડાયરેક્ટ APK ડાઉનલોડ (~6.4 MB) · કાર્ટમાં APP10 કોડ વાપરો',
+    perks: [
+      { title: 'વધારાનું ૧૦% OFF (કોડ: APP10)', body: '₹50+ એપ ઓર્ડર પર તરત ₹30 સુધીની બચત.' },
+      { title: '₹149 ઉપર ફ્રી ડિલિવરી', body: 'ચાલા હબ પિકઅપ હંમેશા ₹0.' },
+      { title: 'WhatsApp થી સીધું પ્રિન્ટ', body: 'કોઈપણ PDF પર Share દબાવો → PrintKarr પસંદ કરો.' },
+      { title: 'લાઈવ રાઈડર મેપ અને નોટિફિકેશન', body: 'દર 5–6 સેકન્ડે લાઈવ અંતર અને ETA અપડેટ.' },
+    ],
+  },
+  hinglish: {
+    badge: 'PrintKarr Android App · Code APP10',
+    title: 'Fast upload, live rider map aur App par extra 10% OFF',
+    sub: 'Browser mein baar-baar login chhodo. WhatsApp se seedha PDF PrintKarr par share karo, Notification Centre mein rider live track karo aur app discount pao.',
+    cta: 'Download PrintKarr App (APK)',
+    hint: 'Direct 1-tap APK download (~6.4 MB) · Cart mein code APP10 lagao',
+    perks: [
+      { title: 'Extra 10% OFF (Code: APP10)', body: '₹50+ app order par turant ₹30 tak ki bachat.' },
+      { title: '₹149 ke upar FREE delivery', body: 'Chala Hub self-pickup hamesha ₹0.' },
+      { title: 'WhatsApp se seedha Share-to-Print', body: 'Kisi bhi PDF par Share dabao → PrintKarr chuno.' },
+      { title: 'Live Rider Map & Notif Tracker', body: 'Har 5–6 second mein live distance & ETA update.' },
+    ],
+  },
+} as const;
+
+const c = COPY_MAP[lang] || COPY_MAP.en;
+---
+
+<section class="py-10 sm:py-14" aria-label="Download PrintKarr Android App">
+  <div class="container">
+    <div
+      class="rounded-2xl border p-6 sm:p-8"
+      style="background: #14161F; color: #FFFFFF; border-color: rgba(255,255,255,0.12);"
+    >
+      <div class="grid lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <span
+            class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold"
+            style="background: rgba(255, 225, 77, 0.16); color: #FFE14D; border: 1px solid rgba(255, 225, 77, 0.35);"
+          >
+            {c.badge}
+          </span>
+
+          <h2 class="text-2xl sm:text-3xl font-bold leading-tight text-white">
+            {c.title}
+          </h2>
+          <p class="text-sm sm:text-base leading-relaxed" style="color: rgba(255,255,255,0.8);">
+            {c.sub}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="/downloads/printkarr.apk"
+              download="PrintKarr.apk"
+              class="inline-flex items-center justify-center gap-2.5 rounded-xl px-5 py-3.5 text-sm font-bold no-underline transition-transform active:scale-95"
+              style="background: #FFE14D; color: #14161F;"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>{c.cta}</span>
+            </a>
+            <span class="pk-num text-xs font-semibold px-3 py-2 rounded-lg" style="background: rgba(36, 64, 230, 0.3); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.16);">
+              Use code: APP10
+            </span>
+          </div>
+
+          <p class="text-xs" style="color: rgba(255,255,255,0.65);">
+            {c.hint}
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 grid sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+          {c.perks.map((perk) => (
+            <div class="rounded-xl p-3.5" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
+              <strong class="block text-sm font-bold text-white">{perk.title}</strong>
+              <span class="block text-xs mt-0.5" style="color: rgba(255,255,255,0.74);">{perk.body}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

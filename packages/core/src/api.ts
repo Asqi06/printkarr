@@ -44,9 +44,34 @@ export function createApiClient(opts: ApiClientOptions = {}) {
         body: JSON.stringify({ action: 'quote', ...payload }),
       }),
     createCartOrder: (payload: Record<string, unknown>) =>
-      request<{ ok: boolean; orderId: string; razorpay?: any; redirectUrl?: string }>('/api/cart/checkout', {
+      request<{
+        ok: boolean;
+        orderId: string;
+        cod?: boolean;
+        paidByWallet?: boolean;
+        razorpay?: {
+          keyId: string;
+          orderId: string;
+          amountPaise: number;
+          currency: string;
+          name: string;
+          description: string;
+          prefill?: { name?: string; contact?: string };
+        };
+        redirectUrl?: string;
+      }>('/api/cart/checkout', {
         method: 'POST',
         body: JSON.stringify({ action: 'create', ...payload }),
+      }),
+    verifyRazorpayPayment: (payload: {
+      orderId: string;
+      razorpay_order_id: string;
+      razorpay_payment_id: string;
+      razorpay_signature: string;
+    }) =>
+      request<{ ok: boolean; redirectUrl?: string }>('/api/order/create', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'verify', ...payload }),
       }),
   };
 }

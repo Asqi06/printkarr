@@ -279,7 +279,10 @@ export const POST: APIRoute = async ({ request }) => {
       } catch {}
     }
     if (!couponRecord && rawCoupon === 'FIRST10') {
-      couponRecord = { type: 'percent', value: 10, min_order: 50 };
+      couponRecord = { type: 'percent', value: 10, min_order: 50, max_discount: 40 };
+    }
+    if (!couponRecord && rawCoupon === 'APP10') {
+      couponRecord = { type: 'percent', value: 10, min_order: 50, max_discount: 30 };
     }
   }
 

@@ -1,6 +1,7 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Hero from '../marketing/Hero.astro';
+import AppDownloadBanner from '../marketing/AppDownloadBanner.astro';
 import VelocityMarquee from '../marketing/VelocityMarquee.astro';
 import PricingPreview from '../marketing/PricingPreview.astro';
 import PrintGallery from '../marketing/PrintGallery.astro';
@@ -74,6 +75,7 @@ const structuredData = {
     rating={googleSnap.rating}
     reviewCount={googleSnap.userRatingCount}
   />
+  <AppDownloadBanner lang={lang} />
   <VelocityMarquee lang={lang} />
   <PricingPreview lang={lang} />
   <PrintGallery lang={lang} />

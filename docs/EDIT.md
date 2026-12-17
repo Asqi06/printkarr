@@ -52,6 +52,12 @@ cd e:\prntkr\apps\app\android
 **Debug APK yahan banega:**
 `e:\prntkr\apps\app\android\app\build\outputs\apk\debug\app-debug.apk`
 
+**Website (`printkarr.in/downloads/printkarr.apk`) par direct download update karne ke liye:**
+```powershell
+Copy-Item e:\prntkr\apps\app\android\app\build\outputs\apk\debug\app-debug.apk e:\prntkr\printkarr-astro\public\downloads\printkarr.apk -Force
+cd e:\prntkr\printkarr-astro; npm run build; npx wrangler deploy
+```
+
 Is file ko WhatsApp / USB cable se apne Android phone par bhejo aur install karke test karo (including Razorpay UPI intent aur WhatsApp se "Share PDF to PrintKarr"!).
 
 ---

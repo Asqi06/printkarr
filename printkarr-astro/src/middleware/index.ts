@@ -37,11 +37,43 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   '/kiosks': '/for-shops',
 };
 
+function isAllowedApiOrigin(origin: string | null): string | null {
+  if (!origin) return null;
+  if (
+    origin === 'https://printkarr.in' ||
+    origin === 'https://www.printkarr.in' ||
+    origin === 'https://app.printkarr.in' ||
+    origin === 'https://localhost' ||
+    origin === 'capacitor://localhost' ||
+    origin.startsWith('http://127.0.0.1:') ||
+    origin.startsWith('http://localhost:')
+  ) {
+    return origin;
+  }
+  return null;
+}
+
 const securityHeaders = defineMiddleware(async (context, next) => {
-  const { url } = context;
+  const { url, request } = context;
   const pathname = url.pathname;
   const normalizedPath = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   const redirectTarget = LEGACY_REDIRECTS[normalizedPath];
+
+  // Global CORS preflight for Capacitor Android APK & web clients calling /api/*
+  const allowedOrigin = isAllowedApiOrigin(request.headers.get('Origin'));
+  if (pathname.startsWith('/api/') && request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': allowedOrigin || 'https://printkarr.in',
+        'Access-Control-Allow-Credentials': 'true',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, X-Requested-With',
+        'Access-Control-Max-Age': '86400',
+        Vary: 'Origin',
+      },
+    });
+  }
 
   if (!import.meta.env.DEV) {
     const host = url.hostname.toLowerCase();
@@ -54,6 +86,20 @@ const securityHeaders = defineMiddleware(async (context, next) => {
   }
 
   const response = await next();
+
+  // Attach CORS headers on every /api/* response for Capacitor Android APK
+  if (pathname.startsWith('/api/') && allowedOrigin) {
+    response.headers.set('Access-Control-Allow-Origin', allowedOrigin);
+    response.headers.set('Access-Control-Allow-Credentials', 'true');
+    response.headers.set('Vary', 'Origin');
+  }
+
+  // Force clean Android APK download headers on /downloads/printkarr.apk
+  if (pathname.endsWith('.apk')) {
+    response.headers.set('Content-Type', 'application/vnd.android.package-archive');
+    response.headers.set('Content-Disposition', 'attachment; filename="PrintKarr.apk"');
+    response.headers.set('Cache-Control', 'public, max-age=300');
+  }
 
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('X-Frame-Options', pathname === '/api/order/preview' ? 'SAMEORIGIN' : 'DENY');

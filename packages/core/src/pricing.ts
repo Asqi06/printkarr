@@ -41,18 +41,36 @@ export const DEFAULT_PRICING_CONFIG: PricingConfig = {
     hardcover: 120,
   },
   delivery: {
-    confirmed: false,
-    baseFee: null,
+    confirmed: true,
+    baseFee: 20,
     baseKm: 2,
-    perExtraKm: null,
-    lateNightFee: 0,
-    lateNightStartMinuteIst: 1410, // 23:30 IST
-    lateNightEndMinuteIst: 360,    // 06:00 IST
+    perExtraKm: 6,
+    lateNightFee: 30,
+    lateNightStartMinuteIst: 1410, // 23:30 IST (11:30 PM)
+    lateNightEndMinuteIst: 360,    // 06:00 IST (6:00 AM)
     pickupFee: 0,
-    freeDeliveryEnabled: false,
-    freeDeliveryThreshold: 0,
+    freeDeliveryEnabled: true,
+    freeDeliveryThreshold: 149,
   },
 };
+
+export function calculateAppCouponDiscount(subtotal: number, rawCode?: string): {
+  code: string;
+  discount: number;
+  label: string;
+} {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code || subtotal < 50) return { code: '', discount: 0, label: '' };
+  if (code === 'APP10') {
+    const disc = Math.min(30, Math.round(subtotal * 0.1));
+    return { code: 'APP10', discount: disc, label: 'App-exclusive 10% off (up to ₹30)' };
+  }
+  if (code === 'FIRST10') {
+    const disc = Math.min(40, Math.round(subtotal * 0.1));
+    return { code: 'FIRST10', discount: disc, label: 'First order 10% off' };
+  }
+  return { code: '', discount: 0, label: '' };
+}
 
 export function toPaise(rupees: number): number {
   return Math.round((Number(rupees) || 0) * 100);
