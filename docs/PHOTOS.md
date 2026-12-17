@@ -32,11 +32,11 @@ Per Master Prompt §3: **Real photos for hub, prints, and team. Where a photo is
 - [ ] `sample-pooja-book.webp` — Real printed Aarti Sangrah / Hanuman Chalisa open to show large readable print.
 - [ ] `sample-photo-glossy.webp` — Real glossy A4 / 4×6 photo prints fanned on the desk.
 
-### C. Website — "How it works" 4-Step Timeline (Section 3)
-- [ ] `app-step-1-upload.webp` — Real screenshot of `apps/app` Upload screen (captured automatically in Phase 2/4).
-- [ ] `app-step-2-settings.webp` — Real screenshot of `apps/app` Print Settings + Mixed page grid (captured in Phase 2/4).
-- [ ] `app-step-3-cart.webp` — Real screenshot of `apps/app` Cart & transparent bill (captured in Phase 2/4).
-- [ ] `app-step-4-track.webp` — Real screenshot of `apps/app` 4-step Live Order Tracker (captured in Phase 2/4).
+### C. Website — "How it works" 4-Step Timeline (Section 3) — **DONE (captured in Phase 4)**
+- [x] `apps/web/public/images/app-steps/step-1-upload.webp` (21 KB) — Real screenshot of `apps/app` Upload screen.
+- [x] `apps/web/public/images/app-steps/step-2-settings.webp` (19 KB) — Real screenshot of `apps/app` Print Settings + Spiral binding preview.
+- [x] `apps/web/public/images/app-steps/step-3-cart.webp` (20 KB) — Real screenshot of `apps/app` Cart & transparent bill + trust strip.
+- [x] `apps/web/public/images/app-steps/step-4-track.webp` (17 KB) — Real screenshot of `apps/app` Order Confirmed stamp & 4-step Live Order Tracker.
 
 ### D. App — Ready Prints Real Overhead Product Shots (Mist `#F3F4F8` background, top view, `<80 KB` WebP)
 - [ ] `ready-aarti-sangrah.webp` — Real top-view photo of printed Aarti Sangrah (Large Print) + 3 inside-page shots.

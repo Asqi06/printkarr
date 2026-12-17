@@ -1,0 +1,77 @@
+---
+import type { Lang } from '@printkarr/core';
+import { prefixForLang, SITE, type SeoPageDef } from '../data/site';
+import PriceCalculator from './PriceCalculator.astro';
+
+interface Props {
+  page: SeoPageDef;
+  lang: Lang;
+}
+
+const { page, lang } = Astro.props;
+const pfx = prefixForLang(lang);
+const ctaHref = page.ctaHref || SITE.appUrl;
+const ctaLabel = page.ctaLabel || 'Upload & print';
+---
+
+<article style="padding: 20px 16px 48px;">
+  <nav aria-label="Breadcrumb" style="font-size: 12px; color: var(--pk-grey); margin-bottom: 12px;">
+    <a href={pfx || '/'} style="color: var(--pk-grey); text-decoration: none;">PrintKarr</a>
+    <span aria-hidden="true"> / </span>
+    <span style="color: var(--pk-ink); font-weight: 600;">{page.eyebrow}</span>
+  </nav>
+
+  <h1 style="font-size: 28px; line-height: 1.15; margin: 0 0 10px;">{page.heading}</h1>
+  <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.55; color: var(--pk-grey);">{page.lead}</p>
+
+  <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
+    <a href={ctaHref} class="pk-btn pk-btn--primary" style="flex: 1 1 170px;">
+      {ctaLabel}
+    </a>
+    <a
+      href={`https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(`Hi PrintKarr, asking about ${page.heading}`)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="pk-btn pk-btn--secondary"
+      style="flex: 1 1 130px;"
+    >
+      WhatsApp desk
+    </a>
+  </div>
+
+  <!-- Highlights ledger -->
+  <ul style="list-style: none; margin: 0 0 28px; padding: 0; border-top: 1.5px solid var(--pk-ink);">
+    {page.highlights.map((h) => (
+      <li style="padding: 11px 0; border-bottom: 1px solid var(--pk-line); font-size: 14px; color: var(--pk-ink); display: flex; gap: 10px;">
+        <span style="color: var(--pk-cobalt); font-weight: 700;" aria-hidden="true">✓</span>
+        <span>{h}</span>
+      </li>
+    ))}
+  </ul>
+
+  {(page.showPricingTable || page.showCalculator) && (
+    <div style="margin-bottom: 28px;">
+      <PriceCalculator
+        showTable={Boolean(page.showPricingTable)}
+        showCalculator={Boolean(page.showCalculator)}
+        uid={`sub-${page.slug}`}
+      />
+    </div>
+  )}
+
+  <div style="display: flex; flex-direction: column; gap: 20px;">
+    {page.sections.map((sec) => (
+      <section style="padding-top: 16px; border-top: 1px solid var(--pk-line);">
+        <h2 style="font-size: 18px; margin: 0 0 6px;">{sec.title}</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.6; color: var(--pk-grey);">{sec.body}</p>
+      </section>
+    ))}
+  </div>
+
+  <div style="margin-top: 28px; padding: 16px; border-radius: 12px; background: var(--pk-mist); border: 1px solid var(--pk-line);">
+    <strong style="display: block; font-size: 14px; color: var(--pk-ink);">PrintKarr Chala Desk, Vapi</strong>
+    <p style="margin: 4px 0 0; font-size: 12px; color: var(--pk-grey); line-height: 1.5;">
+      {SITE.hubAddress} · Open {SITE.hours} · <a href={`tel:${SITE.supportTel}`} class="pk-num" style="color: var(--pk-cobalt); font-weight: 600;">{SITE.supportPhone}</a>
+    </p>
+  </div>
+</article>

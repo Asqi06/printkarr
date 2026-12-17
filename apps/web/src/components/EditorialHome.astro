@@ -1,0 +1,750 @@
+---
+import type { Lang } from '@printkarr/core';
+import { HOME_COPY, prefixForLang, SITE } from '../data/site';
+import PriceCalculator from './PriceCalculator.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = HOME_COPY[lang];
+const pfx = prefixForLang(lang);
+
+const WHAT_WE_PRINT = [
+  {
+    title: 'Assignments, lab manuals & spiral reports',
+    meta: '75 / 100 GSM · Spiral ₹30 · Wiro ₹50',
+    href: '/spiral-binding-vapi',
+    img: '/images/samples/gallery-thesis.webp',
+  },
+  {
+    title: 'Admit cards, resumes & urgent forms',
+    meta: 'Crisp A4 · Auto-deleted after print',
+    href: `${pfx}/admit-card-printing`,
+    img: '/images/samples/forms.webp',
+  },
+  {
+    title: 'Mixed B&W + colour documents',
+    meta: 'Pay colour only on the pages you tap',
+    href: '/printing-services-vapi',
+    img: '/images/samples/mixed-pages.webp',
+  },
+  {
+    title: 'Glossy photos & custom A4 stickers',
+    meta: 'Glossy ₹17/pg · Sticker sheet ₹69',
+    href: '/photo-printing-vapi',
+    img: '/images/samples/photos.webp',
+  },
+  {
+    title: 'Certificates, brochures & GIDC bulk runs',
+    meta: 'Auto volume drop down to ₹1.20/side',
+    href: '/business-printing-india',
+    img: '/images/samples/gallery-brochures.webp',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'Are print rates really the same in the app as on this table?',
+    a: 'Yes. Both this website and the PrintKarr app read from the same server slab rules (1–49 sides ₹3 B&W / ₹6 colour, dropping automatically at 50+, 100+, 200+, and 500+ sides).',
+  },
+  {
+    q: 'Do I have to create an account just to check my print price?',
+    a: 'No. Upload your PDF, configure B&W/colour/binding, and check your exact total without logging in. Phone OTP happens only when you are ready to pay.',
+  },
+  {
+    q: 'What happens to my uploaded admit card or personal PDF?',
+    a: 'Files go into private storage with no public URL, are accessed only to print your job at our Chala desk, and are auto-deleted after printing.',
+  },
+  {
+    q: 'Can I print only 4 colour pages inside a 50-page B&W PDF?',
+    a: 'Yes. Pick "Mixed pages" in the app and tap the exact colour page numbers — the remaining 46 pages are billed at B&W rates.',
+  },
+  {
+    q: 'What if there is a smudge or cut-off margin?',
+    a: 'Send a photo on WhatsApp (+91 90167 03180) within 24 hours for a free reprint or full refund.',
+  },
+  {
+    q: 'Can I pick up my order myself to save delivery charges?',
+    a: 'Yes — select Chala Hub Self-Pickup (Sarjan Residency, near Saga Casa, Chala, Vapi) inside Cart for ₹0 delivery fee.',
+  },
+];
+---
+
+<!-- 1. HERO: Editorial paper-and-ink headline + PDF-to-bound-report animation -->
+<section class="hero-sec">
+  <div class="ed-regmark">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="8" cy="8" r="4.5" stroke="#2440E6" stroke-width="1.35" />
+      <line x1="8" y1="1" x2="8" y2="15" stroke="#2440E6" stroke-width="1.35" />
+      <line x1="1" y1="8" x2="15" y2="8" stroke="#2440E6" stroke-width="1.35" />
+    </svg>
+    <span>{c.locationLine}</span>
+  </div>
+
+  <h1 class="hero-h1">{c.heroH1}</h1>
+  <p class="hero-sub">{c.heroSub}</p>
+
+  <!-- Primary CTA (#FFE14D highlighter — the ONLY highlighter CTA on the page) + Secondary -->
+  <div class="hero-ctas">
+    <a href={SITE.appUrl} class="pk-btn pk-btn--highlighter" style="flex: 1.3 1 175px;">
+      {c.primaryCta}
+    </a>
+    <a href="#how-it-works" class="pk-btn pk-btn--secondary" style="flex: 1 1 125px;">
+      {c.secondaryCta}
+    </a>
+  </div>
+
+  <!-- One bespoke animation: A PDF sheet becomes a crisp spiral-bound report (transform + opacity only) -->
+  <figure class="pdf-morph-stage" aria-label="Animation showing a PDF file turning into a spiral-bound printed report">
+    <svg viewBox="0 0 360 156" width="360" height="156" fill="none" style="width: 100%; height: auto; display: block;">
+      <!-- Subtle print registration marks in 4 corners -->
+      <path d="M12 18 H22 M17 13 V23" stroke="#D9DCE5" stroke-width="1.2" />
+      <path d="M338 18 H348 M343 13 V23" stroke="#D9DCE5" stroke-width="1.2" />
+      <path d="M12 138 H22 M17 133 V143" stroke="#D9DCE5" stroke-width="1.2" />
+      <path d="M338 138 H348 M343 133 V143" stroke="#D9DCE5" stroke-width="1.2" />
+
+      <!-- Left: Raw PDF file -->
+      <g class="morph-pdf">
+        <path d="M36 28 H94 L112 46 V128 H36 V28 Z" fill="#FFFFFF" stroke="#14161F" stroke-width="2" stroke-linejoin="round" />
+        <path d="M94 28 V46 H112 Z" fill="#2440E6" stroke="#14161F" stroke-width="1.8" stroke-linejoin="round" />
+        <rect x="46" y="56" width="38" height="16" rx="3" fill="#EEF1FD" />
+        <text x="53" y="68" fill="#2440E6" font-size="10.5" font-weight="700" font-family="Figtree, sans-serif">.PDF</text>
+        <line x1="46" y1="84" x2="98" y2="84" stroke="#D9DCE5" stroke-width="3" stroke-linecap="round" />
+        <line x1="46" y1="95" x2="90" y2="95" stroke="#D9DCE5" stroke-width="3" stroke-linecap="round" />
+        <line x1="46" y1="106" x2="82" y2="106" stroke="#D9DCE5" stroke-width="3" stroke-linecap="round" />
+      </g>
+
+      <!-- Middle: Crisp feed arrow -->
+      <g class="morph-arrow">
+        <line x1="138" y1="78" x2="188" y2="78" stroke="#2440E6" stroke-width="2.2" stroke-dasharray="4 4" stroke-linecap="round" />
+        <path d="M182 71 L191 78 L182 85" stroke="#2440E6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <text x="142" y="64" fill="#555B6B" font-size="10" font-weight="600" font-family="Figtree, sans-serif">Print + Bind</text>
+      </g>
+
+      <!-- Right: Finished spiral-bound printed report -->
+      <g class="morph-report">
+        <!-- Back cover sheet offset -->
+        <rect x="228" y="30" width="88" height="100" rx="4" fill="#E4E7F0" stroke="#14161F" stroke-width="1.8" />
+        <!-- Front bound report cover -->
+        <rect x="222" y="24" width="88" height="100" rx="4" fill="#FFFFFF" stroke="#14161F" stroke-width="2" />
+        <!-- Clear acetate diagonal sheen line -->
+        <line x1="234" y1="30" x2="226" y2="54" stroke="#EEF1FD" stroke-width="3" stroke-linecap="round" />
+        <!-- Cobalt title band + crisp text bars -->
+        <rect x="236" y="38" width="58" height="10" rx="2" fill="#14161F" />
+        <rect x="236" y="54" width="44" height="5" rx="2" fill="#2440E6" />
+        <line x1="236" y1="70" x2="296" y2="70" stroke="#D9DCE5" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="236" y1="80" x2="288" y2="80" stroke="#D9DCE5" stroke-width="2.5" stroke-linecap="round" />
+        <!-- Stamp badge -->
+        <rect x="236" y="96" width="54" height="16" rx="3" fill="#E7F6EE" stroke="#0B7A44" stroke-width="1.2" />
+        <text x="242" y="107.5" fill="#0B7A44" font-size="8.5" font-weight="700" font-family="Figtree, sans-serif">READY A4</text>
+        <!-- Spiral binding rings snapping onto spine -->
+        <g class="morph-rings">
+          <rect x="214" y="33" width="14" height="5.5" rx="2.75" fill="#14161F" />
+          <rect x="214" y="51" width="14" height="5.5" rx="2.75" fill="#14161F" />
+          <rect x="214" y="69" width="14" height="5.5" rx="2.75" fill="#14161F" />
+          <rect x="214" y="87" width="14" height="5.5" rx="2.75" fill="#14161F" />
+          <rect x="214" y="105" width="14" height="5.5" rx="2.75" fill="#14161F" />
+        </g>
+      </g>
+    </svg>
+    <figcaption style="font-size: 12px; color: var(--pk-grey); padding: 8px 12px; border-top: 1px solid var(--pk-line); display: flex; justify-content: space-between;">
+      <span>PDF / JPG / PNG up to 20 MB</span>
+      <span class="pk-num" style="font-weight: 600; color: var(--pk-ink);">From ₹3/side · Chala, Vapi</span>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- 2. PROBLEM: Closed shop, long queue, unknown bill — ink-ruled editorial rows (NOT identical cards) -->
+<section class="ed-section ed-section--mist">
+  <h2 class="ed-h2">{c.problemTitle}</h2>
+
+  <div class="problem-list">
+    <!-- Scene 1: Closed shop shutter -->
+    <article class="problem-row">
+      <svg class="problem-illu" viewBox="0 0 64 64" width="60" height="60" fill="none" aria-hidden="true">
+        <rect x="6" y="10" width="52" height="44" rx="4" fill="#FFFFFF" stroke="#14161F" stroke-width="2" />
+        <line x1="6" y1="22" x2="58" y2="22" stroke="#14161F" stroke-width="1.8" />
+        <line x1="6" y1="32" x2="58" y2="32" stroke="#D9DCE5" stroke-width="1.8" />
+        <line x1="6" y1="42" x2="58" y2="42" stroke="#D9DCE5" stroke-width="1.8" />
+        <rect x="19" y="27" width="26" height="14" rx="3" fill="#FDECEA" stroke="#B3261E" stroke-width="1.6" />
+        <line x1="25" y1="34" x2="39" y2="34" stroke="#B3261E" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <div>
+        <h3>{c.problems[0].title}</h3>
+        <p>{c.problems[0].body}</p>
+      </div>
+    </article>
+
+    <!-- Scene 2: Long queue -->
+    <article class="problem-row">
+      <svg class="problem-illu" viewBox="0 0 64 64" width="60" height="60" fill="none" aria-hidden="true">
+        <circle cx="16" cy="24" r="5" fill="#FFFFFF" stroke="#14161F" stroke-width="2" />
+        <path d="M9 46 C9 37 23 37 23 46" stroke="#14161F" stroke-width="2" stroke-linecap="round" />
+        <circle cx="32" cy="24" r="5" fill="#FFFFFF" stroke="#555B6B" stroke-width="2" />
+        <path d="M25 46 C25 37 39 37 39 46" stroke="#555B6B" stroke-width="2" stroke-linecap="round" />
+        <circle cx="48" cy="24" r="5" fill="#EEF1FD" stroke="#2440E6" stroke-width="2" />
+        <path d="M41 46 C41 37 55 37 55 46" stroke="#2440E6" stroke-width="2" stroke-linecap="round" />
+        <line x1="8" y1="53" x2="56" y2="53" stroke="#D9DCE5" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <div>
+        <h3>{c.problems[1].title}</h3>
+        <p>{c.problems[1].body}</p>
+      </div>
+    </article>
+
+    <!-- Scene 3: Unknown bill -->
+    <article class="problem-row">
+      <svg class="problem-illu" viewBox="0 0 64 64" width="60" height="60" fill="none" aria-hidden="true">
+        <path d="M16 8 H48 V54 L42 50 L36 54 L30 50 L24 54 L16 50 V8 Z" fill="#FFFFFF" stroke="#14161F" stroke-width="2" stroke-linejoin="round" />
+        <line x1="23" y1="20" x2="41" y2="20" stroke="#D9DCE5" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="23" y1="29" x2="36" y2="29" stroke="#D9DCE5" stroke-width="2.5" stroke-linecap="round" />
+        <text x="27" y="45" fill="#2440E6" font-size="15" font-weight="700" font-family="Bricolage Grotesque, sans-serif">₹?</text>
+      </svg>
+      <div>
+        <h3>{c.problems[2].title}</h3>
+        <p>{c.problems[2].body}</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 3. HOW IT WORKS: Real 4-step vertical timeline with real apps/app WebP screenshots -->
+<section id="how-it-works" class="ed-section">
+  <h2 class="ed-h2">{c.howTitle}</h2>
+  <p class="ed-lead">{c.howSub}</p>
+
+  <ol class="timeline">
+    {c.steps.map((s) => (
+      <li class="timeline-item">
+        <div class="timeline-rail">
+          <span class="pk-num timeline-num">{s.num}</span>
+          <span class="timeline-line" aria-hidden="true"></span>
+        </div>
+        <div class="timeline-content">
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+          <div class="phone-frame">
+            <img
+              src={s.img}
+              alt={s.alt}
+              width="344"
+              height="620"
+              loading="lazy"
+              decoding="async"
+              style="width: 100%; height: auto; display: block;"
+            />
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<!-- 4. WHAT WE PRINT: Editorial list with photos linking to existing SEO pages (NO product grid) -->
+<section class="ed-section ed-section--mist">
+  <h2 class="ed-h2">{c.whatTitle}</h2>
+  <p class="ed-lead">{c.whatSub}</p>
+
+  <ul class="editorial-list">
+    {WHAT_WE_PRINT.map((item) => (
+      <li>
+        <a href={item.href} class="editorial-row">
+          <img
+            src={item.img}
+            alt=""
+            width="64"
+            height="64"
+            loading="lazy"
+            decoding="async"
+            class="editorial-row__thumb"
+          />
+          <div style="flex: 1; min-width: 0;">
+            <span class="editorial-row__title">{item.title}</span>
+            <span class="pk-num editorial-row__meta">{item.meta}</span>
+          </div>
+          <span class="editorial-row__arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px;">
+    <a href={`${pfx}/printing-in-vapi`} style="color: var(--pk-cobalt); font-weight: 700; text-decoration: none;">Vapi areas →</a>
+    <a href={`${pfx}/printing-in-daman`} style="color: var(--pk-cobalt); font-weight: 700; text-decoration: none;">Daman areas →</a>
+    <a href="/custom-stickers-vapi" style="color: var(--pk-cobalt); font-weight: 700; text-decoration: none;">Sticker sheets →</a>
+    <a href="/certificate-card-printing-vapi" style="color: var(--pk-cobalt); font-weight: 700; text-decoration: none;">Certificates →</a>
+  </div>
+</section>
+
+<!-- 5. PRICE, OPENLY: Slab table + interactive calculator -->
+<section id="prices" class="ed-section">
+  <h2 class="ed-h2">{c.priceTitle}</h2>
+  <p class="ed-lead" style="margin-bottom: 18px;">{c.priceSub}</p>
+
+  <PriceCalculator showTable={true} showCalculator={true} uid="home-calc" />
+
+  <p style="margin: 14px 0 0; font-size: 13px;">
+    <a href={`${pfx}/printing-prices`} style="color: var(--pk-cobalt); font-weight: 700; text-decoration: none;">
+      See full rate breakdown &amp; paper specs →
+    </a>
+  </p>
+</section>
+
+<!-- 6. INSIDE OUR HUB: Marked real photo slots matching docs/PHOTOS.md (zero fake stock photos) -->
+<section class="ed-section ed-section--mist">
+  <h2 class="ed-h2">{c.hubTitle}</h2>
+  <p class="ed-lead">{c.hubSub}</p>
+
+  <div class="hub-grid">
+    <!-- Full-width lead slot: hub-counter.webp -->
+    <div class="pk-photo-slot" style="aspect-ratio: 16 / 10;">
+      <strong style="font-size: 14px; color: var(--pk-ink);">Chala print desk — real daylight photo</strong>
+      <span class="pk-num" style="font-size: 12px;">Slot: hub-counter.webp · docs/PHOTOS.md</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+      <div class="pk-photo-slot" style="aspect-ratio: 1 / 1; padding: 12px;">
+        <strong style="font-size: 13px; color: var(--pk-ink);">Printer output</strong>
+        <span class="pk-num" style="font-size: 11px;">hub-printer.webp</span>
+      </div>
+      <div class="pk-photo-slot" style="aspect-ratio: 1 / 1; padding: 12px;">
+        <strong style="font-size: 13px; color: var(--pk-ink);">Paper &amp; coils</strong>
+        <span class="pk-num" style="font-size: 11px;">hub-paper-binding.webp</span>
+      </div>
+    </div>
+
+    <!-- Founder editorial row -->
+    <div class="founder-note">
+      <div class="pk-photo-slot" style="width: 78px; height: 78px; padding: 6px; border-radius: 10px; flex-shrink: 0;">
+        <span class="pk-num" style="font-size: 10px; line-height: 1.2;">hub-founder.webp</span>
+      </div>
+      <div style="min-width: 0;">
+        <strong style="display: block; font-size: 14px; color: var(--pk-ink);">Run directly by the founder in Chala, Vapi</strong>
+        <p style="margin: 4px 0 0; font-size: 13px; color: var(--pk-grey); line-height: 1.45;">
+          When you call <a href={`tel:${SITE.supportTel}`} class="pk-num" style="color: var(--pk-ink); font-weight: 600;">{SITE.supportPhone}</a>, you reach the desk actually printing and packing your order.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. PROMISES: Ink-ruled trust ledger linking directly to policies -->
+<section class="ed-section">
+  <h2 class="ed-h2">{c.promisesTitle}</h2>
+
+  <ul class="promise-ledger">
+    <li>
+      <a href="/refund-policy">
+        <div>
+          <strong>Free reprint or refund</strong>
+          <span>Smudged print, cut margin, or wrong binding? Send a photo for a free reprint or refund.</span>
+        </div>
+        <span class="promise-link">Policy →</span>
+      </a>
+    </li>
+    <li>
+      <a href="/privacy">
+        <div>
+          <strong>Private files, auto-deleted</strong>
+          <span>Stored in private storage only to print your order, then automatically deleted.</span>
+        </div>
+        <span class="promise-link">Policy →</span>
+      </a>
+    </li>
+    <li>
+      <a href="/shipping-policy">
+        <div>
+          <strong>Vapi &amp; Daman delivery · {SITE.hours}</strong>
+          <span>Doorstep delivery across Vapi &amp; Daman, or ₹0 self-pickup at Chala Hub.</span>
+        </div>
+        <span class="promise-link">Policy →</span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<!-- 8. REVIEWS: Honest Google reviews block — zero invented ratings/numbers/quotes -->
+<section class="ed-section ed-section--mist">
+  <h2 class="ed-h2">{c.reviewsTitle}</h2>
+  <p class="ed-lead">{c.reviewsBody}</p>
+
+  <div class="pk-paper-sheet" style="margin-top: 16px; padding: 16px;">
+    <p style="margin: 0 0 12px; font-size: 13px; color: var(--pk-ink); line-height: 1.5;">
+      Verified customer reviews are hosted directly on Google Maps for <strong>PrintKarr, Chala, Vapi</strong>.
+    </p>
+    <a
+      href={SITE.googleReviewsUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="pk-btn pk-btn--secondary"
+      style="width: 100%;"
+    >
+      {c.reviewsCta}
+    </a>
+  </div>
+</section>
+
+<!-- 9. FOR SHOPS AND BUSINESS: One short editorial block -->
+<section class="ed-section">
+  <div style="border-left: 3px solid var(--pk-cobalt); padding-left: 14px;">
+    <h2 style="font-size: 20px; margin: 0;">{c.shopsTitle}</h2>
+    <p style="margin: 6px 0 14px; font-size: 14px; color: var(--pk-grey); line-height: 1.55;">
+      {c.shopsBody}
+    </p>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+      <a href={`${pfx}/for-shops`} class="pk-btn pk-btn--secondary" style="min-height: 42px; padding: 0 14px; font-size: 13px;">
+        QR queue for print shops
+      </a>
+      <a href="/business-printing-india" class="pk-btn pk-btn--secondary" style="min-height: 42px; padding: 0 14px; font-size: 13px;">
+        Business &amp; bulk printing
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 10. FAQ + GET THE APP & WHATSAPP -->
+<section class="ed-section ed-section--mist">
+  <h2 class="ed-h2">{c.faqTitle}</h2>
+
+  <div class="faq-list">
+    {FAQS.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <p style="margin: 14px 0 0; font-size: 13px;">
+    <a href={`${pfx}/faq`} style="color: var(--pk-cobalt); font-weight: 700; text-decoration: none;">
+      View all questions →
+    </a>
+  </p>
+</section>
+
+<section class="ed-section" style="padding-bottom: 48px;">
+  <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 18px;">
+    <!-- Karru waving SVG (inline paper-and-ink mascot) -->
+    <svg width="68" height="62" viewBox="0 0 120 110" fill="none" aria-hidden="true" style="flex-shrink: 0;">
+      <ellipse cx="60" cy="100" rx="26" ry="4" fill="#EAEDF4" />
+      <path d="M32 64 Q22 72 26 82" stroke="#14161F" stroke-width="2.4" stroke-linecap="round" />
+      <g class="pk-anim-wave">
+        <path d="M86 60 Q98 48 102 36" stroke="#14161F" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="103" cy="34" r="3" fill="#14161F" />
+      </g>
+      <path d="M32 22 H72 L88 38 V90 H32 V22 Z" fill="#FFFFFF" stroke="#14161F" stroke-width="2.4" stroke-linejoin="round" />
+      <path d="M72 22 V38 H88 Z" fill="#2440E6" stroke="#14161F" stroke-width="2" stroke-linejoin="round" />
+      <circle cx="50" cy="54" r="2.6" fill="#14161F" />
+      <circle cx="70" cy="54" r="2.6" fill="#14161F" />
+      <path d="M53 63 Q60 69 67 63" stroke="#14161F" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="50" y1="90" x2="50" y2="97" stroke="#14161F" stroke-width="2.4" stroke-linecap="round" />
+      <line x1="70" y1="90" x2="70" y2="97" stroke="#14161F" stroke-width="2.4" stroke-linecap="round" />
+    </svg>
+    <div style="min-width: 0;">
+      <h2 class="ed-h2" style="font-size: 22px;">{c.closingTitle}</h2>
+      <p class="ed-lead" style="margin-top: 4px;">{c.closingSub}</p>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px;">
+    <a href={SITE.appUrl} class="pk-btn pk-btn--primary" style="width: 100%;">
+      Open PrintKarr ordering app →
+    </a>
+    <a
+      href={`https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent('Hi PrintKarr, I want to print a document in Vapi/Daman.')}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="pk-btn pk-btn--secondary"
+      style="width: 100%;"
+    >
+      Message desk on WhatsApp
+    </a>
+  </div>
+  <p style="margin: 10px 0 0; font-size: 12px; color: var(--pk-grey); text-align: center;">
+    Android APK (in.printkarr.app) — install directly once signed in Phase 5.
+  </p>
+</section>
+
+<style>
+  .hero-sec {
+    padding: 24px 16px 36px;
+  }
+  .hero-h1 {
+    font-size: 32px;
+    line-height: 1.1;
+    margin: 12px 0 12px;
+    color: var(--pk-ink);
+  }
+  .hero-sub {
+    margin: 0 0 20px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--pk-grey);
+  }
+  .hero-ctas {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pdf-morph-stage {
+    margin: 24px 0 0;
+    border: 1px solid var(--pk-line);
+    border-radius: 12px;
+    background: var(--pk-mist);
+    overflow: hidden;
+  }
+
+  /* Bespoke Hero PDF -> Bound Report animation (transform & opacity only, < 1.2s) */
+  @keyframes pk-morph-pdf-in {
+    0% { transform: translateX(-8px); opacity: 0.25; }
+    100% { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes pk-morph-report-in {
+    0% { transform: translateX(8px) scale(0.97); opacity: 0.25; }
+    100% { transform: translateX(0) scale(1); opacity: 1; }
+  }
+  @keyframes pk-morph-rings-snap {
+    0% { transform: translateX(-6px); opacity: 0.2; }
+    100% { transform: translateX(0); opacity: 1; }
+  }
+  .morph-pdf {
+    animation: pk-morph-pdf-in 420ms cubic-bezier(0.2, 0, 0, 1) 1 both;
+  }
+  .morph-report {
+    transform-origin: 266px 74px;
+    animation: pk-morph-report-in 520ms cubic-bezier(0.2, 0, 0, 1) 120ms 1 both;
+  }
+  .morph-rings {
+    animation: pk-morph-rings-snap 380ms cubic-bezier(0.2, 0, 0, 1) 360ms 1 both;
+  }
+
+  .problem-list {
+    margin-top: 20px;
+    border-top: 1.5px solid var(--pk-ink);
+  }
+  .problem-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--pk-line);
+  }
+  .problem-illu {
+    flex-shrink: 0;
+  }
+  .problem-row h3 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .problem-row p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--pk-grey);
+  }
+
+  .timeline {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 12px;
+  }
+  .timeline-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .timeline-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--pk-cobalt);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .timeline-line {
+    width: 1.5px;
+    flex: 1;
+    background: var(--pk-line);
+    margin-top: 8px;
+  }
+  .timeline-item:last-child .timeline-line {
+    display: none;
+  }
+  .timeline-content h3 {
+    margin: 4px 0 4px;
+    font-size: 17px;
+  }
+  .timeline-content p {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--pk-grey);
+  }
+  .phone-frame {
+    max-width: 240px;
+    border: 1.5px solid var(--pk-ink);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--pk-paper);
+    box-shadow: 0 4px 16px rgba(20, 22, 31, 0.08);
+  }
+
+  .editorial-list {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    border-top: 1.5px solid var(--pk-ink);
+  }
+  .editorial-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--pk-line);
+    text-decoration: none;
+    color: var(--pk-ink);
+    min-height: 68px;
+  }
+  .editorial-row__thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid var(--pk-line);
+    background: var(--pk-paper);
+    flex-shrink: 0;
+  }
+  .editorial-row__title {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .editorial-row__meta {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--pk-grey);
+  }
+  .editorial-row__arrow {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--pk-cobalt);
+    flex-shrink: 0;
+  }
+
+  .hub-grid {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .founder-note {
+    margin-top: 4px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--pk-paper);
+    border: 1px solid var(--pk-line);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .promise-ledger {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    border-top: 1.5px solid var(--pk-ink);
+  }
+  .promise-ledger a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--pk-line);
+    text-decoration: none;
+    color: var(--pk-ink);
+  }
+  .promise-ledger strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .promise-ledger span {
+    display: block;
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--pk-grey);
+    line-height: 1.45;
+  }
+  .promise-ledger .promise-link {
+    margin-top: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pk-cobalt);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .faq-list {
+    margin-top: 16px;
+    border-top: 1.5px solid var(--pk-ink);
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--pk-line);
+  }
+  .faq-item summary {
+    padding: 14px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--pk-ink);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .faq-item summary::after {
+    content: '+';
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--pk-cobalt);
+    flex-shrink: 0;
+  }
+  .faq-item[open] summary::after {
+    content: '−';
+  }
+  .faq-item p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--pk-grey);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .morph-pdf,
+    .morph-report,
+    .morph-rings {
+      animation: none !important;
+    }
+  }
+</style>

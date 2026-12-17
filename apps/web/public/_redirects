@@ -1,0 +1,22 @@
+# Moved ordering app routes (301 permanent redirects — preserve query params on Cloudflare Pages/Workers)
+/order https://app.printkarr.in/upload 301
+/gu/order https://app.printkarr.in/upload?lang=gu 301
+/hinglish/order https://app.printkarr.in/upload?lang=hinglish 301
+/track https://app.printkarr.in/orders 301
+/gu/track https://app.printkarr.in/orders?lang=gu 301
+/hinglish/track https://app.printkarr.in/orders?lang=hinglish 301
+/shop https://app.printkarr.in/shop 301
+/cart https://app.printkarr.in/cart 301
+/orders https://app.printkarr.in/orders 301
+
+# Preserved legacy SEO 301 redirects
+/blogs/admit-card-printing-checklist /admit-card-printing 301
+/blogs/colleges-24-7-print /printing-in-vapi 301
+/blogs/prepare-documents-for-printing-vapi /how-it-works 301
+/blogs/replacing-xerox-queues /how-it-works 301
+/blogs/running-a-printkarr-kiosk /for-shops 301
+/blogs /faq 301
+/xerox /printing-in-vapi 301
+/collections/trending-decor /custom-printing-vapi 301
+/franchise /for-shops 301
+/kiosks /for-shops 301

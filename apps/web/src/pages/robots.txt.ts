@@ -1,0 +1,18 @@
+import { SITE } from '../data/site';
+
+export function GET() {
+  const body = `User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /ops-gate-pk94
+Disallow: /partner
+Disallow: /s/
+
+Sitemap: ${SITE.domain}/sitemap.xml
+`;
+  return new Response(body, {
+    status: 200,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}

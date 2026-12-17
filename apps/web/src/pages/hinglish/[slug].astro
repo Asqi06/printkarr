@@ -1,0 +1,29 @@
+---
+import WebLayout from '../../layouts/WebLayout.astro';
+import EditorialSubpage from '../../components/EditorialSubpage.astro';
+import { SEO_PAGES, type SeoPageDef } from '../../data/site';
+
+export function getStaticPaths() {
+  return SEO_PAGES.filter((p) => p.localized).map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+interface Props {
+  page: SeoPageDef;
+}
+
+const { page } = Astro.props;
+---
+
+<WebLayout
+  title={`${page.title} (Hinglish)`}
+  description={page.description}
+  lang="hinglish"
+  canonicalPath={`/hinglish/${page.slug}`}
+  hasLocalizedAlternates={true}
+  noIndex={true}
+>
+  <EditorialSubpage page={page} lang="hinglish" />
+</WebLayout>

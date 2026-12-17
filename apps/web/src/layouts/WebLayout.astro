@@ -1,19 +1,36 @@
 ---
 import '@printkarr/ui/fonts.css';
 import '@printkarr/ui/tokens.css';
+import '@printkarr/ui/animations.css';
+import type { Lang } from '@printkarr/core';
+import { SITE } from '../data/site';
 
 interface Props {
   title: string;
   description?: string;
-  lang?: 'en' | 'gu' | 'hinglish';
+  lang?: Lang;
+  canonicalPath?: string;
+  hasLocalizedAlternates?: boolean;
+  noIndex?: boolean;
 }
 
 const {
   title,
   description = 'PrintKarr — Doorstep document printing and spiral binding from Chala, Vapi for Vapi and Daman.',
-  lang = 'en',
+  lang = 'hinglish',
+  canonicalPath = '/',
+  hasLocalizedAlternates = false,
+  noIndex = false,
 } = Astro.props;
+
 const htmlLang = lang === 'gu' ? 'gu-IN' : lang === 'hinglish' ? 'hi-Latn-IN' : 'en-IN';
+const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = `${SITE.domain}${cleanPath === '/' ? '/' : cleanPath.replace(/\/$/, '')}`;
+const basePath = cleanPath.replace(/^\/(gu|hinglish)(\/|$)/, '/') || '/';
+const enHref = basePath === '/' ? '/' : basePath;
+const guHref = basePath === '/' ? '/gu' : `/gu${basePath}`;
+const hiHref = basePath === '/' ? '/hinglish' : `/hinglish${basePath}`;
+const shouldNoIndex = noIndex || lang === 'hinglish' && cleanPath.startsWith('/hinglish');
 ---
 
 <!doctype html>
@@ -24,43 +41,155 @@ const htmlLang = lang === 'gu' ? 'gu-IN' : lang === 'hinglish' ? 'hi-Latn-IN' : 
     <meta name="theme-color" content="#2440E6" />
     <title>{title} | PrintKarr</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {shouldNoIndex && <meta name="robots" content="noindex, follow" />}
+    {hasLocalizedAlternates && (
+      <>
+        <link rel="alternate" hreflang="en-IN" href={`${SITE.domain}${enHref}`} />
+        <link rel="alternate" hreflang="gu-IN" href={`${SITE.domain}${guHref}`} />
+        <link rel="alternate" hreflang="x-default" href={`${SITE.domain}${enHref}`} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PrintKarr" />
+    <meta property="og:title" content={`${title} | PrintKarr`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${SITE.domain}/images/samples/og-default.webp`} />
   </head>
-  <body>
-    <div class="pk-column">
+  <body class="web-body">
+    <a href="#main" class="skip-link">Skip to content</a>
+
+    <div class="pk-column web-column">
+      <!-- Editorial Website Header (NO cart bar, NO app bottom nav) -->
       <header class="web-header">
-        <a href="/" class="web-brand">
-          <span class="web-mark" aria-hidden="true">PK</span>
-          <span>PrintKarr</span>
-        </a>
-        <a href="/order" class="pk-btn pk-btn--primary" style="min-height: 40px; padding: 0 14px; font-size: 13px;">
-          Upload &amp; print
-        </a>
+        <div class="web-header__top">
+          <a href={lang === 'gu' ? '/gu' : '/'} class="web-brand">
+            <svg width="26" height="30" viewBox="0 0 26 30" fill="none" aria-hidden="true">
+              <path d="M2 2 H17 L24 9 V28 H2 V2 Z" fill="#FFFFFF" stroke="#14161F" stroke-width="2" stroke-linejoin="round" />
+              <path d="M17 2 V9 H24 Z" fill="#2440E6" stroke="#14161F" stroke-width="1.6" stroke-linejoin="round" />
+              <line x1="6" y1="15" x2="17" y2="15" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" />
+              <line x1="6" y1="20" x2="20" y2="20" stroke="#D9DCE5" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span class="web-brand__text">PrintKarr</span>
+          </a>
+
+          <div class="web-lang-switch" role="navigation" aria-label="Language">
+            <a href={enHref} class:list={['web-lang-pill', { active: cleanPath === enHref }]}>EN</a>
+            <a href={guHref} class:list={['web-lang-pill', { active: lang === 'gu' }]}>ગુજ</a>
+            <a href={hiHref} class:list={['web-lang-pill', { active: cleanPath.startsWith('/hinglish') }]}>Hi</a>
+          </div>
+        </div>
+
+        <nav class="web-subnav" aria-label="Website sections">
+          <a href={lang === 'gu' ? '/gu/how-it-works' : '/how-it-works'}>How it works</a>
+          <a href={lang === 'gu' ? '/gu/printing-prices' : '/printing-prices'}>Prices</a>
+          <a href={lang === 'gu' ? '/gu/printing-in-vapi' : '/printing-in-vapi'}>Areas</a>
+          <a href={lang === 'gu' ? '/gu/for-shops' : '/for-shops'}>For shops</a>
+          <a href={SITE.appUrl} class="web-subnav__app">Open app ↗</a>
+        </nav>
       </header>
 
       <main id="main" style="flex: 1;">
         <slot />
       </main>
 
+      <!-- Editorial Website Footer -->
       <footer class="web-footer">
-        <p style="margin: 0; font-size: 12px; color: var(--pk-grey);">
-          PrintKarr · Chala, Vapi · Website editorial shell (Phase 1)
-        </p>
+        <div class="web-footer__head">
+          <div>
+            <strong style="font-family: var(--font-heading); font-size: 18px; color: var(--pk-ink);">PrintKarr</strong>
+            <p style="margin: 4px 0 0; font-size: 12px; color: var(--pk-grey); line-height: 1.5;">
+              {SITE.hubAddress}<br />
+              Open daily · {SITE.hours}
+            </p>
+          </div>
+          <a href={`tel:${SITE.supportTel}`} class="pk-num web-footer__phone">{SITE.supportPhone}</a>
+        </div>
+
+        <div class="web-footer__grid">
+          <div>
+            <h3>What we print</h3>
+            <ul>
+              <li><a href="/printing-services-vapi">Document printing Vapi</a></li>
+              <li><a href="/spiral-binding-vapi">Spiral &amp; wiro binding</a></li>
+              <li><a href="/admit-card-printing">Admit cards &amp; forms</a></li>
+              <li><a href="/photo-printing-vapi">Glossy photo prints</a></li>
+              <li><a href="/custom-stickers-vapi">Custom sticker sheets</a></li>
+              <li><a href="/printing-in-daman">Delivery in Daman</a></li>
+              <li><a href="/business-printing-india">Business &amp; GIDC bulk</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Trust &amp; links</h3>
+            <ul>
+              <li><a href="/printing-prices">Open print rates</a></li>
+              <li><a href="/how-it-works">How it works</a></li>
+              <li><a href="/about">About Chala desk</a></li>
+              <li><a href="/faq">FAQ</a></li>
+              <li><a href="/for-shops">For print shops</a></li>
+              <li><a href="/partner">Partner login</a></li>
+              <li><a href="/contact">Contact &amp; pickup</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="web-footer__policies">
+          <a href="/refund-policy">Reprint &amp; Refund</a>
+          <a href="/privacy">Privacy &amp; Auto-Delete</a>
+          <a href="/shipping-policy">Delivery Policy</a>
+          <a href="/terms">Terms</a>
+        </div>
+
+        <div class="web-footer__bottom">
+          <span>© {new Date().getFullYear()} PrintKarr · Chala, Vapi</span>
+          <span>
+            <a href="/">English</a> · <a href="/gu">ગુજરાતી</a> · <a href="/hinglish">Hinglish</a>
+          </span>
+        </div>
       </footer>
     </div>
   </body>
 </html>
 
-<style>
+<style is:global>
+  .web-body {
+    background: #EAEDF4;
+  }
+  .web-column {
+    background: var(--pk-paper);
+    border-inline: 1px solid var(--pk-line);
+    box-shadow: 0 0 0 1px rgba(20, 22, 31, 0.03);
+  }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 100;
+    background: var(--pk-ink);
+    color: #FFFFFF;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .skip-link:focus {
+    left: 12px;
+  }
   .web-header {
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: 30;
+    background: var(--pk-paper);
+    border-bottom: 1px solid var(--pk-line);
+  }
+  .web-header__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 16px;
-    background: var(--pk-paper);
-    border-bottom: 1px solid var(--pk-line);
+    padding: 10px 16px 8px;
+    gap: 10px;
   }
   .web-brand {
     display: inline-flex;
@@ -68,25 +197,174 @@ const htmlLang = lang === 'gu' ? 'gu-IN' : lang === 'hinglish' ? 'hi-Latn-IN' : 
     gap: 8px;
     text-decoration: none;
     color: var(--pk-ink);
-    font-family: var(--font-heading);
-    font-size: 18px;
-    font-weight: 700;
+    min-height: 44px;
   }
-  .web-mark {
+  .web-brand__text {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .web-lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--pk-mist);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--pk-line);
+  }
+  .web-lang-pill {
+    min-width: 36px;
+    min-height: 32px;
+    padding: 0 8px;
+    border-radius: 7px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: var(--pk-cobalt);
-    color: #FFFFFF;
-    font-size: 13px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pk-grey);
+    text-decoration: none;
+  }
+  .web-lang-pill.active {
+    background: var(--pk-paper);
+    color: var(--pk-ink);
+    box-shadow: 0 1px 2px rgba(20, 22, 31, 0.08);
+  }
+  .web-subnav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border-top: 1px solid var(--pk-mist);
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .web-subnav a {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--pk-grey);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .web-subnav a:hover {
+    color: var(--pk-ink);
+  }
+  .web-subnav .web-subnav__app {
+    margin-left: auto;
+    color: var(--pk-cobalt);
     font-weight: 700;
   }
   .web-footer {
-    padding: 24px 16px 40px;
-    border-top: 1px solid var(--pk-line);
+    padding: 32px 16px 40px;
+    border-top: 2px solid var(--pk-ink);
     background: var(--pk-mist);
+  }
+  .web-footer__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--pk-line);
+  }
+  .web-footer__phone {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pk-cobalt);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .web-footer__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--pk-line);
+  }
+  .web-footer__grid h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pk-ink);
+  }
+  .web-footer__grid ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .web-footer__grid a {
+    font-size: 13px;
+    color: var(--pk-grey);
+    text-decoration: none;
+  }
+  .web-footer__grid a:hover {
+    color: var(--pk-ink);
+    text-decoration: underline;
+  }
+  .web-footer__policies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--pk-line);
+    font-size: 12px;
+  }
+  .web-footer__policies a {
+    color: var(--pk-ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .web-footer__bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 14px;
+    font-size: 12px;
+    color: var(--pk-grey);
+  }
+  .web-footer__bottom a {
+    color: var(--pk-ink);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  /* Paper & Ink editorial section utilities */
+  .ed-section {
+    padding: 40px 16px;
+    border-top: 1px solid var(--pk-line);
+  }
+  .ed-section--mist {
+    background: var(--pk-mist);
+  }
+  .ed-h2 {
+    font-size: 24px;
+    line-height: 1.18;
+    margin: 0;
+    color: var(--pk-ink);
+  }
+  .ed-lead {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--pk-grey);
+  }
+  .ed-regmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pk-grey);
   }
 </style>

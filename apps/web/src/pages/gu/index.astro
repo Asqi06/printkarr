@@ -1,0 +1,17 @@
+---
+import WebLayout from '../../layouts/WebLayout.astro';
+import EditorialHome from '../../components/EditorialHome.astro';
+import { HOME_COPY } from '../../data/site';
+
+const c = HOME_COPY.gu;
+---
+
+<WebLayout
+  title={c.metaTitle}
+  description={c.metaDesc}
+  lang="gu"
+  canonicalPath="/gu"
+  hasLocalizedAlternates={true}
+>
+  <EditorialHome lang="gu" />
+</WebLayout>

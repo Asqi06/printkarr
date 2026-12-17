@@ -37,6 +37,16 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   '/kiosks': '/for-shops',
 };
 
+// Moved ordering routes -> app.printkarr.in (active when PUBLIC_APP_URL is configured; preserves query params)
+const APP_ROUTE_REDIRECTS: Record<string, string> = {
+  '/order': '/upload',
+  '/gu/order': '/upload',
+  '/hinglish/order': '/upload',
+  '/track': '/orders',
+  '/gu/track': '/orders',
+  '/hinglish/track': '/orders',
+};
+
 const securityHeaders = defineMiddleware(async (context, next) => {
   const { url } = context;
   const pathname = url.pathname;
@@ -51,6 +61,15 @@ const securityHeaders = defineMiddleware(async (context, next) => {
   }
   if (redirectTarget) {
     return Response.redirect(new URL(`${redirectTarget}${url.search}`, url.origin).toString(), 301);
+  }
+
+  const configuredAppUrl = ((cfEnv as any)?.PUBLIC_APP_URL || import.meta.env.PUBLIC_APP_URL || '').replace(/\/$/, '');
+  const appRedirectTarget = APP_ROUTE_REDIRECTS[normalizedPath];
+  if (configuredAppUrl && appRedirectTarget && !import.meta.env.DEV) {
+    const dest = new URL(`${appRedirectTarget}${url.search}`, `${configuredAppUrl}/`);
+    if (normalizedPath.startsWith('/gu/') && !dest.searchParams.has('lang')) dest.searchParams.set('lang', 'gu');
+    if (normalizedPath.startsWith('/hinglish/') && !dest.searchParams.has('lang')) dest.searchParams.set('lang', 'hinglish');
+    return Response.redirect(dest.toString(), 301);
   }
 
   const response = await next();
