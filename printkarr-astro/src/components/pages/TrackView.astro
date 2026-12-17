@@ -179,6 +179,45 @@ function stepIndex(status: string): number {
                     </ol>
                   )}
 
+                  {!isCancelled && (
+                    <div
+                      class="mb-5 rounded-xl border border-line overflow-hidden bg-paper"
+                      data-web-track-map
+                      data-order-id={o.id}
+                      data-status={o.status}
+                      data-pages={o.pages || 10}
+                      data-copies={o.copies || 1}
+                      data-print-type={o.print_type || 'bw'}
+                      data-binding={o.binding || 'none'}
+                      data-delivery-mode={o.delivery_mode || 'address'}
+                      data-zone={o.delivery_zone || 'chala'}
+                    >
+                      <div class="px-4 py-3 border-b border-line flex items-center justify-between gap-2">
+                        <div>
+                          <span data-eta-phase class="block text-xs font-semibold text-accent">Live MapLibre Tracking</span>
+                          <strong data-eta-badge class="pk-num text-lg text-ink">Calculating ETA…</strong>
+                        </div>
+                        <div class="text-right">
+                          <span data-eta-km class="pk-num block text-xs font-bold text-ink">-- km</span>
+                          <span data-eta-source class="block text-[11px] text-ink-muted">Live sync</span>
+                        </div>
+                      </div>
+                      <div data-map-canvas style="height: 240px; width: 100%; background: #EDF1F8;"></div>
+                      <div class="px-4 py-3 border-t border-line flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div data-eta-pills class="flex flex-wrap gap-1.5"></div>
+                        <a
+                          data-map-directions
+                          href={`https://www.google.com/maps/search/?api=1&query=PrintKarr+Chala+Vapi`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="font-semibold text-accent underline shrink-0"
+                        >
+                          Open Directions ↗
+                        </a>
+                      </div>
+                    </div>
+                  )}
+
                   {hasRiderCoords && (
                     <div class="mb-4 rounded-[10px] bg-mint/50 border border-line p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span class="font-medium text-mint-ink">Rider is on the way</span>
@@ -211,4 +250,164 @@ function stepIndex(status: string): number {
       </div>
     </div>
   </section>
+
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script is:inline src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script is:inline>
+    (function () {
+      var HUB = { lat: 20.3872, lng: 72.8885 };
+      var OSM_STYLE = {
+        version: 8,
+        sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '© OpenStreetMap' } },
+        layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+      };
+
+      function hav(a, b) {
+        var R = 6371, dLat = ((b.lat - a.lat) * Math.PI) / 180, dLng = ((b.lng - a.lng) * Math.PI) / 180;
+        var h = Math.sin(dLat / 2) ** 2 + Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+      }
+
+      function computeEta(opts) {
+        var pages = Math.max(1, Number(opts.pages || 10));
+        var copies = Math.max(1, Number(opts.copies || 1));
+        var total = pages * copies;
+        var isColor = opts.printType === 'color';
+        var printMin = Math.max(3, Math.ceil(6 + total / (isColor ? 6 : 14)));
+        var bindMap = { none: 0, staple: 1, spiral: 4, wiro: 6, hardcover: 10 };
+        var bindMin = (bindMap[opts.binding] || 0) * Math.min(copies, 8);
+        var packMin = 3;
+        var isPickup = opts.deliveryMode === 'pickup';
+        var roadKm = isPickup ? 0 : Math.max(0.5, Math.round(hav(opts.origin, opts.dest) * 1.28 * 10) / 10);
+        var speed = opts.speedKmh ? Math.max(12, Math.min(40, opts.speedKmh)) : (roadKm > 6 ? 27 : 21);
+        var dispatchMin = isPickup ? 0 : 4;
+        var transitMin = isPickup ? 0 : Math.max(3, Math.ceil((roadKm / speed) * 60) + 2);
+        var st = opts.status || 'CONFIRMED';
+        var rem = 0;
+        var phase = 'Confirmed at Chala desk';
+        if (st === 'DELIVERED') { rem = 0; phase = 'Delivered'; }
+        else if (st === 'OUT_FOR_DELIVERY') { rem = transitMin; phase = 'Rider is on the way'; }
+        else if (st === 'RIDER_ASSIGNED') { rem = 2 + transitMin; phase = 'Rider picking up from desk'; }
+        else if (st === 'READY_FOR_PICKUP' || st === 'PRINTED') { rem = isPickup ? 0 : dispatchMin + transitMin; phase = isPickup ? 'Ready at Chala Hub' : 'Packed — assigning rider'; }
+        else if (st === 'PRINTING') { rem = Math.ceil(printMin * 0.5) + bindMin + packMin + dispatchMin + transitMin; phase = 'Printing now'; }
+        else { rem = printMin + bindMin + packMin + dispatchMin + transitMin; }
+        var minE = rem === 0 ? 0 : Math.max(2, rem - 2);
+        var maxE = rem === 0 ? 0 : rem + Math.max(3, Math.round(rem * 0.15));
+        return {
+          phase: phase,
+          badge: st === 'DELIVERED' ? 'Delivered' : rem === 0 ? 'Ready now' : minE + '–' + maxE + ' min',
+          km: st === 'DELIVERED' ? 0 : roadKm,
+          pills: [
+            'Print ' + printMin + 'm',
+            bindMin > 0 ? (opts.binding + ' ' + bindMin + 'm') : null,
+            'Pack ' + packMin + 'm',
+            !isPickup ? ('Transit ~' + roadKm + ' km · ' + transitMin + 'm') : 'Self-pickup ₹0',
+          ].filter(Boolean),
+        };
+      }
+
+      function makePin(bg, label) {
+        var el = document.createElement('div');
+        el.style.cssText = 'width:26px;height:26px;border-radius:99px;background:' + bg + ';color:#FFF;border:2.5px solid #FFF;box-shadow:0 3px 10px rgba(20,22,31,0.32);display:flex;align-items:center;justify-content:center;font:700 9px/1 sans-serif;';
+        el.textContent = label;
+        return el;
+      }
+
+      document.querySelectorAll('[data-web-track-map]').forEach(function (card) {
+        var orderId = card.getAttribute('data-order-id');
+        var canvas = card.querySelector('[data-map-canvas]');
+        var phaseEl = card.querySelector('[data-eta-phase]');
+        var badgeEl = card.querySelector('[data-eta-badge]');
+        var kmEl = card.querySelector('[data-eta-km]');
+        var srcEl = card.querySelector('[data-eta-source]');
+        var pillsEl = card.querySelector('[data-eta-pills]');
+        var dirEl = card.querySelector('[data-map-directions]');
+
+        if (!canvas || !window.maplibregl) return;
+
+        var map = new window.maplibregl.Map({
+          container: canvas,
+          style: OSM_STYLE,
+          center: [HUB.lng, HUB.lat],
+          zoom: 13.2,
+          attributionControl: false,
+        });
+        map.addControl(new window.maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+
+        var hubMarker = new window.maplibregl.Marker({ element: makePin('#14161F', 'PK') }).setLngLat([HUB.lng, HUB.lat]).addTo(map);
+        var dropMarker = null;
+        var riderMarker = null;
+        var loaded = false;
+
+        map.on('load', function () {
+          loaded = true;
+          map.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [[HUB.lng, HUB.lat], [HUB.lng, HUB.lat]] } } });
+          map.addLayer({ id: 'route-line', type: 'line', source: 'route', paint: { 'line-color': '#555B6B', 'line-width': 2.5, 'line-dasharray': [2, 2] } });
+          map.addSource('trail', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [[HUB.lng, HUB.lat], [HUB.lng, HUB.lat]] } } });
+          map.addLayer({ id: 'trail-line', type: 'line', source: 'trail', paint: { 'line-color': '#2440E6', 'line-width': 4 } });
+          poll();
+        });
+
+        async function poll() {
+          try {
+            var res = await fetch('/api/order/track?id=' + encodeURIComponent(orderId), { headers: { Accept: 'application/json' } });
+            if (!res.ok) return;
+            var d = await res.json();
+            if (!d || !d.ok) return;
+            var dest = d.dest || { lat: 20.3992, lng: 72.8975, label: 'Customer' };
+            var rider = d.rider ? { lat: d.rider.lat, lng: d.rider.lng } : HUB;
+
+            if (!dropMarker) {
+              dropMarker = new window.maplibregl.Marker({ element: makePin('#0B7A44', 'YOU') }).setLngLat([dest.lng, dest.lat]).addTo(map);
+            } else {
+              dropMarker.setLngLat([dest.lng, dest.lat]);
+            }
+            if (!riderMarker) {
+              riderMarker = new window.maplibregl.Marker({ element: makePin('#2440E6', 'R') }).setLngLat([rider.lng, rider.lat]).addTo(map);
+            } else {
+              riderMarker.setLngLat([rider.lng, rider.lat]);
+            }
+
+            if (loaded) {
+              var routeSrc = map.getSource('route');
+              if (routeSrc) routeSrc.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[HUB.lng, HUB.lat], [dest.lng, dest.lat]] } });
+              var trailCoords = Array.isArray(d.trail) && d.trail.length >= 2
+                ? d.trail.map(function (pt) { return [pt.lng, pt.lat]; })
+                : [[HUB.lng, HUB.lat], [rider.lng, rider.lat]];
+              var trailSrc = map.getSource('trail');
+              if (trailSrc) trailSrc.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: trailCoords } });
+
+              var bounds = new window.maplibregl.LngLatBounds(
+                [Math.min(HUB.lng, dest.lng, rider.lng), Math.min(HUB.lat, dest.lat, rider.lat)],
+                [Math.max(HUB.lng, dest.lng, rider.lng), Math.max(HUB.lat, dest.lat, rider.lat)]
+              );
+              map.fitBounds(bounds, { padding: 44, maxZoom: 15, duration: 300 });
+            }
+
+            var eta = computeEta({
+              status: d.status,
+              pages: d.pages,
+              copies: d.copies,
+              printType: d.colorMode,
+              binding: d.binding,
+              deliveryMode: d.deliveryMode,
+              origin: d.rider ? rider : HUB,
+              dest: dest,
+              speedKmh: d.rider && d.rider.speedKmh,
+            });
+            phaseEl.textContent = eta.phase;
+            badgeEl.textContent = eta.badge;
+            kmEl.textContent = eta.km + ' km';
+            srcEl.textContent = d.rider ? 'Rider GPS live' : 'MapLibre · Vapi–Daman';
+            pillsEl.innerHTML = eta.pills.map(function (t) {
+              return '<span class="pk-num px-2 py-0.5 rounded bg-tray text-ink-2 font-semibold">' + t + '</span>';
+            }).join('');
+            dirEl.href = 'https://www.google.com/maps/dir/?api=1&origin=' + rider.lat + ',' + rider.lng + '&destination=' + dest.lat + ',' + dest.lng + '&travelmode=two-wheeler';
+          } catch (e) {}
+        }
+
+        setInterval(poll, 8000);
+      });
+    })();
+  </script>
 </MarketingLayout>

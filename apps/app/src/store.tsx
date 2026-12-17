@@ -32,6 +32,8 @@ export interface LocationState {
   km: number;
   zone: 'vapi' | 'daman';
   serviceable: boolean;
+  lat?: number;
+  lng?: number;
 }
 
 export interface UploadedDraft {
@@ -150,8 +152,10 @@ interface AppContextValue {
   cartEstimate: ReturnType<typeof calculateCartEstimate>;
   cartItemCount: number;
   orders: OrderRecord[];
-  recordOrder: (o: OrderRecord) => void;
+  recordOrder: (o: OrderRecord, opts?: { justConfirmed?: boolean }) => void;
   updateOrderStatus: (orderId: string, status: OrderRecord['status']) => void;
+  justConfirmedOrderId: string | null;
+  clearJustConfirmed: () => void;
   recentSearches: string[];
   addRecentSearch: (q: string) => void;
   incomingSharedFile: File | null;
@@ -184,11 +188,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [recentSearches, setRecentSearches] = useState<string[]>(() => loadJson<string[]>(KEYS.recentSearch, []));
   const [toast, setToast] = useState<ToastMsg | null>(null);
   const [cartDropKey, setCartDropKey] = useState(0);
+  const [justConfirmedOrderId, setJustConfirmedOrderId] = useState<string | null>(null);
   const [incomingSharedFile, setIncomingSharedFile] = useState<File | null>(null);
   const historyRef = useRef<AppRoute[]>(history);
   historyRef.current = history;
 
   const consumeSharedFile = useCallback(() => setIncomingSharedFile(null), []);
+  const clearJustConfirmed = useCallback(() => setJustConfirmedOrderId(null), []);
 
   const showToast = useCallback((text: string, tone: ToastMsg['tone'] = 'info') => {
     const id = Date.now();
@@ -370,8 +376,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCart({ files: [], products: [] });
   }, []);
 
-  const recordOrder = useCallback((order: OrderRecord) => {
+  const recordOrder = useCallback((order: OrderRecord, opts?: { justConfirmed?: boolean }) => {
     setOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)].slice(0, 30));
+    if (opts?.justConfirmed) setJustConfirmedOrderId(order.id);
   }, []);
 
   const updateOrderStatus = useCallback((orderId: string, status: OrderRecord['status']) => {
@@ -443,6 +450,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     orders,
     recordOrder,
     updateOrderStatus,
+    justConfirmedOrderId,
+    clearJustConfirmed,
     recentSearches,
     addRecentSearch,
     incomingSharedFile,

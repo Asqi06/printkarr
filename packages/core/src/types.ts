@@ -170,4 +170,7 @@ export interface OrderRecord {
   localityId?: string;
   km?: number;
   destLabel?: string;
+  destLat?: number;
+  destLng?: number;
+  paymentMethod?: 'razorpay' | 'wallet' | 'cod';
 }

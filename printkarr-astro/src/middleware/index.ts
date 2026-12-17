@@ -68,11 +68,12 @@ const securityHeaders = defineMiddleware(async (context, next) => {
     response.headers.set(
       'Content-Security-Policy',
       "default-src 'self'; " +
-      "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://www.googletagmanager.com https://static.cloudflareinsights.com; " +
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+      "script-src 'self' 'unsafe-inline' https://unpkg.com https://checkout.razorpay.com https://www.googletagmanager.com https://static.cloudflareinsights.com; " +
+      "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; " +
       "font-src 'self' https://fonts.gstatic.com; " +
       "img-src 'self' data: blob: https:; " +
-      "connect-src 'self' https://*.razorpay.com https://*.google-analytics.com https://*.google.com https://cloudflareinsights.com; " +
+      "worker-src 'self' blob:; " +
+      "connect-src 'self' https://tile.openstreetmap.org https://tiles.openfreemap.org https://*.razorpay.com https://*.google-analytics.com https://*.google.com https://cloudflareinsights.com; " +
       "frame-src 'self' https://*.razorpay.com; " +
       "base-uri 'self'; " +
       "form-action 'self'; " +

@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { Clock, FileText, Minus, PhoneCall, Plus, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
-import { calculateFilePrice, formatINR, getEffectiveProductUnitPrice } from '@printkarr/core';
+import { useEffect, useState } from 'react';
+import { Banknote, Clock, CreditCard, FileText, Minus, PhoneCall, Plus, RotateCcw, ShieldCheck, Trash2, Wallet } from 'lucide-react';
+import { calculateFilePrice, formatINR, getEffectiveProductUnitPrice, LOCALITY_COORDS } from '@printkarr/core';
 import { BottomSheet, Button, Chip, Karru, PaymentProcessingBanner, RollingPrice } from '@printkarr/ui';
 import { useApp } from '../store';
 
@@ -35,6 +35,22 @@ export function CartScreen() {
   const [pin, setPin] = useState('396191');
   const [submitting, setSubmitting] = useState(false);
   const [checkoutErr, setCheckoutErr] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'wallet' | 'cod'>('razorpay');
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!user) return;
+    api
+      .getWallet()
+      .then((res) => {
+        if (active && typeof res?.balance === 'number') setWalletBalance(res.balance);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [api, user]);
 
   // S9 Phone OTP modal state (cart stays 100% intact)
   const [otpOpen, setOtpOpen] = useState(false);
@@ -140,8 +156,14 @@ export function CartScreen() {
       return;
     }
 
+    const totalPay = cartEstimate.payableTotal ?? cartEstimate.itemsSubtotal;
+    if (paymentMethod === 'wallet' && walletBalance !== null && walletBalance < totalPay) {
+      setCheckoutErr(`Wallet balance (${formatINR(walletBalance)}) is less than ${formatINR(totalPay)}. Choose Razorpay or Cash on Delivery.`);
+      return;
+    }
+
     setSubmitting(true);
-    const idempotencyKey = `idem_${Date.now()}_${cartItemCount}_${cartEstimate.itemsSubtotal}`;
+    const idempotencyKey = `idem_${Date.now()}_${cartItemCount}_${cartEstimate.itemsSubtotal}_${paymentMethod}`;
     const summaryLabel = [
       ...cart.files.map((f) => f.name),
       ...cart.products.map((p) => `${p.name} ×${p.qty}`),
@@ -149,9 +171,18 @@ export function CartScreen() {
       .slice(0, 2)
       .join(' + ');
 
+    const locCoords =
+      typeof location.lat === 'number' && typeof location.lng === 'number'
+        ? { lat: location.lat, lng: location.lng }
+        : LOCALITY_COORDS[location.id] || LOCALITY_COORDS.chala;
+
     try {
       const res = await api.createCartOrder({
         idempotencyKey,
+        paymentMethod,
+        useWallet: paymentMethod === 'wallet',
+        customerLat: locCoords.lat,
+        customerLng: locCoords.lng,
         files: cart.files.map((f) => ({
           draftId: f.draftId,
           name: f.name,
@@ -174,22 +205,28 @@ export function CartScreen() {
       const totalPages = cart.files.reduce((s, f) => s + f.pages, 0) || 10;
       const totalCopies = primaryFile?.copies || 1;
       const orderId = res.orderId || `PK-${Date.now().toString(36).toUpperCase().slice(-5)}`;
-      recordOrder({
-        id: orderId,
-        document: summaryLabel || 'PrintKarr Order',
-        status: 'CONFIRMED',
-        total: cartEstimate.payableTotal ?? cartEstimate.itemsSubtotal,
-        createdAt: new Date().toISOString(),
-        deliveryMode,
-        etaText: config.etaText,
-        pages: totalPages,
-        copies: totalCopies,
-        printType: primaryFile?.printType || 'bw',
-        binding: primaryFile?.binding || 'none',
-        localityId: location.id,
-        km: location.km,
-        destLabel: location.label,
-      });
+      recordOrder(
+        {
+          id: orderId,
+          document: summaryLabel || 'PrintKarr Order',
+          status: 'CONFIRMED',
+          total: totalPay,
+          createdAt: new Date().toISOString(),
+          deliveryMode,
+          etaText: config.etaText,
+          pages: totalPages,
+          copies: totalCopies,
+          printType: primaryFile?.printType || 'bw',
+          binding: primaryFile?.binding || 'none',
+          localityId: location.id,
+          km: location.km,
+          destLabel: location.label,
+          destLat: locCoords.lat,
+          destLng: locCoords.lng,
+          paymentMethod,
+        },
+        { justConfirmed: true }
+      );
       clearCart();
       navigate({ name: 'track', orderId });
     } catch {
@@ -198,24 +235,37 @@ export function CartScreen() {
         const primaryFile = cart.files[0];
         const totalPages = cart.files.reduce((s, f) => s + f.pages, 0) || 10;
         const orderId = `PK-${Date.now().toString(36).toUpperCase().slice(-5)}`;
-        recordOrder({
-          id: orderId,
-          document: summaryLabel || 'PrintKarr Order',
-          status: 'CONFIRMED',
-          total: cartEstimate.payableTotal ?? cartEstimate.itemsSubtotal,
-          createdAt: new Date().toISOString(),
-          deliveryMode,
-          etaText: config.etaText,
-          pages: totalPages,
-          copies: primaryFile?.copies || 1,
-          printType: primaryFile?.printType || 'bw',
-          binding: primaryFile?.binding || 'none',
-          localityId: location.id,
-          km: location.km,
-          destLabel: location.label,
-        });
+        recordOrder(
+          {
+            id: orderId,
+            document: summaryLabel || 'PrintKarr Order',
+            status: 'CONFIRMED',
+            total: totalPay,
+            createdAt: new Date().toISOString(),
+            deliveryMode,
+            etaText: config.etaText,
+            pages: totalPages,
+            copies: primaryFile?.copies || 1,
+            printType: primaryFile?.printType || 'bw',
+            binding: primaryFile?.binding || 'none',
+            localityId: location.id,
+            km: location.km,
+            destLabel: location.label,
+            destLat: locCoords.lat,
+            destLng: locCoords.lng,
+            paymentMethod,
+          },
+          { justConfirmed: true }
+        );
         clearCart();
-        showToast('Order created (local preview)', 'success');
+        showToast(
+          paymentMethod === 'cod'
+            ? 'COD order confirmed'
+            : paymentMethod === 'wallet'
+              ? 'Paid via PrintKarr Wallet'
+              : 'Order confirmed',
+          'success'
+        );
         navigate({ name: 'track', orderId });
       } else {
         setCheckoutErr('Payment could not be started. Your cart is safe — retry anytime.');
@@ -226,9 +276,13 @@ export function CartScreen() {
   };
 
   const payLabel =
-    cartEstimate.payableTotal !== null
-      ? `Pay ${formatINR(cartEstimate.payableTotal)}`
-      : `Continue · ${formatINR(cartEstimate.itemsSubtotal)} + delivery`;
+    paymentMethod === 'cod'
+      ? `Place COD order · ${formatINR(cartEstimate.payableTotal ?? cartEstimate.itemsSubtotal)}`
+      : paymentMethod === 'wallet'
+        ? `Pay with Wallet · ${formatINR(cartEstimate.payableTotal ?? cartEstimate.itemsSubtotal)}`
+        : cartEstimate.payableTotal !== null
+          ? `Pay ${formatINR(cartEstimate.payableTotal)}`
+          : `Pay via Razorpay · ${formatINR(cartEstimate.itemsSubtotal)}`;
 
   return (
     <div style={{ padding: '14px 16px 124px', display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -486,6 +540,89 @@ export function CartScreen() {
         </div>
       </div>
 
+      {/* Payment Method Selector: Razorpay, PrintKarr Wallet, Cash on Delivery */}
+      <div className="pk-card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>Payment method</p>
+        <div role="radiogroup" aria-label="Payment method" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {(
+            [
+              {
+                id: 'razorpay' as const,
+                title: 'Razorpay (UPI · Card · NetBanking)',
+                sub: 'GPay, PhonePe, Paytm, BHIM UPI',
+                Icon: CreditCard,
+              },
+              {
+                id: 'wallet' as const,
+                title: 'PrintKarr Wallet',
+                sub: walletBalance !== null ? `Available balance: ${formatINR(walletBalance)}` : 'Use your PrintKarr wallet balance',
+                Icon: Wallet,
+              },
+              {
+                id: 'cod' as const,
+                title: 'Cash on Delivery',
+                sub: 'Pay cash or UPI to rider at doorstep / Chala Hub',
+                Icon: Banknote,
+              },
+            ]
+          ).map(({ id, title, sub, Icon }) => {
+            const active = paymentMethod === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setPaymentMethod(id)}
+                style={{
+                  width: '100%',
+                  minHeight: 54,
+                  padding: '10px 12px',
+                  borderRadius: 12,
+                  border: active ? '1.5px solid var(--pk-cobalt)' : '1px solid var(--pk-line)',
+                  background: active ? 'var(--pk-cobalt-soft)' : 'var(--pk-paper)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  textAlign: 'left',
+                }}
+              >
+                <span
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    background: active ? 'var(--pk-cobalt)' : 'var(--pk-mist)',
+                    color: active ? '#FFFFFF' : 'var(--pk-ink)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--pk-ink)' }}>{title}</span>
+                  <span style={{ display: 'block', fontSize: 11, color: 'var(--pk-grey)', marginTop: 1 }}>{sub}</span>
+                </div>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: 99,
+                    border: active ? '5px solid var(--pk-cobalt)' : '1.5px solid var(--pk-line)',
+                    background: '#FFFFFF',
+                    flexShrink: 0,
+                  }}
+                />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Trust Strip Right Beside Pay (Master Prompt §5: reprint, file deletion, support number) */}
       <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--pk-mist)', display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 12, color: 'var(--pk-grey)' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -528,7 +665,9 @@ export function CartScreen() {
         }}
       >
         <div>
-          <span style={{ display: 'block', fontSize: 11, color: 'var(--pk-grey)' }}>UPI · Card · Wallet</span>
+          <span style={{ display: 'block', fontSize: 11, color: 'var(--pk-grey)' }}>
+            {paymentMethod === 'cod' ? 'Cash on Delivery' : paymentMethod === 'wallet' ? 'PrintKarr Wallet' : 'Razorpay · UPI · Card'}
+          </span>
           <RollingPrice
             value={cartEstimate.payableTotal !== null ? formatINR(cartEstimate.payableTotal) : formatINR(cartEstimate.itemsSubtotal)}
             style={{ display: 'block', fontSize: 20, fontWeight: 700 }}

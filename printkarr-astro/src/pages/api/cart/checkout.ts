@@ -322,6 +322,19 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ error: 'Enter your delivery address and 6-digit PIN code.' }, 400);
     }
 
+    const paymentMethodRaw = String(body.paymentMethod || (body.useWallet ? 'wallet' : 'razorpay')).toLowerCase();
+    const paymentMethod: 'razorpay' | 'wallet' | 'cod' =
+      paymentMethodRaw === 'cod' ? 'cod' : paymentMethodRaw === 'wallet' ? 'wallet' : 'razorpay';
+    const isCod = paymentMethod === 'cod';
+    const isWalletOnly = paymentMethod === 'wallet';
+
+    if (isWalletOnly && quote.payableTotal > 0) {
+      return json(
+        { error: `Wallet balance (₹${walletBalance.toFixed(2)}) is insufficient for this order. Choose Razorpay or Cash on Delivery.` },
+        400
+      );
+    }
+
     const orderId = `PK-${Date.now().toString(36).toUpperCase().slice(-5)}${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
     const summaryLabel = [
       ...quote.verifiedFiles.map((f) => f.name || 'Uploaded PDF'),
@@ -329,6 +342,24 @@ export const POST: APIRoute = async ({ request }) => {
     ]
       .slice(0, 3)
       .join(' + ');
+
+    // Save customer GPS drop coordinates in KV so Admin/Rider map & Website tracking know exact pin
+    const kv = (runtime as any)?.SESSION || (runtime as any)?.SESSIONS;
+    const custLat = Number(body.customerLat);
+    const custLng = Number(body.customerLng);
+    if (kv && Number.isFinite(custLat) && Number.isFinite(custLng)) {
+      try {
+        await kv.put(
+          `order_dest:${orderId}`,
+          JSON.stringify({
+            lat: custLat,
+            lng: custLng,
+            label: street || String(body.localityKey || 'Vapi'),
+          }),
+          { expirationTtl: 72 * 3600 }
+        );
+      } catch {}
+    }
 
     // Record order in D1 when available
     if (runtime?.DB) {
@@ -377,9 +408,9 @@ export const POST: APIRoute = async ({ request }) => {
           late_night_fee: quote.lateNightFee,
           surge_fee: 0,
           total: quote.payableTotal,
-          status: quote.payableTotal <= 0 ? 'CONFIRMED' : 'PAYMENT_PENDING',
+          status: isCod || quote.payableTotal <= 0 ? 'CONFIRMED' : 'PAYMENT_PENDING',
           payment_status: quote.payableTotal <= 0 ? 'paid' : 'pending',
-          payment_method: quote.payableTotal <= 0 ? 'wallet' : 'upi',
+          payment_method: isCod ? 'cod' : quote.payableTotal <= 0 ? 'wallet' : 'upi',
           pack_restored: false,
           print_awaiting_verification: false,
           print_agent_active: false,
@@ -403,17 +434,29 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
+    // Cash on Delivery confirmed immediately
+    if (isCod) {
+      return json({
+        ok: true,
+        orderId,
+        cod: true,
+        paymentMethod: 'cod',
+        redirectUrl: `/track?order=${encodeURIComponent(orderId)}&confirmed=1`,
+      });
+    }
+
     // If fully covered by wallet
     if (quote.payableTotal <= 0) {
       return json({
         ok: true,
         orderId,
         paidByWallet: true,
-        redirectUrl: `/order/success?order=${encodeURIComponent(orderId)}&total=${quote.itemsSubtotal.toFixed(2)}`,
+        paymentMethod: 'wallet',
+        redirectUrl: `/track?order=${encodeURIComponent(orderId)}&confirmed=1`,
       });
     }
 
-    // Razorpay UPI-first order creation (PRD §8 S11: COD v1 mein nahi)
+    // Razorpay UPI/Card order creation
     const creds = getRazorpayCreds(runtime);
     if (creds.ready) {
       const rz = await createRazorpayOrder(runtime, {

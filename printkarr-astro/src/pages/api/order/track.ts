@@ -142,27 +142,61 @@ export const GET: APIRoute = async ({ request, cookies, url }) => {
     return new Response(JSON.stringify({ error: 'Order not found' }), { status: 404, headers });
   }
 
+const ZONE_COORDS: Record<string, { lat: number; lng: number; label: string }> = {
+  pickup: { lat: 20.3872, lng: 72.8885, label: 'Chala Hub Self-Pickup' },
+  chala: { lat: 20.3886, lng: 72.8938, label: 'Chala, Vapi' },
+  rofel: { lat: 20.3992, lng: 72.8975, label: 'ROFEL / Namdha, Vapi' },
+  gunjan: { lat: 20.3712, lng: 72.9056, label: 'Gunjan, Vapi' },
+  station: { lat: 20.3736, lng: 72.9098, label: 'Vapi Station / Bazar' },
+  gidc: { lat: 20.3621, lng: 72.9278, label: 'Vapi GIDC' },
+  chanod: { lat: 20.3515, lng: 72.9364, label: 'Chanod / Dungra, Vapi' },
+  daman_nani: { lat: 20.4152, lng: 72.8322, label: 'Nani Daman' },
+  daman_moti: { lat: 20.3974, lng: 72.8328, label: 'Moti Daman' },
+};
+
+function resolveZoneCoords(zone?: string | null): { lat: number; lng: number; label: string } {
+  const z = String(zone || '').toLowerCase();
+  if (z.includes('moti')) return ZONE_COORDS.daman_moti;
+  if (z.includes('daman')) return ZONE_COORDS.daman_nani;
+  if (z.includes('chanod') || z.includes('dungra')) return ZONE_COORDS.chanod;
+  if (z.includes('gidc') || z.includes('via')) return ZONE_COORDS.gidc;
+  if (z.includes('station') || z.includes('bazar')) return ZONE_COORDS.station;
+  if (z.includes('gunjan') || z.includes('koparli')) return ZONE_COORDS.gunjan;
+  if (z.includes('rofel') || z.includes('namdha')) return ZONE_COORDS.rofel;
+  if (z.includes('pickup')) return ZONE_COORDS.pickup;
+  return ZONE_COORDS.chala;
+}
+
   let rider: RiderTelemetry | null = null;
+  let dest: { lat: number; lng: number; label: string } | null = null;
   if (kv) {
     try {
-      const raw = await kv.get(`rider_loc:${orderId}`);
-      if (raw) rider = JSON.parse(raw) as RiderTelemetry;
+      const [rawRider, rawDest] = await Promise.all([
+        kv.get(`rider_loc:${orderId}`),
+        kv.get(`order_dest:${orderId}`),
+      ]);
+      if (rawRider) rider = JSON.parse(rawRider) as RiderTelemetry;
+      if (rawDest) dest = JSON.parse(rawDest);
     } catch {}
   }
+
+  const finalDest = dest || resolveZoneCoords((order as any).delivery_zone);
 
   return new Response(
     JSON.stringify({
       ok: true,
       orderId: order.id,
       status: order.status,
-      document: order.document_name || 'PrintKarr Order',
+      document: (order as any).document || (order as any).document_name || 'PrintKarr Order',
       pages: Number(order.pages || 1),
       copies: Number(order.copies || 1),
-      colorMode: order.color_mode || 'bw',
+      colorMode: (order as any).print_type || (order as any).color_mode || 'bw',
       binding: order.binding || 'none',
       deliveryMode: order.delivery_mode === 'pickup' ? 'pickup' : 'address',
+      paymentMethod: (order as any).payment_method || 'upi',
       createdAt: order.created_at,
       hub: { lat: CHALA_HUB.lat, lng: CHALA_HUB.lng, label: 'PrintKarr Chala Desk, Vapi' },
+      dest: finalDest,
       rider,
       trail: rider?.trail || [],
     }),

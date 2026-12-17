@@ -27,6 +27,7 @@ export function createApiClient(opts: ApiClientOptions = {}) {
   return {
     baseUrl,
     getConfig: () => request<ServerConfig>('/api/config'),
+    getWallet: () => request<{ ok?: boolean; balance: number }>('/api/customer/wallet'),
     sendOtp: (phone: string) =>
       request<{ ok: boolean; challengeToken: string; demoOtp?: string }>('/api/auth/otp', {
         method: 'POST',

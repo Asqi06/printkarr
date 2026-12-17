@@ -1,7 +1,7 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Check, ChevronRight, PhoneCall, MessageSquare } from 'lucide-react';
 import { formatINR, type Lang } from '@printkarr/core';
-import { Button, Chip, Karru, OrderConfirmedStamp, OrderStatusScene } from '@printkarr/ui';
+import { Button, Chip, Karru, OrderConfirmedStamp, OrderStatusScene, PaperConfetti } from '@printkarr/ui';
 import { useApp } from '../store';
 
 const RiderLiveMap = lazy(() =>
@@ -101,7 +101,7 @@ export function OrdersScreen() {
 }
 
 export function TrackScreen({ orderId }: { orderId: string }) {
-  const { orders, updateOrderStatus, config, navigate } = useApp();
+  const { orders, updateOrderStatus, justConfirmedOrderId, clearJustConfirmed, config, navigate } = useApp();
   const order = orders.find((o) => o.id === orderId) || {
     id: orderId,
     document: 'PrintKarr Order',
@@ -112,15 +112,24 @@ export function TrackScreen({ orderId }: { orderId: string }) {
   };
   const currentIdx = stepIndexFor(order.status);
   const [rating, setRating] = useState(0);
+  const showConfetti = justConfirmedOrderId === order.id;
+
+  useEffect(() => {
+    if (!showConfetti) return;
+    const t = setTimeout(() => clearJustConfirmed(), 2100);
+    return () => clearTimeout(t);
+  }, [showConfetti, clearJustConfirmed]);
 
   return (
     <div style={{ padding: '16px 16px 100px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <PaperConfetti active={showConfetti} />
       <div className="pk-card" style={{ padding: 16, background: 'var(--pk-paper)', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
           <div style={{ minWidth: 0 }}>
             <h1 style={{ fontSize: 20, margin: 0 }}>{order.document}</h1>
             <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--pk-green)', fontWeight: 600 }}>
               {order.deliveryMode === 'pickup' ? 'Chala Hub Pickup' : config.etaText}
+              {order.paymentMethod ? ` · ${order.paymentMethod === 'cod' ? 'Cash on Delivery' : order.paymentMethod === 'wallet' ? 'Wallet paid' : 'Razorpay'}` : ''}
             </p>
           </div>
           <OrderConfirmedStamp orderId={order.id} />

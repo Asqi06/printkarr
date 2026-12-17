@@ -147,6 +147,14 @@
   100% { transform: scale(2.1); opacity: 0; }
 }
 
+/* Sliding Curved-Notch Bottom Nav — physical squash & stretch velocity motion */
+@keyframes pk-nav-squash-stretch {
+  0% { transform: scaleX(1.24) scaleY(0.76) translateY(5px); }
+  42% { transform: scaleX(0.89) scaleY(1.13) translateY(-4px); }
+  72% { transform: scaleX(1.05) scaleY(0.96) translateY(1px); }
+  100% { transform: scaleX(1) scaleY(1) translateY(0); }
+}
+
 @keyframes pk-fade-only {
   0% { opacity: 0.1; }
   100% { opacity: 1; }
@@ -174,6 +182,15 @@
   animation: pk-rider-pulse 1.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
 }
 
+.pk-nav-notch-track {
+  transition: transform 310ms cubic-bezier(0.32, 1.24, 0.5, 1);
+  will-change: transform;
+}
+
+.pk-nav-pill-squash {
+  animation: pk-nav-squash-stretch 340ms cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pk-anim-wave,
   .pk-anim-float,
@@ -186,8 +203,12 @@
   .pk-anim-digit-roll,
   .pk-anim-pay-dot,
   .pk-anim-bind-enter,
-  .pk-anim-rider-pulse {
+  .pk-anim-rider-pulse,
+  .pk-nav-pill-squash {
     animation: none !important;
+    transition: none !important;
+  }
+  .pk-nav-notch-track {
     transition: none !important;
   }
   .pk-screen-push,

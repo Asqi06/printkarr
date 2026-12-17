@@ -97,6 +97,7 @@ export function RiderLiveMap({
   const { apiBaseUrl, config } = useApp();
   const [liveStatus, setLiveStatus] = useState<OrderStatus>(order.status);
   const [rider, setRider] = useState<LiveRiderData | null>(null);
+  const [serverDest, setServerDest] = useState<(LatLng & { label?: string }) | null>(null);
   const [trail, setTrail] = useState<TrailPoint[]>([]);
   const [lastPolled, setLastPolled] = useState<string>('');
   const [mapReady, setMapReady] = useState(false);
@@ -123,6 +124,7 @@ export function RiderLiveMap({
           ok?: boolean;
           status?: OrderStatus;
           rider?: LiveRiderData | null;
+          dest?: { lat: number; lng: number; label?: string } | null;
           trail?: TrailPoint[];
         };
         if (!active || !data?.ok) return;
@@ -131,6 +133,9 @@ export function RiderLiveMap({
           onStatusSync?.(data.status);
         }
         if (data.rider) setRider(data.rider);
+        if (data.dest && Number.isFinite(data.dest.lat) && Number.isFinite(data.dest.lng)) {
+          setServerDest(data.dest);
+        }
         if (Array.isArray(data.trail)) setTrail(data.trail);
         setLastPolled(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
       } catch {
@@ -146,11 +151,15 @@ export function RiderLiveMap({
   }, [apiBaseUrl, order.id]);
 
   const dest = useMemo(() => {
+    if (serverDest) return { lat: serverDest.lat, lng: serverDest.lng, label: serverDest.label || order.destLabel || 'Customer location' };
+    if (typeof order.destLat === 'number' && typeof order.destLng === 'number') {
+      return { lat: order.destLat, lng: order.destLng, label: order.destLabel || 'Customer location' };
+    }
     if (order.localityId && LOCALITY_COORDS[order.localityId]) {
       return LOCALITY_COORDS[order.localityId];
     }
     return LOCALITY_COORDS.rofel;
-  }, [order.localityId]);
+  }, [serverDest, order.destLat, order.destLng, order.destLabel, order.localityId]);
 
   const riderPoint: LatLng = useMemo(() => {
     if (rider && Number.isFinite(rider.lat) && Number.isFinite(rider.lng)) {

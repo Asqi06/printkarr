@@ -322,10 +322,13 @@ export function BottomNav() {
   const items = [
     { key: 'home' as const, label: dict.nav.home, Icon: Home, active: route.name === 'home' },
     { key: 'shop' as const, label: dict.nav.shop, Icon: ShoppingBag, active: route.name === 'shop' || route.name === 'product' },
-    { key: 'upload' as const, label: dict.nav.upload, Icon: Upload, active: route.name === 'upload', center: true },
+    { key: 'upload' as const, label: dict.nav.upload, Icon: Upload, active: route.name === 'upload' },
     { key: 'orders' as const, label: dict.nav.orders, Icon: FileText, active: route.name === 'orders' || route.name === 'track' },
     { key: 'account' as const, label: dict.nav.account, Icon: User, active: route.name === 'account' || route.name === 'help' },
   ];
+
+  const activeIdx = Math.max(0, items.findIndex((x) => x.active));
+  const ActiveIcon = items[activeIdx].Icon;
 
   return (
     <nav
@@ -337,83 +340,151 @@ export function BottomNav() {
         transform: 'translateX(-50%)',
         width: '100%',
         maxWidth: 'var(--pk-max-width)',
-        background: 'var(--pk-paper)',
-        borderTop: '1px solid var(--pk-line)',
-        display: 'grid',
-        gridTemplateColumns: 'repeat(5, 1fr)',
-        alignItems: 'end',
-        height: 64,
-        padding: '0 4px',
+        height: 76,
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
         zIndex: 30,
+        pointerEvents: 'none',
       }}
     >
-      {items.map((item) => {
-        const Icon = item.Icon;
-        if (item.center) {
+      {/* Dynamic Sliding Curved-Notch Background SVG (concave valley glides under whichever tab is active!) */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 66,
+          overflow: 'hidden',
+          filter: 'drop-shadow(0 -3px 10px rgba(20, 22, 31, 0.08))',
+          pointerEvents: 'none',
+        }}
+      >
+        <div
+          className="pk-nav-notch-track"
+          style={{
+            position: 'absolute',
+            left: '-100%',
+            top: 0,
+            width: '300%',
+            height: '100%',
+            // Center of 300% strip sits at index 2 (middle slot). Each tab is 20% of bar = 6.6667% of 300% strip!
+            transform: `translateX(${(activeIdx - 2) * (20 / 3)}%)`,
+          }}
+        >
+          <svg
+            viewBox="0 0 1200 66"
+            preserveAspectRatio="none"
+            style={{ width: '100%', height: '100%', display: 'block' }}
+          >
+            {/* White bar with smooth concave U-valley cutout centered at x=600 */}
+            <path
+              d="M0,10 L515,10 C542,10 550,12 560,26 C570,40 582,47 600,47 C618,47 630,40 640,26 C650,12 658,10 685,10 L1200,10 L1200,66 L0,66 Z"
+              fill="#FFFFFF"
+            />
+            {/* Crisp hairline stroke along the top edge & curve */}
+            <path
+              d="M0,10 L515,10 C542,10 550,12 560,26 C570,40 582,47 600,47 C618,47 630,40 640,26 C650,12 658,10 685,10 L1200,10"
+              fill="none"
+              stroke="#D9DCE5"
+              strokeWidth="1.4"
+            />
+          </svg>
+        </div>
+      </div>
+
+      {/* Floating Cobalt Active Box gliding & squashing/stretching into the curved notch */}
+      <div
+        aria-hidden="true"
+        className="pk-nav-notch-track"
+        style={{
+          position: 'absolute',
+          left: 0,
+          bottom: 24,
+          width: '20%',
+          display: 'flex',
+          justifyContent: 'center',
+          transform: `translateX(${activeIdx * 100}%)`,
+          pointerEvents: 'none',
+          zIndex: 2,
+        }}
+      >
+        <span
+          key={activeIdx}
+          className="pk-nav-pill-squash"
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 14,
+            background: 'var(--pk-cobalt)',
+            color: '#FFFFFF',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 6px 16px rgba(36, 64, 230, 0.34)',
+          }}
+        >
+          <ActiveIcon size={22} strokeWidth={2.1} aria-hidden="true" />
+        </span>
+      </div>
+
+      {/* 5 Interactive Tab Buttons */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 3,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(5, 1fr)',
+          alignItems: 'end',
+          height: '100%',
+          pointerEvents: 'auto',
+        }}
+      >
+        {items.map((item) => {
+          const Icon = item.Icon;
           return (
             <button
               key={item.key}
               type="button"
-              onClick={() => navigate({ name: 'upload' })}
+              onClick={() => navigate({ name: item.key }, 'tab')}
               aria-current={item.active ? 'page' : undefined}
               style={{
                 border: 0,
                 background: 'transparent',
+                minHeight: 56,
+                paddingBottom: 6,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                paddingBottom: 6,
-                marginTop: -16,
                 gap: 4,
+                color: item.active ? 'var(--pk-cobalt)' : 'var(--pk-grey)',
+                fontWeight: item.active ? 700 : 500,
               }}
             >
               <span
                 style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 14,
-                  background: item.active ? 'var(--pk-ink)' : 'var(--pk-cobalt)',
-                  color: item.active ? 'var(--pk-highlighter)' : '#FFFFFF',
+                  opacity: item.active ? 0 : 1,
+                  transform: item.active ? 'translateY(-8px) scale(0.8)' : 'translateY(0) scale(1)',
+                  transition: 'opacity 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1)',
                   display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 4px 12px rgba(36, 64, 230, 0.28)',
                 }}
               >
-                <Icon size={22} strokeWidth={2} aria-hidden="true" />
+                <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
               </span>
-              <span style={{ fontSize: 11, fontWeight: 700, color: item.active ? 'var(--pk-ink)' : 'var(--pk-cobalt)' }}>
+              <span
+                style={{
+                  fontSize: 11,
+                  lineHeight: 1,
+                  transition: 'color 160ms ease',
+                }}
+              >
                 {item.label}
               </span>
             </button>
           );
-        }
-        return (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => navigate({ name: item.key })}
-            aria-current={item.active ? 'page' : undefined}
-            style={{
-              border: 0,
-              background: 'transparent',
-              minHeight: 56,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 4,
-              color: item.active ? 'var(--pk-cobalt)' : 'var(--pk-grey)',
-              fontWeight: item.active ? 600 : 500,
-            }}
-          >
-            <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-            <span style={{ fontSize: 11, lineHeight: 1 }}>{item.label}</span>
-          </button>
-        );
-      })}
+        })}
+      </div>
     </nav>
   );
 }
@@ -448,7 +519,7 @@ export function LocationModal() {
           return;
         }
         const label = km <= 2 ? 'Chala, Vapi' : km <= 8 ? `Vapi (~${km} km)` : `Daman (~${km} km)`;
-        setLocation({ id: 'gps', label, km, zone: km > 7.5 ? 'daman' : 'vapi', serviceable: true });
+        setLocation({ id: 'gps', label, km, zone: km > 7.5 ? 'daman' : 'vapi', serviceable: true, lat, lng });
         setDeliveryMode('address');
         setGpsMsg('');
         setLocSheetOpen(false);
