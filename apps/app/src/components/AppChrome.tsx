@@ -247,6 +247,7 @@ export function StickyCartBar({ bottomOffset = 72 }: { bottomOffset?: number }) 
 
   return (
     <div
+      className="pk-anim-bar-in"
       style={{
         position: 'fixed',
         left: '50%',
@@ -568,7 +569,9 @@ export function ToastBanner() {
 
   return (
     <div
+      key={toast.id}
       role={toast.tone === 'error' ? 'alert' : 'status'}
+      className="pk-anim-bar-in"
       style={{
         position: 'fixed',
         left: '50%',

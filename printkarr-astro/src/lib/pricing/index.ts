@@ -63,8 +63,9 @@ export const CARDSTOCK_250_RATE = 25; // ₹25.00 per page (250 GSM matte cardst
 export const CARDSTOCK_250_PAISE = 2500;
 export const STICKER_SHEET_RATE = 69; // ₹69.00 per A4 glossy self-adhesive sticker sheet (single-sided)
 export const STICKER_SHEET_PAISE = 6900;
-export const SAME_DAY_VAPI_FEE = 15; // ₹15 flat Same-Day batched delivery across Vapi
-export const SAME_DAY_DAMAN_FEE = 25; // ₹25 flat Same-Day batched delivery across Daman
+export const SAME_DAY_VAPI_FEE = 15; // Legacy alias
+export const SAME_DAY_DAMAN_FEE = 25; // Legacy alias
+export const FREE_DELIVERY_THRESHOLD = 149; // PRD §10 & §19 locked threshold: Free delivery above ₹149
 
 // Central Pickup Hub
 export const CHALA_HUB = {
@@ -249,6 +250,7 @@ export interface DynamicDeliveryQuote {
   surgeReason: string;
   expressFee: number;
   totalDeliveryFee: number;
+  freeDeliveryApplied?: boolean;
   pickupHub: string;
 }
 
@@ -259,6 +261,7 @@ export function calculateDynamicDeliveryFee(params: {
   userLat?: number;
   userLng?: number;
   date?: Date;
+  subtotal?: number;
 }): DynamicDeliveryQuote {
   const { deliveryMode, date = new Date() } = params;
 
@@ -305,12 +308,15 @@ export function calculateDynamicDeliveryFee(params: {
     };
   }
 
-  // Dynamic distance rate from Sarjan Residency, Chala, Vapi:
-  // Base ₹20 up to 2.0 km + ₹6/km for each km beyond 2.0 km
+  // Dynamic distance rate from Sarjan Residency, Chala, Vapi (PRD §11 locked formula):
+  // Base ₹20 up to 2.0 km + ₹6/km for each km beyond 2.0 km. Free delivery above ₹149.
   const extraKm = Math.max(0, distanceKm - 2.0);
-  const baseDeliveryFee = 20 + Math.round(extraKm * 6);
+  const rawBaseFee = 20 + Math.round(extraKm * 6);
+  const freeDeliveryApplied =
+    typeof params.subtotal === 'number' && params.subtotal >= FREE_DELIVERY_THRESHOLD;
+  const baseDeliveryFee = freeDeliveryApplied ? 0 : rawBaseFee;
 
-  const expressFee = deliveryMode === 'express' ? 25 : 0;
+  const expressFee = deliveryMode === 'express' && !freeDeliveryApplied ? 25 : 0;
   const lateNightFee = getLateNightFee(deliveryMode, date);
   const totalDeliveryFee = baseDeliveryFee + expressFee + lateNightFee;
 
@@ -322,6 +328,7 @@ export function calculateDynamicDeliveryFee(params: {
     surgeReason: '',
     expressFee,
     totalDeliveryFee,
+    freeDeliveryApplied,
     pickupHub: CHALA_HUB.name,
   };
 }

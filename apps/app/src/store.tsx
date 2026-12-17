@@ -4,9 +4,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
+import { initNativeBridge } from './native';
 import {
   calculateCartEstimate,
   createApiClient,
@@ -109,9 +111,13 @@ export interface ToastMsg {
   tone: 'info' | 'success' | 'error';
 }
 
+export type NavDirection = 'push' | 'pop' | 'tab';
+
 interface AppContextValue {
   route: AppRoute;
-  navigate: (next: AppRoute) => void;
+  navDir: NavDirection;
+  navKey: number;
+  navigate: (next: AppRoute, dir?: NavDirection) => void;
   goBack: () => void;
   lang: Lang;
   setLang: (l: Lang) => void;
@@ -145,8 +151,11 @@ interface AppContextValue {
   cartItemCount: number;
   orders: OrderRecord[];
   recordOrder: (o: OrderRecord) => void;
+  updateOrderStatus: (orderId: string, status: OrderRecord['status']) => void;
   recentSearches: string[];
   addRecentSearch: (q: string) => void;
+  incomingSharedFile: File | null;
+  consumeSharedFile: () => void;
   toast: ToastMsg | null;
   showToast: (text: string, tone?: ToastMsg['tone']) => void;
 }
@@ -158,6 +167,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const api = useMemo(() => createApiClient({ baseUrl: apiBaseUrl }), [apiBaseUrl]);
 
   const [history, setHistory] = useState<AppRoute[]>([{ name: 'home' }]);
+  const [navDir, setNavDir] = useState<NavDirection>('tab');
+  const [navKey, setNavKey] = useState(1);
   const route = history[history.length - 1];
 
   const [lang, setLangState] = useState<Lang>(() => loadJson<Lang>(KEYS.lang, 'hinglish'));
@@ -173,6 +184,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [recentSearches, setRecentSearches] = useState<string[]>(() => loadJson<string[]>(KEYS.recentSearch, []));
   const [toast, setToast] = useState<ToastMsg | null>(null);
   const [cartDropKey, setCartDropKey] = useState(0);
+  const [incomingSharedFile, setIncomingSharedFile] = useState<File | null>(null);
+  const historyRef = useRef<AppRoute[]>(history);
+  historyRef.current = history;
+
+  const consumeSharedFile = useCallback(() => setIncomingSharedFile(null), []);
 
   const showToast = useCallback((text: string, tone: ToastMsg['tone'] = 'info') => {
     const id = Date.now();
@@ -182,12 +198,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }, 3000);
   }, []);
 
-  const navigate = useCallback((next: AppRoute) => {
+  const TAB_ROUTES = new Set<AppRoute['name']>(['home', 'shop', 'upload', 'orders', 'account']);
+
+  const navigate = useCallback((next: AppRoute, dir?: NavDirection) => {
+    setNavDir(dir || (TAB_ROUTES.has(next.name) ? 'tab' : 'push'));
+    setNavKey((k) => k + 1);
     setHistory((prev) => [...prev.slice(-15), next]);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const goBack = useCallback(() => {
+    setNavDir('pop');
+    setNavKey((k) => k + 1);
     setHistory((prev) => (prev.length > 1 ? prev.slice(0, -1) : [{ name: 'home' }]));
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
@@ -208,17 +230,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
     saveJson(KEYS.user, u);
   }, []);
 
-  // Online / Offline listeners (Master Prompt §4 & §5)
+  // Online / Offline listeners + Capacitor Android native bridge (Back button, Deep links, Share-PDF intent)
   useEffect(() => {
     const onOnline = () => setOnline(true);
     const onOffline = () => setOnline(false);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+
+    const stopNative = initNativeBridge({
+      onBack: () => {
+        if (historyRef.current.length > 1) {
+          goBack();
+          return true;
+        }
+        return false;
+      },
+      onOnlineChange: (isOnline) => setOnline(isOnline),
+      onDeepLink: (nextRoute) => navigate(nextRoute, 'push'),
+      onSharedFile: (file) => {
+        setIncomingSharedFile(file);
+        navigate({ name: 'upload' }, 'push');
+        showToast(`Received ${file.name}`, 'success');
+      },
+    });
+
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      stopNative();
     };
-  }, []);
+  }, [goBack, navigate, showToast]);
 
   // Load live server config from /api/config (prices, delivery toggles, banners, shop status)
   useEffect(() => {
@@ -333,6 +374,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)].slice(0, 30));
   }, []);
 
+  const updateOrderStatus = useCallback((orderId: string, status: OrderRecord['status']) => {
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+  }, []);
+
   const addRecentSearch = useCallback((term: string) => {
     const clean = term.trim().slice(0, 48);
     if (!clean) return;
@@ -361,6 +406,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value: AppContextValue = {
     route,
+    navDir,
+    navKey,
     navigate,
     goBack,
     lang,
@@ -395,8 +442,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     cartItemCount,
     orders,
     recordOrder,
+    updateOrderStatus,
     recentSearches,
     addRecentSearch,
+    incomingSharedFile,
+    consumeSharedFile,
     toast,
     showToast,
   };

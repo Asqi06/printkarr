@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Check, ChevronRight, PhoneCall, MessageSquare } from 'lucide-react';
 import { formatINR, type Lang } from '@printkarr/core';
 import { Button, Chip, Karru, OrderConfirmedStamp, OrderStatusScene } from '@printkarr/ui';
 import { useApp } from '../store';
+
+const RiderLiveMap = lazy(() =>
+  import('../components/RiderLiveMap').then((m) => ({ default: m.RiderLiveMap }))
+);
 
 const TRACK_STEPS = [
   { key: 'CONFIRMED', label: 'Confirmed', sub: 'Order received at Chala print desk' },
@@ -97,7 +101,7 @@ export function OrdersScreen() {
 }
 
 export function TrackScreen({ orderId }: { orderId: string }) {
-  const { orders, config, navigate } = useApp();
+  const { orders, updateOrderStatus, config, navigate } = useApp();
   const order = orders.find((o) => o.id === orderId) || {
     id: orderId,
     document: 'PrintKarr Order',
@@ -123,6 +127,17 @@ export function TrackScreen({ orderId }: { orderId: string }) {
         </div>
         <OrderStatusScene status={order.status} />
       </div>
+
+      {/* Dedicated MapLibre GL JS Rider Live Map + Transparent ETA Algorithm (lazy-loaded) */}
+      <Suspense
+        fallback={
+          <div className="pk-card" style={{ padding: 16, fontSize: 13, color: 'var(--pk-grey)' }}>
+            Loading live MapLibre route &amp; ETA…
+          </div>
+        }
+      >
+        <RiderLiveMap order={order} onStatusSync={(s) => updateOrderStatus(order.id, s)} />
+      </Suspense>
 
       {/* 4-Step Tracker */}
       <div className="pk-card" style={{ padding: 16 }}>

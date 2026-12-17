@@ -165,4 +165,9 @@ export interface OrderRecord {
   etaText?: string;
   pages?: number;
   copies?: number;
+  printType?: PrintColorMode;
+  binding?: BindingType;
+  localityId?: string;
+  km?: number;
+  destLabel?: string;
 }

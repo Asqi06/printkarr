@@ -209,14 +209,30 @@ dialog::backdrop {
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease-ui),
-    border-color var(--dur-fast) var(--ease-ui),
-    color var(--dur-fast) var(--ease-ui),
-    transform var(--dur-fast) var(--ease-ui);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .pk-btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.97);
+}
+
+/* Global tactile feedback on native buttons (Android/touch safe, no sticky hover) */
+button {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 110ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .pk-btn:disabled {
@@ -230,20 +246,11 @@ dialog::backdrop {
   border-color: var(--pk-cobalt);
 }
 
-.pk-btn--primary:hover:not(:disabled) {
-  background-color: var(--pk-cobalt-dark);
-  border-color: var(--pk-cobalt-dark);
-}
-
 .pk-btn--highlighter {
   background-color: var(--pk-highlighter);
   color: var(--pk-ink);
   border-color: var(--pk-highlighter);
   font-weight: 700;
-}
-
-.pk-btn--highlighter:hover:not(:disabled) {
-  background-color: var(--pk-highlighter-dark);
 }
 
 .pk-btn--secondary {
@@ -252,8 +259,17 @@ dialog::backdrop {
   border-color: var(--pk-line);
 }
 
-.pk-btn--secondary:hover:not(:disabled) {
-  background-color: var(--pk-mist);
+@media (hover: hover) and (pointer: fine) {
+  .pk-btn--primary:hover:not(:disabled) {
+    background-color: var(--pk-cobalt-dark);
+    border-color: var(--pk-cobalt-dark);
+  }
+  .pk-btn--highlighter:hover:not(:disabled) {
+    background-color: var(--pk-highlighter-dark);
+  }
+  .pk-btn--secondary:hover:not(:disabled) {
+    background-color: var(--pk-mist);
+  }
 }
 
 .pk-btn--ink {
@@ -325,9 +341,9 @@ dialog.pk-sheet {
   background-color: var(--pk-paper);
   color: var(--pk-ink);
   box-shadow: 0 -8px 28px rgba(20, 22, 31, 0.16);
-  transform: translateY(16px);
+  transform: translateY(28px);
   opacity: 0;
-  transition: transform var(--dur-base) var(--ease-ui), opacity var(--dur-base) var(--ease-ui);
+  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 dialog.pk-sheet[open] {

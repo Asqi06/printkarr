@@ -96,6 +96,18 @@ const handle: APIRoute = async ({ params, request, locals, url }) => {
   }
 
   try {
+    // 0. SHOP OPEN / BUSY / CLOSED SWITCH (PRD §12 & §15)
+    if (resource === 'shop-status' && method === 'PUT') {
+      const status = ['open', 'busy', 'closed'].includes(String(body.status)) ? String(body.status) : 'open';
+      await env.DB.prepare(
+        `INSERT INTO settings (key, value, updated_at) VALUES ('shop_status', ?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+      )
+        .bind(JSON.stringify(status), new Date().toISOString())
+        .run();
+      return json({ ok: true, status });
+    }
+
     // 1. LIVE PRICING & PRINT OFFERS (PUT)
     if (resource === 'pricing' && method === 'PUT') {
       const current = await getPricing(env);

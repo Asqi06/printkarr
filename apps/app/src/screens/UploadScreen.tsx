@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Camera, FileText, FolderOpen, Image as ImageIcon, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { Button, CountingPagesBadge, Karru, UploadingPrinterScene } from '@printkarr/ui';
 import { useApp, type UploadedDraft } from '../store';
@@ -18,7 +18,16 @@ async function inspectPdfClient(file: File): Promise<{ encrypted: boolean; pages
 }
 
 export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'sticker' }) {
-  const { drafts, upsertDraft, removeDraft, navigate, apiBaseUrl, showToast } = useApp();
+  const {
+    drafts,
+    upsertDraft,
+    removeDraft,
+    navigate,
+    apiBaseUrl,
+    showToast,
+    incomingSharedFile,
+    consumeSharedFile,
+  } = useApp();
   const [rightsOk, setRightsOk] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const pendingFilesRef = useRef<Map<string, File>>(new Map());
@@ -142,6 +151,14 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
     if (!list) return;
     Array.from(list).forEach((f) => void uploadSingleFile(f));
   };
+
+  // Auto-ingest file shared via Android Share-to-PrintKarr intent
+  useEffect(() => {
+    if (!incomingSharedFile) return;
+    const f = incomingSharedFile;
+    consumeSharedFile();
+    void uploadSingleFile(f);
+  }, [incomingSharedFile, consumeSharedFile]);
 
   const readyDrafts = drafts.filter((d) => d.status === 'ready');
 

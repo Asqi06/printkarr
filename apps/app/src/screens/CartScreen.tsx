@@ -170,6 +170,9 @@ export function CartScreen() {
         address: { name: name.trim(), phone: cleanPhone, street: street.trim(), landmark: landmark.trim(), pin: pin.trim() },
       });
 
+      const primaryFile = cart.files[0];
+      const totalPages = cart.files.reduce((s, f) => s + f.pages, 0) || 10;
+      const totalCopies = primaryFile?.copies || 1;
       const orderId = res.orderId || `PK-${Date.now().toString(36).toUpperCase().slice(-5)}`;
       recordOrder({
         id: orderId,
@@ -179,12 +182,21 @@ export function CartScreen() {
         createdAt: new Date().toISOString(),
         deliveryMode,
         etaText: config.etaText,
+        pages: totalPages,
+        copies: totalCopies,
+        printType: primaryFile?.printType || 'bw',
+        binding: primaryFile?.binding || 'none',
+        localityId: location.id,
+        km: location.km,
+        destLabel: location.label,
       });
       clearCart();
       navigate({ name: 'track', orderId });
     } catch {
       // Local dev preview completion when Cloudflare Worker is not running on port
       if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+        const primaryFile = cart.files[0];
+        const totalPages = cart.files.reduce((s, f) => s + f.pages, 0) || 10;
         const orderId = `PK-${Date.now().toString(36).toUpperCase().slice(-5)}`;
         recordOrder({
           id: orderId,
@@ -194,6 +206,13 @@ export function CartScreen() {
           createdAt: new Date().toISOString(),
           deliveryMode,
           etaText: config.etaText,
+          pages: totalPages,
+          copies: primaryFile?.copies || 1,
+          printType: primaryFile?.printType || 'bw',
+          binding: primaryFile?.binding || 'none',
+          localityId: location.id,
+          km: location.km,
+          destLabel: location.label,
         });
         clearCart();
         showToast('Order created (local preview)', 'success');

@@ -115,7 +115,63 @@
 }
 
 .pk-anim-bind-enter {
-  animation: pk-bind-enter 240ms cubic-bezier(0.2, 0, 0, 1) 1 both;
+  animation: pk-bind-enter 240ms cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+}
+
+/* Directional screen & chrome transitions (Emil Kowalski / Apple motion principles:
+ * transform + opacity only, strong ease-out cubic-bezier(0.23, 1, 0.32, 1), <240ms)
+ */
+@keyframes pk-screen-push-in {
+  0% { transform: translateX(18px); opacity: 0.01; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes pk-screen-pop-in {
+  0% { transform: translateX(-14px); opacity: 0.01; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes pk-screen-tab-in {
+  0% { transform: translateY(6px); opacity: 0.3; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes pk-bar-slide-up {
+  0% { transform: translate(-50%, 16px); opacity: 0.01; }
+  100% { transform: translate(-50%, 0); opacity: 1; }
+}
+
+@keyframes pk-rider-pulse {
+  0% { transform: scale(0.85); opacity: 0.72; }
+  70% { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+@keyframes pk-fade-only {
+  0% { opacity: 0.1; }
+  100% { opacity: 1; }
+}
+
+.pk-screen-push {
+  animation: pk-screen-push-in 210ms cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+}
+
+.pk-screen-pop {
+  animation: pk-screen-pop-in 190ms cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+}
+
+.pk-screen-tab {
+  animation: pk-screen-tab-in 155ms cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+}
+
+.pk-anim-bar-in {
+  animation: pk-bar-slide-up 210ms cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+}
+
+.pk-anim-rider-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pk-rider-pulse 1.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -129,9 +185,16 @@
   .pk-anim-fold-drop,
   .pk-anim-digit-roll,
   .pk-anim-pay-dot,
-  .pk-anim-bind-enter {
+  .pk-anim-bind-enter,
+  .pk-anim-rider-pulse {
     animation: none !important;
     transition: none !important;
+  }
+  .pk-screen-push,
+  .pk-screen-pop,
+  .pk-screen-tab,
+  .pk-anim-bar-in {
+    animation: pk-fade-only 120ms ease-out 1 both !important;
   }
   .pk-anim-fold-drop {
     display: none !important;

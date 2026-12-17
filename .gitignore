@@ -22,7 +22,14 @@ mobile-customer/ios/
 mobile-customer/*.apk
 apps/*/dist/
 apps/*/.astro/
+apps/app/android/local.properties
+apps/app/android/.gradle/
+apps/app/android/build/
+apps/app/android/app/build/
+apps/app/android/app/src/main/assets/public/
 packages/*/dist/
 *.keystore
 *.jks
+*.apk
+*.aab
 rzp-key.csv

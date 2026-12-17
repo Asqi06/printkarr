@@ -72,6 +72,28 @@ describe('delivery fee pricing without surge', () => {
     expect(damanSameDay.totalDeliveryFee).toBe(25);
     expect(damanSameDay.lateNightFee).toBe(0);
   });
+
+  it('unlocks free base delivery when subtotal reaches ₹149 (PRD §10 & §19)', () => {
+    const afternoon = new Date('2026-12-05T14:00:00+05:30');
+    const below = calculateDynamicDeliveryFee({
+      deliveryMode: 'address',
+      localityKey: 'gunjan',
+      date: afternoon,
+      subtotal: 120,
+    });
+    const reached = calculateDynamicDeliveryFee({
+      deliveryMode: 'address',
+      localityKey: 'gunjan',
+      date: afternoon,
+      subtotal: 149,
+    });
+
+    expect(below.freeDeliveryApplied).toBe(false);
+    expect(below.totalDeliveryFee).toBeGreaterThan(0);
+    expect(reached.freeDeliveryApplied).toBe(true);
+    expect(reached.baseDeliveryFee).toBe(0);
+    expect(reached.totalDeliveryFee).toBe(0);
+  });
 });
 
 describe('Dec 20 B&W Print 1 Get 1 Free offer', () => {
