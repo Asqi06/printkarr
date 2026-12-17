@@ -80,8 +80,8 @@ export function SettingsScreen({ draftId }: { draftId: string }) {
       paper,
       binding,
     });
-    showToast('Print added to cart', 'success');
-    navigate({ name: 'cart' });
+    showToast(`Added ${fileName} to cart`, 'success');
+    navigate({ name: 'upload' }, 'pop');
   };
 
   return (

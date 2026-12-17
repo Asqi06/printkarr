@@ -12,4 +12,5 @@ export {
   PaymentProcessingBanner,
   OrderConfirmedStamp,
   OrderStatusScene,
+  RiderApproachingStrip,
 } from './components/StateScenes';

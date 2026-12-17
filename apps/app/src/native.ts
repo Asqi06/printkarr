@@ -107,3 +107,38 @@ export function initNativeBridge(cb: NativeCallbacks): () => void {
 
   return () => cleanups.forEach((fn) => fn());
 }
+
+export interface LiveDeliveryNotificationPayload {
+  orderId: string;
+  title: string;
+  body: string;
+  progressPct: number;
+  isDelivered: boolean;
+}
+
+export function isNativeAndroid(): boolean {
+  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+}
+
+/**
+ * Updates the ongoing silent Android Notification Centre progress tracker (every ~5-6s during delivery).
+ * On plain browsers, falls back safely without nagging permissions.
+ */
+export function updateLiveDeliveryNotification(payload: LiveDeliveryNotificationPayload): void {
+  try {
+    const bridge = (window as any)?.PrintKarrNative;
+    if (bridge && typeof bridge.updateDeliveryNotification === 'function') {
+      bridge.updateDeliveryNotification(
+        payload.orderId,
+        payload.title,
+        payload.body,
+        Math.max(0, Math.min(100, Math.round(payload.progressPct))),
+        Boolean(payload.isDelivered)
+      );
+      return;
+    }
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && payload.isDelivered) {
+      new Notification(payload.title, { body: payload.body, tag: `pk_${payload.orderId}` });
+    }
+  } catch {}
+}

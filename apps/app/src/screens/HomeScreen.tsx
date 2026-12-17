@@ -1,7 +1,28 @@
-import { Search, Upload, ShieldCheck, RotateCcw, PhoneCall, Minus, Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Search, Upload, ShieldCheck, RotateCcw, PhoneCall, Minus, Plus, ChevronRight } from 'lucide-react';
 import { formatINR, getDictionary, type ReadyProduct } from '@printkarr/core';
 import { Button } from '@printkarr/ui';
 import { useApp } from '../store';
+import type { SpecialtySlug } from './SpecialtyGuideScreen';
+
+const ROTATING_SEARCH_HINTS = [
+  'Spiral bound project',
+  'Admit card print',
+  'Custom sticker sheets',
+  'Business brochures',
+  'Aarti Sangrah',
+  'Glossy photo prints',
+  'Kids colouring pack',
+];
+
+const SPECIALTY_TILES: ReadonlyArray<{ slug: SpecialtySlug; label: string; sub: string }> = [
+  { slug: 'stickers', label: 'Stickers', sub: '₹69/sheet' },
+  { slug: 'brochures', label: 'Brochures', sub: 'Small & bulk' },
+  { slug: 'photos', label: 'Photo prints', sub: 'Glossy ₹17' },
+  { slug: 'binding', label: 'Spiral bind', sub: 'From ₹30' },
+  { slug: 'certificates', label: 'Certificates', sub: '100 GSM' },
+  { slug: 'forms', label: 'Forms & CV', sub: 'Auto-delete' },
+];
 
 export function ReadyProductCard({
   product,
@@ -173,14 +194,22 @@ export function HomeScreen() {
   const bwRate = config.pricing.slabs[0]?.bwRate ?? 3;
   const colRate = config.pricing.slabs[0]?.colorRate ?? 6;
   const slab2Rate = config.pricing.slabs[1]?.bwRate ?? 2.5;
+  const [hintIdx, setHintIdx] = useState(0);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      setHintIdx((i) => (i + 1) % ROTATING_SEARCH_HINTS.length);
+    }, 2600);
+    return () => clearInterval(t);
+  }, []);
 
   const readyRow = products.filter((p) => p.rowGroup === 'ready');
   const studentRow = products.filter((p) => p.rowGroup === 'student');
   const poojaRow = products.filter((p) => p.rowGroup === 'pooja');
 
   return (
-    <div style={{ paddingBottom: 140 }}>
-      {/* Sticky Search Bar */}
+    <div style={{ paddingBottom: 184 }}>
+      {/* Sticky Search Bar with Blinkit-style auto-rotating reminders */}
       <div
         style={{
           position: 'sticky',
@@ -193,7 +222,7 @@ export function HomeScreen() {
       >
         <button
           type="button"
-          onClick={() => navigate({ name: 'search' })}
+          onClick={() => navigate({ name: 'search' }, 'push')}
           style={{
             width: '100%',
             minHeight: 44,
@@ -207,21 +236,27 @@ export function HomeScreen() {
             gap: 10,
             fontSize: 14,
             textAlign: 'left',
+            overflow: 'hidden',
           }}
         >
-          <Search size={18} strokeWidth={1.85} aria-hidden="true" />
-          <span>Search "Aarti, admit card, project"</span>
+          <Search size={18} strokeWidth={1.85} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap' }}>
+            <span>Search</span>
+            <strong key={hintIdx} className="pk-search-roll" style={{ color: 'var(--pk-ink)', fontWeight: 600 }}>
+              "{ROTATING_SEARCH_HINTS[hintIdx]}"
+            </strong>
+          </span>
         </button>
       </div>
 
-      {/* Cobalt Upload Card with visible rates */}
+      {/* Cobalt Upload Card with visible rates + subtle shimmer on CTA */}
       <section style={{ padding: '16px 16px 0' }}>
         <div style={{ borderRadius: 12, background: 'var(--pk-cobalt)', color: '#FFFFFF', padding: 16 }}>
           <h1 style={{ color: '#FFFFFF', fontSize: 22, lineHeight: 1.2 }}>{dict.app.uploadHeadline}</h1>
           <p className="pk-num" style={{ margin: '6px 0 14px', fontSize: 13, color: 'rgba(255,255,255,0.88)' }}>
             B&amp;W {formatINR(bwRate)} · Colour {formatINR(colRate)} · 50+ sides {formatINR(slab2Rate, true)}
           </p>
-          <Button variant="highlighter" fullWidth onClick={() => navigate({ name: 'upload' })}>
+          <Button variant="highlighter" fullWidth className="pk-shimmer" onClick={() => navigate({ name: 'upload' }, 'tab')}>
             <Upload size={18} strokeWidth={2.2} aria-hidden="true" />
             <span>{dict.app.uploadCta}</span>
           </Button>
@@ -256,11 +291,13 @@ export function HomeScreen() {
             <button
               key={cat.id}
               type="button"
-              onClick={() =>
-                cat.uploadPreset
-                  ? navigate({ name: 'upload', preset: cat.uploadPreset })
-                  : navigate({ name: 'shop', category: cat.id })
-              }
+              onClick={() => {
+                if (cat.uploadPreset === 'photo') navigate({ name: 'guide', slug: 'photos' }, 'push');
+                else if (cat.uploadPreset === 'binding') navigate({ name: 'guide', slug: 'binding' }, 'push');
+                else if (cat.uploadPreset === 'sticker') navigate({ name: 'guide', slug: 'stickers' }, 'push');
+                else if (cat.id === 'forms') navigate({ name: 'guide', slug: 'forms' }, 'push');
+                else navigate({ name: 'shop', category: cat.id }, 'tab');
+              }}
               style={{
                 border: 0,
                 background: 'transparent',
@@ -276,6 +313,40 @@ export function HomeScreen() {
                 <img src={cat.image} alt={cat.name} width={120} height={120} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               </div>
               <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--pk-ink)', lineHeight: 1.2 }}>{cat.name}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Dedicated Custom Print Guides Strip (Stickers, Brochures, Certificates, etc.) */}
+      <section style={{ paddingTop: 20 }}>
+        <div style={{ padding: '0 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <h2 style={{ fontSize: 17 }}>Custom print guides</h2>
+          <span style={{ fontSize: 11, color: 'var(--pk-grey)' }}>Step-by-step + Call help</span>
+        </div>
+        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '0 16px', scrollbarWidth: 'none' }}>
+          {SPECIALTY_TILES.map((item) => (
+            <button
+              key={item.slug}
+              type="button"
+              onClick={() => navigate({ name: 'guide', slug: item.slug }, 'push')}
+              className="pk-card"
+              style={{
+                minWidth: 124,
+                padding: '10px 12px',
+                textAlign: 'left',
+                flexShrink: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 6,
+              }}
+            >
+              <div>
+                <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--pk-ink)' }}>{item.label}</span>
+                <span className="pk-num" style={{ display: 'block', fontSize: 11, color: 'var(--pk-cobalt)', fontWeight: 600, marginTop: 2 }}>{item.sub}</span>
+              </div>
+              <ChevronRight size={14} color="#555B6B" aria-hidden="true" />
             </button>
           ))}
         </div>

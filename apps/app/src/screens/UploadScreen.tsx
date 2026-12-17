@@ -163,7 +163,7 @@ export function UploadScreen({ preset }: { preset?: 'photo' | 'binding' | 'stick
   const readyDrafts = drafts.filter((d) => d.status === 'ready');
 
   return (
-    <div style={{ padding: '16px 16px 140px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div style={{ padding: '16px 16px 184px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* 3-Step Checkout Progress (Master Prompt §5) */}
       <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }} aria-label="Order progress">
         <li style={{ borderTop: '2px solid var(--pk-cobalt)', paddingTop: 6 }} aria-current="step">

@@ -7,6 +7,7 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { ProductScreen, SearchScreen, ShopScreen } from './screens/ShopScreens';
 import { CartScreen } from './screens/CartScreen';
 import { AccountScreen, HelpScreen, OrdersScreen, TrackScreen } from './screens/OrdersAndAccountScreens';
+import { SpecialtyGuideScreen } from './screens/SpecialtyGuideScreen';
 
 function AppRouter() {
   const { route, navDir, navKey, cartDropKey } = useApp();
@@ -15,6 +16,7 @@ function AppRouter() {
     route.name === 'settings' ||
     route.name === 'product' ||
     route.name === 'search' ||
+    route.name === 'guide' ||
     route.name === 'cart' ||
     route.name === 'track' ||
     route.name === 'help';
@@ -23,6 +25,7 @@ function AppRouter() {
     settings: 'Print settings',
     product: 'Ready print',
     search: 'Search',
+    guide: 'Print guide',
     cart: 'Cart',
     track: 'Track order',
     help: 'Help',
@@ -43,6 +46,7 @@ function AppRouter() {
           {route.name === 'search' && <SearchScreen />}
           {route.name === 'upload' && <UploadScreen preset={route.preset} />}
           {route.name === 'settings' && <SettingsScreen draftId={route.draftId} />}
+          {route.name === 'guide' && <SpecialtyGuideScreen slug={route.slug} />}
           {route.name === 'cart' && <CartScreen />}
           {route.name === 'orders' && <OrdersScreen />}
           {route.name === 'track' && <TrackScreen orderId={route.orderId} />}
@@ -51,7 +55,7 @@ function AppRouter() {
         </div>
       </main>
 
-      <StickyCartBar bottomOffset={isSubScreen ? 12 : 72} />
+      <StickyCartBar bottomOffset={route.name === 'product' ? 80 : isSubScreen ? 12 : 84} />
       {!isSubScreen && <BottomNav />}
       <LocationModal />
       <AddToCartFoldBadge triggerKey={cartDropKey} />

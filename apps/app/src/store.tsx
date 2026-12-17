@@ -49,6 +49,8 @@ export interface UploadedDraft {
   localPreviewUrl?: string;
 }
 
+import type { SpecialtySlug } from './screens/SpecialtyGuideScreen';
+
 export type AppRoute =
   | { name: 'home' }
   | { name: 'shop'; category?: string }
@@ -56,6 +58,7 @@ export type AppRoute =
   | { name: 'search'; q?: string }
   | { name: 'upload'; preset?: 'photo' | 'binding' | 'sticker' }
   | { name: 'settings'; draftId: string }
+  | { name: 'guide'; slug: SpecialtySlug }
   | { name: 'cart' }
   | { name: 'orders' }
   | { name: 'track'; orderId: string }

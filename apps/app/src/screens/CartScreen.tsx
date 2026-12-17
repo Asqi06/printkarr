@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Banknote, Clock, CreditCard, FileText, Minus, PhoneCall, Plus, RotateCcw, ShieldCheck, Trash2, Wallet } from 'lucide-react';
-import { calculateFilePrice, formatINR, getEffectiveProductUnitPrice, LOCALITY_COORDS } from '@printkarr/core';
+import { calculateFilePrice, formatINR, getEffectiveProductUnitPrice, getNextSlabSaving, LOCALITY_COORDS } from '@printkarr/core';
 import { BottomSheet, Button, Chip, Karru, PaymentProcessingBanner, RollingPrice } from '@printkarr/ui';
 import { useApp } from '../store';
 
@@ -83,9 +83,27 @@ export function CartScreen() {
     );
   }
 
-  // Master Prompt §5: "One relevant add-on at a time, never preselected"
+  // Blinkit-style honest AOV suggestions (NEVER preselected — smartly ranked by cart contents)
   const inCartIds = new Set(cart.products.map((p) => p.id));
-  const singleRelevantAddon = products.find((p) => p.isAddon && !inCartIds.has(p.id)) || null;
+  const hasPoojaInCart = cart.products.some((p) => p.slug.includes('aarti') || p.slug.includes('chalisa'));
+  const beforeCheckoutRail = [...products]
+    .filter((p) => !inCartIds.has(p.id))
+    .sort((a, b) => {
+      const score = (x: typeof a) => {
+        if (x.isAddon) return 0;
+        if (cart.files.length > 0 && (x.category === 'study' || x.isBundle)) return 1;
+        if (hasPoojaInCart && x.category === 'pooja') return 1;
+        return 2;
+      };
+      return score(a) - score(b);
+    })
+    .slice(0, 6);
+
+  const mrpSavings = cart.products.reduce((sum, p) => {
+    const eff = getEffectiveProductUnitPrice(p);
+    return sum + Math.max(0, p.mrp - eff) * p.qty;
+  }, 0);
+  const nextSlab = cart.files.length > 0 ? getNextSlabSaving(cartEstimate.totalPrintedSides, config.pricing.slabs) : null;
 
   const sendOtp = async () => {
     setOtpErr('');
@@ -372,32 +390,108 @@ export function CartScreen() {
         );
       })}
 
+      {/* Total Savings Banner (Honest MRP + multi-copy savings) */}
+      {mrpSavings > 0 && (
+        <div
+          className="pk-num"
+          style={{
+            padding: '10px 12px',
+            borderRadius: 12,
+            background: 'var(--pk-green-soft)',
+            border: '1px solid rgba(11, 122, 68, 0.22)',
+            color: 'var(--pk-green)',
+            fontSize: 13,
+            fontWeight: 700,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <span>You&apos;re saving on this order</span>
+          <span>{formatINR(mrpSavings)} saved</span>
+        </div>
+      )}
+
+      {/* Next Bulk Slab Unlock Nudge for uploaded prints */}
+      {nextSlab && nextSlab.sidesNeeded <= 45 && cart.files[0] && (
+        <div
+          className="pk-card"
+          style={{
+            padding: '10px 12px',
+            background: 'var(--pk-cobalt-soft)',
+            borderColor: 'rgba(36, 64, 230, 0.25)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--pk-cobalt)' }}>
+              Unlock {formatINR(nextSlab.nextBwRate, true)}/side bulk rate
+            </span>
+            <span className="pk-num" style={{ display: 'block', fontSize: 11, color: 'var(--pk-ink)', marginTop: 2 }}>
+              Only {nextSlab.sidesNeeded} more sides needed across your files
+            </span>
+          </div>
+          <Button
+            variant="primary"
+            onClick={() => updateFileCopies(cart.files[0].draftId, 1)}
+            style={{ minHeight: 36, padding: '0 10px', fontSize: 12, flexShrink: 0 }}
+          >
+            +1 copy
+          </Button>
+        </div>
+      )}
+
       {/* Ready Print Products */}
       {cart.products.map((p) => {
         const unit = getEffectiveProductUnitPrice(p);
+        const nextTier = (p.multiCopyTiers || []).find((t) => p.qty < t.minQty);
         return (
-          <article key={`${p.id}_${p.language}`} className="pk-card" style={{ padding: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-              <img src={p.image} alt="" width={46} height={46} style={{ width: 46, height: 46, borderRadius: 8, objectFit: 'cover', background: 'var(--pk-mist)', flexShrink: 0 }} />
-              <div style={{ minWidth: 0 }}>
-                <p style={{ margin: 0, fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</p>
-                <p className="pk-num" style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--pk-grey)' }}>
-                  {p.language} · {formatINR(unit)} each
-                </p>
+          <article key={`${p.id}_${p.language}`} className="pk-card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                <img src={p.image} alt="" width={46} height={46} style={{ width: 46, height: 46, borderRadius: 8, objectFit: 'cover', background: 'var(--pk-mist)', flexShrink: 0 }} />
+                <div style={{ minWidth: 0 }}>
+                  <p style={{ margin: 0, fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</p>
+                  <p className="pk-num" style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--pk-grey)' }}>
+                    {p.language} · {formatINR(unit)} each
+                  </p>
+                </div>
+              </div>
+              <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                <span className="pk-num" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{formatINR(unit * p.qty)}</span>
+                <div style={{ marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--pk-cobalt)', color: '#FFFFFF', borderRadius: 8, padding: '2px 4px' }}>
+                  <button type="button" onClick={() => setProductQty(p.id, p.qty - 1, p.language)} aria-label={`Remove one ${p.name}`} style={{ width: 24, height: 28, border: 0, background: 'transparent', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Minus size={12} aria-hidden="true" />
+                  </button>
+                  <span className="pk-num" style={{ fontSize: 12, fontWeight: 700 }}>{p.qty}</span>
+                  <button type="button" onClick={() => setProductQty(p.id, p.qty + 1, p.language)} aria-label={`Add one ${p.name}`} style={{ width: 24, height: 28, border: 0, background: 'transparent', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Plus size={12} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
-            <div style={{ textAlign: 'right', flexShrink: 0 }}>
-              <span className="pk-num" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{formatINR(unit * p.qty)}</span>
-              <div style={{ marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--pk-cobalt)', color: '#FFFFFF', borderRadius: 8, padding: '2px 4px' }}>
-                <button type="button" onClick={() => setProductQty(p.id, p.qty - 1, p.language)} aria-label={`Remove one ${p.name}`} style={{ width: 24, height: 28, border: 0, background: 'transparent', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Minus size={12} aria-hidden="true" />
-                </button>
-                <span className="pk-num" style={{ fontSize: 12, fontWeight: 700 }}>{p.qty}</span>
-                <button type="button" onClick={() => setProductQty(p.id, p.qty + 1, p.language)} aria-label={`Add one ${p.name}`} style={{ width: 24, height: 28, border: 0, background: 'transparent', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Plus size={12} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
+            {nextTier && (
+              <button
+                type="button"
+                onClick={() => setProductQty(p.id, nextTier.minQty, p.language)}
+                className="pk-num"
+                style={{
+                  alignSelf: 'flex-start',
+                  padding: '5px 9px',
+                  borderRadius: 8,
+                  border: '1px dashed rgba(11, 122, 68, 0.38)',
+                  background: 'var(--pk-green-soft)',
+                  color: 'var(--pk-green)',
+                  fontSize: 11,
+                  fontWeight: 700,
+                }}
+              >
+                Bundle deal: {nextTier.label} → tap to switch
+              </button>
+            )}
           </article>
         );
       })}
@@ -431,20 +525,76 @@ export function CartScreen() {
         </div>
       )}
 
-      {/* One Relevant Add-on at a Time, Never Preselected (Master Prompt §5) */}
-      {singleRelevantAddon && (
-        <div className="pk-card" style={{ padding: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <img src={singleRelevantAddon.image} alt="" width={42} height={42} style={{ width: 42, height: 42, borderRadius: 8, objectFit: 'cover', background: 'var(--pk-mist)', flexShrink: 0 }} />
-            <div style={{ minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 11, color: 'var(--pk-grey)' }}>Optional add-on</span>
-              <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{singleRelevantAddon.name} · {formatINR(singleRelevantAddon.price)}</span>
-            </div>
+      {/* Blinkit-style "Before you checkout" Quick-Add Carousel (Never preselected, 1-tap add) */}
+      {beforeCheckoutRail.length > 0 && (
+        <section className="pk-card" style={{ padding: '12px 0' }} aria-label="Before you checkout suggestions">
+          <div style={{ padding: '0 14px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <h2 style={{ fontSize: 14, margin: 0 }}>Before you checkout</h2>
+            <span style={{ fontSize: 11, color: 'var(--pk-grey)' }}>Delivers in same order</span>
           </div>
-          <Button variant="secondary" onClick={() => addProduct(singleRelevantAddon, 1)} style={{ minHeight: 38, padding: '0 12px', fontSize: 12, flexShrink: 0 }}>
-            + Add
-          </Button>
-        </div>
+          <div style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '0 14px', scrollbarWidth: 'none' }}>
+            {beforeCheckoutRail.map((item) => (
+              <div
+                key={item.id}
+                style={{
+                  width: 132,
+                  flexShrink: 0,
+                  border: '1px solid var(--pk-line)',
+                  borderRadius: 10,
+                  padding: 8,
+                  background: 'var(--pk-paper)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                }}
+              >
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  width={116}
+                  height={84}
+                  style={{ width: '100%', height: 78, borderRadius: 8, objectFit: 'cover', background: 'var(--pk-mist)' }}
+                />
+                <span
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    lineHeight: 1.25,
+                    minHeight: 30,
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                  }}
+                >
+                  {item.shortName || item.name}
+                </span>
+                <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
+                  <span className="pk-num" style={{ fontSize: 13, fontWeight: 700 }}>{formatINR(item.price)}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addProduct(item, 1);
+                      showToast(`Added ${item.shortName}`, 'success');
+                    }}
+                    style={{
+                      minHeight: 30,
+                      padding: '0 9px',
+                      borderRadius: 8,
+                      border: '1.5px solid var(--pk-cobalt)',
+                      background: '#FFFFFF',
+                      color: 'var(--pk-cobalt)',
+                      fontSize: 11,
+                      fontWeight: 700,
+                    }}
+                  >
+                    + ADD
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* Delivery vs Pickup & Address Form (modern-web-guidance: autofill-address-form) */}
@@ -673,7 +823,7 @@ export function CartScreen() {
             style={{ display: 'block', fontSize: 20, fontWeight: 700 }}
           />
         </div>
-        <Button variant="primary" disabled={submitting} onClick={() => void submitOrder()} style={{ padding: '0 22px', fontSize: 15 }}>
+        <Button variant="primary" className="pk-shimmer" disabled={submitting} onClick={() => void submitOrder()} style={{ padding: '0 20px', fontSize: 14 }}>
           {submitting ? 'Processing…' : payLabel}
         </Button>
       </div>

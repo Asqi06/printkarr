@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { formatINR, getEffectiveProductUnitPrice, searchReadyProducts } from '@printkarr/core';
 import { Button, Chip, Karru, RollingPrice, Stepper } from '@printkarr/ui';
@@ -24,7 +24,7 @@ export function ShopScreen({ initialCategory }: { initialCategory?: string }) {
   });
 
   return (
-    <div style={{ paddingBottom: 140 }}>
+    <div style={{ paddingBottom: 184 }}>
       {/* Filter chips */}
       <div
         style={{
@@ -164,7 +164,7 @@ export function ProductScreen({ slug }: { slug: string }) {
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
-    <div style={{ paddingBottom: 104 }}>
+    <div style={{ paddingBottom: 176 }}>
       {/* Swipeable Cover + 3 Inside-Page Preview Cards */}
       <div style={{ display: 'flex', gap: 10, overflowX: 'auto', padding: '12px 16px', scrollbarWidth: 'none' }}>
         <div style={{ width: 290, aspectRatio: '1 / 1', borderRadius: 12, background: 'var(--pk-mist)', border: '1px solid var(--pk-line)', overflow: 'hidden', flexShrink: 0, position: 'relative' }}>
@@ -297,10 +297,10 @@ export function ProductScreen({ slug }: { slug: string }) {
         </div>
         <Button
           variant="primary"
+          className="pk-shimmer"
           onClick={() => {
             addProduct(product, qty, selectedLang);
-            showToast(`Added ${product.shortName}`, 'success');
-            navigate({ name: 'cart' });
+            showToast(`Added ${product.shortName} ×${qty} to cart`, 'success');
           }}
           style={{ padding: '0 24px', fontSize: 15 }}
         >
@@ -314,8 +314,15 @@ export function ProductScreen({ slug }: { slug: string }) {
 export function SearchScreen() {
   const { products, recentSearches, addRecentSearch, navigate, config } = useApp();
   const [query, setQuery] = useState('');
+  const [hintIdx, setHintIdx] = useState(0);
+  const hints = ['Spiral bound project', 'Custom sticker sheets', 'Business brochures', 'Aarti Sangrah', 'Admit card print', 'Glossy photo prints'];
   const popular = ['Aarti Sangrah', 'Hanuman Chalisa', 'Kids colouring', 'Graph sheets', 'Exam kit', 'Folder', 'Lamination'];
   const hits = searchReadyProducts(query, products);
+
+  useEffect(() => {
+    const t = setInterval(() => setHintIdx((i) => (i + 1) % hints.length), 2400);
+    return () => clearInterval(t);
+  }, []);
 
   const pickTerm = (t: string) => {
     setQuery(t);
@@ -323,14 +330,14 @@ export function SearchScreen() {
   };
 
   return (
-    <div style={{ padding: '12px 16px 140px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div style={{ padding: '12px 16px 184px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ position: 'relative' }}>
         <Search size={18} color="#555B6B" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} aria-hidden="true" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder='Search "Aarti, admit card, project"'
+          placeholder={`Search "${hints[hintIdx]}"`}
           autoFocus
           style={{
             width: '100%',
@@ -375,6 +382,25 @@ export function SearchScreen() {
               {popular.map((term) => (
                 <Chip key={term} onClick={() => pickTerm(term)} style={{ minHeight: 38, fontSize: 13 }}>
                   {term}
+                </Chip>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}>Custom print guides (How to prepare &amp; print)</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {(
+                [
+                  { slug: 'stickers', label: 'Stickers & labels' },
+                  { slug: 'brochures', label: 'Brochures & flyers' },
+                  { slug: 'photos', label: 'Glossy photos' },
+                  { slug: 'binding', label: 'Spiral & wiro binding' },
+                  { slug: 'certificates', label: 'Certificates' },
+                ] as const
+              ).map((g) => (
+                <Chip key={g.slug} onClick={() => navigate({ name: 'guide', slug: g.slug }, 'push')} style={{ minHeight: 38, fontSize: 13 }}>
+                  {g.label} →
                 </Chip>
               ))}
             </div>

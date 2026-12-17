@@ -234,16 +234,27 @@ export function AppHeader({
   );
 }
 
-export function StickyCartBar({ bottomOffset = 72 }: { bottomOffset?: number }) {
+export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) {
   const { cart, cartItemCount, cartEstimate, navigate, route, lang } = useApp();
   const dict = getDictionary(lang);
 
   if (cartItemCount <= 0 || route.name === 'cart' || route.name === 'settings') return null;
 
-  const parts: string[] = [];
-  if (cart.files.length > 0) parts.push(`${cart.files.length} ${cart.files.length === 1 ? 'file' : 'files'}`);
+  const itemNames: string[] = [
+    ...cart.files.map((f) => f.name.replace(/\.[^.]+$/, '')),
+    ...cart.products.map((p) => (p.qty > 1 ? `${p.name} ×${p.qty}` : p.name)),
+  ];
+  const primaryLabel =
+    itemNames.length <= 1
+      ? itemNames[0] || '1 item'
+      : `${itemNames[0]} + ${itemNames.length - 1} more`;
+
+  const countParts: string[] = [];
+  if (cart.files.length > 0) countParts.push(`${cart.files.length} ${cart.files.length === 1 ? 'print' : 'prints'}`);
   const prodCount = cart.products.reduce((s, p) => s + p.qty, 0);
-  if (prodCount > 0) parts.push(`${prodCount} ${prodCount === 1 ? 'item' : 'items'}`);
+  if (prodCount > 0) countParts.push(`${prodCount} ${prodCount === 1 ? 'item' : 'items'}`);
+
+  const previewThumbs = cart.products.slice(0, 2);
 
   return (
     <div
@@ -262,53 +273,123 @@ export function StickyCartBar({ bottomOffset = 72 }: { bottomOffset?: number }) 
     >
       <button
         type="button"
-        onClick={() => navigate({ name: 'cart' })}
+        onClick={() => navigate({ name: 'cart' }, 'push')}
         aria-live="polite"
+        className="pk-shimmer"
         style={{
           pointerEvents: 'auto',
           width: '100%',
-          minHeight: 54,
+          minHeight: 58,
           padding: '8px 14px',
-          borderRadius: 12,
+          borderRadius: 14,
           border: 0,
           background: 'var(--pk-ink)',
           color: '#FFFFFF',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 12,
-          boxShadow: '0 6px 20px rgba(20, 22, 31, 0.24)',
+          gap: 10,
+          boxShadow: '0 8px 24px rgba(20, 22, 31, 0.28)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <span
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 10,
-              background: 'rgba(255,255,255,0.12)',
-              color: 'var(--pk-highlighter)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <ShoppingBag size={18} strokeWidth={2} aria-hidden="true" />
-          </span>
-          <div style={{ textAlign: 'left', minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 12, color: 'rgba(255,255,255,0.78)' }}>
-              {parts.join(' · ')}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+          {/* Stacked mini previews showing what's inside the cart */}
+          <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+            {cart.files.length > 0 && (
+              <span
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 10,
+                  background: 'var(--pk-cobalt)',
+                  color: '#FFFFFF',
+                  border: '2px solid var(--pk-ink)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <FileText size={16} strokeWidth={2.2} aria-hidden="true" />
+              </span>
+            )}
+            {previewThumbs.map((p, idx) => (
+              <img
+                key={`${p.id}_${p.language}`}
+                src={p.image}
+                alt=""
+                width={34}
+                height={34}
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 10,
+                  objectFit: 'cover',
+                  border: '2px solid var(--pk-ink)',
+                  marginLeft: idx > 0 || cart.files.length > 0 ? -10 : 0,
+                  background: '#FFFFFF',
+                }}
+              />
+            ))}
+            {cart.files.length === 0 && previewThumbs.length === 0 && (
+              <span
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 10,
+                  background: 'rgba(255,255,255,0.12)',
+                  color: 'var(--pk-highlighter)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <ShoppingBag size={17} strokeWidth={2} aria-hidden="true" />
+              </span>
+            )}
+          </div>
+
+          <div style={{ textAlign: 'left', minWidth: 0, flex: 1 }}>
+            <span
+              style={{
+                display: 'block',
+                fontSize: 12,
+                fontWeight: 600,
+                color: 'rgba(255,255,255,0.88)',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {primaryLabel}
             </span>
-            <RollingPrice
-              value={formatINR(cartEstimate.itemsSubtotal)}
-              style={{ display: 'block', fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}
-            />
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 1 }}>
+              <RollingPrice
+                value={formatINR(cartEstimate.itemsSubtotal)}
+                style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}
+              />
+              <span className="pk-num" style={{ fontSize: 11, color: 'rgba(255,255,255,0.68)' }}>
+                · {countParts.join(' · ')}
+              </span>
+            </div>
           </div>
         </div>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 14, fontWeight: 700, color: 'var(--pk-highlighter)', flexShrink: 0 }}>
+
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 3,
+            padding: '7px 10px',
+            borderRadius: 10,
+            background: 'var(--pk-highlighter)',
+            color: 'var(--pk-ink)',
+            fontSize: 12,
+            fontWeight: 700,
+            flexShrink: 0,
+          }}
+        >
           {dict.app.viewCart}
-          <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
+          <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" />
         </span>
       </button>
     </div>

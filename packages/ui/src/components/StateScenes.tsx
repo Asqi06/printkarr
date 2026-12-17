@@ -242,3 +242,119 @@ export function OrderStatusScene({ status }: { status: string }) {
     </div>
   );
 }
+
+/**
+ * 8. Rider Approaching Road-to-Doorstep Arrival Strip (composite-only transform + opacity)
+ * Shows Karru on scooter gliding dynamically toward doorstep as rider gets closer + arrival beacon.
+ */
+export function RiderApproachingStrip({
+  progressPct,
+  distanceKm,
+  etaBadge,
+  status,
+  riderName,
+  showNotifHint = false,
+}: {
+  progressPct: number;
+  distanceKm: number;
+  etaBadge: string;
+  status: string;
+  riderName?: string;
+  showNotifHint?: boolean;
+}) {
+  const pct = Math.max(8, Math.min(100, Math.round(progressPct)));
+  const isNear = status === 'OUT_FOR_DELIVERY' && distanceKm > 0 && distanceKm <= 0.6;
+  const isDelivered = status === 'DELIVERED';
+  const isDispatching = status === 'RIDER_ASSIGNED' || status === 'PRINTED';
+
+  const headline = isDelivered
+    ? 'Delivered safely to your doorstep'
+    : isNear
+      ? 'Rider is almost at your gate!'
+      : status === 'OUT_FOR_DELIVERY'
+        ? `${riderName || 'Rider'} is ${distanceKm} km away · ${etaBadge}`
+        : isDispatching
+          ? 'Print ready — rider leaving Chala desk'
+          : `Preparing your print · Est. ${etaBadge}`;
+
+  return (
+    <div
+      style={{
+        padding: '12px 14px',
+        background: isNear ? 'var(--pk-green-soft)' : 'var(--pk-cobalt-soft)',
+        borderBottom: '1px solid var(--pk-line)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: isNear ? 'var(--pk-green)' : 'var(--pk-cobalt)' }}>
+          {headline}
+        </span>
+        {showNotifHint && !isDelivered && (
+          <span
+            style={{
+              fontSize: 10,
+              fontWeight: 700,
+              padding: '3px 7px',
+              borderRadius: 99,
+              background: '#FFFFFF',
+              color: 'var(--pk-ink)',
+              border: '1px solid var(--pk-line)',
+              flexShrink: 0,
+            }}
+          >
+            Live in Notif
+          </span>
+        )}
+      </div>
+
+      {/* Road-to-Doorstep Animated Scooter Track */}
+      <div style={{ position: 'relative', paddingTop: 28, paddingBottom: 4 }}>
+        {/* Gliding Karru Scooter positioned accurately by real delivery progress (relative to 100% road width) */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            overflow: 'hidden',
+            pointerEvents: 'none',
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              transform: `translateX(${Math.min(85, Math.max(0, pct - 6))}%)`,
+              transition: 'transform 520ms cubic-bezier(0.23, 1, 0.32, 1)',
+            }}
+          >
+            <Karru pose={isDelivered ? 'celebrating' : 'riding-scooter'} size={36} />
+          </div>
+        </div>
+
+        {/* Road rail */}
+        <div style={{ position: 'relative', height: 8, borderRadius: 99, background: '#FFFFFF', border: '1px solid var(--pk-line)', overflow: 'hidden' }}>
+          <div
+            style={{
+              height: '100%',
+              width: '100%',
+              background: isNear || isDelivered ? 'var(--pk-green)' : 'var(--pk-cobalt)',
+              transform: `scaleX(${pct / 100})`,
+              transformOrigin: 'left center',
+              transition: 'transform 520ms cubic-bezier(0.23, 1, 0.32, 1)',
+            }}
+          />
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 5, fontSize: 11, fontWeight: 600, color: 'var(--pk-grey)' }}>
+          <span>Chala Desk</span>
+          <span style={{ color: isNear || isDelivered ? 'var(--pk-green)' : 'var(--pk-ink)' }}>
+            {isDelivered ? 'Handed over ✓' : isNear ? 'Arriving now ●' : 'Your doorstep'}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

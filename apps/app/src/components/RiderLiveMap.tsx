@@ -8,12 +8,15 @@ maplibregl.setWorkerUrl(maplibreWorkerUrl);
 import { Check, Clock, ExternalLink, Navigation, PhoneCall } from 'lucide-react';
 import {
   estimateOrderEta,
+  haversineKm,
   HUB_COORDS,
   LOCALITY_COORDS,
   type LatLng,
   type OrderRecord,
   type OrderStatus,
 } from '@printkarr/core';
+import { RiderApproachingStrip } from '@printkarr/ui';
+import { isNativeAndroid, updateLiveDeliveryNotification } from '../native';
 import { useApp } from '../store';
 
 interface TrailPoint {
@@ -111,7 +114,7 @@ export function RiderLiveMap({
     setLiveStatus(order.status);
   }, [order.status]);
 
-  // Poll live Rider/Admin APK telemetry endpoint (/api/order/track?id=...) every 10s
+  // Poll live Rider/Admin APK telemetry endpoint (/api/order/track?id=...) every 6s during active delivery
   useEffect(() => {
     let active = true;
     const poll = async () => {
@@ -143,12 +146,13 @@ export function RiderLiveMap({
       }
     };
     void poll();
-    const timer = setInterval(poll, 10000);
+    const intervalMs = liveStatus === 'OUT_FOR_DELIVERY' || liveStatus === 'RIDER_ASSIGNED' ? 6000 : 12000;
+    const timer = setInterval(poll, intervalMs);
     return () => {
       active = false;
       clearInterval(timer);
     };
-  }, [apiBaseUrl, order.id]);
+  }, [apiBaseUrl, order.id, liveStatus]);
 
   const dest = useMemo(() => {
     if (serverDest) return { lat: serverDest.lat, lng: serverDest.lng, label: serverDest.label || order.destLabel || 'Customer location' };
@@ -327,11 +331,62 @@ export function RiderLiveMap({
     }
   }, [riderPoint.lat, riderPoint.lng, trail, mapReady]);
 
+  // Compute real live progress percentage (20% Confirmed -> 45% Printing -> 60% Dispatched -> 62..96% by GPS distance -> 100% Delivered)
+  const totalRouteKm = Math.max(0.4, haversineKm(HUB_COORDS, dest) * 1.28);
+  const deliveryProgressPct = useMemo(() => {
+    if (liveStatus === 'DELIVERED') return 100;
+    if (liveStatus === 'OUT_FOR_DELIVERY') {
+      const ratio = Math.max(0, Math.min(1, 1 - eta.distanceRemainingKm / totalRouteKm));
+      return Math.round(62 + ratio * 34);
+    }
+    if (liveStatus === 'RIDER_ASSIGNED') return 58;
+    if (liveStatus === 'PRINTED' || liveStatus === 'READY_FOR_PICKUP') return 52;
+    if (liveStatus === 'PRINTING') return 38;
+    return 20;
+  }, [liveStatus, eta.distanceRemainingKm, totalRouteKm]);
+
+  // Push silent live progress updates into Android Notification Centre every ~6s
+  useEffect(() => {
+    const isDelivered = liveStatus === 'DELIVERED';
+    const isNear = liveStatus === 'OUT_FOR_DELIVERY' && eta.distanceRemainingKm <= 0.6;
+    const title = isDelivered
+      ? `Order delivered · ${order.id}`
+      : isNear
+        ? `Rider arriving at your gate · ${eta.etaBadge}`
+        : liveStatus === 'OUT_FOR_DELIVERY'
+          ? `Rider is ${eta.distanceRemainingKm} km away · ${eta.etaBadge}`
+          : `${eta.phaseLabel} · ${eta.etaBadge}`;
+
+    const body = isDelivered
+      ? `${order.document} delivered safely from PrintKarr Chala Desk.`
+      : `${order.id} · ${rider?.riderName || 'Chala Rider'} heading to ${order.destLabel || dest.label}. Tap to track live.`;
+
+    updateLiveDeliveryNotification({
+      orderId: order.id,
+      title,
+      body,
+      progressPct: deliveryProgressPct,
+      isDelivered,
+    });
+  }, [order.id, order.document, order.destLabel, dest.label, liveStatus, eta.distanceRemainingKm, eta.etaBadge, eta.phaseLabel, rider?.riderName, deliveryProgressPct]);
+
   const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${HUB_COORDS.lat},${HUB_COORDS.lng}&destination=${dest.lat},${dest.lng}&travelmode=two-wheeler`;
   const riderPhone = rider?.riderPhone || config.supportPhone;
 
   return (
     <section className="pk-card" style={{ overflow: 'hidden' }} aria-label="Live MapLibre rider map and ETA">
+      {/* Rider Dispatching / Approaching Road-to-Doorstep Arrival Animation */}
+      {order.deliveryMode === 'address' && (
+        <RiderApproachingStrip
+          progressPct={deliveryProgressPct}
+          distanceKm={eta.distanceRemainingKm}
+          etaBadge={eta.etaBadge}
+          status={liveStatus}
+          riderName={rider?.riderName}
+          showNotifHint={isNativeAndroid()}
+        />
+      )}
+
       {/* Top ETA Algorithm Header */}
       <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--pk-line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <div style={{ minWidth: 0 }}>
