@@ -1,4 +1,17 @@
 ---
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const heading = lang === 'gu'
+  ? 'વાપી અને દમણના લોકો લોકલ PrintKarr કેમ પસંદ કરે છે'
+  : lang === 'hinglish'
+    ? 'Vapi & Daman ke log generic quick apps se PrintKarr par kyun shift hote hain'
+    : 'Why locals switch from generic quick-delivery print apps';
+
 const rows = [
   {
     feature: 'Who prints your file',
@@ -7,17 +20,17 @@ const rows = [
   },
   {
     feature: 'Binding & paper finishes',
-    printkarr: 'Spiral (₹30), Wiro (₹45), Hardcover, 125-micron Lamination, 100 GSM, Glossy & Sticker sheets',
+    printkarr: 'Spiral (₹30), Wiro (₹45), Hardcover, Waterproof Hard Lamination, 100 GSM, Glossy & Sticker sheets',
     generic: 'Mostly loose 75 GSM A4 pages — no spiral binding, thesis cover, or custom sticker sheets',
   },
   {
     feature: 'Mixed Colour + B&W PDFs',
-    printkarr: 'Tap exact colour page numbers — pay B&W rate (₹3) for the remaining pages',
+    printkarr: 'Pick exact colour page numbers — pay B&W rate (₹3) for the remaining pages',
     generic: 'Either pay colour rate on every page or manually split your PDF yourself',
   },
   {
     feature: 'Bulk & student rates',
-    printkarr: 'Drops automatically: ₹2.50 (50+ sides), ₹2.00 (100+), ₹1.50 (500+) + GST invoice',
+    printkarr: 'Drops automatically: ₹2.50 (50+ sides), ₹2.20 (100+), ₹1.90 (200+), ₹1.50 (500+) + GST bill',
     generic: 'Flat high per-page charge + extra handling & small-cart platform fees',
   },
   {
@@ -27,25 +40,25 @@ const rows = [
   },
   {
     feature: 'When you have a doubt',
-    printkarr: 'Direct phone call or WhatsApp to the actual printer operator (+91 90167 03180)',
+    printkarr: 'Direct phone call or WhatsApp to the actual print operator (+91 90167 03180)',
     generic: 'Automated support chat bot — cannot speak to the person printing your pages',
   },
   {
     feature: 'File privacy after print',
-    printkarr: 'Physically deleted from Cloudflare R2 storage automatically right after printing',
+    printkarr: 'Automatically deleted from our secure servers right after printing is finished',
     generic: 'Unclear retention window across third-party dark-store terminals',
   },
 ];
 ---
 
-<section id="compare" class="pk-home-canvas py-12 sm:py-16 border-b border-slate-200" aria-labelledby="compare-heading">
+<section id="compare" class="pk-home-canvas py-10 sm:py-14 border-b border-slate-200" aria-labelledby="compare-heading">
   <div class="container">
-    <div class="max-w-2xl mb-7">
+    <div class="max-w-2xl mb-6">
       <span class="pk-stamp-tag bg-[#EEF2FF] text-[#2440E6]">Honest Comparison</span>
-      <h2 id="compare-heading" class="mt-2.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-        Why locals switch from generic quick-delivery print apps
+      <h2 id="compare-heading" class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        {heading}
       </h2>
-      <p class="mt-2 text-sm sm:text-base text-slate-600">
+      <p class="mt-1.5 text-sm sm:text-base text-slate-600">
         10-minute grocery apps treat printing like a side-shelf item. PrintKarr is a dedicated Vapi &amp; Daman print studio built to deliver sharp, bound documents straight to your door.
       </p>
     </div>

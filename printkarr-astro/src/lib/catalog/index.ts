@@ -92,7 +92,7 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     popularRank: 1,
     rowGroup: 'pooja',
     description:
-      'Bade aur saaf aksharon mein 25+ dainik aartiyan (Ganesh, Ambe Maa, Shiv, Laxmi, Hanuman). Buzurgon ke padhne ke liye easy-read 16pt layout.',
+      '25+ daily devotional aartis (Ganesh, Ambe Maa, Shiv, Laxmi, Hanuman) in crisp large 16pt type for easy reading by elders.',
     previewPages: [
       {
         title: 'Index & Ganesh Vandana',
@@ -135,7 +135,7 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     popularRank: 2,
     rowGroup: 'pooja',
     description:
-      'A5 handy size mein saaf bold akshar, doha aur chaupai alag spacing ke saath. Ghar, mandir ya bhajan samuh ke liye 11/21/51 pack discount.',
+      'Handy A5 bold-print edition with clear doha and chaupai spacing. Bulk 11/21/51 pack discounts for homes, temples & family events.',
     previewPages: [
       {
         title: 'Prarambhik Doha',
@@ -174,7 +174,7 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     popularRank: 4,
     rowGroup: 'pooja',
     description:
-      'Aarti Sangrah (Large Print) + Hanuman Chalisa + Festival Pooja Vidhi checklist, ek clear storage folder ke saath. Save ₹30 vs alag kharidne par.',
+      'Aarti Sangrah (Large Print) + Hanuman Chalisa + Festival Pooja Vidhi guide in a clear storage folder. Save ₹30 vs buying separately.',
     previewPages: [
       {
         title: '3 Booklets Included',
@@ -212,7 +212,7 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     popularRank: 3,
     rowGroup: 'ready',
     description:
-      '30 original line-art colouring sheets (animals, vehicles, fruits, festivals) 100 GSM mote kagaz par — sketch pen bleed nahi hota. Loose sheets taaki 2 bachche saath mein colour kar sakein.',
+      '30 original line-art colouring sheets (animals, vehicles, fruits, festivals) on thick 100 GSM paper — crayon & sketch-pen safe.',
     previewPages: [
       {
         title: 'Bold Thick Outlines',
@@ -250,7 +250,7 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     popularRank: 6,
     rowGroup: 'ready',
     description:
-      'Pre-writing strokes, A–Z / ક–જ્ઞ tracing aur 1–50 dotted practice sheets. Spiral binding ki wajah se copy poori flat khulti hai.',
+      'Pre-writing strokes, A–Z / Gujarati letters tracing and 1–50 dotted practice pages. Spiral bound so every page lays completely flat.',
     previewPages: [
       {
         title: 'Line & Curve Warmups',
@@ -288,7 +288,7 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     popularRank: 9,
     rowGroup: 'ready',
     description:
-      'Std 1 to 4 daily maths drills: addition, subtraction, multiplication tables, clock reading aur mental sums. Answer key last 2 pages par.',
+      'Std 1 to 4 daily maths drills: addition, subtraction, multiplication tables, clock reading & mental sums with answer key on last 2 pages.',
     previewPages: [
       {
         title: 'Timed 10-Min Drills',
@@ -359,13 +359,13 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     pages: '30 A4 sheets',
     binding: 'Loose flat pack',
     paper: '75 GSM crisp white',
-    image: '/images/catalog/study.webp',
+    image: '/images/catalog/sheets.webp',
     languages: ['Universal'],
     inStock: true,
     popularRank: 7,
     rowGroup: 'student',
     description:
-      'Accurate 1mm / 10mm calibrated millimetre grid graph sheets for engineering, physics practicals aur college assignments.',
+      'Calibrated 1mm / 10mm millimetre grid graph sheets for engineering, physics practicals & college assignments.',
     previewPages: [
       {
         title: '1mm Precision Grid',
@@ -397,13 +397,13 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     pages: '50 double-side sheets',
     binding: 'Loose pack (punched margin)',
     paper: '75 GSM bright white',
-    image: '/images/catalog/study.webp',
+    image: '/images/catalog/sheets.webp',
     languages: ['Universal'],
     inStock: true,
     popularRank: 8,
     rowGroup: 'student',
     description:
-      '50 crisp A4 ruled sheets college submissions ke liye. Left margin + top header printed, gel aur ball pen dono par smooth chalta hai.',
+      '50 crisp A4 ruled sheets for college submissions with pre-printed left margin and smooth ink-safe finish.',
     previewPages: [
       {
         title: '8mm Comfortable Ruling',
@@ -442,7 +442,7 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     popularRank: 3,
     rowGroup: 'student',
     description:
-      'Kal submission ya exam hai? 40 A4 ruled sheets + A4 clear button folder + 2 smooth cobalt gel pens + 1 yellow highlighter — sab ek saath.',
+      'Exam or submission tomorrow? 40 A4 ruled sheets + A4 clear button folder + 2 smooth cobalt gel pens + 1 highlighter in one ready kit.',
     previewPages: [
       {
         title: '40 A4 Ruled Sheets',
@@ -480,7 +480,7 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     popularRank: 10,
     rowGroup: 'student',
     description:
-      'Job interview ke liye crisp 100 GSM bond sheets + cobalt translucent L-folder + 1 blue gel pen. Apni resume PDF bhi saath mein upload karo.',
+      'Crisp 100 GSM bond sheets + translucent L-folder + 1 blue gel pen for Vapi GIDC & Daman job interviews.',
     previewPages: [
       {
         title: '100 GSM Executive Bond',
@@ -550,13 +550,13 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     pages: 'Fits 60 A4 sheets',
     binding: 'Snap button poly',
     paper: 'Waterproof polypropylene',
-    image: '/images/catalog/addons.webp',
+    image: '/images/catalog/folder.webp',
     languages: ['Universal'],
     isAddon: true,
     inStock: true,
     popularRank: 12,
     rowGroup: 'addon',
-    description: 'Apne prints aur admit cards ko baarish aur crease se bachao. 60+ A4 sheets aaraam se aate hain.',
+    description: 'Keep your prints, certificates & admit cards safe from rain and creases. Fits 60+ A4 sheets comfortably.',
     previewPages: [
       { title: 'Fits 60+ A4 Sheets', subtitle: '33 × 23.5 cm size', sampleLines: ['Fits spiral-bound notebooks and loose assignments'] },
       { title: 'Snap Button Lock', subtitle: 'Papers never slip out', sampleLines: ['Splash-proof translucent material'] },
@@ -576,13 +576,13 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     pages: '1 A4 sheet',
     binding: '125 micron heat seal',
     paper: 'Crystal clear pouch',
-    image: '/images/catalog/binding.webp',
+    image: '/images/catalog/lamination.webp',
     languages: ['Universal'],
     isAddon: true,
     inStock: true,
     popularRank: 13,
     rowGroup: 'addon',
-    description: 'Admit card, certificate ya notice sheet ko crystal-clear 125 micron gloss lamination karwao.',
+    description: 'Waterproof, rigid crystal-clear gloss lamination for admit cards, certificates, ID sheets & shop QR stands.',
     previewPages: [
       { title: '125 Micron Rigid Seal', subtitle: 'Waterproof & tear-proof', sampleLines: ['Sealed edge-to-edge on hot roll laminator'] },
       { title: 'Crystal Clear Finish', subtitle: 'Zero bubbles or cloudy haze', sampleLines: ['Ideal for certificates, QR stands & ID sheets'] },
@@ -602,19 +602,44 @@ export const CATALOG_PRODUCTS: ReadonlyArray<CatalogProduct> = [
     pages: '2 pens · 0.5mm blue',
     binding: 'Quick-dry gel ink',
     paper: 'Smooth smudge-free tip',
-    image: '/images/catalog/addons.webp',
+    image: '/images/catalog/pens.webp',
     languages: ['Universal'],
     isAddon: true,
     inStock: true,
     popularRank: 14,
     rowGroup: 'addon',
-    description: 'Exam aur form bharne ke liye 2 smooth blue gel pens. Cart mein ₹20 add karke free delivery ke kareeb pahuncho.',
+    description: 'Set of 2 smooth blue gel pens for exams and forms — great ₹20 add-on to unlock free delivery.',
     previewPages: [
       { title: '0.5mm Fine Tip', subtitle: 'Crisp exam handwriting', sampleLines: ['Water-resistant cobalt blue ink'] },
       { title: 'Pack of 2', subtitle: 'Always keep a backup pen', sampleLines: ['Comfort grip for 3-hour exams'] },
       { title: 'Instant Cart Add-on', subtitle: 'No extra delivery fee', sampleLines: ['Packed neatly with your prints'] },
     ],
     pairedIds: ['addon-clear-folder', 'exam-essentials-kit'],
+  },
+  {
+    id: 'passport-photo-pack',
+    slug: 'passport-size-photo-sheet-8',
+    name: 'Passport Photos Sheet (8 Copies)',
+    shortName: 'Passport Photos',
+    category: 'forms',
+    phase: 1,
+    price: 39,
+    mrp: 50,
+    pages: '8 cut-ready photos',
+    binding: '210 GSM glossy sheet',
+    paper: 'Vivid photo gloss',
+    image: '/images/catalog/photos.webp',
+    languages: ['Universal'],
+    inStock: true,
+    popularRank: 15,
+    rowGroup: 'ready',
+    description: '8 crisp passport-size glossy photos printed on 210 GSM photo paper. Share your photo on WhatsApp after checkout.',
+    previewPages: [
+      { title: 'Standard 35×45 mm Cut', subtitle: 'Valid for forms, colleges & offices', sampleLines: ['White/light background colour-corrected before print'] },
+      { title: '210 GSM Glossy Paper', subtitle: 'Lab-grade vivid finish', sampleLines: ['Smudge-proof instant-dry ink'] },
+      { title: 'Fast WhatsApp Photo Share', subtitle: 'Send photo right after placing order', sampleLines: ['Delivered in Vapi & Daman with your prints'] },
+    ],
+    pairedIds: ['resume-cv-pack', 'addon-clear-folder'],
   },
 ];
 

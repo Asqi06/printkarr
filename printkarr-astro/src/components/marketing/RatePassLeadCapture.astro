@@ -1,4 +1,38 @@
 ---
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const copy = {
+  en: {
+    pill: 'Free Print Pass',
+    banner: 'Unlock your private 10% OFF welcome code + Vapi & Daman Bulk Rate Card',
+    sentNote: 'Sent privately to Email & WhatsApp',
+    title: 'Want better rates than walk-in xerox shops?',
+    sub: 'Tell us what you print most. We instantly unlock your 10% OFF code, send our full Vapi/Daman bulk slab sheet, and share exam & festival offers.',
+    submit: 'Unlock My 10% OFF Code & Rate Card →',
+  },
+  gu: {
+    pill: 'ફ્રી પ્રિન્ટ પાસ',
+    banner: 'તમારો પ્રાઇવેટ 10% OFF વેલકમ કોડ + વાપી-દમણ બલ્ક રેટ કાર્ડ મેળવો',
+    sentNote: 'Email અને WhatsApp પર તુરંત મળશે',
+    title: 'દુકાન કરતાં ઓછા ભાવે પ્રિન્ટ કરાવવું છે?',
+    sub: 'તમે સૌથી વધુ શું પ્રિન્ટ કરાવો છો તે જણાવો — તરત તમારો 10% OFF કોડ અને બલ્ક રેટ કાર્ડ મેળવો.',
+    submit: 'મારો 10% OFF કોડ અને રેટ કાર્ડ મેળવો →',
+  },
+  hinglish: {
+    pill: 'Free Print Pass',
+    banner: 'Apna private 10% OFF welcome code + Vapi & Daman Bulk Rate Card unlock karo',
+    sentNote: 'Email aur WhatsApp par turant milega',
+    title: 'Walk-in xerox dukaan se saste rates chahiye?',
+    sub: 'Batao aap sabse zyada kya print karwate ho — hum turant aapka 10% OFF code aur Vapi/Daman bulk rate card bhej denge.',
+    submit: 'Mera 10% OFF Code & Rate Card Unlock Karo →',
+  },
+}[lang];
+
 const interests = [
   { id: 'student', label: 'College / Exams' },
   { id: 'home_pooja', label: 'Pooja & Kids Packs' },
@@ -7,26 +41,26 @@ const interests = [
 ];
 ---
 
-<section id="rate-pass" class="pk-home-canvas py-12 sm:py-16 border-b border-slate-200" aria-labelledby="rate-pass-heading">
+<section id="rate-pass" class="pk-home-canvas py-10 sm:py-14 border-b border-slate-200" aria-labelledby="rate-pass-heading">
   <div class="container">
     <div class="pk-press-card overflow-hidden max-w-4xl mx-auto">
       <div class="bg-[#0F172A] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-white">
         <div class="flex items-center gap-2.5">
-          <span class="rounded-full bg-[#2440E6] px-2.5 py-0.5 text-[11px] font-semibold text-white">Free Print Pass</span>
+          <span class="rounded-full bg-[#2440E6] px-2.5 py-0.5 text-[11px] font-semibold text-white">{copy.pill}</span>
           <span class="text-xs sm:text-sm font-semibold text-white">
-            Unlock 10% OFF (Code FIRST10) + Vapi &amp; Daman Bulk Rate Card
+            {copy.banner}
           </span>
         </div>
-        <span class="pk-num text-xs font-medium text-slate-300">Sent instantly to Email &amp; WhatsApp</span>
+        <span class="pk-num text-xs font-medium text-slate-300">{copy.sentNote}</span>
       </div>
 
       <div class="grid gap-6 p-5 sm:p-8 lg:grid-cols-12 lg:items-center bg-white">
         <div class="lg:col-span-5 space-y-3">
           <h2 id="rate-pass-heading" class="text-2xl font-bold leading-tight text-slate-900">
-            Want better rates than walk-in xerox shops?
+            {copy.title}
           </h2>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Tell us what you print most. We immediately email your <strong>10% OFF code</strong>, full bulk slab sheet, and send helpful seasonal offers &amp; tips on how to cut your printing bill.
+            {copy.sub}
           </p>
           <ul class="space-y-2 text-xs font-medium text-slate-700">
             <li class="flex items-center gap-2">
@@ -130,8 +164,8 @@ const interests = [
             <p id="pk-lead-status-err" role="alert" class="hidden rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#C62828]"></p>
 
             <div class="flex flex-wrap items-center gap-3 pt-1">
-              <button type="submit" id="pk-lead-submit" class="pk-press-btn pk-press-btn--cobalt text-sm flex-1 sm:flex-initial px-6">
-                Send My 10% OFF Pass &amp; Rate Card →
+              <button type="submit" id="pk-lead-submit" class="pk-press-btn pk-press-btn--cobalt text-sm w-full sm:w-auto px-6">
+                {copy.submit}
               </button>
               <span class="text-[11px] text-[#555B6B] max-w-[30ch]">
                 By continuing, you agree to receive your rate card &amp; helpful print offers via WhatsApp &amp; Email. Reply STOP anytime.

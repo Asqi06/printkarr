@@ -1,57 +1,70 @@
 ---
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const heading = lang === 'gu'
+  ? 'સ્ટિકર્સ, બ્રોશર અને બાઈન્ડિંગ — એકદમ સરળ'
+  : lang === 'hinglish'
+    ? 'Stickers, brochures aur binding — bilkul aasaan'
+    : 'Stickers, brochures & binding — made simple';
+
 const guides = [
   {
     title: 'Custom Sticker Sheets',
     price: '₹69 / A4 sheet',
     href: '/custom-sticker-printing-india',
     uploadHref: '/order?preset=sticker',
-    tips: ['Export PNG/PDF at 300 DPI with 3mm gap between stickers', 'Zero minimum order — test 1 sheet before ordering 50'],
+    tips: ['Export PNG/PDF at clear resolution with 3mm gap between stickers', 'Zero minimum order — test 1 sheet before ordering 50'],
   },
   {
     title: 'Brochures & Catalogues',
     price: '100 GSM / Glossy',
     href: '/brochure-printing-india',
-    uploadHref: '/order',
-    tips: ['Share PDF in A4 or Tri-fold layout — we double-check folds', 'GST billing & Pan-India courier available for bulk runs'],
+    uploadHref: '/order?preset=cardstock',
+    tips: ['Share PDF in A4 or Tri-fold layout — we double-check folds', 'GST billing & bulk pricing available for shops & GIDC'],
   },
   {
     title: 'Spiral, Wiro & Thesis',
     price: 'From ₹30',
     href: '/spiral-binding-vapi',
     uploadHref: '/order?preset=binding',
-    tips: ['Keep 15mm left margin so rings never punch into text', 'Includes clear front acetate + sturdy matte back board'],
+    tips: ['Keep 15mm left margin so rings never punch into text', 'Includes clear front sheet + sturdy matte back board'],
   },
   {
     title: 'Glossy Photo Prints',
     price: '₹17 / sheet',
     href: '/photo-printing-vapi',
     uploadHref: '/order?preset=photo',
-    tips: ['Send original gallery JPG/PNG (avoid heavily compressed screenshots)', 'Printed on 210 GSM vivid glossy photo stock'],
+    tips: ['Send original gallery JPG/PNG (avoid blurry screenshots)', 'Printed on thick vivid glossy photo stock'],
   },
   {
     title: 'Certificates & 250 GSM Cards',
     price: '₹25 / sheet',
     href: '/certificate-card-printing-vapi',
-    uploadHref: '/order',
-    tips: ['Ideal for school awards, event passes & shop QR stands', 'Add 125-micron crystal gloss lamination for +₹30'],
+    uploadHref: '/order?preset=cardstock',
+    tips: ['Ideal for school awards, event passes & shop QR stands', 'Add waterproof hard lamination for +₹30'],
   },
   {
     title: 'Admit Cards, Forms & CVs',
-    price: 'From ₹3 / page',
+    price: 'From ₹3 / side',
     href: '/admit-card-printing',
     uploadHref: '/order',
-    tips: ['Unlock password-protected Aadhaar/PAN PDFs before uploading', '100 GSM crisp bond upgrade available for interviews (+₹1/pg)'],
+    tips: ['Unlock password-protected Aadhaar/PAN PDFs (or WhatsApp us for help)', '100 GSM thick bond upgrade available for interviews (+₹0.50/side)'],
   },
 ];
 ---
 
-<section id="specialty-guides" class="bg-white py-12 sm:py-16 border-b border-slate-200" aria-labelledby="guides-heading">
+<section id="specialty-guides" class="bg-white py-10 sm:py-14 border-b border-slate-200" aria-labelledby="guides-heading">
   <div class="container">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-7">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-6">
       <div class="max-w-xl">
         <span class="pk-stamp-tag bg-[#EEF2FF] text-[#2440E6]">Custom Print Desk</span>
-        <h2 id="guides-heading" class="mt-2.5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-          Stickers, brochures &amp; binding — made simple
+        <h2 id="guides-heading" class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          {heading}
         </h2>
         <p class="mt-1.5 text-sm text-slate-600">
           Confused about page size, GSM, or margins? Read our 2-line setup guide below or call our desk directly — we format it for you.

@@ -9,6 +9,9 @@ export const prerender = false;
 
 const runtime = cfEnv as unknown as DbEnv & Record<string, string | undefined>;
 const draftId = Astro.url.searchParams.get('draft')?.trim() || '';
+const preset = (Astro.url.searchParams.get('preset') || '').trim().toLowerCase();
+const defaultPaper = preset === 'sticker' ? 'sticker' : preset === 'photo' ? 'glossy' : preset === 'cardstock' ? 'cardstock' : '75gsm';
+const defaultBinding = preset === 'binding' ? 'spiral' : 'none';
 
 if (!draftId || !runtime?.DB) {
   return Astro.redirect('/order?error=session_expired');
@@ -267,11 +270,11 @@ if (sessionUser && runtime.DB) {
                 <div>
                   <label for="opt-paper" class="block text-xs font-medium text-ink mb-1.5">Paper quality</label>
                   <select id="opt-paper" name="paper_gsm" class="pk-input">
-                    <option value="75gsm" selected>75 GSM Standard A4 (included)</option>
-                    <option value="100gsm">100 GSM Thick Executive (+₹0.50/side)</option>
-                    <option value="glossy">Glossy Photo Paper — ₹17/pg (Photos · Single-sided)</option>
-                    <option value="cardstock">250 GSM Matte Cardstock — ₹25/pg (Certificates &amp; Cards)</option>
-                    <option value="sticker">A4 Glossy Sticker Sheet — ₹69/sheet (Custom Stickers &amp; Labels)</option>
+                    <option value="75gsm" selected={defaultPaper === '75gsm'}>75 GSM Standard A4 (included)</option>
+                    <option value="100gsm" selected={defaultPaper === '100gsm'}>100 GSM Thick Executive (+₹0.50/side)</option>
+                    <option value="glossy" selected={defaultPaper === 'glossy'}>Glossy Photo Paper — ₹17/pg (Photos · Single-sided)</option>
+                    <option value="cardstock" selected={defaultPaper === 'cardstock'}>250 GSM Matte Cardstock — ₹25/pg (Certificates &amp; Cards)</option>
+                    <option value="sticker" selected={defaultPaper === 'sticker'}>A4 Glossy Sticker Sheet — ₹69/sheet (Custom Stickers &amp; Labels)</option>
                   </select>
                   <p id="glossy-paper-hint" class="hidden text-[11px] text-ink-2 mt-1">
                     Full-colour specialty sheet · Single-sided only
@@ -281,12 +284,12 @@ if (sessionUser && runtime.DB) {
                 <div>
                   <label for="opt-binding" class="block text-xs font-medium text-ink mb-1.5">Finishing / binding</label>
                   <select id="opt-binding" name="binding" class="pk-input">
-                    <option value="none" selected>Loose sheets (₹0)</option>
-                    <option value="staple">Corner staple (+₹5 / copy)</option>
-                    <option value="lamination">A4 Lamination (+₹30 / copy · Admit cards &amp; certificates)</option>
-                    <option value="spiral">Spiral binding (+₹30 / copy)</option>
-                    <option value="wiro">Wiro binding (+₹45 / copy)</option>
-                    <option value="hardcover">Hardcover project bind (+₹120 / copy)</option>
+                    <option value="none" selected={defaultBinding === 'none'}>Loose sheets (₹0)</option>
+                    <option value="staple" selected={defaultBinding === 'staple'}>Corner staple (+₹5 / copy)</option>
+                    <option value="lamination" selected={defaultBinding === 'lamination'}>A4 Lamination (+₹30 / copy · Admit cards &amp; certificates)</option>
+                    <option value="spiral" selected={defaultBinding === 'spiral'}>Spiral binding (+₹30 / copy)</option>
+                    <option value="wiro" selected={defaultBinding === 'wiro'}>Wiro binding (+₹45 / copy)</option>
+                    <option value="hardcover" selected={defaultBinding === 'hardcover'}>Hardcover project bind (+₹120 / copy)</option>
                   </select>
                 </div>
 

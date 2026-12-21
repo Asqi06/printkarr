@@ -29,22 +29,23 @@ const isApp = /^\/(order|customer|account|admin|partner|track|pay|login|s|ops-ga
 const isActive = (href: string) =>
   href === '/' ? basePath === '/' : basePath === href || basePath.startsWith(`${href}/`);
 
+const shopHref = `${localizePath('/', lang)}#ready-shop`;
+
 const dockLinks = [
-  { href: localizePath('/how-it-works', lang), base: '/how-it-works', label: t.howItWorks, short: t.howShort, mobile: true },
+  { href: shopHref, base: '/shop', label: lang === 'gu' ? 'રેડી શોપ' : 'Shop', short: lang === 'gu' ? 'શોપ' : 'Shop', mobile: true },
   { href: localizePath('/printing-prices', lang), base: '/printing-prices', label: t.prices, short: t.prices, mobile: true },
-  { href: localizePath('/for-shops', lang), base: '/for-shops', label: t.forShops, short: t.shopsShort, mobile: false },
-  { href: localizePath('/faq', lang), base: '/faq', label: t.faq, short: t.faq, mobile: true },
+  { href: 'tel:+919016703180', base: '/call', label: lang === 'gu' ? 'કૉલ કરો' : 'Call', short: lang === 'gu' ? 'કૉલ' : 'Call', mobile: true },
 ];
 
 const isCustomerSession = sessionUser?.role === 'customer';
 const accountHref = isCustomerSession ? '/customer' : '/login';
 
 const desktopLinks = [
+  { href: shopHref, base: '/shop', label: lang === 'gu' ? 'રેડી શોપ' : 'Ready Shop' },
   { href: localizePath('/printing-prices', lang), base: '/printing-prices', label: t.prices },
-  { href: '/business-printing-india', base: '/business-printing-india', label: 'Business India' },
-  { href: '/refer-and-earn', base: '/refer-and-earn', label: t.refer },
   { href: localizePath('/printing-in-vapi', lang), base: '/printing-in-vapi', label: 'Vapi' },
   { href: localizePath('/printing-in-daman', lang), base: '/printing-in-daman', label: 'Daman' },
+  { href: '/refer-and-earn', base: '/refer-and-earn', label: t.refer },
 ];
 
 const menuLinks = [

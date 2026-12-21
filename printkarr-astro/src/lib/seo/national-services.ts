@@ -109,7 +109,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
       },
       {
         q: 'Can companies get a GST tax invoice for bulk business printing?',
-        a: 'Yes. PrintKarr Technologies Private Limited issues GST-compliant tax invoices when you provide your 15-digit GSTIN during checkout or WhatsApp quote confirmation.',
+        a: 'Yes. PrintKarr issues GST-compliant tax invoices when you provide your 15-digit GSTIN during checkout or WhatsApp quote confirmation.',
       },
       {
         q: 'What file formats should I send for brochures, stickers, or visiting cards?',

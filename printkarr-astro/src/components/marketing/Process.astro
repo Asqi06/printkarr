@@ -1,6 +1,5 @@
 ---
 import { localizePath, type Lang } from '../../lib/i18n';
-import PrintOrderButton from '../ui/PrintOrderButton.astro';
 
 interface Props {
   lang?: Lang;
@@ -11,190 +10,121 @@ const lang: Lang = Astro.props.lang || 'en';
 const stepSets: Record<
   Lang,
   {
-    eyebrow: string;
+    tag: string;
     title: string;
     subtitle: string;
     ctaPrimary: string;
     ctaSecondary: string;
-    liveLabel: string;
-    steps: Array<{ num: string; title: string; body: string; tag: string; summary: string; metric: string }>;
+    steps: Array<{ num: string; title: string; body: string }>;
   }
 > = {
   en: {
-    eyebrow: 'How it works',
-    title: 'Four simple steps to your door in 15-45 mins (24x7).',
-    subtitle: 'No WhatsApp back-and-forth needed. Order midnight or morning, see the exact bill, and get 15-45 min doorstep delivery.',
-    ctaPrimary: 'Upload PDF & order',
-    ctaSecondary: 'See full rates',
-    liveLabel: 'Preview',
+    tag: 'How It Works',
+    title: '3 easy steps from your phone to your door',
+    subtitle: 'Order online in 60 seconds or send your PDF on WhatsApp if you prefer help from our desk.',
+    ctaPrimary: 'Upload PDF & Order →',
+    ctaSecondary: 'Check Full Rates',
     steps: [
       {
         num: '01',
-        title: 'Upload your PDF or photo',
-        body: 'Select a PDF, JPG, or PNG up to 20 MB from your phone or laptop at any hour. We count the pages right away.',
-        tag: 'notes.pdf · 42 pages',
-        summary: 'File checked',
-        metric: '42 pages found',
+        title: 'Upload PDF or share on WhatsApp',
+        body: 'Pick any PDF, JPG, or PNG up to 20 MB. Pages are counted automatically — or send it on WhatsApp if the file is password-locked.',
       },
       {
         num: '02',
-        title: 'Pick pages, ink, and binding',
-        body: 'Choose single or double-sided, mark only the pages that need colour, and pick staple, spiral, wiro, or hardcover binding.',
-        tag: '38 B&W · 4 Colour · Spiral',
-        summary: 'Options saved',
-        metric: '75 GSM · Double-sided',
+        title: 'Pick ink, binding & see exact total',
+        body: 'Choose B&W, Colour, or Mixed pages + Spiral/Wiro binding. Bulk discounts & FREE delivery above ₹149 apply automatically before you pay.',
       },
       {
         num: '03',
-        title: 'Check your exact bill before paying',
-        body: 'Bulk discounts apply automatically. See printing cost, Chala distance delivery fee (or ₹0 pickup), and delivery slot before you pay.',
-        tag: 'No hidden charges',
-        summary: 'Total confirmed',
-        metric: 'Exact total shown',
-      },
-      {
-        num: '04',
-        title: 'Delivered 24x7 in 15-45 mins',
-        body: 'Whether it is midnight or 6 AM, our Vapi print hub prints and binds your order cleanly and delivers to your home, office, or hostel in 15-45 minutes.',
-        tag: '24x7 · Vapi & Daman',
-        summary: 'Out for delivery',
-        metric: '15-45 min delivery',
+        title: 'Printed fresh & delivered fast',
+        body: 'Printed at our Chala, Vapi desk and delivered in 20–45 mins across Vapi (40–60 mins in Daman), or pick up free at Sarjan Residency.',
       },
     ],
   },
   gu: {
-    eyebrow: 'કેવી રીતે કામ કરે છે',
-    title: 'ફોનથી ઘર સુધી 15-45 મિનિટમાં 24x7 ડિલિવરી.',
-    subtitle: 'WhatsApp પર ભાવ પૂછવાની જરૂર નહીં. અડધી રાત હોય કે સવાર, પાક્કું બિલ જુઓ અને 15-45 મિનિટમાં ડિલિવરી મેળવો.',
-    ctaPrimary: 'PDF અપલોડ કરો',
+    tag: 'કેવી રીતે કામ કરે છે',
+    title: 'ફોનથી તમારા ઘર સુધી માત્ર 3 સરળ સ્ટેપ',
+    subtitle: '60 સેકન્ડમાં ઓનલાઈન ઓર્ડર કરો અથવા મદદ જોઈએ તો સીધી WhatsApp પર PDF મોકલો.',
+    ctaPrimary: 'PDF અપલોડ કરો →',
     ctaSecondary: 'બધા ભાવ જુઓ',
-    liveLabel: 'પ્રીવ્યૂ',
     steps: [
       {
         num: '01',
-        title: 'તમારી PDF કે ફોટો અપલોડ કરો',
-        body: 'ફોન કે લેપટોપથી ગમે ત્યારે 20 MB સુધીની PDF, JPG કે PNG અપલોડ કરો. પેજની સંખ્યા તરત ગણાઈ જશે.',
-        tag: 'notes.pdf · 42 પેજ',
-        summary: 'ફાઇલ તૈયાર',
-        metric: '42 પેજ મળ્યા',
+        title: 'PDF અપલોડ કરો અથવા WhatsApp મોકલો',
+        body: '20 MB સુધીની PDF, JPG કે PNG અપલોડ કરો — પેજ આપોઆપ ગણાશે. પાસવર્ડ વાળી ફાઈલ હોય તો WhatsApp કરો.',
       },
       {
         num: '02',
-        title: 'પેજ, કલર અને બાઈન્ડિંગ પસંદ કરો',
-        body: 'સિંગલ કે ડબલ-સાઈડ, જરૂરી પેજ માટે કલર અને સ્ટેપલ, સ્પાયરલ, વાયરો કે હાર્ડકવર બાઈન્ડિંગ પસંદ કરો.',
-        tag: '38 B&W · 4 કલર · સ્પાયરલ',
-        summary: 'પસંદગી સેવ',
-        metric: '75 GSM · ડબલ-સાઈડ',
+        title: 'કલર, બાઈન્ડિંગ અને પાક્કું બિલ જુઓ',
+        body: 'B&W, કલર કે મિક્સ્ડ પેજ + સ્પાયરલ બાઈન્ડિંગ પસંદ કરો. ₹149+ પર ફ્રી ડિલિવરી અને બલ્ક ડિસ્કાઉન્ટ આપોઆપ લાગશે.',
       },
       {
         num: '03',
-        title: 'પેમેન્ટ પહેલા પાક્કું બિલ જુઓ',
-        body: 'વધુ પેજ પર બલ્ક ડિસ્કાઉન્ટ આપોઆપ લાગે છે. પ્રિન્ટ ભાવ, ડિલિવરી ચાર્જ (અથવા ₹0 પિકઅપ) અને સમય પહેલા જુઓ.',
-        tag: 'કોઈ છુપો ચાર્જ નહીં',
-        summary: 'કુલ બિલ તૈયાર',
-        metric: 'પાક્કું બિલ દેખાશે',
-      },
-      {
-        num: '04',
-        title: '24x7 માત્ર 15-45 મિનિટમાં ડિલિવરી',
-        body: 'અડધી રાત હોય કે સવારના 6, અમારું વાપી હબ તરત પ્રિન્ટ અને બાઈન્ડિંગ કરીને 15-45 મિનિટમાં વાપી અને દમણમાં તમારા ઘર સુધી પહોંચાડે છે.',
-        tag: '24x7 · વાપી અને દમણ',
-        summary: 'ડિલિવરી માટે રવાના',
-        metric: '15-45 મિનિટમાં ડિલિવરી',
+        title: 'તાજું પ્રિન્ટ અને ઝડપી ડિલિવરી',
+        body: 'ચાલા, વાપી ડેસ્ક પર પ્રિન્ટ થઈને વાપીમાં 20–45 મિનિટમાં (દમણમાં 40–60 મિનિટમાં) ઘરે પહોંચશે, અથવા ₹0 હબ પિકઅપ.',
       },
     ],
   },
   hinglish: {
-    eyebrow: 'Kaise kaam karta hai',
-    title: 'Phone se 15-45 mins mein ghar tak (24x7).',
-    subtitle: 'WhatsApp par poochne ki zaroorat nahi. Aadhi raat ho ya subah, pakka bill dekho aur 15-45 mins mein delivery pao.',
-    ctaPrimary: 'PDF upload aur order karo',
-    ctaSecondary: 'Saare rates dekho',
-    liveLabel: 'Preview',
+    tag: 'Kaise Kaam Karta Hai',
+    title: 'Phone se ghar tak sirf 3 aasaan steps',
+    subtitle: '60 second mein online order karo ya help chahiye toh seedha WhatsApp par PDF bhej do.',
+    ctaPrimary: 'Upload PDF & Order →',
+    ctaSecondary: 'Saare Rates Dekho',
     steps: [
       {
         num: '01',
-        title: 'Apni PDF ya photo upload karo',
-        body: 'Phone ya laptop se kabhi bhi 20 MB tak ki PDF, JPG ya PNG upload karo. Pages turant count ho jaate hain.',
-        tag: 'notes.pdf · 42 pages',
-        summary: 'File checked',
-        metric: '42 pages mile',
+        title: 'PDF upload karo ya WhatsApp bhejo',
+        body: '20 MB tak ki koi bhi PDF, JPG ya PNG upload karo — pages turant count honge. Password-locked file ho toh WhatsApp karo.',
       },
       {
         num: '02',
-        title: 'Pages, ink aur binding chuno',
-        body: 'Single ya double-sided chuno, sirf zaroori pages par colour lagao, aur staple, spiral, wiro ya hardcover select karo.',
-        tag: '38 B&W · 4 Colour · Spiral',
-        summary: 'Options saved',
-        metric: '75 GSM · Double-sided',
+        title: 'Ink, binding chuno aur pakka bill dekho',
+        body: 'B&W, Colour ya Mixed pages + Spiral/Wiro select karo. Bulk discount aur ₹149+ par FREE delivery pay karne se pehle dikhega.',
       },
       {
         num: '03',
-        title: 'Payment se pehle pakka bill dekho',
-        body: 'Bulk discount apne aap lagta hai. Printing charge, delivery fee (ya ₹0 Chala pickup) aur delivery time pehle hi dekho.',
-        tag: 'Koi hidden charge nahi',
-        summary: 'Bill confirmed',
-        metric: 'Exact total dikhega',
-      },
-      {
-        num: '04',
-        title: '24x7 sirf 15-45 mins mein delivery',
-        body: 'Chahe aadhi raat ho ya subah ke 6, hamara Vapi hub turant print aur binding karke 15-45 minutes ke andar Vapi & Daman mein aapke ghar pahunchata hai.',
-        tag: '24x7 · Vapi & Daman',
-        summary: 'Delivery par nikla',
-        metric: '15-45 min delivery',
+        title: 'Fresh print aur fast local delivery',
+        body: 'Chala, Vapi desk par print hokar Vapi mein 20–45 mins (Daman mein 40–60 mins) mein doorstep delivery, ya ₹0 Chala pickup.',
       },
     ],
   },
 };
 
 const t = stepSets[lang];
-const steps = t.steps;
 ---
 
-<section id="how-it-works" class="border-b border-line bg-paper py-16 lg:py-20" aria-labelledby="process-title">
+<section id="how-it-works" class="pk-home-canvas border-b border-slate-200 py-10 sm:py-14" aria-labelledby="process-title">
   <div class="container">
-    <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-      <div class="lg:col-span-5 lg:sticky lg:top-24">
-        <h2 id="process-title" class="pk-display text-[clamp(1.75rem,1.2rem+2.2vw,2.75rem)] text-ink">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-6">
+      <div class="max-w-xl">
+        <span class="pk-stamp-tag bg-[#EEF2FF] text-[#2440E6]">{t.tag}</span>
+        <h2 id="process-title" class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
           {t.title}
         </h2>
-        <p class="mt-3 text-sm sm:text-base leading-relaxed text-ink-2">
-          {t.subtitle}
-        </p>
-
-        <div class="mt-7 flex flex-wrap items-center gap-3">
-          <PrintOrderButton href={localizePath('/order', lang)} label={t.ctaPrimary} size="md" variant="cobalt" />
-          <a href={localizePath('/printing-prices', lang)} data-magnetic class="btn-secondary px-5 py-3 text-sm">{t.ctaSecondary}</a>
-        </div>
+        <p class="mt-1.5 text-sm text-slate-600">{t.subtitle}</p>
       </div>
-
-      <div class="lg:col-span-7">
-        <div class="pk-accordion" data-process-accordion>
-          {steps.map((step, idx) => (
-            <details name="pk-process-step" open={idx === 0} data-step-index={idx}>
-              <summary class="group">
-                <span class="pk-num w-7 shrink-0 text-xs text-ink-muted">
-                  {step.num}
-                </span>
-                <span class="flex-1 text-base font-medium text-ink">{step.title}</span>
-                <span
-                  class="faq-plus flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-strong text-ink transition-colors"
-                  aria-hidden="true"
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <line x1="12" y1="5" x2="12" y2="19" />
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                  </svg>
-                </span>
-              </summary>
-              <div class="pb-5 pl-11 pr-6 text-sm text-ink-2 leading-relaxed">
-                <p>{step.body}</p>
-              </div>
-            </details>
-          ))}
-        </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href={localizePath('/order', lang)} class="pk-press-btn pk-press-btn--cobalt text-xs sm:text-sm px-4">
+          {t.ctaPrimary}
+        </a>
+        <a href={localizePath('/printing-prices', lang)} class="pk-press-btn pk-press-btn--paper text-xs sm:text-sm px-4">
+          {t.ctaSecondary}
+        </a>
       </div>
+    </div>
+
+    <div class="grid gap-3.5 md:grid-cols-3">
+      {t.steps.map((step) => (
+        <article class="pk-press-card-soft bg-white p-5 flex flex-col gap-2">
+          <span class="pk-num inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#EEF2FF] text-xs font-bold text-[#2440E6]">
+            {step.num}
+          </span>
+          <h3 class="text-base font-bold text-slate-900">{step.title}</h3>
+          <p class="text-xs sm:text-sm leading-relaxed text-slate-600">{step.body}</p>
+        </article>
+      ))}
     </div>
   </div>
 </section>

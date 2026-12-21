@@ -20,8 +20,11 @@ let items: PromoUpdateItem[] = getDefaultPromoUpdates();
 if (env?.DB) {
   try {
     const [settings, pricing] = await Promise.all([getSettings(env), getPricing(env)]);
+    const isStalePromo = (u: PromoUpdateItem) =>
+      u.id === 'promo-bogo-dec20' ||
+      /till\s*20\s*dec|print\s*1\s*get\s*1|from\s*₹15\s*vapi/i.test(`${u.badge || ''} ${u.text || ''}`);
     const configured = (settings.campaign?.promo_updates || [])
-      .filter((u) => u && u.enabled && u.text)
+      .filter((u) => u && u.enabled && u.text && !isStalePromo(u))
       .map((u) => ({ ...u, href: sanitizePromoHref(u.href) }));
     if (configured.length > 0) {
       items = configured;
@@ -38,7 +41,7 @@ if (env?.DB) {
             tone: 'accent' as const,
             enabled: true,
           })),
-          ...getDefaultPromoUpdates().filter((x) => x.id === 'promo-refer-earn'),
+          ...getDefaultPromoUpdates().filter((x) => x.id === 'promo-free-delivery'),
         ];
       }
     }
@@ -85,21 +88,20 @@ const activeItems = items.filter((i) => i.enabled && i.text);
 
       <div class="flex shrink-0 items-center gap-1.5">
         <a
-          href="/downloads/printkarr.apk"
-          download="PrintKarr.apk"
+          href="/#get-app"
           class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A] no-underline transition-colors hover:bg-slate-100"
         >
-          <span>Get App · 10% OFF</span>
+          <span>Get App</span>
           <span aria-hidden="true">↓</span>
         </a>
         <a
           href="/refer-and-earn"
-          class="hidden md:inline-flex items-center rounded-full border border-on-accent/25 px-3 py-0.5 text-xs font-medium text-on-accent no-underline hover:bg-on-accent/10 transition-colors"
+          class="hidden md:inline-flex items-center rounded-full border border-white/25 px-3 py-0.5 text-xs font-medium text-white no-underline hover:bg-white/10 transition-colors"
         >
-          Refer and earn
+          Refer &amp; earn
         </a>
         {activeItems.length > 1 && (
-          <div class="flex items-center gap-1" role="group" aria-label="Switch announcement">
+          <div class="hidden sm:flex items-center gap-1" role="group" aria-label="Switch announcement">
             <button
               type="button"
               data-promo-prev

@@ -164,7 +164,11 @@ export const POST: APIRoute = async ({ request, cookies, url, redirect }) => {
       );
     }
 
-    return redirect(`/order/options?draft=${encodeURIComponent(draftId)}`);
+    const rawPreset = (formData.get('preset')?.toString() || '').trim().toLowerCase();
+    const safePreset = ['sticker', 'photo', 'binding', 'cardstock'].includes(rawPreset) ? rawPreset : '';
+    const presetSuffix = safePreset ? `&preset=${encodeURIComponent(safePreset)}` : '';
+
+    return redirect(`/order/options?draft=${encodeURIComponent(draftId)}${presetSuffix}`);
   } catch (error) {
     console.error('Upload error:', error);
     return fail('upload_failed', 'Upload failed. Please try again.', 500);

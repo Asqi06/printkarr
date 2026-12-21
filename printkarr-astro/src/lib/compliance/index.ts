@@ -3,7 +3,7 @@
 export const POLICY_VERSION = '2026-11-26';
 
 export const SELLER_INFO = {
-  legalName: 'PrintKarr Technologies Private Limited',
+  legalName: 'PrintKarr',
   brandName: 'PrintKarr',
   countryOfOrigin: 'India',
   city: 'Vapi',

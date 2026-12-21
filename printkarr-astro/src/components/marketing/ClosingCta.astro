@@ -1,6 +1,5 @@
 ---
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
-import PrintOrderButton from '../ui/PrintOrderButton.astro';
 
 interface Props {
   lang?: Lang;
@@ -10,42 +9,55 @@ const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].home;
 const shareText = encodeURIComponent(t.shareMessage);
 const shareUrl = `https://printkarr.in${localizePath('/', lang)}`;
+const waOrderUrl = `https://wa.me/919016703180?text=${encodeURIComponent('Hi PrintKarr, I want to print a document in Vapi / Daman.')}`;
 ---
 
-<section class="bg-paper py-16 sm:py-20" aria-labelledby="closing-title">
+<section class="pk-home-canvas py-10 sm:py-14" aria-labelledby="closing-title">
   <div class="container">
-    <div class="pk-card mx-auto max-w-4xl p-8 text-center sm:p-12">
-      <h2 id="closing-title" class="pk-display mx-auto max-w-[18ch] text-[clamp(1.85rem,1.25rem+2.5vw,3rem)] text-ink">
+    <div class="pk-press-card mx-auto max-w-4xl bg-white p-6 text-center sm:p-10">
+      <h2 id="closing-title" class="mx-auto max-w-[20ch] text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
         {t.closingTitle}
       </h2>
 
-      <p class="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-ink-2 sm:text-base">
+      <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">
         {t.closingSubtitle}
       </p>
 
-      <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <PrintOrderButton href={localizePath('/order', lang)} label={t.closingPrimaryCta} size="lg" variant="cobalt" />
-        <a href={localizePath('/printing-prices', lang)} data-magnetic class="btn-secondary min-h-[52px] px-6 py-3 text-sm sm:text-base">
-          {t.closingSecondaryCta}
+      <div class="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+        <a href={localizePath('/order', lang)} class="pk-press-btn pk-press-btn--cobalt w-full sm:w-auto px-6 text-sm sm:text-base">
+          {t.closingPrimaryCta} →
+        </a>
+        <a
+          href={waOrderUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pk-press-btn pk-press-btn--paper w-full sm:w-auto px-5 text-sm"
+        >
+          Send PDF on WhatsApp
+        </a>
+        <a href="tel:+919016703180" class="pk-press-btn pk-press-btn--paper w-full sm:w-auto px-5 text-sm">
+          Call +91 90167 03180
         </a>
       </div>
 
-      <p class="mt-4 text-xs text-ink-muted">{t.closingNote}</p>
+      <p class="mt-4 text-xs text-slate-500">
+        Vapi 20–45 mins · Daman 40–60 mins · FREE delivery on ₹149+ · Free reprint guarantee
+      </p>
 
-      <div class="mt-8 border-t border-line pt-6">
-        <p class="text-sm text-ink-2">{t.sharePrompt}</p>
-        <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+      <div class="mt-6 border-t border-slate-200 pt-5">
+        <p class="text-xs sm:text-sm text-slate-600">{t.sharePrompt}</p>
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
           <a
             href={`https://wa.me/?text=${shareText}`}
             target="_blank"
             rel="noopener noreferrer"
-            class="btn-primary min-h-[40px] px-4 py-2 text-xs"
+            class="inline-flex min-h-[38px] items-center rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white no-underline hover:bg-slate-800 transition-colors"
           >
             {t.shareWhatsappCta}
           </a>
           <button
             type="button"
-            class="btn-secondary min-h-[40px] px-4 py-2 text-xs"
+            class="inline-flex min-h-[38px] items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
             data-copy-share-url={shareUrl}
             data-copy-default={t.shareCopyCta}
             data-copy-done={t.shareCopiedText}

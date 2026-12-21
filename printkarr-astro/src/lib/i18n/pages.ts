@@ -338,7 +338,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       quoteAuthor: 'Anirudh Verma, Founder',
       paragraphs: [
         'PrintKarr lets anyone in Vapi and Daman upload a PDF or photo 24x7 from their phone or laptop, check exact per-side rates before paying, and get clean prints delivered in 15-45 minutes, midnight or morning.',
-        'Operated by PrintKarr Technologies Private Limited from our Chala, Vapi hub (Sarjan Residency, near Saga Casa), we handle both single-page admit cards and multi-hundred-page bound reports.',
+        'Operated by PrintKarr from our Chala, Vapi hub (Sarjan Residency, near Saga Casa), we handle both single-page admit cards and multi-hundred-page bound reports.',
         'You never need a phone call or WhatsApp chat to check prices, though our team is always reachable at +91 90167 03180 or team@printkarr.in for urgent help.',
       ],
       missionLabel: 'Mission',
@@ -577,7 +577,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       quoteAuthor: 'અનિરુદ્ધ વર્મા, સ્થાપક',
       paragraphs: [
         'PrintKarr દ્વારા વાપી અને દમણમાં કોઈપણ વ્યક્તિ ફોન કે લેપટોપથી 24/7 PDF અપલોડ કરી શકે છે, પેમેન્ટ પહેલા ચોખ્ખો ભાવ જોઈ શકે છે અને અડધી રાત હોય કે સવાર, 15-45 મિનિટમાં ઘરે ડિલિવરી મેળવી શકે છે.',
-        'PrintKarr Technologies Private Limited દ્વારા ચાલા, વાપી (સર્જન રેસિડેન્સી) થી સંચાલિત આ સેવામાં 1 પેજના એડમિટ કાર્ડથી લઈને મોટા પ્રોજેક્ટ રિપોર્ટ્સ પ્રિન્ટ થાય છે.',
+        'PrintKarr દ્વારા ચાલા, વાપી (સર્જન રેસિડેન્સી) થી સંચાલિત આ સેવામાં 1 પેજના એડમિટ કાર્ડથી લઈને મોટા પ્રોજેક્ટ રિપોર્ટ્સ પ્રિન્ટ થાય છે.',
         'ભાવ પૂછવા WhatsApp કરવાની જરૂર નથી, છતાં તાત્કાલિક મદદ માટે +91 90167 03180 અથવા team@printkarr.in પર સંપર્ક કરી શકો છો.',
       ],
       missionLabel: 'ઉદ્દેશ્ય',
@@ -816,7 +816,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       quoteAuthor: 'Anirudh Verma, Founder',
       paragraphs: [
         'PrintKarr par Vapi aur Daman ka koi bhi user apne phone ya laptop se 24/7 PDF upload kar sakta hai, payment se pehle pakka total dekh sakta hai, aur aadhi raat ho ya subah, 15-45 minutes mein delivery pa sakta hai.',
-        'PrintKarr Technologies Private Limited dwara Chala, Vapi hub (Sarjan Residency, Saga Casa ke paas) se hum 1-page admit card se lekar badi project files tak sab print karte hain.',
+        'PrintKarr dwara Chala, Vapi hub (Sarjan Residency, Saga Casa ke paas) se hum 1-page admit card se lekar badi project files tak sab print karte hain.',
         'Rate check karne ke liye WhatsApp karne ki zaroorat nahi hai, par urgent madad ke liye aap +91 90167 03180 ya team@printkarr.in par call ya message kar sakte ho.',
       ],
       missionLabel: 'Mission',

@@ -249,9 +249,10 @@
 
   /* Frosted modern sticky Astryx header */
   .pk-glass-header {
-    background-color: color-mix(in srgb, var(--color-background-surface) 84%, transparent);
-    backdrop-filter: saturate(180%) blur(16px);
-    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    background-color: rgba(255, 255, 255, 0.97);
+    backdrop-filter: saturate(160%) blur(12px);
+    -webkit-backdrop-filter: saturate(160%) blur(12px);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
   }
 
   /* Hero subtle daylight studio stage (derived purely from Astryx surface + blue/gray tokens) */
@@ -968,16 +969,14 @@
  * ===================================================================== */
 @media (prefers-reduced-motion: no-preference) {
   .pk-js-motion .pk-reveal {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0) scale(0.975);
-    transition:
-      opacity 460ms var(--ease-out),
-      transform 560ms var(--ease-spring-snappy);
+    opacity: 1;
+    transform: none;
+    transition: transform 240ms var(--ease-out);
   }
 
   .pk-js-motion .pk-reveal.is-visible {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 
   .pk-enter {
@@ -1149,14 +1148,14 @@
 }
 
 .pk-press-btn--cobalt {
-  background: #2440E6;
-  color: #FFFFFF;
-  border-color: #2440E6;
+  background-color: #2440E6 !important;
+  color: #FFFFFF !important;
+  border-color: #2440E6 !important;
 }
 
 .pk-press-btn--cobalt:hover {
-  background: #1D35C4;
-  border-color: #1D35C4;
+  background-color: #1D35C4 !important;
+  border-color: #1D35C4 !important;
 }
 
 .pk-press-btn--ink {

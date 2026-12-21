@@ -1,13 +1,40 @@
 ---
 import { CATALOG_PRODUCTS, getCartSuggestions } from '../../lib/catalog';
 import { FREE_DELIVERY_THRESHOLD } from '../../lib/pricing';
+import { localizePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const orderHref = localizePath('/order', lang);
+const packCount = CATALOG_PRODUCTS.length;
+
+const shopCopy = {
+  en: {
+    tag: 'Ready Pre-Printed Store',
+    title: 'No PDF? Order freshly printed local packs',
+    sub: `Printed fresh on 100 GSM & bright white paper at our Chala desk — FREE doorstep delivery above ₹${FREE_DELIVERY_THRESHOLD}.`,
+  },
+  gu: {
+    tag: 'રેડી પ્રિન્ટેડ સ્ટોર',
+    title: 'PDF નથી? તૈયાર લોકલ પ્રિન્ટ પેક મંગાવો',
+    sub: `ચાલા ડેસ્ક પર તાજું પ્રિન્ટ કરેલું — ₹${FREE_DELIVERY_THRESHOLD} થી વધુના ઓર્ડર પર ફ્રી ડિલિવરી.`,
+  },
+  hinglish: {
+    tag: 'Ready Pre-Printed Store',
+    title: 'PDF nahi hai? Freshly printed local packs mangwao',
+    sub: `Chala desk par 100 GSM & bright white paper par fresh print — ₹${FREE_DELIVERY_THRESHOLD}+ par FREE doorstep delivery.`,
+  },
+}[lang];
 
 const filterTabs = [
-  { id: 'all', label: 'All Packs (14)' },
+  { id: 'all', label: `All Packs (${packCount})` },
   { id: 'pooja', label: 'Pooja Books' },
   { id: 'kids', label: 'Kids Sheets' },
   { id: 'study', label: 'Study Packs' },
-  { id: 'forms', label: 'Forms & CV' },
+  { id: 'forms', label: 'Forms & Photos' },
   { id: 'addons', label: 'Exam Kits & Add-ons' },
 ];
 
@@ -35,16 +62,16 @@ const serializedProducts = JSON.stringify(
 );
 ---
 
-<section id="ready-shop" class="bg-white py-12 sm:py-16 border-b border-slate-200" aria-labelledby="ready-shop-heading">
+<section id="ready-shop" class="bg-white py-10 sm:py-14 border-b border-slate-200" aria-labelledby="ready-shop-heading">
   <div class="container">
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-6">
       <div>
-        <span class="pk-stamp-tag bg-[#EEF2FF] text-[#2440E6]">Ready Pre-Printed Store</span>
+        <span class="pk-stamp-tag bg-[#EEF2FF] text-[#2440E6]">{shopCopy.tag}</span>
         <h2 id="ready-shop-heading" class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-          No PDF? Order freshly printed local packs
+          {shopCopy.title}
         </h2>
         <p class="mt-1 text-sm text-slate-600 max-w-xl">
-          Printed on 100 GSM &amp; bright white stock at our Chala desk. Combine with your PDF or add packs below — zero extra delivery fee above ₹{FREE_DELIVERY_THRESHOLD}.
+          {shopCopy.sub}
         </p>
       </div>
 
@@ -54,7 +81,7 @@ const serializedProducts = JSON.stringify(
           <span id="pk-shop-deliv-pct" class="pk-num text-[#2440E6]">0%</span>
         </div>
         <div class="mt-2 h-2 w-full rounded-full bg-slate-200/80 overflow-hidden">
-          <div id="pk-shop-deliv-bar" class="h-full rounded-full bg-[#2440E6] transition-all duration-300" style="width: 6%;"></div>
+          <div id="pk-shop-deliv-bar" class="h-full rounded-full bg-[#2440E6] transition-all duration-300" style="width: 0%;"></div>
         </div>
       </div>
     </div>
@@ -188,10 +215,10 @@ const serializedProducts = JSON.stringify(
   </div>
 </section>
 
-<!-- Floating Non-Blocking Rich Mini-Cart Bar (stays clear of bottom dock & never blocks adding more items) -->
+<!-- Floating Non-Blocking Rich Mini-Cart Bar (stays clear of bottom dock & always above cookies) -->
 <div
   id="pk-web-cart-bar"
-  class="hidden fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-[460px] bottom-[72px] lg:bottom-5"
+  class="hidden fixed left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-[460px] bottom-[72px] lg:bottom-5"
   style="padding-bottom: env(safe-area-inset-bottom, 0px);"
   aria-live="polite"
 >
@@ -221,7 +248,7 @@ const serializedProducts = JSON.stringify(
     <div class="flex items-start justify-between gap-3">
       <div>
         <span class="pk-stamp-tag bg-[#EEF1FD] text-[#2440E6]">What You Get</span>
-        <h1 id="pk-specs-title" class="mt-1.5 text-xl font-extrabold text-[#12141D]">Product Specs</h1>
+        <h2 id="pk-specs-title" class="mt-1.5 text-xl font-extrabold text-[#12141D]">Product Specs</h2>
       </div>
       <form method="dialog">
         <button type="submit" aria-label="Close specifications" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8DCE6] bg-[#FAF8F3] text-[#12141D] font-bold">
@@ -247,8 +274,8 @@ const serializedProducts = JSON.stringify(
   <div class="flex flex-col max-h-[90dvh]">
     <div class="flex items-center justify-between gap-3 border-b border-[#D8DCE6] px-5 py-4 bg-white sticky top-0 z-10">
       <div>
-        <h1 id="pk-cart-dialog-title" class="text-lg font-extrabold text-[#12141D]">Your PrintKarr Cart</h1>
-        <p id="pk-cart-eta-sub" class="text-xs font-semibold text-[#0B7A44]">Delivery in 18–23 mins · Chala, Vapi</p>
+        <h2 id="pk-cart-dialog-title" class="text-lg font-extrabold text-[#12141D]">Your PrintKarr Cart</h2>
+        <p id="pk-cart-eta-sub" class="text-xs font-semibold text-[#0B7A44]">Delivery in 18–25 mins · Chala, Vapi</p>
       </div>
       <form method="dialog">
         <button type="submit" aria-label="Close cart" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8DCE6] bg-[#FAF8F3] text-[#12141D] font-bold">
@@ -270,7 +297,7 @@ const serializedProducts = JSON.stringify(
           <span id="pk-cart-deliv-badge" class="pk-num text-[#2440E6]">0%</span>
         </div>
         <div class="mt-2 h-2 rounded-full bg-white overflow-hidden border border-[#D8DCE6]">
-          <div id="pk-cart-deliv-fill" class="h-full rounded-full bg-[#2440E6] transition-all duration-300" style="width: 10%;"></div>
+          <div id="pk-cart-deliv-fill" class="h-full rounded-full bg-[#2440E6] transition-all duration-300" style="width: 0%;"></div>
         </div>
       </div>
 
@@ -303,23 +330,23 @@ const serializedProducts = JSON.stringify(
         </div>
       </div>
 
-      <!-- Promo Code Box (FIRST10 / APP10) -->
+      <!-- Promo Code Box (Enter unlocked pass code) -->
       <div class="rounded-xl border border-[#D8DCE6] bg-white p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-[#12141D]">Promo code</span>
-          <button
-            type="button"
-            id="pk-quick-coupon-btn"
-            class="rounded-lg border border-dashed border-[#2440E6] bg-[#EEF1FD] px-2.5 py-1 text-[11px] font-bold text-[#2440E6]"
+          <a
+            href="#rate-pass"
+            id="pk-get-pass-link"
+            class="rounded-lg border border-dashed border-[#2440E6] bg-[#EEF1FD] px-2.5 py-1 text-[11px] font-bold text-[#2440E6] no-underline hover:bg-[#2440E6] hover:text-white transition-colors"
           >
-            Tap to apply FIRST10 (10% OFF)
-          </button>
+            Need a 10% OFF code? Get Pass ↓
+          </a>
         </div>
         <div class="flex gap-2">
           <input
             id="pk-cart-coupon"
             type="text"
-            placeholder="FIRST10 or APP10"
+            placeholder="Enter promo code"
             class="flex-1 min-h-[40px] rounded-xl border border-[#D8DCE6] px-3 text-xs font-bold uppercase text-[#12141D]"
           />
           <button type="button" id="pk-cart-coupon-apply" class="min-h-[40px] rounded-xl bg-[#12141D] px-4 text-xs font-bold text-white">
@@ -401,6 +428,11 @@ const serializedProducts = JSON.stringify(
         </div>
 
         <p id="pk-co-err" role="alert" class="hidden rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#C62828]"></p>
+
+        <div class="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] font-semibold text-emerald-800 flex items-center justify-between gap-2">
+          <span>Pay on Delivery (Cash / UPI) · ₹0 extra COD charge</span>
+          <a href={orderHref} class="text-[#2440E6] underline whitespace-nowrap">Also upload PDF →</a>
+        </div>
 
         <button type="submit" id="pk-co-submit" class="pk-press-btn pk-press-btn--cobalt w-full text-sm">
           Confirm Order →
@@ -518,7 +550,7 @@ const serializedProducts = JSON.stringify(
       });
 
       // 2. Update Free Delivery progress bars (Shop top + Cart drawer)
-      const pct = sum.freeUnlocked ? 100 : Math.min(96, Math.max(6, Math.round((sum.subtotal / FREE_THRESHOLD) * 100)));
+      const pct = sum.freeUnlocked ? 100 : sum.subtotal <= 0 ? 0 : Math.min(96, Math.max(4, Math.round((sum.subtotal / FREE_THRESHOLD) * 100)));
       const rem = Math.max(0, FREE_THRESHOLD - sum.subtotal);
       const msg = sum.freeUnlocked
         ? 'FREE doorstep delivery unlocked'
@@ -540,6 +572,7 @@ const serializedProducts = JSON.stringify(
       // 3. Floating Non-Blocking Mini-Cart Bar
       const bar = document.getElementById('pk-web-cart-bar');
       document.documentElement.toggleAttribute('data-cart-bar-open', sum.count > 0);
+      window.dispatchEvent(new CustomEvent('pk:cart-bar-visible', { detail: { visible: sum.count > 0 } }));
       if (bar) {
         bar.classList.toggle('hidden', sum.count <= 0);
         if (sum.count > 0) {
@@ -762,6 +795,9 @@ const serializedProducts = JSON.stringify(
     document.getElementById('pk-open-cart-btn')?.addEventListener('click', () => {
       renderUI();
       cartDialog?.showModal();
+    });
+    document.getElementById('pk-get-pass-link')?.addEventListener('click', () => {
+      cartDialog?.close();
     });
 
     // Fallback light-dismiss for Safari (modern-web-guidance: dialog closedby fallback)

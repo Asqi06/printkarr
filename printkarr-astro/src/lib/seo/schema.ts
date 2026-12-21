@@ -1,7 +1,7 @@
 export const SITE_URL = 'https://printkarr.in';
 
 export const BUSINESS_NAP = {
-  legalName: 'PrintKarr Technologies Private Limited',
+  legalName: 'PrintKarr',
   brandName: 'PrintKarr',
   streetAddress: 'Sarjan Residency, near Saga Casa, Chala',
   locality: 'Vapi',
