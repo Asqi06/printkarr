@@ -1,142 +1,228 @@
 import { useEffect, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, Truck, X } from 'lucide-react';
 import { formatINR, getEffectiveProductUnitPrice, searchReadyProducts } from '@printkarr/core';
 import { Button, Chip, Karru, RollingPrice, Stepper } from '@printkarr/ui';
 import { useApp } from '../store';
 import { ReadyProductCard } from './HomeScreen';
 
+const SHOP_TABS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'pooja', label: 'Aarti & Pooja' },
+  { id: 'kids', label: 'Coloring & Kids' },
+  { id: 'study', label: 'Study Packs' },
+  { id: 'forms', label: 'Forms' },
+  { id: 'addons', label: 'Stationery' },
+];
+
 export function ShopScreen({ initialCategory }: { initialCategory?: string }) {
-  const { categories, products, navigate, t } = useApp();
+  const { products, navigate, t, config, cartEstimate, location, shopSearchQuery, setShopSearchQuery } = useApp();
   const [activeCat, setActiveCat] = useState(initialCategory || 'all');
-  const [langFilter, setLangFilter] = useState('all');
-  const [under60, setUnder60] = useState(false);
 
-  const railCategories = [
-    { id: 'all', name: 'All packs', image: '/images/catalog/study.webp' },
-    ...categories.filter((c) => !c.uploadPreset),
-  ];
+  useEffect(() => {
+    if (initialCategory) setActiveCat(initialCategory);
+  }, [initialCategory]);
 
-  const filtered = products.filter((p) => {
+  const queryMatches = shopSearchQuery.trim() ? searchReadyProducts(shopSearchQuery, products) : products;
+  const filtered = queryMatches.filter((p) => {
     if (activeCat !== 'all' && p.category !== activeCat) return false;
-    if (langFilter !== 'all' && !p.languages.includes(langFilter) && !p.languages.includes('Universal')) return false;
-    if (under60 && p.price > 60) return false;
     return true;
   });
 
+  const freeEnabled = config.pricing.delivery.freeDeliveryEnabled;
+  const threshold = config.pricing.delivery.freeDeliveryThreshold || 149;
+  const subtotal = cartEstimate.itemsSubtotal;
+  const remaining = Math.max(0, threshold - subtotal);
+  const progressPct = Math.min(100, Math.round((subtotal / threshold) * 100));
+
+  const shortArea = location.label.split(/[\/,(]/)[0].trim() || 'Vapi';
+  const sectionHeading = shopSearchQuery.trim()
+    ? `Results for "${shopSearchQuery.trim()}"`
+    : activeCat === 'all'
+      ? `Popular near ${shortArea}`
+      : SHOP_TABS.find((tab) => tab.id === activeCat)?.label || t.app.readyPrints;
+
   return (
-    <div style={{ paddingBottom: 184 }}>
-      {/* Filter chips */}
+    <div
+      style={{
+        padding: '16px 16px 176px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 16,
+      }}
+    >
+      {/* Goal-Gradient Free Delivery Progress Strip */}
+      {freeEnabled && (
+        <section
+          aria-label="Free delivery progress"
+          style={{
+            borderRadius: 14,
+            background: 'var(--pk-secondary-tint)',
+            border: '1px solid var(--pk-line)',
+            padding: '10px 12px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 6,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+              <Truck size={15} color="var(--pk-cobalt)" strokeWidth={2} style={{ flexShrink: 0 }} aria-hidden="true" />
+              <p
+                className="pk-num"
+                style={{
+                  margin: 0,
+                  fontSize: 12,
+                  lineHeight: '16px',
+                  fontWeight: 500,
+                  color: 'var(--pk-secondary-tint-ink)',
+                }}
+              >
+                {remaining > 0 ? `Add ${formatINR(remaining)} more for free delivery` : 'Free delivery unlocked!'}
+              </p>
+            </div>
+            <span
+              className="pk-mono"
+              style={{
+                fontSize: 12,
+                lineHeight: '16px',
+                color: 'var(--pk-secondary-tint-ink)',
+                flexShrink: 0,
+              }}
+            >
+              {formatINR(subtotal)}/{formatINR(threshold)}
+            </span>
+          </div>
+          <div
+            style={{
+              width: '100%',
+              height: 6,
+              borderRadius: 9999,
+              background: 'var(--pk-paper)',
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              style={{
+                height: '100%',
+                borderRadius: 9999,
+                background: remaining === 0 ? 'var(--pk-green)' : 'var(--pk-cobalt)',
+                width: `${progressPct}%`,
+                transition: 'width 220ms cubic-bezier(0.2, 0, 0, 1)',
+              }}
+            />
+          </div>
+        </section>
+      )}
+
+      {/* Horizontal Pill Category Filter Tabs */}
       <div
+        role="tablist"
+        aria-label="Shop categories"
         style={{
-          position: 'sticky',
-          top: 58,
-          zIndex: 20,
-          background: 'var(--pk-paper)',
-          borderBottom: '1px solid var(--pk-line)',
-          padding: '8px 12px',
           display: 'flex',
+          alignItems: 'center',
           gap: 6,
           overflowX: 'auto',
           scrollbarWidth: 'none',
         }}
       >
-        {['all', 'Hindi', 'Gujarati', 'English'].map((lf) => (
-          <Chip
-            key={lf}
-            selected={langFilter === lf}
-            onClick={() => setLangFilter(lf)}
-            style={{ minHeight: 36, padding: '0 12px', fontSize: 12 }}
-          >
-            {lf === 'all' ? 'All languages' : lf}
-          </Chip>
-        ))}
-        <Chip
-          selected={under60}
-          onClick={() => setUnder60((v) => !v)}
-          style={{ minHeight: 36, padding: '0 12px', fontSize: 12 }}
-        >
-          Under ₹60
-        </Chip>
+        {SHOP_TABS.map((tab) => {
+          const selected = activeCat === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setActiveCat(tab.id)}
+              style={{
+                flexShrink: 0,
+                borderRadius: 9999,
+                padding: '0 16px',
+                minHeight: 36,
+                fontSize: 12,
+                lineHeight: '16px',
+                fontWeight: 500,
+                background: selected ? 'var(--pk-ink)' : 'var(--pk-surface-low)',
+                color: selected ? '#FFFFFF' : 'var(--pk-ink)',
+                border: selected ? '1px solid var(--pk-ink)' : '1px solid var(--pk-line)',
+              }}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Left category rail + Right 2-column grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '68px 1fr', minHeight: 'calc(100dvh - 170px)' }}>
-        <aside
-          aria-label="Shop categories"
-          style={{
-            borderRight: '1px solid var(--pk-line)',
-            background: 'var(--pk-mist)',
-            padding: '8px 0',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 4,
-          }}
-        >
-          {railCategories.map((c) => {
-            const active = activeCat === c.id;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setActiveCat(c.id)}
-                style={{
-                  position: 'relative',
-                  border: 0,
-                  background: active ? 'var(--pk-paper)' : 'transparent',
-                  padding: '8px 4px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 4,
-                  color: active ? 'var(--pk-cobalt)' : 'var(--pk-grey)',
-                  fontWeight: active ? 700 : 500,
+      {/* Section Header + 2-Column Product Grid */}
+      <section aria-labelledby="shop-bestsellers-heading" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+          <h2
+            id="shop-bestsellers-heading"
+            style={{
+              fontFamily: 'var(--font-heading)',
+              fontSize: 18,
+              lineHeight: '24px',
+              fontWeight: 400,
+              color: 'var(--pk-ink)',
+              margin: 0,
+            }}
+          >
+            {sectionHeading}
+          </h2>
+          <span className="pk-num" style={{ fontSize: 12, lineHeight: '16px', color: 'var(--pk-grey)', flexShrink: 0 }}>
+            {filtered.length} {filtered.length === 1 ? t.app.item : t.app.items}
+          </span>
+        </div>
+
+        {filtered.length > 0 ? (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              gap: 8,
+              alignItems: 'stretch',
+            }}
+          >
+            {filtered.map((p) => (
+              <ReadyProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        ) : (
+          <div
+            className="pk-card"
+            style={{
+              padding: 20,
+              textAlign: 'center',
+              marginTop: 8,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <Karru pose="confused" size={82} label="No matching packs" />
+            <p style={{ margin: '10px 0 0', fontSize: 15, fontWeight: 600 }}>No matching packs</p>
+            <p style={{ margin: '4px 0 12px', fontSize: 13, color: 'var(--pk-grey)' }}>
+              Reset filters or upload your own file to print.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
+              <Button
+                variant="secondary"
+                fullWidth
+                onClick={() => {
+                  setActiveCat('all');
+                  setShopSearchQuery('');
                 }}
               >
-                {active && (
-                  <span style={{ position: 'absolute', left: 0, top: 8, bottom: 8, width: 3, background: 'var(--pk-cobalt)', borderRadius: '0 4px 4px 0' }} />
-                )}
-                <img src={c.image} alt="" width={40} height={40} style={{ width: 40, height: 40, borderRadius: 10, objectFit: 'cover', background: 'var(--pk-mist)' }} />
-                <span style={{ fontSize: 10, lineHeight: 1.2, textAlign: 'center' }}>{c.name}</span>
-              </button>
-            );
-          })}
-        </aside>
-
-        <div style={{ padding: 10 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <h1 style={{ fontSize: 16 }}>
-              {activeCat === 'all' ? t.app.allProducts : railCategories.find((c) => c.id === activeCat)?.name || t.app.readyPrints}
-            </h1>
-            <span className="pk-num" style={{ fontSize: 12, color: 'var(--pk-grey)' }}>
-              {filtered.length} {filtered.length === 1 ? t.app.item : t.app.items}
-            </span>
+                Reset filters
+              </Button>
+              <Button variant="primary" fullWidth onClick={() => navigate({ name: 'upload' }, 'tab')}>
+                Upload a file
+              </Button>
+            </div>
           </div>
-
-          {filtered.length > 0 ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-              {filtered.map((p) => (
-                <ReadyProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          ) : (
-            <div className="pk-card" style={{ padding: 20, textAlign: 'center', marginTop: 12, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <Karru pose="confused" size={82} label="No matching packs" />
-              <p style={{ margin: '10px 0 0', fontSize: 15, fontWeight: 700 }}>No matching packs</p>
-              <p style={{ margin: '4px 0 12px', fontSize: 13, color: 'var(--pk-grey)' }}>
-                Reset filters or upload your own file to print.
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
-                <Button variant="secondary" fullWidth onClick={() => { setActiveCat('all'); setLangFilter('all'); setUnder60(false); }}>
-                  Reset filters
-                </Button>
-                <Button variant="primary" fullWidth onClick={() => navigate({ name: 'upload' })}>
-                  Upload a file
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+        )}
+      </section>
     </div>
   );
 }
@@ -167,9 +253,9 @@ export function ProductScreen({ slug }: { slug: string }) {
     <div style={{ paddingBottom: 176 }}>
       {/* Swipeable Cover + 3 Inside-Page Preview Cards */}
       <div style={{ display: 'flex', gap: 10, overflowX: 'auto', padding: '12px 16px', scrollbarWidth: 'none' }}>
-        <div style={{ width: 290, aspectRatio: '1 / 1', borderRadius: 12, background: 'var(--pk-mist)', border: '1px solid var(--pk-line)', overflow: 'hidden', flexShrink: 0, position: 'relative' }}>
+        <div style={{ width: 290, aspectRatio: '1 / 1', borderRadius: 14, background: 'var(--pk-surface-low)', border: '1px solid var(--pk-line)', overflow: 'hidden', flexShrink: 0, position: 'relative' }}>
           <img src={product.image} alt={product.name} width={360} height={360} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-          <span style={{ position: 'absolute', bottom: 10, left: 10, padding: '4px 8px', borderRadius: 8, background: 'rgba(255,255,255,0.92)', fontSize: 11, fontWeight: 600 }}>
+          <span style={{ position: 'absolute', bottom: 10, left: 10, padding: '4px 10px', borderRadius: 9999, background: 'rgba(255,255,255,0.94)', fontSize: 11, fontWeight: 600 }}>
             Cover · Swipe for inside pages →
           </span>
         </div>
@@ -177,10 +263,10 @@ export function ProductScreen({ slug }: { slug: string }) {
           <div
             key={pg.title}
             className="pk-paper-sheet"
-            style={{ width: 250, aspectRatio: '1 / 1', padding: 14, flexShrink: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+            style={{ width: 250, aspectRatio: '1 / 1', padding: 14, borderRadius: 14, flexShrink: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
           >
             <div>
-              <span className="pk-num" style={{ fontSize: 11, fontWeight: 700, color: 'var(--pk-cobalt)' }}>
+              <span className="pk-num" style={{ fontSize: 11, fontWeight: 600, color: 'var(--pk-cobalt)' }}>
                 Inside preview {i + 1} / {product.previews.length}
               </span>
               <h2 style={{ fontSize: 16, marginTop: 6 }}>{pg.title}</h2>
@@ -202,11 +288,11 @@ export function ProductScreen({ slug }: { slug: string }) {
             {product.pages} · {product.binding} · {product.paper}
           </p>
           <div style={{ marginTop: 10, display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span className="pk-num" style={{ fontSize: 22, fontWeight: 700 }}>{formatINR(unitPrice)}</span>
+            <span className="pk-num" style={{ fontSize: 22, fontWeight: 600 }}>{formatINR(unitPrice)}</span>
             {product.mrp > unitPrice && (
               <>
                 <span className="pk-num" style={{ fontSize: 14, color: 'var(--pk-grey)', textDecoration: 'line-through' }}>{formatINR(product.mrp)}</span>
-                <span className="pk-num" style={{ fontSize: 12, fontWeight: 700, color: 'var(--pk-green)', background: 'var(--pk-green-soft)', padding: '2px 6px', borderRadius: 6 }}>
+                <span className="pk-num" style={{ fontSize: 12, fontWeight: 600, color: 'var(--pk-green)', background: 'var(--pk-green-soft)', padding: '2px 8px', borderRadius: 9999 }}>
                   Save {formatINR(product.mrp - unitPrice)}
                 </span>
               </>
@@ -216,7 +302,7 @@ export function ProductScreen({ slug }: { slug: string }) {
 
         {product.languages.length > 1 && (
           <div>
-            <p style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 700 }}>{t.app.selectLanguage}</p>
+            <p style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 600 }}>{t.app.selectLanguage}</p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {product.languages.map((l) => (
                 <Chip key={l} selected={selectedLang === l} onClick={() => setSelectedLang(l)}>
@@ -229,7 +315,7 @@ export function ProductScreen({ slug }: { slug: string }) {
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div>
-            <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>{t.app.copies}</p>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>{t.app.copies}</p>
             <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--pk-grey)' }}>Printed fresh in Chala, Vapi</p>
           </div>
           <Stepper value={qty} min={1} max={200} label={t.app.copies} onChange={setQty} />
@@ -237,12 +323,12 @@ export function ProductScreen({ slug }: { slug: string }) {
 
         {product.multiCopyTiers && product.multiCopyTiers.length > 0 && (
           <div>
-            <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 700, color: 'var(--pk-green)' }}>
+            <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 600, color: 'var(--pk-green)' }}>
               {t.app.bulkCopySave}
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {product.multiCopyTiers.map((tier) => (
-                <Chip key={tier.minQty} selected={qty === tier.minQty} onClick={() => setQty(tier.minQty)} style={{ minHeight: 38, fontSize: 12 }}>
+                <Chip key={tier.minQty} selected={qty === tier.minQty} onClick={() => setQty(tier.minQty)} style={{ minHeight: 36, fontSize: 12 }}>
                   {tier.label}
                 </Chip>
               ))}
@@ -250,18 +336,19 @@ export function ProductScreen({ slug }: { slug: string }) {
           </div>
         )}
 
-        {/* Clear Product Specifications Table — What the buyer receives */}
+        {/* Clear Product Specifications Table */}
         <div
-          className="pk-card"
           style={{
             padding: 14,
-            background: 'var(--pk-mist)',
+            borderRadius: 14,
+            border: '1px solid var(--pk-line)',
+            background: 'var(--pk-surface-low)',
             display: 'flex',
             flexDirection: 'column',
             gap: 10,
           }}
         >
-          <h2 style={{ fontSize: 15, margin: 0 }}>{t.app.whatYouGet}</h2>
+          <h2 style={{ fontSize: 16, margin: 0 }}>{t.app.whatYouGet}</h2>
           <dl
             style={{
               margin: 0,
@@ -272,35 +359,35 @@ export function ProductScreen({ slug }: { slug: string }) {
               fontSize: 13,
             }}
           >
-            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specPages}</dt>
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 500 }}>{t.app.specPages}</dt>
             <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 600 }}>{product.pages}</dd>
 
-            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specPaper}</dt>
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 500 }}>{t.app.specPaper}</dt>
             <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 600 }}>{product.paper}</dd>
 
-            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specBinding}</dt>
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 500 }}>{t.app.specBinding}</dt>
             <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 600 }}>{product.binding}</dd>
 
-            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specPrintType}</dt>
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 500 }}>{t.app.specPrintType}</dt>
             <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 600 }}>Sharp laser print (ready to use)</dd>
 
-            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specLanguages}</dt>
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 500 }}>{t.app.specLanguages}</dt>
             <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 600 }}>{product.languages.join(', ')}</dd>
 
-            <dt style={{ color: 'var(--pk-grey)', fontWeight: 600 }}>{t.app.specPacking}</dt>
+            <dt style={{ color: 'var(--pk-grey)', fontWeight: 500 }}>{t.app.specPacking}</dt>
             <dd style={{ margin: 0, color: 'var(--pk-ink)', fontWeight: 500 }}>{t.app.specPackingVal}</dd>
           </dl>
         </div>
 
         <div style={{ borderTop: '1px solid var(--pk-line)', paddingTop: 12 }}>
-          <h2 style={{ fontSize: 15, marginBottom: 4 }}>About this pack</h2>
+          <h2 style={{ fontSize: 16, marginBottom: 4 }}>About this pack</h2>
           <p style={{ margin: 0, fontSize: 14, color: 'var(--pk-grey)', lineHeight: 1.5 }}>{product.description}</p>
         </div>
       </div>
 
       {paired.length > 0 && (
         <section style={{ paddingTop: 20 }}>
-          <h2 style={{ fontSize: 16, padding: '0 16px 10px' }}>{t.app.beforeCheckout}</h2>
+          <h2 style={{ fontSize: 18, padding: '0 16px 10px' }}>{t.app.beforeCheckout}</h2>
           <div style={{ display: 'flex', gap: 10, overflowX: 'auto', padding: '0 16px', scrollbarWidth: 'none' }}>
             {paired.map((p) => (
               <ReadyProductCard key={p.id} product={p} compact />
@@ -326,7 +413,7 @@ export function ProductScreen({ slug }: { slug: string }) {
           justifyContent: 'space-between',
           gap: 12,
           zIndex: 45,
-          boxShadow: '0 -4px 16px rgba(20, 22, 31, 0.08)',
+          boxShadow: '0 -4px 16px rgba(26, 27, 35, 0.08)',
         }}
       >
         <div>
@@ -335,7 +422,7 @@ export function ProductScreen({ slug }: { slug: string }) {
           </span>
           <RollingPrice
             value={formatINR(unitPrice * qty)}
-            style={{ display: 'block', fontSize: 20, fontWeight: 700 }}
+            style={{ display: 'block', fontSize: 20, fontWeight: 600 }}
           />
         </div>
         <Button
@@ -373,9 +460,9 @@ export function SearchScreen() {
   };
 
   return (
-    <div style={{ padding: '12px 16px 184px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div style={{ padding: '16px 16px 184px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ position: 'relative' }}>
-        <Search size={18} color="#555B6B" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} aria-hidden="true" />
+        <Search size={17} color="var(--pk-grey)" style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} aria-hidden="true" />
         <input
           type="search"
           value={query}
@@ -384,11 +471,12 @@ export function SearchScreen() {
           autoFocus
           style={{
             width: '100%',
-            minHeight: 44,
-            padding: '10px 40px 10px 38px',
-            borderRadius: 12,
+            minHeight: 48,
+            padding: '10px 44px 10px 42px',
+            borderRadius: 9999,
             border: '1px solid var(--pk-line)',
-            fontSize: 16,
+            background: 'var(--pk-surface-low)',
+            fontSize: 14,
             color: 'var(--pk-ink)',
           }}
         />
@@ -397,7 +485,7 @@ export function SearchScreen() {
             type="button"
             onClick={() => setQuery('')}
             aria-label="Clear search"
-            style={{ position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', width: 36, height: 36, border: 0, background: 'transparent', color: 'var(--pk-grey)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+            style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', width: 36, height: 36, borderRadius: 9999, border: 0, background: 'transparent', color: 'var(--pk-grey)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -408,7 +496,7 @@ export function SearchScreen() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {recentSearches.length > 0 && (
             <div>
-              <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}>Recent</p>
+              <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 600 }}>Recent</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {recentSearches.map((r) => (
                   <Chip key={r} onClick={() => pickTerm(r)} style={{ minHeight: 36, fontSize: 12 }}>
@@ -420,10 +508,10 @@ export function SearchScreen() {
           )}
 
           <div>
-            <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}>Popular</p>
+            <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 600 }}>Popular</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {popular.map((term) => (
-                <Chip key={term} onClick={() => pickTerm(term)} style={{ minHeight: 38, fontSize: 13 }}>
+                <Chip key={term} onClick={() => pickTerm(term)} style={{ minHeight: 36, fontSize: 13 }}>
                   {term}
                 </Chip>
               ))}
@@ -431,7 +519,7 @@ export function SearchScreen() {
           </div>
 
           <div>
-            <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}>Custom print guides (How to prepare &amp; print)</p>
+            <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 600 }}>Custom print guides (How to prepare &amp; print)</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {(
                 [
@@ -442,7 +530,7 @@ export function SearchScreen() {
                   { slug: 'certificates', label: 'Certificates' },
                 ] as const
               ).map((g) => (
-                <Chip key={g.slug} onClick={() => navigate({ name: 'guide', slug: g.slug }, 'push')} style={{ minHeight: 38, fontSize: 13 }}>
+                <Chip key={g.slug} onClick={() => navigate({ name: 'guide', slug: g.slug }, 'push')} style={{ minHeight: 36, fontSize: 13 }}>
                   {g.label} →
                 </Chip>
               ))}
@@ -454,7 +542,7 @@ export function SearchScreen() {
           <p className="pk-num" style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--pk-grey)' }}>
             {hits.length} {hits.length === 1 ? 'result' : 'results'}
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
             {hits.map((p) => (
               <ReadyProductCard key={p.id} product={p} />
             ))}
@@ -463,12 +551,12 @@ export function SearchScreen() {
       ) : (
         <div className="pk-card" style={{ padding: 20, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <Karru pose="confused" size={92} label="No matching ready print" />
-          <p style={{ margin: '10px 0 0', fontSize: 16, fontWeight: 700 }}>No matching ready print</p>
+          <p style={{ margin: '10px 0 0', fontSize: 16, fontWeight: 600 }}>No matching ready print</p>
           <p style={{ margin: '6px 0 16px', fontSize: 13, color: 'var(--pk-grey)' }}>
             Upload your own PDF or photo to print, or request this item on WhatsApp.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
-            <Button variant="primary" fullWidth onClick={() => navigate({ name: 'upload' })}>
+            <Button variant="primary" fullWidth onClick={() => navigate({ name: 'upload' }, 'tab')}>
               Upload a file
             </Button>
             <a

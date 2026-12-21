@@ -1,19 +1,27 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
+  Bell,
   ChevronDown,
-  ChevronRight,
   Clock,
   FileText,
   Home,
   LocateFixed,
   MapPin,
+  Mic,
+  ScanLine,
+  Search,
   ShoppingBag,
+  Store,
+  Tag,
   Trash2,
+  Truck,
   Upload,
   User,
   WifiOff,
   X,
+  Zap,
 } from 'lucide-react';
 import { calculateDeliveryQuote, estimateOrderEta, formatINR } from '@printkarr/core';
 import { BottomSheet, Button, HoldToDeleteButton, Karru, RollingPrice } from '@printkarr/ui';
@@ -31,6 +39,14 @@ const LOCALITY_OPTIONS: ReadonlyArray<LocationState> = [
   { id: 'daman_moti', label: 'Moti Daman / Fort', km: 13.5, zone: 'daman', serviceable: true },
 ];
 
+const HOME_SEARCH_HINTS = [
+  'Custom sticker sheets',
+  'Spiral bound project',
+  'Admit card print',
+  'Aarti Sangrah',
+  'Glossy photo prints',
+];
+
 export function AppHeader({
   showBack = false,
   title,
@@ -39,22 +55,44 @@ export function AppHeader({
   title?: string;
 }) {
   const {
+    route,
     goBack,
     navigate,
     lang,
     setLang,
     t,
     location,
+    setLocation,
+    deliveryMode,
+    setDeliveryMode,
     setLocSheetOpen,
+    setRatesSheetOpen,
+    shopSearchQuery,
+    setShopSearchQuery,
     config,
     online,
     user,
-    savedAddress,
+    orders,
+    showToast,
   } = useApp();
+
+  const [hintIdx, setHintIdx] = useState(0);
+  const shopInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (route.name !== 'home') return;
+    const timer = setInterval(() => {
+      setHintIdx((i) => (i + 1) % HOME_SEARCH_HINTS.length);
+    }, 2800);
+    return () => clearInterval(timer);
+  }, [route.name]);
 
   const cycleLang = () => {
     setLang(lang === 'en' ? 'gu' : lang === 'gu' ? 'hinglish' : 'en');
   };
+
+  const isPickup = deliveryMode === 'pickup' || location.id === 'pickup';
+  const effectiveKm = location.id === 'pickup' ? 1.0 : location.km;
 
   const eta = estimateOrderEta({
     status: 'CONFIRMED',
@@ -62,34 +100,66 @@ export function AppHeader({
     copies: 1,
     printType: 'bw',
     binding: 'none',
-    deliveryMode: location.id === 'pickup' ? 'pickup' : 'address',
-    fallbackKm: location.km,
+    deliveryMode: isPickup ? 'pickup' : 'address',
+    fallbackKm: isPickup ? 0 : effectiveKm,
     shopStatus: config.shopStatus,
   });
 
-  const dotColor = !location.serviceable
-    ? 'var(--pk-red)'
-    : config.shopStatus === 'busy'
-      ? 'var(--pk-highlighter-dark)'
-      : config.shopStatus === 'closed'
-        ? 'var(--pk-grey)'
-        : 'var(--pk-green)';
+  const deliveryEta = estimateOrderEta({
+    status: 'CONFIRMED',
+    pages: 10,
+    copies: 1,
+    printType: 'bw',
+    binding: 'none',
+    deliveryMode: 'address',
+    fallbackKm: effectiveKm,
+    shopStatus: config.shopStatus,
+  });
 
   const etaHeadline = !location.serviceable
-    ? 'Outside service area'
+    ? 'Outside zone'
     : config.shopStatus === 'closed'
-      ? 'Opens at 8:00 AM'
+      ? 'Opens 8:00 AM'
       : `${eta.minEtaMinutes}–${eta.maxEtaMinutes} ${t.app.mins}`;
 
   const etaTopLabel = !location.serviceable
     ? 'Vapi & Daman only'
-    : location.id === 'pickup'
+    : isPickup
       ? t.app.pickupReadyIn
-      : t.app.deliveringIn;
+      : `${t.brand} in`;
 
-  const displayAddress = savedAddress?.address
-    ? `${location.label} · ${savedAddress.address.slice(0, 18)}`
-    : location.label;
+  const bwRate = config.pricing.slabs[0]?.bwRate ?? 3;
+  const showFullShell = route.name === 'home' || route.name === 'shop';
+  const hasActiveOrder = orders.some((o) => o.status !== 'DELIVERED' && o.status !== 'CANCELLED');
+
+  const handleVoiceTap = () => {
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      if (route.name === 'shop') shopInputRef.current?.focus();
+      else navigate({ name: 'search' }, 'push');
+      showToast('Type what you want to print or search', 'info');
+      return;
+    }
+    try {
+      const rec = new SpeechRec();
+      rec.lang = lang === 'gu' ? 'gu-IN' : 'en-IN';
+      rec.onresult = (ev: any) => {
+        const transcript = String(ev?.results?.[0]?.[0]?.transcript || '').trim();
+        if (!transcript) return;
+        if (route.name === 'shop') {
+          setShopSearchQuery(transcript);
+        } else {
+          setShopSearchQuery(transcript);
+          navigate({ name: 'shop' }, 'tab');
+        }
+      };
+      rec.start();
+      showToast('Listening…', 'info');
+    } catch {
+      if (route.name === 'shop') shopInputRef.current?.focus();
+      else navigate({ name: 'search' }, 'push');
+    }
+  };
 
   return (
     <>
@@ -120,13 +190,13 @@ export function AppHeader({
             onClick={() => window.location.reload()}
             style={{
               minHeight: 34,
-              padding: '0 10px',
-              borderRadius: 8,
+              padding: '0 12px',
+              borderRadius: 9999,
               border: '1px solid rgba(255,255,255,0.35)',
               background: 'transparent',
               color: '#FFFFFF',
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               flexShrink: 0,
             }}
           >
@@ -137,11 +207,11 @@ export function AppHeader({
 
       <header
         style={{
-          position: 'sticky',
+          position: showBack ? 'sticky' : 'relative',
           top: 0,
           zIndex: 25,
           background: 'var(--pk-paper)',
-          borderBottom: showBack ? '1px solid var(--pk-border-soft)' : 'none',
+          borderBottom: '1px solid var(--pk-line)',
         }}
       >
         {showBack ? (
@@ -154,7 +224,7 @@ export function AppHeader({
                 style={{
                   width: 44,
                   height: 44,
-                  borderRadius: 12,
+                  borderRadius: 9999,
                   border: 0,
                   background: 'transparent',
                   color: 'var(--pk-ink)',
@@ -166,7 +236,7 @@ export function AppHeader({
               >
                 <ArrowLeft size={20} strokeWidth={2} aria-hidden="true" />
               </button>
-              <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--pk-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--pk-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {title || 'PrintKarr'}
               </span>
             </div>
@@ -174,9 +244,9 @@ export function AppHeader({
               type="button"
               onClick={() => navigate({ name: 'help' })}
               style={{
-                minHeight: 44,
-                padding: '0 12px',
-                borderRadius: 12,
+                minHeight: 40,
+                padding: '0 14px',
+                borderRadius: 9999,
                 border: 0,
                 background: 'transparent',
                 color: 'var(--pk-grey)',
@@ -188,78 +258,377 @@ export function AppHeader({
             </button>
           </div>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 62, padding: '8px 16px 4px', gap: 10 }}>
-            <button
-              type="button"
-              onClick={() => setLocSheetOpen(true)}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                justifyContent: 'center',
-                minHeight: 46,
-                minWidth: 0,
-                flex: 1,
-                border: 0,
-                background: 'transparent',
-                padding: 0,
-                textAlign: 'left',
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, color: 'var(--pk-grey)', letterSpacing: '0.01em' }}>
-                <span style={{ width: 7, height: 7, borderRadius: 99, background: dotColor, display: 'inline-block', flexShrink: 0 }} />
-                <span>{etaTopLabel}</span>
-              </span>
-              <span className="pk-num" style={{ fontSize: 18, fontWeight: 800, color: 'var(--pk-ink)', lineHeight: 1.15, marginTop: 1, fontFamily: 'var(--font-heading)', letterSpacing: '-0.02em' }}>
-                {etaHeadline}
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 1, fontSize: 12, fontWeight: 600, color: 'var(--pk-cobalt)', maxWidth: '100%' }}>
-                <MapPin size={12} strokeWidth={2.2} style={{ flexShrink: 0 }} aria-hidden="true" />
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayAddress}</span>
-                <ChevronDown size={12} strokeWidth={2.4} style={{ flexShrink: 0 }} aria-hidden="true" />
-              </span>
-            </button>
+          <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {/* Row 1: Delivery ETA, Address & 3 Circular Utility Actions */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <Zap size={14} color="var(--pk-green)" fill="var(--pk-green)" aria-hidden="true" style={{ flexShrink: 0 }} />
+                  <span style={{ fontSize: 12, lineHeight: '16px', fontWeight: 500, color: 'var(--pk-grey)', letterSpacing: '0.1px' }}>
+                    {etaTopLabel}
+                  </span>
+                </div>
+                <h1
+                  className="pk-num"
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    fontSize: 24,
+                    lineHeight: '30px',
+                    letterSpacing: '-0.25px',
+                    fontWeight: 400,
+                    color: 'var(--pk-ink)',
+                    margin: 0,
+                  }}
+                >
+                  {etaHeadline}
+                </h1>
+                <button
+                  type="button"
+                  onClick={() => setLocSheetOpen(true)}
+                  aria-label={`Change delivery address: ${location.label}`}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    textAlign: 'left',
+                    minHeight: 32,
+                    maxWidth: '100%',
+                    border: 0,
+                    background: 'transparent',
+                    padding: 0,
+                    borderRadius: 6,
+                  }}
+                >
+                  <MapPin size={15} color="var(--pk-cobalt)" strokeWidth={2.2} style={{ flexShrink: 0 }} aria-hidden="true" />
+                  <span
+                    style={{
+                      fontSize: 14,
+                      lineHeight: '18px',
+                      fontWeight: 600,
+                      color: 'var(--pk-ink)',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {location.label}
+                  </span>
+                  <ChevronDown size={15} color="var(--pk-grey)" strokeWidth={2.2} style={{ flexShrink: 0 }} aria-hidden="true" />
+                </button>
+              </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-              <button
-                type="button"
-                onClick={cycleLang}
-                aria-label="Switch language"
-                style={{
-                  minWidth: 42,
-                  minHeight: 40,
-                  padding: '0 10px',
-                  borderRadius: 12,
-                  border: '1px solid var(--pk-border-soft)',
-                  background: 'var(--pk-canvas)',
-                  color: 'var(--pk-ink)',
-                  fontSize: 12,
-                  fontWeight: 700,
-                }}
-              >
-                {lang === 'gu' ? 'ગુજ' : lang === 'en' ? 'EN' : 'Hi'}
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate({ name: 'account' })}
-                aria-label={t.nav.account}
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 12,
-                  border: user ? '1.5px solid var(--pk-cobalt)' : '1px solid var(--pk-border-soft)',
-                  background: user ? 'var(--pk-cobalt)' : 'var(--pk-canvas)',
-                  color: user ? '#FFFFFF' : 'var(--pk-ink)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 14,
-                  fontWeight: 800,
-                }}
-              >
-                {user?.name ? user.name.trim()[0].toUpperCase() : <User size={18} strokeWidth={1.85} aria-hidden="true" />}
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, paddingTop: 4 }}>
+                <button
+                  type="button"
+                  onClick={cycleLang}
+                  aria-label={`Change language (${lang.toUpperCase()})`}
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 9999,
+                    background: 'var(--pk-surface-low)',
+                    color: 'var(--pk-ink)',
+                    border: '1px solid var(--pk-line)',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {lang === 'gu' ? 'ગુજ' : lang === 'en' ? 'EN' : 'Hi'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (orders.length > 0) navigate({ name: 'orders' }, 'tab');
+                    else showToast('No order alerts yet — live rider updates appear here', 'info');
+                  }}
+                  aria-label="Order notifications"
+                  style={{
+                    position: 'relative',
+                    width: 40,
+                    height: 40,
+                    borderRadius: 9999,
+                    background: 'var(--pk-surface-low)',
+                    color: 'var(--pk-ink)',
+                    border: '1px solid var(--pk-line)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Bell size={17} strokeWidth={2} aria-hidden="true" />
+                  {hasActiveOrder && (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        position: 'absolute',
+                        top: 8,
+                        right: 9,
+                        width: 7,
+                        height: 7,
+                        borderRadius: 9999,
+                        background: 'var(--pk-green)',
+                        border: '1.5px solid var(--pk-surface-low)',
+                      }}
+                    />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate({ name: 'account' }, 'tab')}
+                  aria-label={t.nav.account}
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 9999,
+                    background: 'var(--pk-cobalt)',
+                    color: '#FFFFFF',
+                    border: 0,
+                    fontSize: 14,
+                    fontWeight: 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {user?.name ? user.name.trim()[0].toUpperCase() : <User size={17} strokeWidth={2} aria-hidden="true" />}
+                </button>
+              </div>
             </div>
+
+            {showFullShell && (
+              <>
+                {/* Row 2: Pill Search Bar with Voice & Document Scan */}
+                <div
+                  role="search"
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    borderRadius: 9999,
+                    background: 'var(--pk-surface-low)',
+                    border: '1px solid var(--pk-line)',
+                    padding: '0 4px 0 16px',
+                    minHeight: 48,
+                  }}
+                >
+                  <Search size={17} color="var(--pk-grey)" strokeWidth={2} style={{ flexShrink: 0 }} aria-hidden="true" />
+
+                  {route.name === 'shop' ? (
+                    <input
+                      ref={shopInputRef}
+                      type="search"
+                      value={shopSearchQuery}
+                      onChange={(e) => setShopSearchQuery(e.target.value)}
+                      aria-label="Search stationery and books"
+                      placeholder='Search "Aarti books, pens, notebooks"'
+                      style={{
+                        width: '100%',
+                        flex: 1,
+                        minWidth: 0,
+                        background: 'transparent',
+                        border: 0,
+                        outline: 'none',
+                        padding: 0,
+                        fontFamily: 'var(--font-body)',
+                        fontSize: 14,
+                        lineHeight: '20px',
+                        color: 'var(--pk-ink)',
+                      }}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => navigate({ name: 'search' }, 'push')}
+                      aria-label="Search print products"
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        height: 44,
+                        border: 0,
+                        background: 'transparent',
+                        padding: 0,
+                        textAlign: 'left',
+                        fontFamily: 'var(--font-body)',
+                        fontSize: 14,
+                        lineHeight: '20px',
+                        color: 'var(--pk-grey)',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {t.app.searchPrefix} &ldquo;{HOME_SEARCH_HINTS[hintIdx]}&rdquo;
+                    </button>
+                  )}
+
+                  {route.name === 'shop' && shopSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setShopSearchQuery('')}
+                      aria-label="Clear search"
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 9999,
+                        border: 0,
+                        background: 'transparent',
+                        color: 'var(--pk-grey)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <X size={15} aria-hidden="true" />
+                    </button>
+                  )}
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 2,
+                      flexShrink: 0,
+                      borderLeft: '1px solid var(--pk-line)',
+                      paddingLeft: 4,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={handleVoiceTap}
+                      aria-label="Voice search"
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 9999,
+                        border: 0,
+                        background: 'transparent',
+                        color: 'var(--pk-grey)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Mic size={17} strokeWidth={2} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate({ name: 'upload' }, 'tab')}
+                      aria-label="Scan document to print"
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 9999,
+                        border: 0,
+                        background: 'transparent',
+                        color: 'var(--pk-cobalt)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <ScanLine size={17} strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Row 3: Quick Fulfillment & Rate Pills */}
+                <div
+                  role="group"
+                  aria-label="Quick print options"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    overflowX: 'auto',
+                    paddingTop: 4,
+                    scrollbarWidth: 'none',
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={!isPickup}
+                    onClick={() => {
+                      setDeliveryMode('address');
+                      if (location.id === 'pickup') {
+                        setLocation(LOCALITY_OPTIONS[1]);
+                      }
+                    }}
+                    className="pk-num"
+                    style={{
+                      flexShrink: 0,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      borderRadius: 9999,
+                      padding: '0 10px',
+                      minHeight: 34,
+                      fontSize: 11.5,
+                      fontWeight: 500,
+                      background: !isPickup ? 'var(--pk-cobalt)' : 'var(--pk-surface-low)',
+                      color: !isPickup ? '#FFFFFF' : 'var(--pk-ink)',
+                      border: !isPickup ? '1px solid var(--pk-cobalt)' : '1px solid var(--pk-line)',
+                    }}
+                  >
+                    <Truck size={13} strokeWidth={2} aria-hidden="true" />
+                    <span>Delivery · {deliveryEta.minEtaMinutes}m</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed={isPickup}
+                    onClick={() => setDeliveryMode('pickup')}
+                    className="pk-num"
+                    style={{
+                      flexShrink: 0,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      borderRadius: 9999,
+                      padding: '0 10px',
+                      minHeight: 34,
+                      fontSize: 11.5,
+                      fontWeight: 500,
+                      background: isPickup ? 'var(--pk-cobalt)' : 'var(--pk-surface-low)',
+                      color: isPickup ? '#FFFFFF' : 'var(--pk-ink)',
+                      border: isPickup ? '1px solid var(--pk-cobalt)' : '1px solid var(--pk-line)',
+                    }}
+                  >
+                    <Store size={13} strokeWidth={2} color={isPickup ? '#FFFFFF' : 'var(--pk-cobalt)'} aria-hidden="true" />
+                    <span>Pickup · ₹0</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setRatesSheetOpen(true)}
+                    className="pk-num"
+                    style={{
+                      flexShrink: 0,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      borderRadius: 9999,
+                      padding: '0 10px',
+                      minHeight: 34,
+                      fontSize: 11.5,
+                      fontWeight: 500,
+                      background: 'var(--pk-surface-low)',
+                      color: 'var(--pk-ink)',
+                      border: '1px solid var(--pk-line)',
+                    }}
+                  >
+                    <Tag size={13} strokeWidth={2} color="var(--pk-grey)" aria-hidden="true" />
+                    <span>Rates · {formatINR(bwRate)}/pg</span>
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
       </header>
@@ -267,29 +636,24 @@ export function AppHeader({
   );
 }
 
-export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) {
-  const { cart, cartItemCount, cartEstimate, clearCart, navigate, route, showToast, t } = useApp();
+export function StickyCartBar({ bottomOffset = 88 }: { bottomOffset?: number }) {
+  const { cartItemCount, cartEstimate, clearCart, config, deliveryMode, navigate, route, showToast, t } = useApp();
   const [clearRevealed, setClearRevealed] = useState(false);
   const [dragX, setDragX] = useState(0);
   const startXRef = useRef<number | null>(null);
 
   if (cartItemCount <= 0 || route.name === 'cart' || route.name === 'settings') return null;
 
-  const itemNames: string[] = [
-    ...cart.files.map((f) => f.name.replace(/\.[^.]+$/, '')),
-    ...cart.products.map((p) => (p.qty > 1 ? `${p.name} ×${p.qty}` : p.name)),
-  ];
-  const primaryLabel =
-    itemNames.length <= 1
-      ? itemNames[0] || `1 ${t.app.item}`
-      : `${itemNames[0]} + ${itemNames.length - 1}`;
-
-  const countParts: string[] = [];
-  if (cart.files.length > 0) countParts.push(`${cart.files.length} ${cart.files.length === 1 ? 'print' : 'prints'}`);
-  const prodCount = cart.products.reduce((s, p) => s + p.qty, 0);
-  if (prodCount > 0) countParts.push(`${prodCount} ${prodCount === 1 ? t.app.item : t.app.items}`);
-
-  const previewThumbs = cart.products.slice(0, 2);
+  const threshold = config.pricing.delivery.freeDeliveryThreshold || 149;
+  const remaining = Math.max(0, threshold - cartEstimate.itemsSubtotal);
+  const subLine =
+    deliveryMode === 'pickup'
+      ? 'Hub pickup · ₹0 delivery'
+      : config.pricing.delivery.freeDeliveryEnabled
+        ? remaining > 0
+          ? `Add ${formatINR(remaining)} for free delivery`
+          : 'Free delivery unlocked'
+        : t.app.viewCart;
 
   return (
     <div
@@ -301,7 +665,7 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
         bottom: bottomOffset,
         width: '100%',
         maxWidth: 'var(--pk-max-width)',
-        padding: '0 12px',
+        padding: '0 16px',
         zIndex: 28,
         pointerEvents: 'none',
       }}
@@ -311,15 +675,15 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
           style={{
             pointerEvents: 'auto',
             width: '100%',
-            minHeight: 58,
-            padding: '8px 10px',
-            borderRadius: 14,
+            minHeight: 56,
+            padding: '6px 10px',
+            borderRadius: 9999,
             background: '#FFF5F5',
             border: '1.5px solid #F0C4C2',
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            boxShadow: '0 8px 24px rgba(179, 38, 30, 0.2)',
+            boxShadow: '0 8px 24px rgba(186, 26, 26, 0.2)',
           }}
         >
           <HoldToDeleteButton
@@ -339,9 +703,9 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
             aria-label="Cancel clear cart"
             onClick={() => setClearRevealed(false)}
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: 12,
+              width: 40,
+              height: 40,
+              borderRadius: 9999,
               border: '1px solid var(--pk-line)',
               background: '#FFFFFF',
               color: 'var(--pk-ink)',
@@ -351,7 +715,7 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
               flexShrink: 0,
             }}
           >
-            <X size={18} aria-hidden="true" />
+            <X size={17} aria-hidden="true" />
           </button>
         </div>
       ) : (
@@ -379,10 +743,10 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
           style={{
             pointerEvents: 'auto',
             position: 'relative',
-            borderRadius: 14,
+            borderRadius: 9999,
             overflow: 'hidden',
             background: 'var(--pk-red)',
-            boxShadow: '0 8px 24px rgba(20, 22, 31, 0.28)',
+            boxShadow: '0 10px 24px -4px rgba(0, 55, 176, 0.34)',
             touchAction: 'pan-y',
           }}
         >
@@ -395,10 +759,10 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-end',
-              paddingRight: 16,
+              paddingRight: 20,
               color: '#FFFFFF',
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               gap: 6,
             }}
           >
@@ -411,13 +775,16 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
               position: 'relative',
               transform: `translateX(${dragX}px)`,
               transition: dragX === 0 ? 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1)' : 'none',
-              background: 'var(--pk-ink)',
+              background: 'var(--pk-cobalt)',
+              border: '1px solid var(--pk-cobalt-container)',
+              borderRadius: 9999,
               color: '#FFFFFF',
               display: 'flex',
               alignItems: 'center',
-              gap: 6,
-              padding: '6px 8px 6px 12px',
-              minHeight: 58,
+              justifyContent: 'space-between',
+              gap: 10,
+              padding: '8px 14px 8px 10px',
+              minHeight: 56,
             }}
           >
             <button
@@ -426,7 +793,6 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
                 if (Math.abs(dragX) < 10) navigate({ name: 'cart' }, 'push');
               }}
               aria-live="polite"
-              className="pk-shimmer"
               style={{
                 flex: 1,
                 minWidth: 0,
@@ -437,88 +803,51 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: 8,
+                gap: 10,
                 textAlign: 'left',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0, flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-                  {cart.files.length > 0 && (
-                    <span
-                      style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 10,
-                        background: 'var(--pk-cobalt)',
-                        color: '#FFFFFF',
-                        border: '2px solid var(--pk-ink)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <FileText size={16} strokeWidth={2.2} aria-hidden="true" />
-                    </span>
-                  )}
-                  {previewThumbs.map((p, idx) => (
-                    <img
-                      key={`${p.id}_${p.language}`}
-                      src={p.image}
-                      alt=""
-                      width={34}
-                      height={34}
-                      style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 10,
-                        objectFit: 'cover',
-                        border: '2px solid var(--pk-ink)',
-                        marginLeft: idx > 0 || cart.files.length > 0 ? -10 : 0,
-                        background: '#FFFFFF',
-                      }}
-                    />
-                  ))}
-                  {cart.files.length === 0 && previewThumbs.length === 0 && (
-                    <span
-                      style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 10,
-                        background: 'rgba(255,255,255,0.12)',
-                        color: 'var(--pk-highlighter)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <ShoppingBag size={17} strokeWidth={2} aria-hidden="true" />
-                    </span>
-                  )}
-                </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+                <span
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 9999,
+                    background: 'var(--pk-cobalt-container)',
+                    color: '#FFFFFF',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <ShoppingBag size={17} strokeWidth={2} aria-hidden="true" />
+                </span>
 
-                <div style={{ textAlign: 'left', minWidth: 0, flex: 1 }}>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+                    <span className="pk-num" style={{ fontSize: 14, fontWeight: 600, lineHeight: '18px', color: '#FFFFFF', whiteSpace: 'nowrap' }}>
+                      {cartItemCount} {cartItemCount === 1 ? t.app.item : t.app.items} ·
+                    </span>
+                    <RollingPrice
+                      value={formatINR(cartEstimate.itemsSubtotal)}
+                      style={{ fontSize: 14, fontWeight: 600, lineHeight: '18px', color: '#FFFFFF' }}
+                    />
+                  </div>
                   <span
+                    className="pk-num"
                     style={{
                       display: 'block',
                       fontSize: 12,
-                      fontWeight: 600,
-                      color: 'rgba(255,255,255,0.88)',
+                      lineHeight: '16px',
+                      color: 'rgba(255,255,255,0.9)',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {primaryLabel}
+                    {subLine}
                   </span>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, marginTop: 1 }}>
-                    <RollingPrice
-                      value={formatINR(cartEstimate.itemsSubtotal)}
-                      style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}
-                    />
-                    <span className="pk-num" style={{ fontSize: 11, color: 'rgba(255,255,255,0.68)', whiteSpace: 'nowrap' }}>
-                      · {countParts.join(' · ')}
-                    </span>
-                  </div>
                 </div>
               </div>
 
@@ -526,41 +855,17 @@ export function StickyCartBar({ bottomOffset = 84 }: { bottomOffset?: number }) 
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 3,
-                  padding: '7px 10px',
-                  borderRadius: 10,
-                  background: 'var(--pk-highlighter)',
-                  color: 'var(--pk-ink)',
-                  fontSize: 12,
-                  fontWeight: 700,
+                  gap: 4,
+                  fontSize: 14,
+                  fontWeight: 600,
+                  color: '#FFFFFF',
                   flexShrink: 0,
+                  whiteSpace: 'nowrap',
                 }}
               >
-                {t.app.viewCart}
-                <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" />
+                <span>{t.app.viewCart}</span>
+                <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" />
               </span>
-            </button>
-
-            {/* Quick clear trigger (or swipe left on the entire bar) */}
-            <button
-              type="button"
-              aria-label={t.app.slideToClear}
-              title={t.app.slideToClear}
-              onClick={() => setClearRevealed(true)}
-              style={{
-                width: 34,
-                height: 40,
-                borderRadius: 10,
-                border: 0,
-                background: 'rgba(255,255,255,0.1)',
-                color: 'rgba(255,255,255,0.78)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <Trash2 size={15} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -580,117 +885,32 @@ export function BottomNav() {
     { key: 'account' as const, label: t.nav.account, Icon: User, active: route.name === 'account' || route.name === 'help' },
   ];
 
-  const activeIdx = Math.max(0, items.findIndex((x) => x.active));
-  const ActiveIcon = items[activeIdx].Icon;
-
   return (
     <nav
-      aria-label="App navigation"
+      aria-label="Primary navigation"
       style={{
         position: 'fixed',
-        bottom: 0,
+        bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
         left: '50%',
         transform: 'translateX(-50%)',
         width: '100%',
         maxWidth: 'var(--pk-max-width)',
-        height: 76,
-        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        padding: '0 16px',
         zIndex: 30,
         pointerEvents: 'none',
       }}
     >
-      {/* Dynamic Sliding Curved-Notch Background SVG (concave valley glides under whichever tab is active!) */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 66,
-          overflow: 'hidden',
-          filter: 'drop-shadow(0 -3px 10px rgba(20, 22, 31, 0.08))',
-          pointerEvents: 'none',
-        }}
-      >
-        <div
-          className="pk-nav-notch-track"
-          style={{
-            position: 'absolute',
-            left: '-100%',
-            top: 0,
-            width: '300%',
-            height: '100%',
-            // Center of 300% strip sits at index 2 (middle slot). Each tab is 20% of bar = 6.6667% of 300% strip!
-            transform: `translateX(${(activeIdx - 2) * (20 / 3)}%)`,
-          }}
-        >
-          <svg
-            viewBox="0 0 1200 66"
-            preserveAspectRatio="none"
-            style={{ width: '100%', height: '100%', display: 'block' }}
-          >
-            {/* White bar with smooth concave U-valley cutout centered at x=600 */}
-            <path
-              d="M0,10 L515,10 C542,10 550,12 560,26 C570,40 582,47 600,47 C618,47 630,40 640,26 C650,12 658,10 685,10 L1200,10 L1200,66 L0,66 Z"
-              fill="#FFFFFF"
-            />
-            {/* Crisp hairline stroke along the top edge & curve */}
-            <path
-              d="M0,10 L515,10 C542,10 550,12 560,26 C570,40 582,47 600,47 C618,47 630,40 640,26 C650,12 658,10 685,10 L1200,10"
-              fill="none"
-              stroke="#D9DCE5"
-              strokeWidth="1.4"
-            />
-          </svg>
-        </div>
-      </div>
-
-      {/* Floating Cobalt Active Box gliding & squashing/stretching into the curved notch */}
-      <div
-        aria-hidden="true"
-        className="pk-nav-notch-track"
-        style={{
-          position: 'absolute',
-          left: 0,
-          bottom: 24,
-          width: '20%',
-          display: 'flex',
-          justifyContent: 'center',
-          transform: `translateX(${activeIdx * 100}%)`,
-          pointerEvents: 'none',
-          zIndex: 2,
-        }}
-      >
-        <span
-          key={activeIdx}
-          className="pk-nav-pill-squash"
-          style={{
-            width: 48,
-            height: 48,
-            borderRadius: 14,
-            background: 'var(--pk-cobalt)',
-            color: '#FFFFFF',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 6px 16px rgba(36, 64, 230, 0.34)',
-          }}
-        >
-          <ActiveIcon size={22} strokeWidth={2.1} aria-hidden="true" />
-        </span>
-      </div>
-
-      {/* 5 Interactive Tab Buttons */}
       <div
         style={{
-          position: 'relative',
-          zIndex: 3,
+          pointerEvents: 'auto',
+          borderRadius: 9999,
+          background: 'var(--pk-paper)',
+          border: '1px solid var(--pk-line)',
+          boxShadow: 'var(--pk-shadow-floating)',
+          padding: '4px 8px',
           display: 'grid',
           gridTemplateColumns: 'repeat(5, 1fr)',
-          alignItems: 'end',
-          height: '100%',
-          pointerEvents: 'auto',
+          alignItems: 'center',
         }}
       >
         {items.map((item) => {
@@ -703,33 +923,26 @@ export function BottomNav() {
               aria-current={item.active ? 'page' : undefined}
               style={{
                 border: 0,
-                background: 'transparent',
-                minHeight: 56,
-                paddingBottom: 6,
+                background: item.active ? 'var(--pk-cobalt)' : 'transparent',
+                color: item.active ? '#FFFFFF' : 'var(--pk-grey)',
+                borderRadius: 9999,
+                padding: '6px 0',
+                minHeight: 46,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                justifyContent: 'flex-end',
-                gap: 4,
-                color: item.active ? 'var(--pk-cobalt)' : 'var(--pk-grey)',
-                fontWeight: item.active ? 700 : 500,
+                justifyContent: 'center',
+                gap: 2,
+                transition: 'background-color 140ms ease-out, color 140ms ease-out, transform 110ms ease-out',
               }}
             >
+              <Icon size={18} strokeWidth={item.active ? 2.2 : 1.85} aria-hidden="true" />
               <span
                 style={{
-                  opacity: item.active ? 0 : 1,
-                  transform: item.active ? 'translateY(-8px) scale(0.8)' : 'translateY(0) scale(1)',
-                  transition: 'opacity 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1)',
-                  display: 'inline-flex',
-                }}
-              >
-                <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              <span
-                style={{
-                  fontSize: 11,
-                  lineHeight: 1,
-                  transition: 'color 160ms ease',
+                  fontSize: 11.5,
+                  lineHeight: '14px',
+                  fontWeight: 600,
+                  letterSpacing: '0.2px',
                 }}
               >
                 {item.label}
@@ -739,6 +952,102 @@ export function BottomNav() {
         })}
       </div>
     </nav>
+  );
+}
+
+export function RatesModal() {
+  const { ratesSheetOpen, setRatesSheetOpen, config, navigate } = useApp();
+  const slabs = config.pricing.slabs;
+  const binding = config.pricing.bindingFees;
+  const threshold = config.pricing.delivery.freeDeliveryThreshold || 149;
+
+  return (
+    <BottomSheet
+      open={ratesSheetOpen}
+      title="Transparent print rates"
+      subtitle="A4 75 GSM · Vapi & Daman Chala Hub"
+      onClose={() => setRatesSheetOpen(false)}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div
+          style={{
+            borderRadius: 14,
+            border: '1px solid var(--pk-line)',
+            overflow: 'hidden',
+            background: 'var(--pk-paper)',
+          }}
+        >
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1.2fr 1fr 1fr',
+              padding: '10px 12px',
+              background: 'var(--pk-surface-low)',
+              borderBottom: '1px solid var(--pk-line)',
+              fontSize: 12,
+              fontWeight: 600,
+              color: 'var(--pk-grey)',
+            }}
+          >
+            <span>Sides</span>
+            <span>B&amp;W</span>
+            <span>Colour</span>
+          </div>
+          {slabs.map((slab, idx) => (
+            <div
+              key={slab.minSides}
+              className="pk-num"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1.2fr 1fr 1fr',
+                padding: '10px 12px',
+                fontSize: 13,
+                fontWeight: 600,
+                color: 'var(--pk-ink)',
+                borderBottom: idx < slabs.length - 1 ? '1px solid var(--pk-surface-high)' : 'none',
+              }}
+            >
+              <span style={{ color: 'var(--pk-grey)', fontWeight: 500 }}>
+                {slab.maxSides ? `${slab.minSides}–${slab.maxSides}` : `${slab.minSides}+`}
+              </span>
+              <span>{formatINR(slab.bwRate, true)}</span>
+              <span style={{ color: 'var(--pk-cobalt)' }}>{formatINR(slab.colorRate, true)}</span>
+            </div>
+          ))}
+        </div>
+
+        <div
+          style={{
+            borderRadius: 14,
+            padding: '12px 14px',
+            background: 'var(--pk-secondary-tint)',
+            border: '1px solid var(--pk-line)',
+            fontSize: 12.5,
+            color: 'var(--pk-secondary-tint-ink)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 4,
+          }}
+        >
+          <strong className="pk-num">Free delivery above {formatINR(threshold)} · Hub pickup ₹0</strong>
+          <span className="pk-num">
+            Staple {formatINR(binding.staple)} · Spiral {formatINR(binding.spiral)} · Wiro {formatINR(binding.wiro)} · Hardcover {formatINR(binding.hardcover)}
+          </span>
+        </div>
+
+        <Button
+          variant="primary"
+          fullWidth
+          onClick={() => {
+            setRatesSheetOpen(false);
+            navigate({ name: 'upload' }, 'tab');
+          }}
+        >
+          <Upload size={16} aria-hidden="true" />
+          <span>Upload a file to print</span>
+        </Button>
+      </div>
+    </BottomSheet>
   );
 }
 
@@ -797,7 +1106,7 @@ export function LocationModal() {
         </Button>
 
         {savedAddress?.address && (
-          <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--pk-green-soft)', border: '1px solid rgba(11,122,68,0.22)', fontSize: 12, color: 'var(--pk-green)' }}>
+          <div style={{ padding: '10px 12px', borderRadius: 14, background: 'var(--pk-green-soft)', border: '1px solid rgba(21,128,61,0.22)', fontSize: 12, color: 'var(--pk-green)' }}>
             <strong style={{ display: 'block', marginBottom: 2 }}>{t.app.savedDetails}</strong>
             <span>{savedAddress.name ? `${savedAddress.name} · ` : ''}{savedAddress.address} ({savedAddress.pin})</span>
           </div>
@@ -841,10 +1150,10 @@ export function LocationModal() {
                 style={{
                   width: '100%',
                   minHeight: 54,
-                  padding: '10px 12px',
-                  borderRadius: 12,
+                  padding: '10px 14px',
+                  borderRadius: 14,
                   border: active ? '1.5px solid var(--pk-cobalt)' : '1px solid var(--pk-line)',
-                  background: active ? 'var(--pk-cobalt-soft)' : 'var(--pk-paper)',
+                  background: active ? 'var(--pk-surface-low)' : 'var(--pk-paper)',
                   color: 'var(--pk-ink)',
                   display: 'flex',
                   alignItems: 'center',
@@ -854,10 +1163,10 @@ export function LocationModal() {
                 }}
               >
                 <div style={{ minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <span style={{ display: 'block', fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {opt.label}
                   </span>
-                  <span className="pk-num" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--pk-grey)', marginTop: 2 }}>
+                  <span className="pk-num" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--pk-grey)', marginTop: 2 }}>
                     <Clock size={11} aria-hidden="true" />
                     <span>{optEta.minEtaMinutes}–{optEta.maxEtaMinutes} {t.app.mins}</span>
                     {opt.km > 0 ? <span>· ~{opt.km} km</span> : null}
@@ -867,10 +1176,10 @@ export function LocationModal() {
                   className="pk-num"
                   style={{
                     fontSize: 12,
-                    fontWeight: 700,
-                    padding: '4px 8px',
-                    borderRadius: 8,
-                    background: opt.km === 0 ? 'var(--pk-green-soft)' : 'var(--pk-mist)',
+                    fontWeight: 600,
+                    padding: '4px 10px',
+                    borderRadius: 9999,
+                    background: opt.km === 0 ? 'var(--pk-green-soft)' : 'var(--pk-surface-low)',
                     color: opt.km === 0 ? 'var(--pk-green)' : 'var(--pk-ink)',
                     flexShrink: 0,
                   }}
@@ -887,10 +1196,10 @@ export function LocationModal() {
             style={{
               width: '100%',
               minHeight: 46,
-              padding: '8px 12px',
-              borderRadius: 12,
+              padding: '8px 14px',
+              borderRadius: 14,
               border: '1px dashed var(--pk-line)',
-              background: 'var(--pk-mist)',
+              background: 'var(--pk-surface-low)',
               color: 'var(--pk-grey)',
               fontSize: 13,
               fontWeight: 600,
@@ -902,8 +1211,8 @@ export function LocationModal() {
         </div>
 
         {showUnserviceable && (
-          <div style={{ padding: 14, borderRadius: 12, background: 'var(--pk-mist)', border: '1px solid var(--pk-line)' }}>
-            <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--pk-ink)' }}>Not delivering here yet</p>
+          <div style={{ padding: 14, borderRadius: 14, background: 'var(--pk-surface-low)', border: '1px solid var(--pk-line)' }}>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--pk-ink)' }}>Not delivering here yet</p>
             <p style={{ margin: '4px 0 12px', fontSize: 13, color: 'var(--pk-grey)' }}>
               Send your area on WhatsApp — we will notify you as soon as we start delivering there.
             </p>
@@ -943,17 +1252,18 @@ export function ToastBanner() {
         position: 'fixed',
         left: '50%',
         transform: 'translateX(-50%)',
-        bottom: 136,
+        bottom: 152,
         width: 'calc(100% - 32px)',
         maxWidth: 'calc(var(--pk-max-width) - 32px)',
         background: bg,
         color: '#FFFFFF',
-        padding: '12px 14px',
-        borderRadius: 12,
+        padding: '12px 16px',
+        borderRadius: 9999,
         fontSize: 13,
         fontWeight: 600,
+        textAlign: 'center',
         zIndex: 50,
-        boxShadow: '0 6px 20px rgba(20, 22, 31, 0.22)',
+        boxShadow: '0 6px 20px rgba(26, 27, 35, 0.22)',
       }}
     >
       {toast.text}

@@ -1,6 +1,6 @@
 import { AddToCartFoldBadge } from '@printkarr/ui';
 import { AppProvider, useApp } from './store';
-import { AppHeader, BottomNav, LocationModal, StickyCartBar, ToastBanner } from './components/AppChrome';
+import { AppHeader, BottomNav, LocationModal, RatesModal, StickyCartBar, ToastBanner } from './components/AppChrome';
 import { HomeScreen } from './screens/HomeScreen';
 import { UploadScreen } from './screens/UploadScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -55,9 +55,10 @@ function AppRouter() {
         </div>
       </main>
 
-      <StickyCartBar bottomOffset={route.name === 'product' ? 80 : isSubScreen ? 12 : 84} />
+      <StickyCartBar bottomOffset={route.name === 'product' ? 84 : isSubScreen ? 16 : 84} />
       {!isSubScreen && <BottomNav />}
       <LocationModal />
+      <RatesModal />
       <AddToCartFoldBadge triggerKey={cartDropKey} />
       <ToastBanner />
     </div>

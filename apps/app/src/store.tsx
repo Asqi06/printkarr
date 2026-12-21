@@ -148,6 +148,10 @@ interface AppContextValue {
   setLocation: (loc: LocationState) => void;
   locSheetOpen: boolean;
   setLocSheetOpen: (open: boolean) => void;
+  ratesSheetOpen: boolean;
+  setRatesSheetOpen: (open: boolean) => void;
+  shopSearchQuery: string;
+  setShopSearchQuery: (q: string) => void;
   user: UserProfile | null;
   setUser: (u: UserProfile | null) => void;
   savedAddress: SavedAddress | null;
@@ -198,6 +202,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<ServerConfig>(FALLBACK_CONFIG);
   const [location, setLocationState] = useState<LocationState>(() => loadJson(KEYS.loc, DEFAULT_LOCATION));
   const [locSheetOpen, setLocSheetOpen] = useState(false);
+  const [ratesSheetOpen, setRatesSheetOpen] = useState(false);
+  const [shopSearchQuery, setShopSearchQuery] = useState('');
   const [user, setUserState] = useState<UserProfile | null>(() => loadJson<UserProfile | null>(KEYS.user, null));
   const [savedAddress, setSavedAddressState] = useState<SavedAddress | null>(() =>
     loadJson<SavedAddress | null>(KEYS.address, null)
@@ -469,6 +475,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLocation,
     locSheetOpen,
     setLocSheetOpen,
+    ratesSheetOpen,
+    setRatesSheetOpen,
+    shopSearchQuery,
+    setShopSearchQuery,
     user,
     setUser,
     savedAddress,

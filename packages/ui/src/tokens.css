@@ -1,63 +1,73 @@
-/* PrintKarr Shared Design Tokens & Paper-and-Ink System (@printkarr/ui)
- * Master Prompt §3:
- * Colors: Cobalt #2440E6, Ink #14161F, Grey #555B6B, Paper #FFFFFF, Mist #F3F4F8, Line #D9DCE5, Highlighter #FFE14D, Green #0B7A44, Red #B3261E
- * Type: Bricolage Grotesque (headings), Figtree (body), Noto Sans Gujarati
- * Spacing: 4 / 8 / 12 / 16 / 24 / 40 / 56
- * Radii: button 12, card 12, sheet 20, paper 4
- * Touch targets: >= 44px | Text contrast: >= 4.5:1
+/* PrintKarr Shared Design Tokens (@printkarr/ui)
+ * Surface: #FAF8FF, Card Lowest: #FFFFFF, Container Low: #F3F2FE, Container: #EDEDF9
+ * Primary Cobalt: #0037B0, Primary Container: #1D4ED8, Secondary CTA: #FDCC14, Secondary Tint: #FFF7D6
+ * Ink: #1A1B23, On-Surface Variant: #434655, Outline Variant: #C4C5D7
+ * Success: #15803D, Error: #BA1A1A
+ * Type: Alata (display/headline), Instrument Sans (title/body/label), Red Hat Mono (mono), Noto Sans Gujarati
  */
 
 :root {
   /* Core Palette */
-  --pk-cobalt: #2440E6;
-  --pk-cobalt-dark: #1B32BE;
+  --pk-cobalt: #0037B0;
+  --pk-cobalt-dark: #002682;
+  --pk-cobalt-container: #1D4ED8;
   --pk-cobalt-soft: #EEF1FE;
-  --pk-ink: #14161F;
-  --pk-grey: #555B6B;
+  --pk-ink: #1A1B23;
+  --pk-grey: #434655;
+  --pk-outline: #747686;
   --pk-paper: #FFFFFF;
-  --pk-canvas: #F6F7FB;
-  --pk-mist: #F3F4F8;
-  --pk-backdrop: #EAEDF4;
-  --pk-line: #D9DCE5;
-  --pk-border-soft: #E5E8F0;
-  --pk-shadow-card: 0 1px 3px rgba(20, 22, 31, 0.045);
-  --pk-shadow-hero: 0 10px 24px -10px rgba(36, 64, 230, 0.36);
-  --pk-highlighter: #FFE14D;
-  --pk-highlighter-dark: #F2D126;
-  --pk-green: #0B7A44;
+  --pk-canvas: #FAF8FF;
+  --pk-surface-low: #F3F2FE;
+  --pk-mist: #EDEDF9;
+  --pk-surface-high: #E8E7F3;
+  --pk-backdrop: #EAEAF4;
+  --pk-line: #C4C5D7;
+  --pk-border-soft: #C4C5D7;
+  --pk-shadow-card: 0 1px 2px rgba(26, 27, 35, 0.04);
+  --pk-shadow-hero: 0 10px 24px -10px rgba(0, 55, 176, 0.32);
+  --pk-shadow-floating: 0 10px 25px -5px rgba(26, 27, 35, 0.14), 0 4px 10px -4px rgba(26, 27, 35, 0.08);
+  --pk-highlighter: #FDCC14;
+  --pk-highlighter-dark: #F4C300;
+  --pk-highlighter-ink: #241A00;
+  --pk-secondary-tint: #FFF7D6;
+  --pk-secondary-tint-ink: #3D2F00;
+  --pk-green: #15803D;
   --pk-green-soft: #EAF7F0;
-  --pk-red: #B3261E;
+  --pk-red: #BA1A1A;
   --pk-red-soft: #FDECEB;
 
   /* Typography */
-  --font-heading: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
-  --font-body: 'Figtree', system-ui, -apple-system, sans-serif;
-  --font-gu: 'Noto Sans Gujarati', 'Figtree', sans-serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-heading: 'Alata', 'Instrument Sans', system-ui, sans-serif;
+  --font-body: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-gu: 'Noto Sans Gujarati', 'Instrument Sans', sans-serif;
+  --font-mono: 'Red Hat Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  /* Spacing scale (4 / 8 / 12 / 16 / 24 / 40 / 56) */
+  /* Spacing scale */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-6: 24px;
+  --space-8: 32px;
   --space-10: 40px;
   --space-14: 56px;
 
   /* Radii */
-  --radius-paper: 4px;
-  --radius-btn: 12px;
+  --radius-paper: 6px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-btn: 9999px;
   --radius-card: 14px;
   --radius-sheet: 20px;
-  --radius-chip: 22px;
+  --radius-chip: 9999px;
 
-  /* Motion (transform & opacity only, <= 240ms UI transitions) */
+  /* Motion (transform & opacity only) */
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
-  --dur-fast: 150ms;
+  --dur-fast: 120ms;
   --dur-base: 220ms;
 
   /* Frame */
-  --pk-max-width: 430px;
+  --pk-max-width: 448px;
 }
 
 *,
@@ -95,26 +105,27 @@ h1, h2, h3, h4 {
   font-family: var(--font-heading);
   color: var(--pk-ink);
   margin: 0;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   overflow-wrap: break-word;
   min-width: 0;
 }
 
 h1 {
-  font-size: 26px;
-  line-height: 1.15;
-  font-weight: 700;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 400;
 }
 
 h2 {
-  font-size: 20px;
-  line-height: 1.22;
-  font-weight: 700;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 400;
 }
 
 h3 {
-  font-size: 16px;
-  line-height: 1.3;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 18px;
   font-weight: 600;
 }
 
@@ -131,7 +142,7 @@ input[type="radio"] {
   outline-offset: 2px;
 }
 
-/* Native <dialog> modal scroll containment (modern-web-guidance) */
+/* Native <dialog> modal scroll containment */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -139,10 +150,10 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(20, 22, 31, 0.48);
+  background-color: rgba(26, 27, 35, 0.48);
 }
 
-/* Mobile-only centered 430px column on desktop */
+/* Mobile-only centered column on desktop */
 .pk-column {
   position: relative;
   width: 100%;
@@ -154,10 +165,10 @@ dialog::backdrop {
   flex-direction: column;
 }
 
-@media (min-width: 431px) {
+@media (min-width: 449px) {
   .pk-column {
     border-inline: 1px solid var(--pk-line);
-    box-shadow: 0 12px 32px rgba(20, 22, 31, 0.06);
+    box-shadow: 0 12px 32px rgba(26, 27, 35, 0.06);
   }
 }
 
@@ -166,12 +177,16 @@ dialog::backdrop {
   font-feature-settings: "tnum" 1;
 }
 
+.pk-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Paper-and-Ink visual primitives */
 .pk-card {
   background-color: var(--pk-paper);
-  border: 1px solid var(--pk-border-soft);
+  border: 1px solid var(--pk-line);
   border-radius: var(--radius-card);
-  box-shadow: var(--pk-shadow-card);
 }
 
 .pk-paper-sheet {
@@ -181,7 +196,7 @@ dialog::backdrop {
   border-radius: var(--radius-paper);
 }
 
-/* Folded cobalt corner accent (paper & ink motif) */
+/* Folded cobalt corner accent */
 .pk-paper-sheet--folded::after {
   content: "";
   position: absolute;
@@ -199,41 +214,41 @@ dialog::backdrop {
   margin: 0;
 }
 
-/* Buttons (>= 44px touch target, 12px radius) */
+/* Pill Buttons (>= 44px touch target) */
 .pk-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 18px;
   border-radius: var(--radius-btn);
   border: 1px solid transparent;
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 18px;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
-  transition: background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
-    border-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
-    color 140ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    opacity 120ms ease-out,
+    transform 110ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .pk-btn:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-/* Global tactile feedback on native buttons (Android/touch safe, no sticky hover) */
 button {
   -webkit-tap-highlight-color: transparent;
   transition: transform 110ms cubic-bezier(0.23, 1, 0.32, 1),
-    opacity 120ms cubic-bezier(0.23, 1, 0.32, 1),
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
+    opacity 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
 }
 
 button:active:not(:disabled) {
@@ -253,9 +268,9 @@ button:active:not(:disabled) {
 
 .pk-btn--highlighter {
   background-color: var(--pk-highlighter);
-  color: var(--pk-ink);
+  color: var(--pk-highlighter-ink);
   border-color: var(--pk-highlighter);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .pk-btn--secondary {
@@ -266,8 +281,8 @@ button:active:not(:disabled) {
 
 @media (hover: hover) and (pointer: fine) {
   .pk-btn--primary:hover:not(:disabled) {
-    background-color: var(--pk-cobalt-dark);
-    border-color: var(--pk-cobalt-dark);
+    background-color: var(--pk-cobalt-container);
+    border-color: var(--pk-cobalt-container);
   }
   .pk-btn--highlighter:hover:not(:disabled) {
     background-color: var(--pk-highlighter-dark);
@@ -283,49 +298,50 @@ button:active:not(:disabled) {
   border-color: var(--pk-ink);
 }
 
-/* Option Chips (>= 44px touch height) */
+/* Option Chips */
 .pk-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 14px;
   border-radius: var(--radius-chip);
   border: 1px solid var(--pk-line);
-  background-color: var(--pk-paper);
+  background-color: var(--pk-surface-low);
   color: var(--pk-ink);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
-  transition: background-color var(--dur-fast) var(--ease-ui),
-    border-color var(--dur-fast) var(--ease-ui),
-    color var(--dur-fast) var(--ease-ui);
+  transition: background-color var(--dur-fast) ease-out,
+    border-color var(--dur-fast) ease-out,
+    color var(--dur-fast) ease-out;
 }
 
 .pk-chip[aria-pressed="true"] {
-  background-color: var(--pk-cobalt-soft);
+  background-color: var(--pk-cobalt);
   border-color: var(--pk-cobalt);
-  color: var(--pk-cobalt);
+  color: #FFFFFF;
+  font-weight: 600;
 }
 
-/* Stepper */
+/* Pill Stepper */
 .pk-stepper {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
-  min-width: 104px;
-  border-radius: var(--radius-btn);
+  min-height: 40px;
+  min-width: 100px;
+  border-radius: 9999px;
   background-color: var(--pk-cobalt);
   color: #FFFFFF;
-  font-weight: 700;
+  font-weight: 600;
   overflow: hidden;
 }
 
 .pk-stepper button {
-  width: 36px;
-  height: 44px;
+  width: 34px;
+  height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -345,10 +361,10 @@ dialog.pk-sheet {
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background-color: var(--pk-paper);
   color: var(--pk-ink);
-  box-shadow: 0 -8px 28px rgba(20, 22, 31, 0.16);
+  box-shadow: 0 -8px 28px rgba(26, 27, 35, 0.16);
   transform: translateY(28px);
   opacity: 0;
-  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease-out;
 }
 
 dialog.pk-sheet[open] {
@@ -373,14 +389,14 @@ dialog.pk-sheet[open] {
   margin: 10px auto 4px;
 }
 
-/* Marked Real Photo Slot (links to docs/PHOTOS.md) */
+/* Marked Real Photo Slot */
 .pk-photo-slot {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background-color: var(--pk-mist);
+  background-color: var(--pk-surface-low);
   border: 1px dashed var(--pk-line);
   border-radius: var(--radius-paper);
   color: var(--pk-grey);

@@ -12,9 +12,12 @@
     "./animations.css": "./src/animations.css"
   },
   "dependencies": {
+    "@fontsource/alata": "^5.3.1",
     "@fontsource/bricolage-grotesque": "^5.2.5",
     "@fontsource/figtree": "^5.2.5",
+    "@fontsource/instrument-sans": "^5.3.1",
     "@fontsource/noto-sans-gujarati": "^5.2.5",
+    "@fontsource/red-hat-mono": "^5.3.1",
     "lucide-react": "^0.475.0"
   },
   "peerDependencies": {
