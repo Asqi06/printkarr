@@ -1,0 +1,110 @@
+---
+const rows = [
+  {
+    feature: 'Who prints your file',
+    printkarr: 'Dedicated Chala, Vapi print desk — real operator checks alignment & ink before packing',
+    generic: 'Unattended dark-store shelf printer — zero human inspection before dispatch',
+  },
+  {
+    feature: 'Binding & paper finishes',
+    printkarr: 'Spiral (₹30), Wiro (₹45), Hardcover, 125-micron Lamination, 100 GSM, Glossy & Sticker sheets',
+    generic: 'Mostly loose 75 GSM A4 pages — no spiral binding, thesis cover, or custom sticker sheets',
+  },
+  {
+    feature: 'Mixed Colour + B&W PDFs',
+    printkarr: 'Tap exact colour page numbers — pay B&W rate (₹3) for the remaining pages',
+    generic: 'Either pay colour rate on every page or manually split your PDF yourself',
+  },
+  {
+    feature: 'Bulk & student rates',
+    printkarr: 'Drops automatically: ₹2.50 (50+ sides), ₹2.00 (100+), ₹1.50 (500+) + GST invoice',
+    generic: 'Flat high per-page charge + extra handling & small-cart platform fees',
+  },
+  {
+    feature: 'Pre-printed local packs',
+    printkarr: 'Large-print Aarti Sangrah, Hanuman Chalisa, Kids 100 GSM sheets & Exam kits',
+    generic: 'Not available on demand in Hindi / Gujarati editions',
+  },
+  {
+    feature: 'When you have a doubt',
+    printkarr: 'Direct phone call or WhatsApp to the actual printer operator (+91 90167 03180)',
+    generic: 'Automated support chat bot — cannot speak to the person printing your pages',
+  },
+  {
+    feature: 'File privacy after print',
+    printkarr: 'Physically deleted from Cloudflare R2 storage automatically right after printing',
+    generic: 'Unclear retention window across third-party dark-store terminals',
+  },
+];
+---
+
+<section id="compare" class="pk-home-canvas py-12 sm:py-16 border-b-2 border-[#12141D]" aria-labelledby="compare-heading">
+  <div class="container">
+    <div class="max-w-2xl mb-7">
+      <span class="pk-stamp-tag bg-[#FFE14D] text-[#12141D]">Honest Comparison</span>
+      <h2 id="compare-heading" class="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#12141D]">
+        Why locals switch from generic quick-delivery print apps
+      </h2>
+      <p class="mt-2 text-sm sm:text-base text-[#555B6B]">
+        10-minute grocery apps treat printing like a side-shelf item. PrintKarr is a full Vapi &amp; Daman print studio built to deliver sharp, bound documents straight to your door.
+      </p>
+    </div>
+
+    <!-- Semantic responsive table (modern-web-guidance: responsive-table) -->
+    <div tabindex="0" role="region" aria-labelledby="compare-caption" class="pk-compare-wrap">
+      <table class="pk-compare-table">
+        <caption id="compare-caption" class="sr-only">
+          Side-by-side comparison of PrintKarr Local Print Desk versus generic quick-delivery print apps
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" class="bg-[#FAF8F3] px-4 py-3.5 text-left text-xs font-extrabold uppercase tracking-wider text-[#555B6B] border-b-2 border-[#12141D] w-[26%]">
+              What matters
+            </th>
+            <th scope="col" class="bg-[#2440E6] px-4 py-3.5 text-left text-xs font-extrabold uppercase tracking-wider text-white border-b-2 border-[#12141D] w-[39%]">
+              PrintKarr Local Desk
+            </th>
+            <th scope="col" class="bg-[#FAF8F3] px-4 py-3.5 text-left text-xs font-extrabold uppercase tracking-wider text-[#555B6B] border-b-2 border-[#12141D] w-[35%]">
+              Generic Quick-Delivery Apps
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr class="border-b border-[#D8DCE6] last:border-b-0">
+              <th scope="row" class="px-4 py-3.5 text-left text-sm font-extrabold text-[#12141D] border-b border-[#D8DCE6] align-top">
+                {r.feature}
+              </th>
+              <td class="bg-[#EEF1FD]/65 px-4 py-3.5 text-sm font-semibold text-[#12141D] border-b border-[#D8DCE6] align-top">
+                <span class="inline-flex items-start gap-2">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B7A44" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 shrink-0">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>{r.printkarr}</span>
+                </span>
+              </td>
+              <td class="bg-white px-4 py-3.5 text-sm text-[#555B6B] border-b border-[#D8DCE6] align-top">
+                <span class="inline-flex items-start gap-2">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 shrink-0">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                  <span>{r.generic}</span>
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <a href="/order" class="pk-press-btn pk-press-btn--cobalt text-sm">
+        Upload PDF &amp; See Instant Rate →
+      </a>
+      <a href="tel:+919016703180" class="pk-press-btn pk-press-btn--paper text-sm">
+        Talk to Our Print Operator (+91 90167 03180)
+      </a>
+    </div>
+  </div>
+</section>

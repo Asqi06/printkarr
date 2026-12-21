@@ -1,12 +1,12 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
-import Hero from '../marketing/Hero.astro';
+import PressHeroAndCommand from '../marketing/PressHeroAndCommand.astro';
+import ReadyPrintsShop from '../marketing/ReadyPrintsShop.astro';
+import CompareVsQuickApps from '../marketing/CompareVsQuickApps.astro';
+import SpecialtyGuidesAndCalls from '../marketing/SpecialtyGuidesAndCalls.astro';
+import RatePassLeadCapture from '../marketing/RatePassLeadCapture.astro';
 import AppDownloadBanner from '../marketing/AppDownloadBanner.astro';
-import VelocityMarquee from '../marketing/VelocityMarquee.astro';
-import PricingPreview from '../marketing/PricingPreview.astro';
-import PrintGallery from '../marketing/PrintGallery.astro';
 import Process from '../marketing/Process.astro';
-import Features from '../marketing/Features.astro';
 import GoogleReviews from '../marketing/GoogleReviews.astro';
 import LocalCoverage from '../marketing/LocalCoverage.astro';
 import FAQ from '../marketing/FAQ.astro';
@@ -68,19 +68,17 @@ const structuredData = {
   lang={lang}
   structuredData={structuredData}
 >
-  <Hero
-    signedIn={false}
-    maxMb={20}
+  <PressHeroAndCommand
     lang={lang}
     rating={googleSnap.rating}
     reviewCount={googleSnap.userRatingCount}
   />
+  <ReadyPrintsShop />
+  <CompareVsQuickApps />
+  <SpecialtyGuidesAndCalls />
+  <RatePassLeadCapture />
   <AppDownloadBanner lang={lang} />
-  <VelocityMarquee lang={lang} />
-  <PricingPreview lang={lang} />
-  <PrintGallery lang={lang} />
   <Process lang={lang} />
-  <Features lang={lang} />
   <GoogleReviews snapshot={googleSnap} lang={lang} />
   <LocalCoverage lang={lang} />
   <FAQ lang={lang} />

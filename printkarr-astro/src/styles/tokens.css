@@ -1048,6 +1048,297 @@
   transition: opacity 220ms var(--ease-out), transform 280ms var(--ease-spring-snappy);
 }
 
+/* ==========================================================================
+   PrintKarr Press Studio Design System (UI/UX Pro Max · Kinetic Paper & Ink)
+   Warm archival paper (#FAF8F3) · Offset Press Ink (#12141D) · Cobalt (#2440E6)
+   Marigold Highlighter (#FFE14D) · Stamp Green (#0B7A44)
+   Zero AI slop: no glass blobs, no neon glows, no emoji icons.
+   ========================================================================== */
+:root {
+  --pk-warm-paper: #FAF8F3;
+  --pk-press-ink: #12141D;
+  --pk-press-cobalt: #2440E6;
+  --pk-press-cobalt-deep: #1931B8;
+  --pk-press-cobalt-soft: #EEF1FD;
+  --pk-press-yellow: #FFE14D;
+  --pk-press-yellow-soft: #FFFBEA;
+  --pk-press-green: #0B7A44;
+  --pk-press-green-soft: #E8F6EE;
+  --pk-press-red: #C62828;
+  --pk-press-red-soft: #FDECEC;
+  --pk-press-line: #D8DCE6;
+}
+
+.pk-home-canvas {
+  background-color: var(--pk-warm-paper);
+  color: var(--pk-press-ink);
+}
+
+/* Tactile Press Card with crisp 2px ink border + offset solid-ink shadow */
+.pk-press-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--pk-press-ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 0 var(--pk-press-ink);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+
+.pk-press-card-soft {
+  background: #FFFFFF;
+  border: 1.5px solid var(--pk-press-line);
+  border-radius: 16px;
+  transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.pk-press-card-soft:hover {
+  border-color: var(--pk-press-ink);
+}
+
+/* Tactile kinetic CTA button: presses cleanly into offset shadow without layout shift */
+.pk-press-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 46px;
+  padding: 0.625rem 1.15rem;
+  border-radius: 12px;
+  border: 2px solid var(--pk-press-ink);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.15;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 0 var(--pk-press-ink);
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+
+.pk-press-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--pk-press-ink);
+}
+
+.pk-press-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--pk-press-ink);
+}
+
+.pk-press-btn--yellow {
+  background: var(--pk-press-yellow);
+  color: var(--pk-press-ink);
+}
+
+.pk-press-btn--cobalt {
+  background: var(--pk-press-cobalt);
+  color: #FFFFFF;
+}
+
+.pk-press-btn--ink {
+  background: var(--pk-press-ink);
+  color: #FFFFFF;
+}
+
+.pk-press-btn--paper {
+  background: #FFFFFF;
+  color: var(--pk-press-ink);
+}
+
+/* Perforated print-desk ticket divider */
+.pk-perf-line {
+  border: 0;
+  border-top: 1.5px dashed #C7CCD8;
+}
+
+/* Ink stamp pill */
+.pk-stamp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  border: 1.5px solid var(--pk-press-ink);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Rotating search hint roll */
+@keyframes pk-hint-rise {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.pk-hint-roll {
+  display: inline-block;
+  animation: pk-hint-rise 220ms var(--ease-out) 1;
+}
+
+/* Native <dialog> modal scroll containment (modern-web-guidance: dialog) */
+dialog.pk-sheet-dialog {
+  width: min(100%, 34rem);
+  max-width: 100%;
+  max-height: min(92dvh, 48rem);
+  margin: auto auto 0;
+  padding: 0;
+  border: 2px solid var(--pk-press-ink);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: #FFFFFF;
+  color: var(--pk-press-ink);
+  box-shadow: 0 -12px 40px rgba(18, 20, 29, 0.25);
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 640px) {
+  dialog.pk-sheet-dialog {
+    margin: auto;
+    border-bottom: 2px solid var(--pk-press-ink);
+    border-radius: 20px;
+  }
+}
+
+dialog.pk-sheet-dialog::backdrop {
+  background: rgba(18, 20, 29, 0.54);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Responsive comparison table (modern-web-guidance: responsive-table) */
+.pk-compare-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border: 2px solid var(--pk-press-ink);
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 4px 4px 0 0 var(--pk-press-ink);
+}
+
+.pk-compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+  --label-1: "What matters";
+  --label-2: "PrintKarr Local Desk";
+  --label-3: "Generic Delivery Print Apps";
+}
+
+.pk-compare-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.pk-compare-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: #FAF8F3;
+  z-index: 1;
+}
+
+@container (width < 600px) {
+  .pk-compare-table,
+  .pk-compare-table thead,
+  .pk-compare-table tbody,
+  .pk-compare-table tr,
+  .pk-compare-table th,
+  .pk-compare-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .pk-compare-table thead {
+    display: none;
+  }
+
+  .pk-compare-table tr {
+    border-bottom: 1.5px solid var(--pk-press-ink);
+    padding: 0.85rem;
+  }
+
+  .pk-compare-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .pk-compare-table tbody th {
+    position: static;
+    background: transparent;
+    padding: 0 0 0.5rem 0;
+    border: 0;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--pk-press-ink);
+  }
+
+  .pk-compare-table td {
+    padding: 0.45rem 0.65rem;
+    border: 0;
+    border-radius: 10px;
+    margin-bottom: 0.4rem;
+  }
+
+  .pk-compare-table td:nth-child(2)::before {
+    content: var(--label-2) ": ";
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pk-press-cobalt);
+    margin-bottom: 0.15rem;
+  }
+
+  .pk-compare-table td:nth-child(3)::before {
+    content: var(--label-3) ": ";
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6B7280;
+    margin-bottom: 0.15rem;
+  }
+}
+
+/* Post-interaction form validation (modern-web-guidance: validate-input-after-interaction) */
+.pk-field-hint {
+  display: block;
+  font-size: 0.75rem;
+  color: #555B6B;
+  margin-bottom: 0.25rem;
+}
+
+.pk-field-error {
+  display: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pk-press-red);
+  margin-top: 0.25rem;
+}
+
+.pk-validate-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--pk-press-red) !important;
+  background-color: var(--pk-press-red-soft) !important;
+}
+
+.pk-validate-input:is(:user-invalid, .user-invalid-fallback) + .pk-field-error {
+  display: block;
+}
+
+.pk-validate-input:is(:user-valid, .user-valid-fallback) {
+  border-color: var(--pk-press-green) !important;
+}
+
+/* Keep PrintBot FAB cleanly above the floating Mini-Cart Bar on mobile */
+#pk-support-widget {
+  transition: transform 200ms var(--ease-out);
+}
+@media (max-width: 1023px) {
+  html[data-cart-bar-open] #pk-support-widget {
+    transform: translateY(-76px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

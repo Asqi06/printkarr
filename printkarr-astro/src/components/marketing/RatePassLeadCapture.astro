@@ -1,0 +1,295 @@
+---
+const interests = [
+  { id: 'student', label: 'College / Exams' },
+  { id: 'home_pooja', label: 'Pooja & Kids Packs' },
+  { id: 'business_bulk', label: 'Office / GIDC Bulk' },
+  { id: 'stickers_brochures', label: 'Stickers & Brochures' },
+];
+---
+
+<section id="rate-pass" class="pk-home-canvas py-12 sm:py-16 border-b-2 border-[#12141D]" aria-labelledby="rate-pass-heading">
+  <div class="container">
+    <div class="pk-press-card overflow-hidden max-w-4xl mx-auto">
+      <!-- Marigold Ticket Header Strip -->
+      <div class="bg-[#FFE14D] border-b-2 border-[#12141D] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="pk-stamp-tag bg-[#12141D] text-[#FFE14D]">Free Print Pass</span>
+          <span class="text-xs sm:text-sm font-extrabold text-[#12141D]">
+            Unlock 10% OFF (Code FIRST10) + Vapi &amp; Daman Bulk Rate Card
+          </span>
+        </div>
+        <span class="pk-num text-xs font-extrabold text-[#12141D]">Sent instantly to Email &amp; WhatsApp</span>
+      </div>
+
+      <div class="grid gap-6 p-5 sm:p-8 lg:grid-cols-12 lg:items-center bg-white">
+        <div class="lg:col-span-5 space-y-3">
+          <h2 id="rate-pass-heading" class="text-2xl font-extrabold leading-tight text-[#12141D]">
+            Want better rates than walk-in xerox shops?
+          </h2>
+          <p class="text-sm text-[#555B6B] leading-relaxed">
+            Tell us what you print most. We immediately email your <strong>10% OFF code</strong>, full bulk slab sheet, and send helpful seasonal offers &amp; tips on how to cut your printing bill.
+          </p>
+          <ul class="space-y-1.5 text-xs font-semibold text-[#12141D]">
+            <li class="flex items-center gap-2">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#0B7A44]" aria-hidden="true"></span>
+              <span>Instant 10% OFF coupon usable on website &amp; app</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#2440E6]" aria-hidden="true"></span>
+              <span>Exam-season spiral binding &amp; bulk slab alerts</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#12141D]" aria-hidden="true"></span>
+              <span>Direct WhatsApp callback for GIDC / college bulk orders</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-7">
+          <form id="pk-lead-pass-form" class="space-y-3.5" novalidate>
+            <!-- Honeypot field -->
+            <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+            <div>
+              <span class="block text-xs font-bold text-[#12141D] mb-1.5">What do you print most?</span>
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="Primary print interest">
+                {interests.map((item, idx) => (
+                  <button
+                    type="button"
+                    data-lead-interest={item.id}
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                    class:list={[
+                      'min-h-[38px] rounded-xl border-[1.5px] px-3 text-xs font-bold transition-colors',
+                      idx === 0
+                        ? 'border-[#12141D] bg-[#12141D] text-white'
+                        : 'border-[#D8DCE6] bg-[#FAF8F3] text-[#12141D] hover:border-[#12141D]',
+                    ]}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="pk-lead-name" class="block text-xs font-bold text-[#12141D]">Your Name</label>
+                <span id="pk-lead-name-hint" class="pk-field-hint">So we can personalize your pass</span>
+                <input
+                  id="pk-lead-name"
+                  name="name"
+                  type="text"
+                  required
+                  minlength="2"
+                  autocomplete="name"
+                  aria-describedby="pk-lead-name-hint"
+                  data-error="pk-lead-name-err"
+                  placeholder="e.g. Rohan Patel"
+                  class="pk-validate-input w-full min-h-[44px] rounded-xl border-[1.5px] border-[#D8DCE6] bg-white px-3 text-sm text-[#12141D]"
+                />
+                <div id="pk-lead-name-err" class="pk-field-error">Error: Please enter your name (at least 2 letters).</div>
+              </div>
+
+              <div>
+                <label for="pk-lead-phone" class="block text-xs font-bold text-[#12141D]">WhatsApp Number</label>
+                <span id="pk-lead-phone-hint" class="pk-field-hint">10-digit Indian mobile number</span>
+                <input
+                  id="pk-lead-phone"
+                  name="whatsapp"
+                  type="tel"
+                  inputmode="numeric"
+                  pattern="[6-9][0-9]{9}"
+                  maxlength="10"
+                  required
+                  autocomplete="tel"
+                  aria-describedby="pk-lead-phone-hint"
+                  data-error="pk-lead-phone-err"
+                  placeholder="9876543210"
+                  class="pk-validate-input pk-num w-full min-h-[44px] rounded-xl border-[1.5px] border-[#D8DCE6] bg-white px-3 text-sm text-[#12141D]"
+                />
+                <div id="pk-lead-phone-err" class="pk-field-error">Error: Enter a valid 10-digit Indian WhatsApp number.</div>
+              </div>
+            </div>
+
+            <div>
+              <label for="pk-lead-email" class="block text-xs font-bold text-[#12141D]">Email Address</label>
+              <span id="pk-lead-email-hint" class="pk-field-hint">Format: you@gmail.com — we send your rate card &amp; offer tips here</span>
+              <input
+                id="pk-lead-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                aria-describedby="pk-lead-email-hint"
+                data-error="pk-lead-email-err"
+                placeholder="you@gmail.com"
+                class="pk-validate-input w-full min-h-[44px] rounded-xl border-[1.5px] border-[#D8DCE6] bg-white px-3 text-sm text-[#12141D]"
+              />
+              <div id="pk-lead-email-err" class="pk-field-error">Error: Enter an email address in the format you@gmail.com.</div>
+            </div>
+
+            <p id="pk-lead-status-err" role="alert" class="hidden rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#C62828]"></p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button type="submit" id="pk-lead-submit" class="pk-press-btn pk-press-btn--cobalt text-sm flex-1 sm:flex-initial px-6">
+                Send My 10% OFF Pass &amp; Rate Card →
+              </button>
+              <span class="text-[11px] text-[#555B6B] max-w-[30ch]">
+                By continuing, you agree to receive your rate card &amp; helpful print offers via WhatsApp &amp; Email. Reply STOP anytime.
+              </span>
+            </div>
+          </form>
+
+          <!-- Instant Success Ticket revealed after submission -->
+          <div id="pk-lead-success" class="hidden rounded-2xl border-2 border-[#0B7A44] bg-[#E8F6EE] p-5 space-y-3" role="status">
+            <div class="flex items-center justify-between gap-2">
+              <span class="pk-stamp-tag bg-[#0B7A44] text-white border-[#0B7A44]">Pass Unlocked</span>
+              <strong class="pk-num text-lg font-extrabold text-[#12141D]">Code: FIRST10</strong>
+            </div>
+            <p class="text-sm font-bold text-[#12141D]">
+              Your PrintKarr Rate Card &amp; 10% OFF code have been sent to your email.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="pk-lead-apply-cart" class="pk-press-btn pk-press-btn--yellow text-xs">
+                Apply FIRST10 to Cart
+              </button>
+              <a href="/order" class="pk-press-btn pk-press-btn--cobalt text-xs">
+                Upload PDF Now →
+              </a>
+              <a
+                href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20just%20unlocked%20FIRST10%20on%20the%20website!"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pk-press-btn pk-press-btn--paper text-xs"
+              >
+                Chat on WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    const form = document.getElementById('pk-lead-pass-form');
+    if (!form) return;
+
+    let selectedInterest = 'student';
+    form.querySelectorAll('[data-lead-interest]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedInterest = btn.getAttribute('data-lead-interest') || 'student';
+        form.querySelectorAll('[data-lead-interest]').forEach((b) => {
+          const on = b === btn;
+          b.setAttribute('aria-pressed', String(on));
+          b.className = on
+            ? 'min-h-[38px] rounded-xl border-[1.5px] border-[#12141D] bg-[#12141D] px-3 text-xs font-bold text-white transition-colors'
+            : 'min-h-[38px] rounded-xl border-[1.5px] border-[#D8DCE6] bg-[#FAF8F3] px-3 text-xs font-bold text-[#12141D] hover:border-[#12141D] transition-colors';
+        });
+      });
+    });
+
+    // Post-interaction validation + dynamic aria-describedby error linking (modern-web-guidance)
+    const dirtyState = new WeakMap();
+    function linkError(input, shown) {
+      const errId = input.dataset.error;
+      if (!errId) return;
+      const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errId);
+      if (shown) ids.push(errId);
+      if (ids.length) input.setAttribute('aria-describedby', ids.join(' '));
+      else input.removeAttribute('aria-describedby');
+    }
+    function updateValidity(input) {
+      const valid = input.validity.valid;
+      input.classList.toggle('user-invalid-fallback', !valid);
+      input.classList.toggle('user-valid-fallback', valid);
+      input.setAttribute('aria-invalid', valid ? 'false' : 'true');
+      linkError(input, !valid);
+    }
+
+    form.querySelectorAll('.pk-validate-input').forEach((input) => {
+      input.addEventListener('blur', () => {
+        const st = dirtyState.get(input) || { interacted: false, blurred: false };
+        st.blurred = true;
+        dirtyState.set(input, st);
+        if (st.interacted) updateValidity(input);
+      });
+      input.addEventListener('input', () => {
+        const st = dirtyState.get(input) || { interacted: false, blurred: false };
+        st.interacted = true;
+        dirtyState.set(input, st);
+        if (st.blurred) updateValidity(input);
+      });
+    });
+
+    const errBox = document.getElementById('pk-lead-status-err');
+    const submitBtn = document.getElementById('pk-lead-submit');
+    const successBox = document.getElementById('pk-lead-success');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (errBox) errBox.classList.add('hidden');
+
+      let allValid = true;
+      form.querySelectorAll('.pk-validate-input').forEach((input) => {
+        dirtyState.set(input, { interacted: true, blurred: true });
+        updateValidity(input);
+        if (!input.validity.valid) allValid = false;
+      });
+      if (!allValid) {
+        form.querySelector('.user-invalid-fallback')?.focus();
+        return;
+      }
+
+      const fd = new FormData(form);
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending pass…'; }
+      try {
+        let sid = '';
+        try { sid = sessionStorage.getItem('pk_sid_v1') || localStorage.getItem('pk_sid_v1') || ''; } catch {}
+        const res = await fetch('/api/leads/capture', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: fd.get('name'),
+            whatsapp: fd.get('whatsapp'),
+            email: fd.get('email'),
+            website: fd.get('website'),
+            interest: selectedInterest,
+            source: 'homepage_rate_pass',
+            page: window.location.pathname,
+            sessionId: sid,
+            optIn: true,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Could not save your pass. Please check your details.');
+        }
+
+        // Pre-fill checkout form convenience
+        try {
+          const coName = document.getElementById('pk-co-name');
+          const coPhone = document.getElementById('pk-co-phone');
+          if (coName && !coName.value) coName.value = String(fd.get('name') || '');
+          if (coPhone && !coPhone.value) coPhone.value = String(fd.get('whatsapp') || '');
+        } catch {}
+
+        form.classList.add('hidden');
+        successBox?.classList.remove('hidden');
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = err?.message || 'Network error. Please retry.';
+          errBox.classList.remove('hidden');
+        }
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send My 10% OFF Pass & Rate Card →'; }
+      }
+    });
+
+    document.getElementById('pk-lead-apply-cart')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('pk:apply-coupon', { detail: 'FIRST10' }));
+      document.getElementById('ready-shop')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  })();
+</script>
