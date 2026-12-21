@@ -200,8 +200,8 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       pills: ['Delivered 24x7 in 15-45 mins', 'Exact bill before payment', 'Free pickup in Chala', 'PDF, JPG, PNG up to 20 MB'],
     },
     vapi: {
-      metaTitle: 'Xerox & Print Shop Open Now in Vapi (₹1.50+) | PrintKarr',
-      metaDesc: 'Open 24x7 in Vapi (Chala, Gunjan, Vapi GIDC, ROFEL). Upload PDF for ₹1.50+ B&W, photos, stickers & Same-Day delivery (₹15) or 15–45 min fast dispatch.',
+      metaTitle: 'Xerox & Print Delivery Vapi (20m · Open Now) | PrintKarr',
+      metaDesc: 'Order A4 B&W (₹1.50–₹3), colour, photos & spiral binding in Vapi (Chala, Gunjan, GIDC, ROFEL). 20–45m delivery, FREE ₹149+ or ₹0 Chala pickup.',
       breadcrumb: 'Printing in Vapi',
       eyebrow: 'Vapi, Gujarat 396191 · 24x7 delivery in 15-45 mins',
       h1: '24x7 printing services & printout delivery in Vapi.',
@@ -219,8 +219,8 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       ],
     },
     daman: {
-      metaTitle: 'Online Xerox, Printout & Binding Daman (₹1.50) | PrintKarr',
-      metaDesc: 'Open 24x7 for Nani Daman (396210), Moti Daman (396220), Devka & Dabhel. Upload PDF for 15-45 min delivery day or night. B&W ₹1.50+, Colour ₹3.20+.',
+      metaTitle: 'Xerox & Printout Delivery Nani & Moti Daman | PrintKarr',
+      metaDesc: 'Online xerox, PDF printouts & spiral binding delivered across Nani Daman (396210), Moti Daman (396220), Devka & Dabhel. B&W ₹1.50–₹3, FREE ₹149+.',
       breadcrumb: 'Printing in Daman',
       eyebrow: 'Nani & Moti Daman · 396210 & 396220',
       h1: 'Online xerox and printing in Daman.',
@@ -238,8 +238,8 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       ],
     },
     admitCard: {
-      metaTitle: 'Admit Card Size (A4: 21×29.7 cm) & Print ₹3 | PrintKarr',
-      metaDesc: 'Official exam admit card size is A4 (21 × 29.7 cm / 210 × 297 mm) at 100% scale. Print 1+ page from ₹3 + optional ₹30 lamination. Same-Day (₹15) or 15–45m Vapi/Daman.',
+      metaTitle: 'Admit Card Printout Delivery Vapi & Daman ₹3 | PrintKarr',
+      metaDesc: 'Need an exam admit card printout fast? Upload official PDF (A4 21×29.7 cm, 100% scale) from ₹3 + ₹30 lamination. Even 1 page delivered in Vapi & Daman.',
       breadcrumb: 'Admit card printing',
       eyebrow: 'Exam hall tickets · Zero minimum order',
       h1: 'Admit card printing online in Vapi and Daman.',
@@ -249,7 +249,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       specs: [
         { label: 'Paper size', value: 'A4 (21 × 29.7 cm)', sub: '210 × 297 mm · 100% scale QR & barcode' },
         { label: 'Ink & lamination', value: '₹3 B&W · ₹6 Colour', sub: 'Add waterproof A4 lamination (+₹30)' },
-        { label: 'Delivery options', value: '₹15 Same-Day / 15–45m', sub: 'Or ₹0 self-pickup at Chala hub · Even 1 page' },
+        { label: 'Delivery options', value: '20–45m · FREE ₹149+', sub: 'Or ₹0 self-pickup at Chala hub · Even 1 page' },
       ],
       checklistTitle: 'Exam-day checklist',
       checklist: [

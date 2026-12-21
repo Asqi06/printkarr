@@ -12,12 +12,17 @@ export default defineConfig({
     mdx(),
     sitemap({
       filter: (page) =>
+        !page.includes('/hinglish') &&
         !page.includes('/order') &&
         !page.includes('/account') &&
         !page.includes('/track') &&
         !page.includes('/contact/thanks') &&
         !page.includes('/admin') &&
         !page.includes('/customer') &&
+        !page.includes('/partner') &&
+        !page.includes('/rider') &&
+        !page.includes('/pay') &&
+        !page.includes('/s/') &&
         !page.includes('/login') &&
         !page.includes('/ops-gate-pk94'),
     }),

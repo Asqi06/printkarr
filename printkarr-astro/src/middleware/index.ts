@@ -162,8 +162,8 @@ const securityHeaders = defineMiddleware(async (context, next) => {
       pathname.startsWith('/contact')
     ) {
       if (!NO_INDEX_PATHS.some((p) => pathname.startsWith(p))) {
-        // Allow Cloudflare Edge CDN to cache public marketing pages for 1h so live Google reviews refresh automatically
-        response.headers.set('Cache-Control', 'public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400');
+        // Fast 5-min Cloudflare Edge cache so Googlebot and users get fresh deploys quickly
+        response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
       }
     }
   }

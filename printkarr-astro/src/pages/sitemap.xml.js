@@ -4,8 +4,8 @@ const BASE_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/printing-prices', priority: '0.9', changefreq: 'weekly' },
   { path: '/how-it-works', priority: '0.8', changefreq: 'monthly' },
-  { path: '/printing-in-vapi', priority: '0.9', changefreq: 'weekly' },
-  { path: '/printing-in-daman', priority: '0.9', changefreq: 'weekly' },
+  { path: '/printing-in-vapi', priority: '0.95', changefreq: 'weekly' },
+  { path: '/printing-in-daman', priority: '0.95', changefreq: 'weekly' },
   { path: '/admit-card-printing', priority: '0.9', changefreq: 'weekly' },
   { path: '/custom-printing-vapi', priority: '0.8', changefreq: 'weekly' },
   { path: '/for-shops', priority: '0.7', changefreq: 'weekly' },
@@ -22,19 +22,19 @@ const LEGAL_ROUTES = [
 ];
 
 const LOCAL_SERVICE_ROUTES = [
-  { path: '/business-printing-india', priority: '0.95', changefreq: 'weekly' },
-  { path: '/brochure-printing-india', priority: '0.95', changefreq: 'weekly' },
-  { path: '/custom-sticker-printing-india', priority: '0.95', changefreq: 'weekly' },
-  { path: '/online-bulk-printing-india', priority: '0.9', changefreq: 'weekly' },
-  { path: '/refer-and-earn', priority: '0.9', changefreq: 'weekly' },
-  { path: '/printing-services-vapi', priority: '0.9', changefreq: 'weekly' },
-  { path: '/spiral-binding-vapi', priority: '0.8', changefreq: 'weekly' },
-  { path: '/photo-printing-vapi', priority: '0.9', changefreq: 'weekly' },
-  { path: '/custom-stickers-vapi', priority: '0.9', changefreq: 'weekly' },
-  { path: '/certificate-card-printing-vapi', priority: '0.9', changefreq: 'weekly' },
+  { path: '/business-printing-india', priority: '0.75', changefreq: 'weekly' },
+  { path: '/brochure-printing-india', priority: '0.75', changefreq: 'weekly' },
+  { path: '/custom-sticker-printing-india', priority: '0.75', changefreq: 'weekly' },
+  { path: '/online-bulk-printing-india', priority: '0.75', changefreq: 'weekly' },
+  { path: '/refer-and-earn', priority: '0.8', changefreq: 'weekly' },
+  { path: '/printing-services-vapi', priority: '0.85', changefreq: 'weekly' },
+  { path: '/spiral-binding-vapi', priority: '0.85', changefreq: 'weekly' },
+  { path: '/photo-printing-vapi', priority: '0.85', changefreq: 'weekly' },
+  { path: '/custom-stickers-vapi', priority: '0.85', changefreq: 'weekly' },
+  { path: '/certificate-card-printing-vapi', priority: '0.85', changefreq: 'weekly' },
 ];
 
-const SITEMAP_LASTMOD = '2026-12-16';
+const SITEMAP_LASTMOD = '2026-12-22';
 
 export async function GET() {
   const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://printkarr.in').replace(/\/$/, '');
