@@ -22,7 +22,8 @@ if (env?.DB) {
     const [settings, pricing] = await Promise.all([getSettings(env), getPricing(env)]);
     const isStalePromo = (u: PromoUpdateItem) =>
       u.id === 'promo-bogo-dec20' ||
-      /till\s*20\s*dec|print\s*1\s*get\s*1|from\s*₹15\s*vapi/i.test(`${u.badge || ''} ${u.text || ''}`);
+      (u.text || '').length > 52 ||
+      /till\s*20\s*dec|print\s*1\s*get\s*1|from\s*₹15\s*vapi|top-up\s*&\s*you\s*unlock/i.test(`${u.badge || ''} ${u.text || ''}`);
     const configured = (settings.campaign?.promo_updates || [])
       .filter((u) => u && u.enabled && u.text && !isStalePromo(u))
       .map((u) => ({ ...u, href: sanitizePromoHref(u.href) }));

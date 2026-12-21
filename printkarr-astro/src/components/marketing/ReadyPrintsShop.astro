@@ -545,7 +545,7 @@ const serializedProducts = JSON.stringify(
         if (qty <= 0) {
           slot.innerHTML = `<button type="button" data-add-product="${id}" class="min-h-[36px] min-w-[66px] rounded-xl border border-[#2440E6] bg-[#EEF2FF]/60 px-3 text-xs font-bold text-[#2440E6] hover:bg-[#2440E6] hover:text-white transition-colors">ADD +</button>`;
         } else {
-          slot.innerHTML = `<div class="inline-flex min-h-[36px] items-center rounded-xl bg-[#2440E6] text-white font-bold text-xs overflow-hidden shadow-xs"><button type="button" data-dec-product="${id}" aria-label="Decrease quantity" class="w-7 h-9 inline-flex items-center justify-center hover:bg-black/15">−</button><span class="pk-num px-2">${qty}</span><button type="button" data-add-product="${id}" aria-label="Increase quantity" class="w-7 h-9 inline-flex items-center justify-center hover:bg-black/15">+</button></div>`;
+          slot.innerHTML = `<div class="inline-flex min-h-[36px] items-center rounded-xl bg-[#2440E6] text-white font-bold text-xs overflow-hidden shadow-xs" style="background:#2440E6;color:#FFFFFF;"><button type="button" data-dec-product="${id}" aria-label="Decrease quantity" style="color:#FFFFFF;background:transparent;border:0;" class="w-8 h-9 inline-flex items-center justify-center hover:bg-black/15 cursor-pointer">−</button><span class="pk-num px-2 text-white" style="color:#FFFFFF;">${qty}</span><button type="button" data-add-product="${id}" aria-label="Increase quantity" style="color:#FFFFFF;background:transparent;border:0;" class="w-8 h-9 inline-flex items-center justify-center hover:bg-black/15 cursor-pointer">+</button></div>`;
         }
       });
 

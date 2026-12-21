@@ -130,14 +130,14 @@ const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
   <!-- Single-Row Local Area, ETA & Direct Call Strip -->
   <div class="border-b border-slate-200/80 bg-white">
     <div class="container py-2 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
         <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>
         <strong id="pk-hero-eta" class="pk-num text-xs sm:text-sm font-bold text-slate-900 shrink-0">18–25 mins</strong>
         <label for="pk-area-select" class="sr-only">Select Vapi or Daman delivery area</label>
         <select
           id="pk-area-select"
           data-pk-area-select
-          class="min-w-0 max-w-[165px] sm:max-w-none truncate rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-[#2440E6] hover:border-slate-300 focus:border-[#2440E6]"
+          class="min-w-0 flex-1 sm:flex-initial max-w-[190px] sm:max-w-none truncate rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-[#2440E6] hover:border-slate-300 focus:border-[#2440E6]"
         >
           {areas.map((a) => (
             <option value={a.id} data-eta={a.eta} data-fee={a.fee} data-km={a.km} data-label={a.label}>
@@ -145,9 +145,6 @@ const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
             </option>
           ))}
         </select>
-        <span id="pk-night-pill" class="hidden sm:inline-flex items-center rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-          {ui.nightNote}
-        </span>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
@@ -168,6 +165,9 @@ const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
           <span>{ui.passCta}</span>
         </a>
       </div>
+    </div>
+    <div id="pk-night-pill" class="hidden border-t border-amber-200/80 bg-amber-50 px-3 py-1 text-center text-[11px] font-semibold text-amber-900">
+      {ui.nightNote} · Self-pickup ₹0
     </div>
   </div>
 
@@ -476,7 +476,6 @@ const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
     const nightPill = document.getElementById('pk-night-pill');
     if (nightPill && isLateNightIST()) {
       nightPill.classList.remove('hidden');
-      nightPill.classList.add('inline-flex');
     }
 
     // 2. Area selector sync across hero + calculator + cart
