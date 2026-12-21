@@ -141,7 +141,7 @@ export function AppHeader({
           top: 0,
           zIndex: 25,
           background: 'var(--pk-paper)',
-          borderBottom: '1px solid var(--pk-line)',
+          borderBottom: showBack ? '1px solid var(--pk-border-soft)' : 'none',
         }}
       >
         {showBack ? (
@@ -188,7 +188,7 @@ export function AppHeader({
             </button>
           </div>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 66, padding: '8px 14px', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 62, padding: '8px 16px 4px', gap: 10 }}>
             <button
               type="button"
               onClick={() => setLocSheetOpen(true)}
@@ -197,7 +197,7 @@ export function AppHeader({
                 flexDirection: 'column',
                 alignItems: 'flex-start',
                 justifyContent: 'center',
-                minHeight: 48,
+                minHeight: 46,
                 minWidth: 0,
                 flex: 1,
                 border: 0,
@@ -206,32 +206,32 @@ export function AppHeader({
                 textAlign: 'left',
               }}
             >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 700, color: 'var(--pk-grey)', letterSpacing: '0.01em' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, color: 'var(--pk-grey)', letterSpacing: '0.01em' }}>
                 <span style={{ width: 7, height: 7, borderRadius: 99, background: dotColor, display: 'inline-block', flexShrink: 0 }} />
                 <span>{etaTopLabel}</span>
               </span>
-              <span className="pk-num" style={{ fontSize: 19, fontWeight: 800, color: 'var(--pk-ink)', lineHeight: 1.1, marginTop: 1, fontFamily: 'var(--font-display)' }}>
+              <span className="pk-num" style={{ fontSize: 18, fontWeight: 800, color: 'var(--pk-ink)', lineHeight: 1.15, marginTop: 1, fontFamily: 'var(--font-heading)', letterSpacing: '-0.02em' }}>
                 {etaHeadline}
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 2, fontSize: 12, fontWeight: 600, color: 'var(--pk-cobalt)', maxWidth: '100%' }}>
-                <MapPin size={13} strokeWidth={2.2} style={{ flexShrink: 0 }} aria-hidden="true" />
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 1, fontSize: 12, fontWeight: 600, color: 'var(--pk-cobalt)', maxWidth: '100%' }}>
+                <MapPin size={12} strokeWidth={2.2} style={{ flexShrink: 0 }} aria-hidden="true" />
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayAddress}</span>
-                <ChevronDown size={13} strokeWidth={2.4} style={{ flexShrink: 0 }} aria-hidden="true" />
+                <ChevronDown size={12} strokeWidth={2.4} style={{ flexShrink: 0 }} aria-hidden="true" />
               </span>
             </button>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
               <button
                 type="button"
                 onClick={cycleLang}
                 aria-label="Switch language"
                 style={{
-                  minWidth: 44,
-                  minHeight: 42,
+                  minWidth: 42,
+                  minHeight: 40,
                   padding: '0 10px',
                   borderRadius: 12,
-                  border: '1px solid var(--pk-line)',
-                  background: 'var(--pk-mist)',
+                  border: '1px solid var(--pk-border-soft)',
+                  background: 'var(--pk-canvas)',
                   color: 'var(--pk-ink)',
                   fontSize: 12,
                   fontWeight: 700,
@@ -244,16 +244,16 @@ export function AppHeader({
                 onClick={() => navigate({ name: 'account' })}
                 aria-label={t.nav.account}
                 style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: 99,
-                  border: user ? '1.5px solid var(--pk-cobalt)' : '1px solid var(--pk-line)',
-                  background: user ? 'var(--pk-cobalt)' : 'var(--pk-mist)',
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
+                  border: user ? '1.5px solid var(--pk-cobalt)' : '1px solid var(--pk-border-soft)',
+                  background: user ? 'var(--pk-cobalt)' : 'var(--pk-canvas)',
                   color: user ? '#FFFFFF' : 'var(--pk-ink)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: 15,
+                  fontSize: 14,
                   fontWeight: 800,
                 }}
               >

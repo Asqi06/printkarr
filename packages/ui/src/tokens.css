@@ -15,9 +15,13 @@
   --pk-ink: #14161F;
   --pk-grey: #555B6B;
   --pk-paper: #FFFFFF;
+  --pk-canvas: #F6F7FB;
   --pk-mist: #F3F4F8;
   --pk-backdrop: #EAEDF4;
   --pk-line: #D9DCE5;
+  --pk-border-soft: #E5E8F0;
+  --pk-shadow-card: 0 1px 3px rgba(20, 22, 31, 0.045);
+  --pk-shadow-hero: 0 10px 24px -10px rgba(36, 64, 230, 0.36);
   --pk-highlighter: #FFE14D;
   --pk-highlighter-dark: #F2D126;
   --pk-green: #0B7A44;
@@ -43,7 +47,7 @@
   /* Radii */
   --radius-paper: 4px;
   --radius-btn: 12px;
-  --radius-card: 12px;
+  --radius-card: 14px;
   --radius-sheet: 20px;
   --radius-chip: 22px;
 
@@ -145,7 +149,7 @@ dialog::backdrop {
   max-width: var(--pk-max-width);
   min-height: 100dvh;
   margin-inline: auto;
-  background-color: var(--pk-paper);
+  background-color: var(--pk-canvas);
   display: flex;
   flex-direction: column;
 }
@@ -165,8 +169,9 @@ dialog::backdrop {
 /* Paper-and-Ink visual primitives */
 .pk-card {
   background-color: var(--pk-paper);
-  border: 1px solid var(--pk-line);
+  border: 1px solid var(--pk-border-soft);
   border-radius: var(--radius-card);
+  box-shadow: var(--pk-shadow-card);
 }
 
 .pk-paper-sheet {

@@ -18,9 +18,9 @@ const ROTATING_SEARCH_HINTS = [
 const SPECIALTY_TILES: ReadonlyArray<{ slug: SpecialtySlug; label: string; sub: string }> = [
   { slug: 'stickers', label: 'Stickers', sub: '₹69/sheet' },
   { slug: 'brochures', label: 'Brochures', sub: 'Small & bulk' },
-  { slug: 'photos', label: 'Photo prints', sub: 'Glossy ₹17' },
+  { slug: 'photos', label: 'Photos', sub: '₹17 glossy' },
   { slug: 'binding', label: 'Spiral bind', sub: 'From ₹30' },
-  { slug: 'certificates', label: 'Certificates', sub: '100 GSM' },
+  { slug: 'certificates', label: 'Certificates', sub: '250 GSM' },
   { slug: 'forms', label: 'Forms & CV', sub: 'Auto-delete' },
 ];
 
@@ -38,7 +38,7 @@ export function ReadyProductCard({
     <article
       className="pk-card"
       style={{
-        width: compact ? 146 : '100%',
+        width: compact ? 150 : '100%',
         flexShrink: 0,
         display: 'flex',
         flexDirection: 'column',
@@ -57,7 +57,16 @@ export function ReadyProductCard({
           width: '100%',
         }}
       >
-        <div style={{ aspectRatio: '1 / 1', width: '100%', background: 'var(--pk-mist)', position: 'relative', overflow: 'hidden' }}>
+        <div
+          style={{
+            aspectRatio: '1 / 1',
+            width: '100%',
+            background: 'var(--pk-canvas)',
+            position: 'relative',
+            overflow: 'hidden',
+            borderBottom: '1px solid var(--pk-border-soft)',
+          }}
+        >
           <img
             src={product.image}
             alt={product.name}
@@ -72,11 +81,11 @@ export function ReadyProductCard({
                 position: 'absolute',
                 top: 8,
                 left: 8,
-                padding: '2px 6px',
+                padding: '2px 7px',
                 borderRadius: 6,
                 background: 'var(--pk-highlighter)',
                 color: 'var(--pk-ink)',
-                fontSize: 11,
+                fontSize: 10,
                 fontWeight: 700,
               }}
             >
@@ -85,7 +94,7 @@ export function ReadyProductCard({
           )}
         </div>
 
-        <div style={{ padding: '8px 8px 4px' }}>
+        <div style={{ padding: '10px 10px 4px' }}>
           <h3
             style={{
               fontSize: 13,
@@ -93,6 +102,7 @@ export function ReadyProductCard({
               fontWeight: 600,
               lineHeight: 1.3,
               minHeight: 34,
+              color: 'var(--pk-ink)',
               display: '-webkit-box',
               WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
@@ -101,7 +111,16 @@ export function ReadyProductCard({
           >
             {product.name}
           </h3>
-          <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--pk-grey)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <p
+            style={{
+              margin: '3px 0 0',
+              fontSize: 11,
+              color: 'var(--pk-grey)',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
             {product.pages}
           </p>
         </div>
@@ -110,11 +129,11 @@ export function ReadyProductCard({
       <div
         style={{
           marginTop: 'auto',
-          padding: '6px 8px 8px',
+          padding: '8px 10px 10px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 4,
+          gap: 6,
         }}
       >
         <div style={{ minWidth: 0 }}>
@@ -134,19 +153,19 @@ export function ReadyProductCard({
             onClick={() => addProduct(product, 1)}
             aria-label={`Add ${product.name} to cart`}
             style={{
-              minWidth: 56,
+              minWidth: 58,
               minHeight: 34,
               padding: '0 10px',
               borderRadius: 10,
-              border: '1.5px solid var(--pk-cobalt)',
-              background: '#FFFFFF',
+              border: '1px solid var(--pk-cobalt)',
+              background: 'var(--pk-cobalt-soft)',
               color: 'var(--pk-cobalt)',
               fontSize: 12,
               fontWeight: 700,
               flexShrink: 0,
             }}
           >
-            ADD
+            ADD +
           </button>
         ) : (
           <div
@@ -211,16 +230,17 @@ export function HomeScreen() {
   const poojaRow = products.filter((p) => p.rowGroup === 'pooja');
 
   return (
-    <div style={{ paddingBottom: 184 }}>
-      {/* Sticky Search Bar with Blinkit-style auto-rotating reminders */}
+    <div style={{ paddingBottom: 176 }}>
+      {/* Unified Sticky Search Surface (blends seamlessly with AppHeader above) */}
       <div
         style={{
           position: 'sticky',
-          top: 66,
+          top: 62,
           zIndex: 20,
           background: 'var(--pk-paper)',
-          padding: '10px 16px',
-          borderBottom: '1px solid var(--pk-line)',
+          padding: '6px 16px 12px',
+          borderBottom: '1px solid var(--pk-border-soft)',
+          boxShadow: '0 2px 8px rgba(20, 22, 31, 0.03)',
         }}
       >
         <button
@@ -231,18 +251,18 @@ export function HomeScreen() {
             minHeight: 44,
             padding: '0 12px',
             borderRadius: 12,
-            border: '1px solid var(--pk-line)',
-            background: 'var(--pk-mist)',
+            border: '1px solid var(--pk-border-soft)',
+            background: 'var(--pk-canvas)',
             color: 'var(--pk-grey)',
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            fontSize: 14,
+            fontSize: 13.5,
             textAlign: 'left',
             overflow: 'hidden',
           }}
         >
-          <Search size={18} strokeWidth={1.85} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <Search size={17} strokeWidth={1.9} aria-hidden="true" style={{ flexShrink: 0, color: 'var(--pk-grey)' }} />
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap' }}>
             <span>{t.app.searchPrefix}</span>
             <strong key={hintIdx} className="pk-search-roll" style={{ color: 'var(--pk-ink)', fontWeight: 600 }}>
@@ -252,17 +272,15 @@ export function HomeScreen() {
         </button>
       </div>
 
-      {/* Festival / Offers Image Banner Slot (between Search Bar & Upload Card — swap /images/festival-banner.webp or Admin banner) */}
-      <section style={{ padding: '12px 16px 0' }} aria-label="Festival and offers banner">
+      {/* Festival / Offers Slot (clean uniform white card — no double-yellow clash with Hero CTA) */}
+      <section style={{ padding: '14px 16px 0' }} aria-label="Festival and offers banner">
         <button
           type="button"
           onClick={() => navigate({ name: 'upload' }, 'tab')}
+          className="pk-card"
           style={{
             width: '100%',
             padding: 0,
-            borderRadius: 12,
-            border: '1px solid var(--pk-line)',
-            background: '#FFFBEA',
             overflow: 'hidden',
             display: 'block',
             textAlign: 'left',
@@ -273,7 +291,7 @@ export function HomeScreen() {
               src={festivalImgSrc}
               alt={activeAdminBanner?.title || t.app.festivalTitle}
               onError={() => setBannerImgFailed(true)}
-              style={{ width: '100%', height: 92, objectFit: 'cover', display: 'block' }}
+              style={{ width: '100%', height: 88, objectFit: 'cover', display: 'block' }}
             />
           ) : (
             <div
@@ -283,7 +301,7 @@ export function HomeScreen() {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 10,
-                background: 'var(--pk-highlighter)',
+                background: 'var(--pk-paper)',
               }}
             >
               <div style={{ minWidth: 0 }}>
@@ -292,29 +310,31 @@ export function HomeScreen() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 4,
+                    padding: '2px 7px',
+                    borderRadius: 6,
+                    background: 'var(--pk-cobalt-soft)',
                     fontSize: 10,
-                    fontWeight: 800,
+                    fontWeight: 700,
                     color: 'var(--pk-cobalt)',
-                    letterSpacing: '0.04em',
                   }}
                 >
-                  <Sparkles size={11} aria-hidden="true" />
+                  <Sparkles size={10} aria-hidden="true" />
                   <span>{t.app.festivalTag}</span>
                 </span>
-                <p style={{ margin: '2px 0 0', fontSize: 14, fontWeight: 800, color: 'var(--pk-ink)', lineHeight: 1.2 }}>
+                <p style={{ margin: '5px 0 0', fontSize: 13.5, fontWeight: 700, color: 'var(--pk-ink)', lineHeight: 1.25 }}>
                   {activeAdminBanner?.title || t.app.festivalTitle}
                 </p>
-                <p style={{ margin: '2px 0 0', fontSize: 11, fontWeight: 600, color: 'var(--pk-ink)', opacity: 0.82 }}>
+                <p style={{ margin: '2px 0 0', fontSize: 11.5, fontWeight: 500, color: 'var(--pk-grey)' }}>
                   {activeAdminBanner?.body || t.app.festivalSub}
                 </p>
               </div>
               <span
                 style={{
-                  padding: '7px 10px',
+                  padding: '7px 11px',
                   borderRadius: 10,
-                  background: 'var(--pk-ink)',
-                  color: '#FFFFFF',
-                  fontSize: 11,
+                  background: 'var(--pk-cobalt-soft)',
+                  color: 'var(--pk-cobalt)',
+                  fontSize: 11.5,
                   fontWeight: 700,
                   flexShrink: 0,
                   whiteSpace: 'nowrap',
@@ -327,43 +347,70 @@ export function HomeScreen() {
         </button>
       </section>
 
-      {/* Cobalt Upload Card with visible rates + subtle shimmer on CTA */}
+      {/* Primary Cobalt Upload Card (Single focal #FFE14D CTA) */}
       <section style={{ padding: '12px 16px 0' }}>
-        <div style={{ borderRadius: 12, background: 'var(--pk-cobalt)', color: '#FFFFFF', padding: 16 }}>
-          <h1 style={{ color: '#FFFFFF', fontSize: 22, lineHeight: 1.2 }}>{t.app.uploadHeadline}</h1>
-          <p className="pk-num" style={{ margin: '6px 0 14px', fontSize: 13, color: 'rgba(255,255,255,0.88)' }}>
-            {t.app.bwOption} {formatINR(bwRate)} · {t.app.colourOption} {formatINR(colRate)} · 50+ sides {formatINR(slab2Rate, true)}
-          </p>
+        <div
+          style={{
+            borderRadius: 16,
+            background: 'var(--pk-cobalt)',
+            color: '#FFFFFF',
+            padding: 16,
+            boxShadow: 'var(--pk-shadow-hero)',
+          }}
+        >
+          <h1 style={{ color: '#FFFFFF', fontSize: 21, lineHeight: 1.2 }}>{t.app.uploadHeadline}</h1>
+          <div
+            className="pk-num"
+            style={{
+              margin: '8px 0 14px',
+              display: 'inline-flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: 6,
+              padding: '5px 10px',
+              borderRadius: 10,
+              background: 'rgba(255,255,255,0.12)',
+              fontSize: 12,
+              fontWeight: 600,
+              color: '#FFFFFF',
+            }}
+          >
+            <span>{t.app.bwOption} {formatINR(bwRate)}</span>
+            <span style={{ opacity: 0.55 }}>·</span>
+            <span>{t.app.colourOption} {formatINR(colRate)}</span>
+            <span style={{ opacity: 0.55 }}>·</span>
+            <span>50+ {formatINR(slab2Rate, true)}</span>
+          </div>
           <Button variant="highlighter" fullWidth className="pk-shimmer" onClick={() => navigate({ name: 'upload' }, 'tab')}>
-            <Upload size={18} strokeWidth={2.2} aria-hidden="true" />
+            <Upload size={17} strokeWidth={2.2} aria-hidden="true" />
             <span>{t.app.uploadCta}</span>
           </Button>
-          <p style={{ margin: '10px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.82)' }}>
+          <p style={{ margin: '10px 0 0', fontSize: 11.5, color: 'rgba(255,255,255,0.82)' }}>
             {t.app.uploadSub}
           </p>
         </div>
       </section>
 
-      {/* Returning user reorder strip */}
+      {/* Returning user reorder card (unified white pk-card) */}
       {orders.length > 0 && (
         <section style={{ padding: '12px 16px 0' }}>
-          <div className="pk-card" style={{ padding: 12, background: 'var(--pk-mist)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <div className="pk-card" style={{ padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <div style={{ minWidth: 0 }}>
               <span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--pk-cobalt)' }}>{t.app.recentOrder}</span>
-              <span style={{ display: 'block', fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--pk-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: 1 }}>
                 {orders[0].document}
               </span>
             </div>
-            <Button variant="secondary" onClick={() => navigate({ name: 'orders' })} style={{ minHeight: 38, padding: '0 12px', fontSize: 12 }}>
+            <Button variant="secondary" onClick={() => navigate({ name: 'orders' })} style={{ minHeight: 36, padding: '0 12px', fontSize: 12, borderRadius: 10 }}>
               {t.app.view}
             </Button>
           </div>
         </section>
       )}
 
-      {/* 2x4 Category Tiles */}
-      <section style={{ padding: '24px 16px 0' }}>
-        <h2 style={{ fontSize: 18, marginBottom: 12 }}>{t.app.categories}</h2>
+      {/* 2x4 Category Grid */}
+      <section style={{ padding: '20px 16px 0' }}>
+        <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>{t.app.categories}</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
           {categories.map((cat) => (
             <button
@@ -387,21 +434,28 @@ export function HomeScreen() {
                 textAlign: 'center',
               }}
             >
-              <div style={{ width: '100%', aspectRatio: '1 / 1', borderRadius: 12, background: 'var(--pk-mist)', border: '1px solid var(--pk-line)', overflow: 'hidden' }}>
+              <div
+                className="pk-card"
+                style={{
+                  width: '100%',
+                  aspectRatio: '1 / 1',
+                  overflow: 'hidden',
+                }}
+              >
                 <img src={cat.image} alt={cat.name} width={120} height={120} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               </div>
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--pk-ink)', lineHeight: 1.2 }}>{cat.name}</span>
+              <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--pk-ink)', lineHeight: 1.2 }}>{cat.name}</span>
             </button>
           ))}
         </div>
       </section>
 
-      {/* Dedicated Custom Print Guides Strip (Stickers, Brochures, Certificates, etc.) */}
+      {/* Compact Custom Print Guides Strip (Sleek uniform pill-cards) */}
       <section style={{ paddingTop: 20 }}>
         <div style={{ padding: '0 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <h2 style={{ fontSize: 17 }}>{t.app.specialtyTitle}</h2>
+          <h2 style={{ fontSize: 16, fontWeight: 700 }}>{t.app.specialtyTitle}</h2>
         </div>
-        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '0 16px', scrollbarWidth: 'none' }}>
+        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '0 16px 2px', scrollbarWidth: 'none' }}>
           {SPECIALTY_TILES.map((item) => (
             <button
               key={item.slug}
@@ -409,8 +463,9 @@ export function HomeScreen() {
               onClick={() => navigate({ name: 'guide', slug: item.slug }, 'push')}
               className="pk-card"
               style={{
-                minWidth: 124,
-                padding: '10px 12px',
+                minWidth: 118,
+                padding: '9px 11px',
+                borderRadius: 12,
                 textAlign: 'left',
                 flexShrink: 0,
                 display: 'flex',
@@ -420,33 +475,33 @@ export function HomeScreen() {
               }}
             >
               <div>
-                <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--pk-ink)' }}>{item.label}</span>
+                <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--pk-ink)', lineHeight: 1.2 }}>{item.label}</span>
                 <span className="pk-num" style={{ display: 'block', fontSize: 11, color: 'var(--pk-cobalt)', fontWeight: 600, marginTop: 2 }}>{item.sub}</span>
               </div>
-              <ChevronRight size={14} color="#555B6B" aria-hidden="true" />
+              <ChevronRight size={14} color="#8C93A4" aria-hidden="true" />
             </button>
           ))}
         </div>
       </section>
 
-      {/* Horizontal Rows */}
+      {/* Uniform Horizontal Product Rows */}
       {[
         { title: t.app.readyPrints, cat: 'kids', items: readyRow },
         { title: 'Student essentials', cat: 'study', items: studentRow },
         { title: 'Pooja & festival books', cat: 'pooja', items: poojaRow },
       ].map((row) => (
-        <section key={row.cat} style={{ paddingTop: 24 }}>
+        <section key={row.cat} style={{ paddingTop: 22 }}>
           <div style={{ padding: '0 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <h2 style={{ fontSize: 18 }}>{row.title}</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 700 }}>{row.title}</h2>
             <button
               type="button"
               onClick={() => navigate({ name: 'shop', category: row.cat })}
-              style={{ border: 0, background: 'transparent', color: 'var(--pk-cobalt)', fontSize: 13, fontWeight: 600, padding: 4 }}
+              style={{ border: 0, background: 'transparent', color: 'var(--pk-cobalt)', fontSize: 12.5, fontWeight: 700, padding: '4px 2px' }}
             >
               {t.app.seeAll}
             </button>
           </div>
-          <div style={{ display: 'flex', gap: 10, overflowX: 'auto', padding: '0 16px', scrollbarWidth: 'none' }}>
+          <div style={{ display: 'flex', gap: 10, overflowX: 'auto', padding: '0 16px 2px', scrollbarWidth: 'none' }}>
             {row.items.map((p) => (
               <ReadyProductCard key={p.id} product={p} compact />
             ))}
@@ -454,25 +509,31 @@ export function HomeScreen() {
         </section>
       ))}
 
-      {/* Honest Trust Strip (No invented review counts or ratings) */}
-      <section style={{ padding: '24px 16px 0' }}>
-        <hr className="pk-perf" style={{ marginBottom: 16 }} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-          <div style={{ padding: 10, borderRadius: 12, background: 'var(--pk-mist)' }}>
-            <RotateCcw size={16} color="#0B7A44" aria-hidden="true" />
-            <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }}>{t.app.reprintTrust}</p>
+      {/* Unified Single-Card Trust Strip */}
+      <section style={{ padding: '22px 16px 0' }}>
+        <div
+          className="pk-card"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            overflow: 'hidden',
+          }}
+        >
+          <div style={{ padding: '12px 10px', borderRight: '1px solid var(--pk-border-soft)' }}>
+            <RotateCcw size={15} color="#0B7A44" aria-hidden="true" />
+            <p style={{ margin: '6px 0 0', fontSize: 11.5, fontWeight: 700, color: 'var(--pk-ink)', lineHeight: 1.25 }}>{t.app.reprintTrust}</p>
           </div>
-          <div style={{ padding: 10, borderRadius: 12, background: 'var(--pk-mist)' }}>
-            <ShieldCheck size={16} color="#2440E6" aria-hidden="true" />
-            <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }}>{t.app.privacyTrust}</p>
+          <div style={{ padding: '12px 10px', borderRight: '1px solid var(--pk-border-soft)' }}>
+            <ShieldCheck size={15} color="#2440E6" aria-hidden="true" />
+            <p style={{ margin: '6px 0 0', fontSize: 11.5, fontWeight: 700, color: 'var(--pk-ink)', lineHeight: 1.25 }}>{t.app.privacyTrust}</p>
           </div>
           <a
             href={`tel:${config.supportPhone.replace(/\s+/g, '')}`}
-            style={{ padding: 10, borderRadius: 12, background: 'var(--pk-mist)', textDecoration: 'none', color: 'inherit' }}
+            style={{ padding: '12px 10px', textDecoration: 'none', color: 'inherit', display: 'block' }}
           >
-            <PhoneCall size={16} color="#14161F" aria-hidden="true" />
-            <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }}>{t.app.callDesk}</p>
-            <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--pk-grey)' }}>Chala, Vapi</p>
+            <PhoneCall size={15} color="#14161F" aria-hidden="true" />
+            <p style={{ margin: '6px 0 0', fontSize: 11.5, fontWeight: 700, color: 'var(--pk-ink)', lineHeight: 1.25 }}>{t.app.callDesk}</p>
+            <p style={{ margin: '2px 0 0', fontSize: 10.5, color: 'var(--pk-grey)' }}>Chala, Vapi</p>
           </a>
         </div>
       </section>
