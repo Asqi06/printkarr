@@ -25,26 +25,26 @@ const areas = [
 ];
 ---
 
-<section class="pk-home-canvas border-b-2 border-[#12141D]" aria-labelledby="home-hero-title">
-  <!-- Mobile-First Quick-Commerce Command Strip (Live ETA + Area Picker + Direct Call Desk) -->
-  <div class="border-b border-[#D8DCE6] bg-white">
-    <div class="container py-2 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#12141D] bg-[#FFE14D] text-[#12141D]">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<section class="pk-home-canvas border-b border-slate-200" aria-labelledby="home-hero-title">
+  <!-- Minimal Startup Command Strip (Live ETA + Area Picker + Direct Call Desk) -->
+  <div class="border-b border-slate-200/80 bg-white">
+    <div class="container py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#2440E6]">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <polyline points="12 7 12 12 15.5 14" />
           </svg>
         </span>
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="h-2 w-2 rounded-full bg-[#0B7A44]" aria-hidden="true"></span>
-            <strong id="pk-hero-eta" class="pk-num text-sm sm:text-base font-extrabold text-[#12141D]">18–23 mins</strong>
+            <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+            <strong id="pk-hero-eta" class="pk-num text-sm sm:text-base font-bold text-slate-900">18–23 mins</strong>
             <label for="pk-area-select" class="sr-only">Select Vapi or Daman delivery area</label>
             <select
               id="pk-area-select"
               data-pk-area-select
-              class="rounded-lg border border-[#D8DCE6] bg-[#FAF8F3] px-2 py-0.5 text-xs font-bold text-[#2440E6] focus:border-[#2440E6]"
+              class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-[#2440E6] hover:border-slate-300 focus:border-[#2440E6]"
             >
               {areas.map((a) => (
                 <option value={a.id} data-eta={a.eta} data-fee={a.fee} data-km={a.km} data-label={a.label}>
@@ -56,20 +56,20 @@ const areas = [
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-2">
         <a
           href="tel:+919016703180"
           data-analytics-label="Hero Call Print Desk"
-          class="inline-flex min-h-[36px] items-center gap-1 rounded-xl border-[1.5px] border-[#12141D] bg-[#FAF8F3] px-2.5 text-xs font-bold text-[#12141D] no-underline hover:bg-[#FFE14D] transition-colors"
+          class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 no-underline hover:bg-slate-50 hover:border-slate-300 transition-colors"
         >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
           </svg>
           <span>Call Desk</span>
         </a>
         <a
           href="#rate-pass"
-          class="inline-flex min-h-[36px] items-center gap-1 rounded-xl border-[1.5px] border-[#12141D] bg-[#2440E6] px-2.5 text-xs font-bold text-white no-underline hover:bg-[#1931B8] transition-colors"
+          class="inline-flex min-h-[36px] items-center gap-1 rounded-xl bg-[#EEF2FF] px-3 text-xs font-semibold text-[#2440E6] no-underline hover:bg-[#2440E6] hover:text-white transition-colors"
         >
           <span>10% OFF Pass</span>
         </a>
@@ -77,17 +77,17 @@ const areas = [
     </div>
   </div>
 
-  <!-- Rotating Quick-Commerce Search Bar (Filters Ready Prints Live) -->
-  <div class="container pt-3">
+  <!-- Minimal Rotating Search Bar (Filters Ready Prints Live) -->
+  <div class="container pt-4">
     <div class="relative max-w-2xl mx-auto lg:mx-0">
       <label for="pk-quick-search" class="sr-only">Search ready prints, stickers, spiral binding, or pooja books</label>
       <svg
-        width="18"
-        height="18"
+        width="17"
+        height="17"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#555B6B"
-        stroke-width="2.2"
+        stroke="#64748B"
+        stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
         aria-hidden="true"
@@ -101,46 +101,47 @@ const areas = [
         type="search"
         autocomplete="off"
         placeholder='Search "Aarti Sangrah, Kids sheets, Spiral binding, Admit card"'
-        class="w-full min-h-[44px] rounded-2xl border-2 border-[#12141D] bg-white pl-10 pr-20 text-sm font-medium text-[#12141D] placeholder:text-[#555B6B] shadow-[3px_3px_0_0_#12141D] focus:outline-none focus:ring-2 focus:ring-[#2440E6]"
+        class="w-full min-h-[46px] rounded-2xl border border-slate-200 bg-white pl-10 pr-20 text-sm font-medium text-slate-900 placeholder:text-slate-400 shadow-[0_2px_8px_rgba(15,23,42,0.04)] focus:outline-none focus:border-[#2440E6] focus:ring-2 focus:ring-[#2440E6]/15 transition-all"
       />
       <a
         href="#ready-shop"
         id="pk-search-jump"
-        class="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex min-h-[32px] items-center rounded-xl bg-[#EEF1FD] px-2.5 text-xs font-bold text-[#2440E6] no-underline hover:bg-[#2440E6] hover:text-white transition-colors"
+        class="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex min-h-[34px] items-center rounded-xl bg-slate-100 px-3 text-xs font-semibold text-slate-700 no-underline hover:bg-[#2440E6] hover:text-white transition-colors"
       >
         Shop ↓
       </a>
     </div>
   </div>
 
-  <!-- Main Asymmetric Hero Grid: Cobalt Instant-Upload Card + Tactile Perforated Price Ticket -->
-  <div class="container py-3.5 sm:py-7">
+  <!-- Main Asymmetric Startup Hero Grid: Deep Cobalt Action Card + Clean White Price Calculator -->
+  <div class="container py-4 sm:py-8">
     <div class="grid gap-5 lg:grid-cols-12 lg:items-stretch">
-      <!-- LEFT (7 cols): High-Contrast Cobalt Action Hero + Direct Indian User Pathways -->
-      <div class="lg:col-span-7 flex flex-col justify-between rounded-[20px] border-2 border-[#12141D] bg-[#2440E6] p-4 sm:p-8 text-white shadow-[5px_5px_0_0_#12141D]">
+      <!-- LEFT (7 cols): Refined Startup Cobalt Card -->
+      <div class="lg:col-span-7 flex flex-col justify-between rounded-[22px] bg-[#2440E6] p-5 sm:p-8 text-white shadow-[0_18px_40px_-16px_rgba(36,64,230,0.45)]">
         <div>
-          <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
-            <span class="inline-flex items-center gap-1 rounded-lg border-[1.5px] border-[#12141D] bg-[#FFE14D] px-2 py-0.5 text-[11px] font-extrabold text-[#12141D]">
-              Chala, Vapi Desk · Live
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden="true"></span>
+              <span>Chala, Vapi Desk · Open now</span>
             </span>
             {rating != null && reviewCount > 0 ? (
               <a
                 href="#google-reviews"
-                class="inline-flex items-center gap-1 rounded-lg bg-white/14 px-2 py-0.5 text-[11px] font-bold text-white no-underline hover:bg-white/22"
+                class="inline-flex items-center gap-1 rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-white no-underline hover:bg-white/20 transition-colors"
               >
-                <span class="pk-num">{rating.toFixed(1)}★</span>
-                <span>({reviewCount} reviews)</span>
+                <span class="pk-num text-amber-300">{rating.toFixed(1)}★</span>
+                <span>({reviewCount} Google reviews)</span>
               </a>
             ) : (
-              <span class="inline-flex items-center rounded-lg bg-white/14 px-2 py-0.5 text-[11px] font-semibold text-white">
-                Free delivery ≥ ₹149
+              <span class="inline-flex items-center rounded-full bg-white/12 px-3 py-1 text-xs font-medium text-white/90">
+                Free delivery above ₹149
               </span>
             )}
           </div>
 
           <h1
             id="home-hero-title"
-            class="text-[clamp(1.6rem,1.2rem+2.4vw,3.2rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white"
+            class="text-[clamp(1.65rem,1.25rem+2.3vw,3.1rem)] font-bold leading-[1.09] tracking-[-0.03em] text-white"
           >
             {lang === 'gu'
               ? 'કાલે સબમિશન છે? પ્રિન્ટ આજે ઘરે પહોંચશે.'
@@ -149,39 +150,39 @@ const areas = [
                 : `${t.heroTitleLine1} ${t.heroTitleLine2}`}
           </h1>
 
-          <p class="mt-2.5 max-w-[50ch] text-xs sm:text-base leading-relaxed text-white/90">
+          <p class="mt-3 max-w-[50ch] text-sm sm:text-base leading-relaxed text-indigo-100">
             Upload PDFs for crisp A4 B&amp;W, Mixed Colour &amp; Spiral Binding, or add ready-printed Pooja Books, Kids 100 GSM Sheets &amp; Exam Kits in one order.
           </p>
 
-          <!-- Price-First Clarity Bar (Zero hidden surprise fees) -->
-          <div class="mt-3.5 grid grid-cols-3 gap-2 rounded-2xl border border-white/20 bg-[#12141D]/28 p-2.5 sm:p-3 text-left">
+          <!-- Clean Price Clarity Strip -->
+          <div class="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-white/10 border border-white/12 p-3 text-left">
             <div>
-              <span class="block text-[10px] sm:text-[11px] text-white/75">A4 B&amp;W</span>
-              <strong class="pk-num text-base sm:text-lg font-extrabold text-[#FFE14D]">₹3</strong>
-              <span class="block text-[10px] text-white/75">50+ sides ₹2.50</span>
+              <span class="block text-[11px] text-indigo-100/85">A4 B&amp;W</span>
+              <strong class="pk-num text-base sm:text-lg font-bold text-white">₹3</strong>
+              <span class="block text-[10px] text-indigo-100/80">50+ sides ₹2.50</span>
             </div>
-            <div class="border-l border-white/15 pl-2">
-              <span class="block text-[10px] sm:text-[11px] text-white/75">A4 Colour</span>
-              <strong class="pk-num text-base sm:text-lg font-extrabold text-[#FFE14D]">₹6</strong>
-              <span class="block text-[10px] text-white/75">Mixed PDF split</span>
+            <div class="border-l border-white/15 pl-2.5">
+              <span class="block text-[11px] text-indigo-100/85">A4 Colour</span>
+              <strong class="pk-num text-base sm:text-lg font-bold text-white">₹6</strong>
+              <span class="block text-[10px] text-indigo-100/80">Mixed PDF split</span>
             </div>
-            <div class="border-l border-white/15 pl-2">
-              <span class="block text-[10px] sm:text-[11px] text-white/75">Spiral Bind</span>
-              <strong class="pk-num text-base sm:text-lg font-extrabold text-[#FFE14D]">₹30</strong>
-              <span class="block text-[10px] text-white/75">Clear cover</span>
+            <div class="border-l border-white/15 pl-2.5">
+              <span class="block text-[11px] text-indigo-100/85">Spiral Bind</span>
+              <strong class="pk-num text-base sm:text-lg font-bold text-white">₹30</strong>
+              <span class="block text-[10px] text-indigo-100/80">Clear cover</span>
             </div>
           </div>
         </div>
 
-        <!-- Primary & Secondary Tactile Actions -->
-        <div class="mt-4 space-y-2.5">
+        <!-- Clean Startup CTAs -->
+        <div class="mt-5 space-y-3">
           <div class="flex flex-wrap items-center gap-2.5">
             <a
               href={orderHref}
               data-analytics-label="Hero Upload PDF Primary"
               class="pk-press-btn pk-press-btn--yellow flex-1 sm:flex-initial px-5 text-sm sm:text-base"
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="17 8 12 3 7 8" />
                 <line x1="12" y1="3" x2="12" y2="15" />
@@ -191,23 +192,23 @@ const areas = [
 
             <a
               href="#ready-shop"
-              class="pk-press-btn pk-press-btn--paper flex-1 sm:flex-initial text-xs sm:text-base"
+              class="inline-flex min-h-[46px] flex-1 sm:flex-initial items-center justify-center rounded-xl border border-white/25 bg-white/10 px-4 text-xs sm:text-sm font-semibold text-white no-underline hover:bg-white/18 transition-colors"
             >
               <span>Ready Shop ↓</span>
             </a>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-white/85">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-indigo-100/90">
             <span class="inline-flex items-center gap-1.5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFE14D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
-              <span>PDFs auto-deleted from cloud right after print</span>
+              <span>Files auto-deleted right after print</span>
             </span>
             <a
               href="/downloads/printkarr.apk"
               download="PrintKarr.apk"
-              class="font-bold text-[#FFE14D] underline underline-offset-4 hover:text-white"
+              class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
             >
               Android APK (10% OFF · APP10) ↓
             </a>
@@ -215,31 +216,28 @@ const areas = [
         </div>
       </div>
 
-      <!-- RIGHT (5 cols): Interactive Perforated Print-Desk Job Ticket Calculator -->
-      <div class="lg:col-span-5 pk-press-card p-5 flex flex-col justify-between bg-white relative">
+      <!-- RIGHT (5 cols): Calm White Startup Price Estimator -->
+      <div class="lg:col-span-5 pk-press-card p-5 sm:p-6 flex flex-col justify-between bg-white">
         <div>
-          <!-- Registration mark header -->
-          <div class="flex items-center justify-between gap-2 pb-3 border-b-[1.5px] border-dashed border-[#C7CCD8]">
+          <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
             <div>
-              <span class="pk-stamp-tag bg-[#FFFBEA] text-[#12141D]">Instant Bill Check</span>
-              <h2 class="mt-1.5 text-lg font-extrabold text-[#12141D]">Know your exact rupee total first</h2>
+              <span class="pk-stamp-tag bg-[#EEF2FF] text-[#2440E6]">Instant Estimator</span>
+              <h2 class="mt-1.5 text-lg font-bold text-slate-900">Know your exact bill first</h2>
             </div>
-            <!-- Playful Karru folded-sheet SVG emblem -->
-            <svg width="42" height="48" viewBox="0 0 42 48" fill="none" aria-hidden="true" class="shrink-0">
-              <path d="M4 4h24l10 10v30a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#FAF8F3" stroke="#12141D" stroke-width="2" />
-              <path d="M28 4v10h10" fill="#2440E6" stroke="#12141D" stroke-width="2" stroke-linejoin="round" />
-              <circle cx="15" cy="25" r="2" fill="#12141D" />
-              <circle cx="25" cy="25" r="2" fill="#12141D" />
-              <path d="M16 32c2.2 2.4 5.8 2.4 8 0" stroke="#12141D" stroke-width="2" stroke-linecap="round" />
+            <svg width="36" height="42" viewBox="0 0 42 48" fill="none" aria-hidden="true" class="shrink-0">
+              <path d="M4 4h24l10 10v30a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.8" />
+              <path d="M28 4v10h10" fill="#2440E6" stroke="#2440E6" stroke-width="1.5" stroke-linejoin="round" />
+              <circle cx="15" cy="25" r="1.8" fill="#0F172A" />
+              <circle cx="25" cy="25" r="1.8" fill="#0F172A" />
+              <path d="M16.5 31.5c2 2 5 2 7 0" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" />
             </svg>
           </div>
 
-          <!-- Pages quick taps -->
           <div class="mt-4 space-y-3.5">
             <div>
-              <div class="flex items-center justify-between text-xs font-bold text-[#12141D] mb-1.5">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
                 <label for="pk-calc-pages">How many pages?</label>
-                <span id="pk-calc-pages-val" class="pk-num rounded-md bg-[#EEF1FD] px-2 py-0.5 text-[#2440E6]">25 pages</span>
+                <span id="pk-calc-pages-val" class="pk-num rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-bold text-[#2440E6]">25 pages</span>
               </div>
               <input
                 id="pk-calc-pages"
@@ -247,14 +245,14 @@ const areas = [
                 min="1"
                 max="300"
                 value="25"
-                class="w-full accent-[#2440E6] h-2 cursor-pointer"
+                class="w-full accent-[#2440E6] h-1.5 cursor-pointer"
               />
               <div class="mt-2 flex flex-wrap gap-1.5">
                 {[10, 25, 50, 100, 200].map((n) => (
                   <button
                     type="button"
                     data-calc-preset={n}
-                    class="pk-num min-h-[34px] rounded-lg border border-[#D8DCE6] bg-[#FAF8F3] px-2.5 text-xs font-bold text-[#12141D] hover:border-[#2440E6] hover:text-[#2440E6]"
+                    class="pk-num min-h-[32px] rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 hover:border-[#2440E6] hover:text-[#2440E6] transition-colors"
                   >
                     {n}p
                   </button>
@@ -262,33 +260,31 @@ const areas = [
               </div>
             </div>
 
-            <!-- Print mode chips -->
             <div>
-              <span class="block text-xs font-bold text-[#12141D] mb-1.5">Colour mode</span>
+              <span class="block text-xs font-semibold text-slate-700 mb-1.5">Colour mode</span>
               <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Calculator colour mode">
-                <button type="button" data-calc-mode="bw" aria-pressed="true" class="min-h-[40px] rounded-xl border-[1.5px] border-[#12141D] bg-[#12141D] text-xs font-bold text-white">
+                <button type="button" data-calc-mode="bw" aria-pressed="true" class="min-h-[38px] rounded-xl border border-slate-900 bg-slate-900 text-xs font-semibold text-white">
                   B&amp;W
                 </button>
-                <button type="button" data-calc-mode="color" aria-pressed="false" class="min-h-[40px] rounded-xl border-[1.5px] border-[#D8DCE6] bg-[#FAF8F3] text-xs font-bold text-[#12141D]">
+                <button type="button" data-calc-mode="color" aria-pressed="false" class="min-h-[38px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
                   Colour
                 </button>
-                <button type="button" data-calc-mode="mixed" aria-pressed="false" class="min-h-[40px] rounded-xl border-[1.5px] border-[#D8DCE6] bg-[#FAF8F3] text-xs font-bold text-[#12141D]">
+                <button type="button" data-calc-mode="mixed" aria-pressed="false" class="min-h-[38px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
                   Mixed (20%)
                 </button>
               </div>
             </div>
 
-            <!-- Binding chips -->
             <div>
-              <span class="block text-xs font-bold text-[#12141D] mb-1.5">Binding</span>
+              <span class="block text-xs font-semibold text-slate-700 mb-1.5">Binding</span>
               <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Calculator binding">
-                <button type="button" data-calc-bind="none" aria-pressed="true" class="min-h-[38px] rounded-xl border-[1.5px] border-[#12141D] bg-[#12141D] text-xs font-bold text-white">
+                <button type="button" data-calc-bind="none" aria-pressed="true" class="min-h-[36px] rounded-xl border border-slate-900 bg-slate-900 text-xs font-semibold text-white">
                   Loose ₹0
                 </button>
-                <button type="button" data-calc-bind="spiral" aria-pressed="false" class="min-h-[38px] rounded-xl border-[1.5px] border-[#D8DCE6] bg-[#FAF8F3] text-xs font-bold text-[#12141D]">
+                <button type="button" data-calc-bind="spiral" aria-pressed="false" class="min-h-[36px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
                   Spiral +₹30
                 </button>
-                <button type="button" data-calc-bind="wiro" aria-pressed="false" class="min-h-[38px] rounded-xl border-[1.5px] border-[#D8DCE6] bg-[#FAF8F3] text-xs font-bold text-[#12141D]">
+                <button type="button" data-calc-bind="wiro" aria-pressed="false" class="min-h-[36px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
                   Wiro +₹45
                 </button>
               </div>
@@ -296,16 +292,15 @@ const areas = [
           </div>
         </div>
 
-        <!-- Perforated Output Footer -->
-        <div class="mt-4 pt-3.5 border-t-[1.5px] border-dashed border-[#C7CCD8]">
-          <div id="pk-calc-nudge" class="mb-2.5 rounded-xl bg-[#E8F6EE] px-3 py-2 text-xs font-bold text-[#0B7A44]">
+        <div class="mt-4 pt-3.5 border-t border-slate-100">
+          <div id="pk-calc-nudge" class="mb-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
             Add 25 more sides to drop B&amp;W rate from ₹3 to ₹2.50/side
           </div>
           <div class="flex items-end justify-between gap-3">
             <div>
-              <span class="block text-[11px] font-semibold text-[#555B6B]">Estimated print total</span>
-              <strong id="pk-calc-total" class="pk-num text-3xl font-extrabold leading-none text-[#12141D]">₹75</strong>
-              <span id="pk-calc-rate-note" class="block text-[11px] text-[#555B6B] mt-1">₹3/side · Delivery ₹20 (FREE ≥ ₹149)</span>
+              <span class="block text-[11px] font-medium text-slate-500">Estimated print total</span>
+              <strong id="pk-calc-total" class="pk-num text-3xl font-bold leading-none text-slate-900">₹75</strong>
+              <span id="pk-calc-rate-note" class="block text-[11px] text-slate-500 mt-1">₹3/side · Delivery ₹20 (FREE ≥ ₹149)</span>
             </div>
             <a
               href={orderHref}
@@ -318,11 +313,11 @@ const areas = [
       </div>
     </div>
 
-    <!-- 8-Tile Visual Category Rail (App-parity zero learning curve) -->
-    <div class="mt-6">
+    <!-- Clean Minimal 8-Tile Category Rail -->
+    <div class="mt-7">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base sm:text-lg font-extrabold text-[#12141D]">What do you need printed today?</h2>
-        <a href="#ready-shop" class="text-xs font-bold text-[#2440E6] underline underline-offset-4">See all 14 ready packs</a>
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">What do you need printed today?</h2>
+        <a href="#ready-shop" class="text-xs font-semibold text-[#2440E6] hover:underline underline-offset-4">See all 14 ready packs</a>
       </div>
       <div class="grid grid-cols-4 sm:grid-cols-8 gap-2.5 sm:gap-3">
         {CATEGORIES.map((cat) => (
@@ -331,7 +326,7 @@ const areas = [
             data-cat-shortcut={cat.isUploadShortcut ? '' : cat.id}
             class="group flex flex-col items-center gap-1.5 text-center no-underline"
           >
-            <div class="w-full aspect-square overflow-hidden rounded-2xl border-[1.5px] border-[#12141D] bg-white shadow-[2px_2px_0_0_#12141D] transition-transform duration-150 group-hover:-translate-y-0.5">
+            <div class="w-full aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-all duration-150 group-hover:-translate-y-0.5 group-hover:border-slate-300 group-hover:shadow-md">
               <img
                 src={cat.image}
                 alt={cat.name}
@@ -341,7 +336,7 @@ const areas = [
                 class="h-full w-full object-cover"
               />
             </div>
-            <span class="text-[11px] sm:text-xs font-bold leading-tight text-[#12141D] group-hover:text-[#2440E6]">
+            <span class="text-[11px] sm:text-xs font-semibold leading-tight text-slate-800 group-hover:text-[#2440E6]">
               {cat.name}
             </span>
           </a>

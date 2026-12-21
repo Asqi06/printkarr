@@ -52,11 +52,11 @@ const activeItems = items.filter((i) => i.enabled && i.text);
 
 {activeItems.length > 0 && (
   <div
-    class="relative z-40 border-b border-line bg-accent text-on-accent"
+    class="relative z-40 border-b border-slate-800 bg-[#0F172A] text-white"
     data-promo-strip
     aria-label="Offers and updates"
   >
-    <div class:list={['container flex items-center justify-between gap-3', compact ? 'min-h-[36px] py-1.5' : 'min-h-[40px] py-2']}>
+    <div class:list={['container flex items-center justify-between gap-2', compact ? 'min-h-[34px] py-1' : 'min-h-[38px] py-1.5']}>
       <div class="flex-1 min-w-0">
         {activeItems.map((item, idx) => (
           <a
@@ -64,18 +64,18 @@ const activeItems = items.filter((i) => i.enabled && i.text);
             data-promo-slide
             data-active={idx === 0 ? 'true' : 'false'}
             class:list={[
-              'group items-center justify-center sm:justify-start gap-2.5 text-xs leading-snug text-on-accent no-underline',
+              'group items-center justify-start gap-2 text-xs leading-snug text-slate-200 no-underline',
               idx === 0 ? 'flex' : 'hidden',
             ]}
           >
             {item.badge && (
-              <span class="shrink-0 rounded-full bg-sheet px-2.5 py-0.5 text-xs font-medium text-ink">
+              <span class="hidden sm:inline-flex shrink-0 rounded-full bg-white/12 px-2 py-0.5 text-[11px] font-medium text-white">
                 {item.badge}
               </span>
             )}
-            <span class="truncate font-normal text-on-accent">{item.text}</span>
+            <span class="truncate font-medium text-white/95">{item.text}</span>
             {item.cta && (
-              <span class="hidden sm:inline shrink-0 font-medium underline underline-offset-4">
+              <span class="hidden md:inline shrink-0 font-semibold text-indigo-300 underline underline-offset-4">
                 {item.cta}
               </span>
             )}
@@ -83,12 +83,11 @@ const activeItems = items.filter((i) => i.enabled && i.text);
         ))}
       </div>
 
-      <div class="flex shrink-0 items-center gap-2">
+      <div class="flex shrink-0 items-center gap-1.5">
         <a
           href="/downloads/printkarr.apk"
           download="PrintKarr.apk"
-          class="inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold no-underline transition-opacity hover:opacity-90"
-          style="background: #FFE14D; color: #14161F;"
+          class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A] no-underline transition-colors hover:bg-slate-100"
         >
           <span>Get App · 10% OFF</span>
           <span aria-hidden="true">↓</span>

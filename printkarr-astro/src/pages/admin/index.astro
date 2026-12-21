@@ -193,42 +193,45 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
   adminName={adminUser.name}
 >
 
-      <!-- KPI Strip -->
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6 pk-enter pk-enter-d1" data-pk-stagger>
-        <div class="pk-card pk-card-interactive p-4">
-          <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Paid revenue</span>
-          <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">{formatINR(paidRevenue, true)}</strong>
+      <!-- Minimal Startup KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5 mb-6">
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <span class="text-xs font-medium text-slate-500 block">Paid revenue</span>
+          <strong class="pk-num text-2xl font-bold text-slate-900 mt-1 block">{formatINR(paidRevenue, true)}</strong>
+          <span class="text-[11px] text-emerald-600 font-semibold mt-0.5 block">{orders.length} total orders</span>
         </div>
-        <div class="pk-card p-4">
-          <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Print queue</span>
-          <strong class="pk-num text-xl sm:text-2xl font-bold text-accent">{queuedCount}</strong>
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <span class="text-xs font-medium text-slate-500 block">Print queue</span>
+          <strong class="pk-num text-2xl font-bold text-[#2440E6] mt-1 block">{queuedCount}</strong>
+          <span class="text-[11px] text-slate-500 mt-0.5 block">{actionCount} action needed</span>
         </div>
-        <div class="pk-card p-4">
-          <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Out for delivery</span>
-          <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">{outCount}</strong>
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <span class="text-xs font-medium text-slate-500 block">Out for delivery</span>
+          <strong class="pk-num text-2xl font-bold text-slate-900 mt-1 block">{outCount}</strong>
+          <span class="text-[11px] text-slate-500 mt-0.5 block">Live rider GPS active</span>
         </div>
-        <div class="pk-card p-4">
-          <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Active coupons / packs</span>
-          <strong class="pk-num text-xl sm:text-2xl font-bold text-ink">
-            {coupons.filter((c) => c.active).length} / {packs.filter((p) => p.active).length}
-          </strong>
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <span class="text-xs font-medium text-slate-500 block">WhatsApp &amp; Email leads</span>
+          <strong class="pk-num text-2xl font-bold text-emerald-600 mt-1 block">{growthLeads.length}</strong>
+          <span class="text-[11px] text-slate-500 mt-0.5 block">{enquiries.length} enquiries</span>
         </div>
-        <div class="pk-card p-4 col-span-2 lg:col-span-1">
-          <span class="text-[11px] uppercase tracking-wider text-ink-muted block mb-1">Users / DPDP logs</span>
-          <strong class="pk-num text-xl sm:text-2xl font-bold text-success">{users.length} / {consentCount}</strong>
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] col-span-2 lg:col-span-1">
+          <span class="text-xs font-medium text-slate-500 block">Users &amp; Shops</span>
+          <strong class="pk-num text-2xl font-bold text-slate-900 mt-1 block">{users.length} / {partnerShops.length}</strong>
+          <span class="text-[11px] text-slate-500 mt-0.5 block">{coupons.filter((c) => c.active).length} active coupons</span>
         </div>
       </div>
 
-      <!-- Workspace Navigation Tabs -->
-      <div class="pk-seg flex flex-wrap gap-1 w-full mb-6" data-pk-seg role="tablist" aria-label="Admin sections">
+      <!-- Clean Startup Workspace Section Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-5 border-b border-slate-200" role="tablist" aria-label="Admin sections">
         {[
           { id: 'orders', label: `Orders (${orders.length})` },
-          { id: 'shops', label: `Shops & Leads (${partnerShops.length} / ${shopLeads.length})` },
+          { id: 'enquiries', label: `Leads & Enquiries (${growthLeads.length + enquiries.length})` },
+          { id: 'shops', label: `Partner Shops (${partnerShops.length})` },
           { id: 'pricing', label: 'Pricing & Settings' },
           { id: 'coupons', label: `Coupons (${coupons.length})` },
           { id: 'packs', label: `Print Packs (${packs.length})` },
-          { id: 'users', label: `Users & Staff (${users.length})` },
-          { id: 'enquiries', label: `Enquiries (${enquiries.length})` },
+          { id: 'users', label: `Users (${users.length})` },
         ].map((tab, i) => (
           <button
             type="button"
@@ -236,8 +239,8 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
             data-admin-tab={tab.id}
             aria-selected={i === 0 ? 'true' : 'false'}
             class:list={[
-              'pk-seg-item px-3.5 py-2 rounded-[8px] text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
-              i === 0 ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink',
+              'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
+              i === 0 ? 'bg-slate-900 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300',
             ]}
           >
             {tab.label}
@@ -1153,9 +1156,9 @@ const defaultExpiry = new Date(Date.now() + 90 * 86400_000).toISOString().slice(
       tabs.forEach((btn) => {
         const active = btn.getAttribute('data-admin-tab') === id;
         btn.setAttribute('aria-selected', String(active));
-        btn.classList.toggle('bg-ink', active);
-        btn.classList.toggle('text-paper', active);
-        btn.classList.toggle('text-ink-2', !active);
+        btn.className = active
+          ? 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer bg-slate-900 text-white shadow-xs'
+          : 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300';
       });
       panels.forEach((p) => p.classList.toggle('hidden', p.getAttribute('data-admin-panel') !== id));
     }

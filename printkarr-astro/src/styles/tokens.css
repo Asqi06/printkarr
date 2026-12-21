@@ -1049,117 +1049,154 @@
 }
 
 /* ==========================================================================
-   PrintKarr Press Studio Design System (UI/UX Pro Max · Kinetic Paper & Ink)
-   Warm archival paper (#FAF8F3) · Offset Press Ink (#12141D) · Cobalt (#2440E6)
-   Marigold Highlighter (#FFE14D) · Stamp Green (#0B7A44)
-   Zero AI slop: no glass blobs, no neon glows, no emoji icons.
+   PrintKarr Minimal Startup Design System (Zero Neobrutalism · Zero Slop)
+   Cool Slate Paper (#F8FAFC) · Crisp White (#FFFFFF) · Deep Slate (#0F172A)
+   Brand Cobalt (#2440E6) · Soft Emerald (#059669) · Warm Amber Highlight
    ========================================================================== */
 :root {
-  --pk-warm-paper: #FAF8F3;
-  --pk-press-ink: #12141D;
+  --pk-warm-paper: #F8FAFC;
+  --pk-press-ink: #0F172A;
   --pk-press-cobalt: #2440E6;
-  --pk-press-cobalt-deep: #1931B8;
-  --pk-press-cobalt-soft: #EEF1FD;
-  --pk-press-yellow: #FFE14D;
-  --pk-press-yellow-soft: #FFFBEA;
-  --pk-press-green: #0B7A44;
-  --pk-press-green-soft: #E8F6EE;
-  --pk-press-red: #C62828;
-  --pk-press-red-soft: #FDECEC;
-  --pk-press-line: #D8DCE6;
+  --pk-press-cobalt-deep: #1D35C4;
+  --pk-press-cobalt-soft: #EEF2FF;
+  --pk-press-yellow: #FDE047;
+  --pk-press-yellow-soft: #FEFCE8;
+  --pk-press-green: #059669;
+  --pk-press-green-soft: #ECFDF5;
+  --pk-press-red: #DC2626;
+  --pk-press-red-soft: #FEF2F2;
+  --pk-press-line: #E2E8F0;
+
+  /* Override global site surfaces for 100% minimal startup cohesion across all subpages */
+  --color-background-body: #F8FAFC;
+  --color-background-surface: #FFFFFF;
+  --color-background-muted: #F1F5F9;
+  --color-border: #E2E8F0;
+  --color-border-emphasized: #CBD5E1;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-info: #2440E6;
+  --color-text-info: #1D35C4;
+  --color-background-blue: #EEF2FF;
+  --shadow-low: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-med: 0 4px 16px -4px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-high: 0 14px 36px -12px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
 .pk-home-canvas {
-  background-color: var(--pk-warm-paper);
-  color: var(--pk-press-ink);
+  background-color: #F8FAFC;
+  color: #0F172A;
 }
 
-/* Tactile Press Card with crisp 2px ink border + offset solid-ink shadow */
+/* Minimal Startup Elevated Card (hairline border + soft diffused shadow) */
 .pk-press-card {
   background: #FFFFFF;
-  border: 1.5px solid var(--pk-press-ink);
-  border-radius: 16px;
-  box-shadow: 3px 3px 0 0 var(--pk-press-ink);
-  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  border: 1px solid #E2E8F0;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -14px rgba(15, 23, 42, 0.08);
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 
 .pk-press-card-soft {
   background: #FFFFFF;
-  border: 1.5px solid var(--pk-press-line);
+  border: 1px solid #E2E8F0;
   border-radius: 16px;
-  transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition: border-color 160ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
 
 .pk-press-card-soft:hover {
-  border-color: var(--pk-press-ink);
+  border-color: #CBD5E1;
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.1);
 }
 
-/* Tactile kinetic CTA button: presses cleanly into offset shadow without layout shift */
+/* Refined Minimal Startup CTA Button */
 .pk-press-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   min-block-size: 46px;
-  padding: 0.625rem 1.15rem;
+  padding: 0.625rem 1.25rem;
   border-radius: 12px;
-  border: 2px solid var(--pk-press-ink);
-  font-weight: 700;
+  border: 1px solid transparent;
+  font-weight: 600;
   font-size: 0.9375rem;
   line-height: 1.15;
   text-decoration: none;
-  box-shadow: 3px 3px 0 0 var(--pk-press-ink);
-  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out), background-color 140ms var(--ease-out);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  transition: transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 
 .pk-press-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 0 var(--pk-press-ink);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.16);
 }
 
 .pk-press-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 0 var(--pk-press-ink);
+  transform: scale(0.985);
 }
 
 .pk-press-btn--yellow {
-  background: var(--pk-press-yellow);
-  color: var(--pk-press-ink);
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.2);
+}
+
+.pk-press-btn--yellow:hover {
+  background: #F8FAFC;
 }
 
 .pk-press-btn--cobalt {
-  background: var(--pk-press-cobalt);
+  background: #2440E6;
   color: #FFFFFF;
+  border-color: #2440E6;
+}
+
+.pk-press-btn--cobalt:hover {
+  background: #1D35C4;
+  border-color: #1D35C4;
 }
 
 .pk-press-btn--ink {
-  background: var(--pk-press-ink);
+  background: #0F172A;
   color: #FFFFFF;
+  border-color: #0F172A;
+}
+
+.pk-press-btn--ink:hover {
+  background: #1E293B;
 }
 
 .pk-press-btn--paper {
   background: #FFFFFF;
-  color: var(--pk-press-ink);
+  color: #0F172A;
+  border-color: #E2E8F0;
 }
 
-/* Perforated print-desk ticket divider */
+.pk-press-btn--paper:hover {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+/* Subtle section divider */
 .pk-perf-line {
   border: 0;
-  border-top: 1.5px dashed #C7CCD8;
+  border-top: 1px solid #E2E8F0;
 }
 
-/* Ink stamp pill */
+/* Quiet minimal pill badge (no harsh borders) */
 .pk-stamp-tag {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
-  border: 1.5px solid var(--pk-press-ink);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(36, 64, 230, 0.14);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* Rotating search hint roll */
@@ -1179,38 +1216,40 @@ dialog.pk-sheet-dialog {
   max-height: min(92dvh, 48rem);
   margin: auto auto 0;
   padding: 0;
-  border: 2px solid var(--pk-press-ink);
+  border: 1px solid #E2E8F0;
   border-bottom: 0;
-  border-radius: 22px 22px 0 0;
+  border-radius: 24px 24px 0 0;
   background: #FFFFFF;
-  color: var(--pk-press-ink);
-  box-shadow: 0 -12px 40px rgba(18, 20, 29, 0.25);
+  color: #0F172A;
+  box-shadow: 0 -16px 48px rgba(15, 23, 42, 0.18);
   overscroll-behavior: contain;
 }
 
 @media (min-width: 640px) {
   dialog.pk-sheet-dialog {
     margin: auto;
-    border-bottom: 2px solid var(--pk-press-ink);
+    border-bottom: 1px solid #E2E8F0;
     border-radius: 20px;
+    box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.22);
   }
 }
 
 dialog.pk-sheet-dialog::backdrop {
-  background: rgba(18, 20, 29, 0.54);
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Responsive comparison table (modern-web-guidance: responsive-table) */
+/* Responsive minimal comparison table (modern-web-guidance: responsive-table) */
 .pk-compare-wrap {
   overflow: auto;
   max-inline-size: 100%;
   container-type: inline-size;
-  border: 2px solid var(--pk-press-ink);
+  border: 1px solid #E2E8F0;
   border-radius: 18px;
   background: #FFFFFF;
-  box-shadow: 4px 4px 0 0 var(--pk-press-ink);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 10px 28px -14px rgba(15, 23, 42, 0.08);
 }
 
 .pk-compare-table {
@@ -1232,7 +1271,7 @@ dialog.pk-sheet-dialog::backdrop {
 .pk-compare-table tbody th {
   position: sticky;
   inset-inline-start: 0;
-  background: #FAF8F3;
+  background: #FFFFFF;
   z-index: 1;
 }
 
@@ -1252,8 +1291,8 @@ dialog.pk-sheet-dialog::backdrop {
   }
 
   .pk-compare-table tr {
-    border-bottom: 1.5px solid var(--pk-press-ink);
-    padding: 0.85rem;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 0.9rem;
   }
 
   .pk-compare-table tr:last-child {
@@ -1265,13 +1304,13 @@ dialog.pk-sheet-dialog::backdrop {
     background: transparent;
     padding: 0 0 0.5rem 0;
     border: 0;
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: var(--pk-press-ink);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #0F172A;
   }
 
   .pk-compare-table td {
-    padding: 0.45rem 0.65rem;
+    padding: 0.5rem 0.7rem;
     border: 0;
     border-radius: 10px;
     margin-bottom: 0.4rem;
@@ -1281,10 +1320,8 @@ dialog.pk-sheet-dialog::backdrop {
     content: var(--label-2) ": ";
     display: block;
     font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--pk-press-cobalt);
+    font-weight: 700;
+    color: #2440E6;
     margin-bottom: 0.15rem;
   }
 
@@ -1292,10 +1329,8 @@ dialog.pk-sheet-dialog::backdrop {
     content: var(--label-3) ": ";
     display: block;
     font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #6B7280;
+    font-weight: 600;
+    color: #64748B;
     margin-bottom: 0.15rem;
   }
 }

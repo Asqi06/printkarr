@@ -35,33 +35,30 @@ const serializedProducts = JSON.stringify(
 );
 ---
 
-<section id="ready-shop" class="pk-home-canvas py-10 sm:py-14 border-b-2 border-[#12141D]" aria-labelledby="ready-shop-heading">
+<section id="ready-shop" class="bg-white py-12 sm:py-16 border-b border-slate-200" aria-labelledby="ready-shop-heading">
   <div class="container">
-    <!-- Section Header + Live Free-Delivery Meter -->
-    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-5">
+    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-6">
       <div>
-        <span class="pk-stamp-tag bg-[#EEF1FD] text-[#2440E6]">Ready Pre-Printed Store</span>
-        <h2 id="ready-shop-heading" class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#12141D]">
+        <span class="pk-stamp-tag bg-[#EEF2FF] text-[#2440E6]">Ready Pre-Printed Store</span>
+        <h2 id="ready-shop-heading" class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
           No PDF? Order freshly printed local packs
         </h2>
-        <p class="mt-1 text-sm text-[#555B6B] max-w-xl">
+        <p class="mt-1 text-sm text-slate-600 max-w-xl">
           Printed on 100 GSM &amp; bright white stock at our Chala desk. Combine with your PDF or add packs below — zero extra delivery fee above ₹{FREE_DELIVERY_THRESHOLD}.
         </p>
       </div>
 
-      <!-- Live Free Delivery Progress Card (Quick-Commerce AOV Psychology) -->
-      <div class="pk-press-card-soft px-4 py-3 bg-white min-w-[260px] md:max-w-xs w-full">
-        <div class="flex items-center justify-between gap-2 text-xs font-bold">
-          <span id="pk-shop-deliv-msg" class="text-[#12141D]">Add ₹{FREE_DELIVERY_THRESHOLD} for FREE delivery</span>
+      <div class="pk-press-card-soft px-4 py-3 bg-slate-50 min-w-[260px] md:max-w-xs w-full">
+        <div class="flex items-center justify-between gap-2 text-xs font-semibold">
+          <span id="pk-shop-deliv-msg" class="text-slate-800">Add ₹{FREE_DELIVERY_THRESHOLD} for FREE delivery</span>
           <span id="pk-shop-deliv-pct" class="pk-num text-[#2440E6]">0%</span>
         </div>
-        <div class="mt-2 h-2 w-full rounded-full bg-[#EEF1FD] overflow-hidden">
+        <div class="mt-2 h-2 w-full rounded-full bg-slate-200/80 overflow-hidden">
           <div id="pk-shop-deliv-bar" class="h-full rounded-full bg-[#2440E6] transition-all duration-300" style="width: 6%;"></div>
         </div>
       </div>
     </div>
 
-    <!-- Category Tabs + Language Filter Row -->
     <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between mb-6">
       <div class="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Ready print categories">
         {filterTabs.map((tab, idx) => (
@@ -71,10 +68,10 @@ const serializedProducts = JSON.stringify(
             aria-selected={idx === 0 ? 'true' : 'false'}
             data-shop-cat={tab.id}
             class:list={[
-              'shrink-0 min-h-[40px] rounded-xl border-[1.5px] px-3.5 text-xs sm:text-sm font-bold transition-colors',
+              'shrink-0 min-h-[38px] rounded-xl border px-3.5 text-xs sm:text-sm font-semibold transition-colors',
               idx === 0
-                ? 'border-[#12141D] bg-[#12141D] text-white'
-                : 'border-[#D8DCE6] bg-white text-[#12141D] hover:border-[#12141D]',
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900',
             ]}
           >
             {tab.label}
@@ -89,10 +86,10 @@ const serializedProducts = JSON.stringify(
             data-shop-lang={lg}
             aria-pressed={idx === 0 ? 'true' : 'false'}
             class:list={[
-              'min-h-[36px] rounded-lg border px-2.5 text-xs font-bold transition-colors',
+              'min-h-[34px] rounded-lg border px-2.5 text-xs font-semibold transition-colors',
               idx === 0
-                ? 'border-[#2440E6] bg-[#EEF1FD] text-[#2440E6]'
-                : 'border-[#D8DCE6] bg-white text-[#555B6B] hover:text-[#12141D]',
+                ? 'border-[#2440E6]/30 bg-[#EEF2FF] text-[#2440E6]'
+                : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900',
             ]}
           >
             {lg === 'all' ? 'All Langs' : lg}
@@ -101,7 +98,6 @@ const serializedProducts = JSON.stringify(
       </div>
     </div>
 
-    <!-- Mobile-First 2-Col -> Tablet 3-Col -> Desktop 4-Col Product Grid -->
     <div id="pk-shop-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
       {CATALOG_PRODUCTS.map((p) => {
         const save = Math.max(0, p.mrp - p.price);
@@ -114,7 +110,7 @@ const serializedProducts = JSON.stringify(
             data-search={`${p.name} ${p.shortName} ${p.category} ${p.description} ${p.binding} ${p.languages.join(' ')}`.toLowerCase()}
             class="pk-press-card-soft flex flex-col overflow-hidden bg-white"
           >
-            <div class="relative aspect-square w-full bg-[#FAF8F3] overflow-hidden border-b border-[#D8DCE6]">
+            <div class="relative aspect-square w-full bg-slate-50 overflow-hidden border-b border-slate-100">
               <img
                 src={p.image}
                 alt={p.name}
@@ -124,54 +120,52 @@ const serializedProducts = JSON.stringify(
                 class="h-full w-full object-cover"
               />
               {p.isBundle ? (
-                <span class="absolute top-2 left-2 rounded-md border border-[#12141D] bg-[#FFE14D] px-2 py-0.5 text-[10px] font-extrabold text-[#12141D]">
-                  VALUE BUNDLE
+                <span class="absolute top-2.5 left-2.5 rounded-full bg-amber-300 px-2.5 py-0.5 text-[10px] font-bold text-slate-900 shadow-xs">
+                  Value Bundle
                 </span>
               ) : save > 0 ? (
-                <span class="pk-num absolute top-2 left-2 rounded-md bg-[#0B7A44] px-2 py-0.5 text-[10px] font-extrabold text-white">
+                <span class="pk-num absolute top-2.5 left-2.5 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
                   Save ₹{save}
                 </span>
               ) : null}
               <button
                 type="button"
                 data-preview-product={p.id}
-                class="absolute bottom-2 right-2 min-h-[28px] rounded-lg border border-[#12141D]/20 bg-white/95 px-2 py-0.5 text-[10px] font-bold text-[#12141D] hover:bg-[#12141D] hover:text-white transition-colors"
+                class="absolute bottom-2 right-2 min-h-[28px] rounded-lg border border-slate-200/80 bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-slate-800 shadow-xs hover:bg-slate-900 hover:text-white transition-colors"
               >
                 Specs &amp; Preview
               </button>
             </div>
 
-            <div class="p-3 flex flex-col flex-1">
-              <h3 class="text-sm font-extrabold leading-snug text-[#12141D] line-clamp-2 min-h-[2.4rem]">
+            <div class="p-3.5 flex flex-col flex-1">
+              <h3 class="text-sm font-bold leading-snug text-slate-900 line-clamp-2 min-h-[2.4rem]">
                 {p.name}
               </h3>
 
-              <!-- Crystal-clear spec breakdown so buyers immediately know what they get -->
-              <p class="mt-1 text-[11px] leading-snug text-[#555B6B]">
+              <p class="mt-1 text-[11px] leading-snug text-slate-500">
                 {p.pages} · {p.paper} · {p.binding}
               </p>
 
               {p.multiCopyTiers && p.multiCopyTiers.length > 0 && (
-                <span class="mt-1.5 inline-block self-start rounded-md bg-[#E8F6EE] px-1.5 py-0.5 text-[10px] font-bold text-[#0B7A44] pk-num">
+                <span class="mt-1.5 inline-block self-start rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 pk-num">
                   Bulk: {p.multiCopyTiers[0].label}
                 </span>
               )}
 
               <div class="mt-auto pt-3 flex items-center justify-between gap-2">
                 <div>
-                  <span class="pk-num block text-base font-extrabold leading-none text-[#12141D]">₹{p.price}</span>
+                  <span class="pk-num block text-base font-bold leading-none text-slate-900">₹{p.price}</span>
                   {p.mrp > p.price && (
-                    <span class="pk-num block text-[11px] text-[#6B7280] line-through mt-0.5">₹{p.mrp}</span>
+                    <span class="pk-num block text-[11px] text-slate-400 line-through mt-0.5">₹{p.mrp}</span>
                   )}
                 </div>
 
-                <!-- Dynamic ADD / Stepper slot controlled cleanly by JS -->
                 <div data-card-action={p.id}>
                   <button
                     type="button"
                     data-add-product={p.id}
                     aria-label={`Add ${p.name} to cart`}
-                    class="min-h-[38px] min-w-[68px] rounded-xl border-2 border-[#2440E6] bg-white px-3 text-xs font-extrabold text-[#2440E6] hover:bg-[#2440E6] hover:text-white transition-colors"
+                    class="min-h-[36px] min-w-[66px] rounded-xl border border-[#2440E6] bg-[#EEF2FF]/60 px-3 text-xs font-bold text-[#2440E6] hover:bg-[#2440E6] hover:text-white transition-colors"
                   >
                     ADD +
                   </button>
@@ -201,20 +195,20 @@ const serializedProducts = JSON.stringify(
   style="padding-bottom: env(safe-area-inset-bottom, 0px);"
   aria-live="polite"
 >
-  <div class="rounded-2xl border-2 border-[#12141D] bg-[#12141D] text-white p-2.5 pl-3.5 shadow-[0_10px_28px_rgba(18,20,29,0.34)] flex items-center justify-between gap-2.5">
+  <div class="rounded-2xl border border-slate-700/70 bg-[#0F172A] text-white p-2.5 pl-4 shadow-[0_14px_34px_rgba(15,23,42,0.32)] flex items-center justify-between gap-2.5">
     <button
       type="button"
       id="pk-open-cart-btn"
       class="flex-1 min-w-0 flex items-center justify-between gap-3 text-left bg-transparent border-0 p-0 text-white"
     >
       <div class="min-w-0">
-        <span id="pk-bar-title" class="block text-xs font-bold text-white/90 truncate">1 item in cart</span>
+        <span id="pk-bar-title" class="block text-xs font-semibold text-slate-300 truncate">1 item in cart</span>
         <div class="flex items-baseline gap-2 mt-0.5">
-          <strong id="pk-bar-total" class="pk-num text-base font-extrabold text-white">₹0</strong>
-          <span id="pk-bar-save" class="pk-num text-[11px] font-bold text-[#FFE14D]"></span>
+          <strong id="pk-bar-total" class="pk-num text-base font-bold text-white">₹0</strong>
+          <span id="pk-bar-save" class="pk-num text-[11px] font-semibold text-emerald-300"></span>
         </div>
       </div>
-      <span class="shrink-0 inline-flex items-center gap-1 rounded-xl bg-[#FFE14D] px-3.5 py-2 text-xs font-extrabold text-[#12141D]">
+      <span class="shrink-0 inline-flex items-center gap-1 rounded-xl bg-[#2440E6] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1D35C4] transition-colors">
         View Cart →
       </span>
     </button>
@@ -283,7 +277,7 @@ const serializedProducts = JSON.stringify(
       <!-- Cart Items List -->
       <div id="pk-cart-items-list" class="space-y-2.5"></div>
 
-      <!-- Blinkit-style "Before you checkout" 1-Tap Add-on Rail (Never Preselected) -->
+      {/* Quick-Commerce "Before you checkout" 1-Tap Add-on Rail (Never Preselected) */}
       <div class="rounded-2xl border border-[#D8DCE6] bg-[#FAF8F3] p-3">
         <div class="flex items-center justify-between mb-2">
           <strong class="text-xs font-extrabold text-[#12141D]">Before you checkout</strong>
@@ -517,9 +511,9 @@ const serializedProducts = JSON.stringify(
         const id = slot.getAttribute('data-card-action');
         const qty = Number(cart[id]?.qty || 0);
         if (qty <= 0) {
-          slot.innerHTML = `<button type="button" data-add-product="${id}" class="min-h-[38px] min-w-[68px] rounded-xl border-2 border-[#2440E6] bg-white px-3 text-xs font-extrabold text-[#2440E6] hover:bg-[#2440E6] hover:text-white transition-colors">ADD +</button>`;
+          slot.innerHTML = `<button type="button" data-add-product="${id}" class="min-h-[36px] min-w-[66px] rounded-xl border border-[#2440E6] bg-[#EEF2FF]/60 px-3 text-xs font-bold text-[#2440E6] hover:bg-[#2440E6] hover:text-white transition-colors">ADD +</button>`;
         } else {
-          slot.innerHTML = `<div class="inline-flex min-h-[38px] items-center rounded-xl border-2 border-[#12141D] bg-[#2440E6] text-white font-extrabold text-xs overflow-hidden"><button type="button" data-dec-product="${id}" aria-label="Decrease quantity" class="w-7 h-9 inline-flex items-center justify-center hover:bg-black/15">−</button><span class="pk-num px-2">${qty}</span><button type="button" data-add-product="${id}" aria-label="Increase quantity" class="w-7 h-9 inline-flex items-center justify-center hover:bg-black/15">+</button></div>`;
+          slot.innerHTML = `<div class="inline-flex min-h-[36px] items-center rounded-xl bg-[#2440E6] text-white font-bold text-xs overflow-hidden shadow-xs"><button type="button" data-dec-product="${id}" aria-label="Decrease quantity" class="w-7 h-9 inline-flex items-center justify-center hover:bg-black/15">−</button><span class="pk-num px-2">${qty}</span><button type="button" data-add-product="${id}" aria-label="Increase quantity" class="w-7 h-9 inline-flex items-center justify-center hover:bg-black/15">+</button></div>`;
         }
       });
 
