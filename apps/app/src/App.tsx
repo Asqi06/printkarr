@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { AddToCartFoldBadge } from '@printkarr/ui';
 import { AppProvider, useApp } from './store';
 import { AppHeader, BottomNav, LocationModal, RatesModal, StickyCartBar, ToastBanner } from './components/AppChrome';
+import { SplashScreen } from './components/SplashScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { UploadScreen } from './screens/UploadScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -11,6 +13,9 @@ import { SpecialtyGuideScreen } from './screens/SpecialtyGuideScreen';
 
 function AppRouter() {
   const { route, navDir, navKey, cartDropKey, t } = useApp();
+  const [showSplash, setShowSplash] = useState(true);
+  const loopSplash =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('splash') === 'loop';
 
   const isSubScreen =
     route.name === 'settings' ||
@@ -61,6 +66,7 @@ function AppRouter() {
       <RatesModal />
       <AddToCartFoldBadge triggerKey={cartDropKey} />
       <ToastBanner />
+      {showSplash && <SplashScreen loopForever={loopSplash} onDone={() => setShowSplash(false)} />}
     </div>
   );
 }

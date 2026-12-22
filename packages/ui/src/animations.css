@@ -231,6 +231,180 @@
   animation: pk-search-prompt-in 240ms cubic-bezier(0.23, 1, 0.32, 1) 1 both;
 }
 
+/* ==========================================================================
+ * PrintKarr Launch Splash — Penguin Scooter Night-to-Day Loop (GPU-only)
+ * Only transform and opacity are animated (60/120fps compositor-safe).
+ * ========================================================================== */
+@keyframes pk-splash-scroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes pk-splash-wheel {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pk-splash-bounce {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  45% { transform: translate3d(0, -3.5px, 0) rotate(-1.2deg); }
+  75% { transform: translate3d(0, 1px, 0) rotate(0.6deg); }
+}
+
+@keyframes pk-splash-bag-bob {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  50% { transform: rotate(-4deg) translate3d(-1px, -2px, 0); }
+}
+
+@keyframes pk-splash-puff {
+  0% { transform: translate3d(0, 0, 0) scale(0.5); opacity: 0.72; }
+  100% { transform: translate3d(-38px, -10px, 0) scale(1.45); opacity: 0; }
+}
+
+@keyframes pk-splash-speedline {
+  0% { transform: translate3d(40px, 0, 0); opacity: 0; }
+  25% { opacity: 0.75; }
+  85% { opacity: 0.65; }
+  100% { transform: translate3d(-150px, 0, 0); opacity: 0; }
+}
+
+/* Night -> Golden Dawn -> Bright Morning Day -> Night seamless cycle */
+@keyframes pk-splash-dawn-fade {
+  0%, 14% { opacity: 0; }
+  36%, 48% { opacity: 1; }
+  66%, 100% { opacity: 0; }
+}
+
+@keyframes pk-splash-day-fade {
+  0%, 34% { opacity: 0; }
+  58%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes pk-splash-night-only {
+  0%, 36% { opacity: 1; }
+  56%, 86% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes pk-splash-moon-arc {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  42% { transform: translate3d(-44px, 34px, 0) scale(0.84); opacity: 0; }
+  86% { transform: translate3d(28px, -10px, 0) scale(0.92); opacity: 0; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes pk-splash-sun-arc {
+  0%, 30% { transform: translate3d(34px, 64px, 0) scale(0.75); opacity: 0; }
+  58% { transform: translate3d(0, 0, 0) scale(1.04); opacity: 1; }
+  84% { transform: translate3d(-16px, -6px, 0) scale(1); opacity: 1; }
+  100% { transform: translate3d(-40px, 46px, 0) scale(0.8); opacity: 0; }
+}
+
+@keyframes pk-splash-star-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes pk-splash-progress {
+  0% { transform: scaleX(0.06); }
+  100% { transform: scaleX(1); }
+}
+
+.pk-splash-layer-dawn {
+  animation: pk-splash-dawn-fade 4.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.pk-splash-layer-day {
+  animation: pk-splash-day-fade 4.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.pk-splash-night-el {
+  animation: pk-splash-night-only 4.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.pk-splash-moon {
+  animation: pk-splash-moon-arc 4.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.pk-splash-sun {
+  animation: pk-splash-sun-arc 4.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.pk-splash-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pk-splash-star-twinkle 1.6s ease-in-out infinite;
+}
+
+.pk-splash-skyline-far {
+  animation: pk-splash-scroll 7.5s linear infinite;
+  will-change: transform;
+}
+
+.pk-splash-skyline-mid {
+  animation: pk-splash-scroll 3.6s linear infinite;
+  will-change: transform;
+}
+
+.pk-splash-road-track {
+  animation: pk-splash-scroll 0.72s linear infinite;
+  will-change: transform;
+}
+
+.pk-splash-scooter-rig {
+  animation: pk-splash-bounce 0.48s ease-in-out infinite;
+  will-change: transform;
+}
+
+.pk-splash-bag {
+  transform-box: fill-box;
+  transform-origin: 70% 30%;
+  animation: pk-splash-bag-bob 0.48s ease-in-out infinite;
+}
+
+.pk-splash-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pk-splash-wheel 0.34s linear infinite;
+}
+
+.pk-splash-puff-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pk-splash-puff 0.75s ease-out infinite;
+}
+
+.pk-splash-puff-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pk-splash-puff 0.75s ease-out 0.36s infinite;
+}
+
+.pk-splash-speed-1 {
+  animation: pk-splash-speedline 0.9s linear infinite;
+}
+
+.pk-splash-speed-2 {
+  animation: pk-splash-speedline 0.9s linear 0.42s infinite;
+}
+
+.pk-splash-progress-fill {
+  transform-origin: left center;
+  animation: pk-splash-progress 3.1s cubic-bezier(0.23, 1, 0.32, 1) 1 forwards;
+}
+
+.pk-splash-overlay {
+  transition: opacity 360ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 360ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pk-splash-overlay--exit {
+  opacity: 0;
+  transform: scale(1.035) translateY(-10px);
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pk-anim-wave,
   .pk-anim-float,
@@ -246,7 +420,23 @@
   .pk-anim-rider-pulse,
   .pk-nav-pill-squash,
   .pk-search-roll,
-  .pk-shimmer::after {
+  .pk-shimmer::after,
+  .pk-splash-layer-dawn,
+  .pk-splash-layer-day,
+  .pk-splash-night-el,
+  .pk-splash-moon,
+  .pk-splash-sun,
+  .pk-splash-star,
+  .pk-splash-skyline-far,
+  .pk-splash-skyline-mid,
+  .pk-splash-road-track,
+  .pk-splash-scooter-rig,
+  .pk-splash-bag,
+  .pk-splash-wheel,
+  .pk-splash-puff-1,
+  .pk-splash-puff-2,
+  .pk-splash-speed-1,
+  .pk-splash-speed-2 {
     animation: none !important;
     transition: none !important;
   }
