@@ -1,0 +1,47 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import ReadyPrintsShop from '../components/marketing/ReadyPrintsShop.astro';
+import ClosingCta from '../components/marketing/ClosingCta.astro';
+import { SITE_URL, buildOrganizationNode } from '../lib/seo/schema';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationNode(),
+    {
+      '@type': 'CollectionPage',
+      name: 'Local Print Packs & Ready Prints — Vapi & Daman',
+      description: 'Order freshly printed Aarti Sangrah, Hanuman Chalisa, Kids 100 GSM Tracing Kits, Exam Prep Kits, and Stationery delivered in 20 minutes across Vapi & Daman.',
+      url: `${SITE_URL}/packs`,
+    },
+  ],
+};
+---
+
+<MarketingLayout
+  title="Local Print Packs & Ready Stationery in Vapi & Daman | PrintKarr"
+  description="Freshly printed Pooja Books, Kids 100 GSM Tracing Packs, Exam Kits, Folders & Stationery delivered in 20 mins across Vapi & Daman. Free delivery above ₹149."
+  canonical="/packs"
+  lang="en"
+  structuredData={structuredData}
+>
+  <section class="studio-dot-grid border-b border-[#D4D0C7] py-8 sm:py-12">
+    <div class="container">
+      <div class="max-w-3xl flex flex-col gap-3 pk-enter">
+        <span class="text-xs font-semibold tracking-[0.04em] text-[#854D0E]">01 / READY TO DELIVER IN 20 MINS</span>
+        <h1
+          class="text-3xl sm:text-4xl font-bold leading-tight tracking-[-0.025em] text-[#111315]"
+          style="font-family: var(--font-family-heading);"
+        >
+          Local Packs &amp; <span class="pk-highlight">Ready Stationery</span>
+        </h1>
+        <p class="text-sm sm:text-base text-[#4A4E54] max-w-xl leading-relaxed">
+          No PDF needed. Every booklet and worksheet pack is printed fresh at our Chala desk on crisp bright paper — free delivery above ₹149 or ₹0 pickup.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <ReadyPrintsShop lang="en" />
+  <ClosingCta lang="en" />
+</MarketingLayout>

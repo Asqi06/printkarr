@@ -1,5 +1,4 @@
 ---
-import { CATALOG_PRODUCTS, CATEGORIES } from '../../lib/catalog';
 import { FREE_DELIVERY_THRESHOLD } from '../../lib/pricing';
 import { localizePath, type Lang } from '../../lib/i18n';
 
@@ -11,7 +10,7 @@ interface Props {
 
 const { lang = 'en', rating = null, reviewCount = 0 } = Astro.props;
 const orderHref = localizePath('/order', lang);
-const packCount = CATALOG_PRODUCTS.length;
+const bulkHref = '/business-printing-india';
 
 const areas = [
   { id: 'chala', label: 'Chala, Vapi', eta: '18–25 mins', fee: 20, km: 1.0 },
@@ -27,406 +26,378 @@ const areas = [
 
 const ui = {
   en: {
-    callDesk: 'Call',
-    passCta: '10% OFF Pass',
-    searchPh: 'Search "Aarti, Kids, Spiral..."',
-    shopBtn: 'Shop ↓',
-    deskBadge: 'Chala, Vapi Print Desk',
-    freeDelivPill: `FREE delivery ₹${FREE_DELIVERY_THRESHOLD}+`,
-    h1: 'Xerox & PDF prints below shop rates. Delivered in Vapi & Daman.',
-    sub: 'Upload PDFs for crisp A4 B&W, Mixed Colour & Spiral Binding, or order ready-printed Pooja Books, Kids 100 GSM Sheets & Exam Kits.',
-    bwLabel: 'A4 B&W',
-    bwSub: '50+ ₹2.50 · 500+ ₹1.50',
-    colLabel: 'A4 Colour',
-    colSub: 'Mixed PDF split',
-    bindLabel: 'Spiral Bind',
-    bindSub: 'With clear cover',
-    uploadCta: 'Upload PDF & Print',
-    shopCta: 'Ready Shop ↓',
-    waFallback: 'Trouble uploading? Send PDF on WhatsApp →',
-    privacyNote: 'Files auto-deleted after print · 1 back-to-back sheet = 2 sides',
-    estTag: 'Instant Estimator',
-    estTitle: 'Check your exact bill first',
-    pagesLabel: 'How many printed sides?',
-    sideHelp: '(1 back-to-back sheet = 2 sides)',
-    modeLabel: 'Colour mode',
-    bindField: 'Binding',
-    estTotalLabel: 'Estimated print total',
-    estCta: 'Upload PDF →',
-    catTitle: 'What do you need printed today?',
-    seeAll: `See all ${packCount} packs`,
-    nightNote: '11:30 PM–6 AM night rider: +₹30',
+    badge: 'CHALA, VAPI & DAMAN · 20-MIN PRINT DESK',
+    h1Start: 'Crisp prints & local packs, ',
+    h1Highlight: 'delivered fast',
+    sub: `Every PDF is checked by a real operator at our Chala desk before ink hits paper. Free doorstep delivery above ₹${FREE_DELIVERY_THRESHOLD}, or ₹0 hub pickup.`,
+    primaryCta: 'Upload & Check Rate',
+    secondaryCta: 'GIDC Bulk Desk',
+    callOwner: 'Call Owner',
+    waFallback: 'Password-locked or many files? Send on WhatsApp →',
+    metricsEyebrow: '01 / LOCAL PRINT DESK',
+    metricsTitle: 'Built for Vapi, Chala & GIDC',
+    metricsSub: 'Sharp laser prints, 100 GSM paper options, instant spiral binding, and a real person on the phone when your deadline is tight.',
+    estTitle: 'Check your exact bill before uploading',
+    nightNote: '11:30 PM–6 AM night rider: +₹30 (Self-pickup ₹0)',
   },
   gu: {
-    callDesk: 'કૉલ',
-    passCta: '10% OFF પાસ',
-    searchPh: 'શોધો "આરતી, કિડ્સ, સ્પાયરલ..."',
-    shopBtn: 'શોપ ↓',
-    deskBadge: 'ચાલા, વાપી પ્રિન્ટ ડેસ્ક',
-    freeDelivPill: `₹${FREE_DELIVERY_THRESHOLD}+ પર ફ્રી ડિલિવરી`,
-    h1: 'કાલે સબમિશન છે? દુકાનથી સસ્તી પ્રિન્ટ આજે ઘરે પહોંચશે.',
-    sub: 'A4 B&W, મિક્સ્ડ કલર અને સ્પાયરલ બાઈન્ડિંગ માટે PDF અપલોડ કરો, અથવા તૈયાર આરતી બુક્સ, કિડ્સ શીટ્સ અને એક્ઝામ કિટ મંગાવો.',
-    bwLabel: 'A4 B&W',
-    bwSub: '50+ ₹2.50 · 500+ ₹1.50',
-    colLabel: 'A4 કલર',
-    colSub: 'મિક્સ્ડ PDF સ્પ્લિટ',
-    bindLabel: 'સ્પાયરલ બાઈન્ડ',
-    bindSub: 'ક્લિયર કવર સાથે',
-    uploadCta: 'PDF અપલોડ કરો',
-    shopCta: 'રેડી શોપ ↓',
+    badge: 'ચાલા, વાપી & દમણ · 20-મિનિટ પ્રિન્ટ ડેસ્ક',
+    h1Start: 'ચોખ્ખી પ્રિન્ટ અને લોકલ પેક્સ, ',
+    h1Highlight: 'સીધા ઘરે પહોંચે',
+    sub: `ચાલા ડેસ્ક પર ઓપરેટર જાતે તમારી PDF ચેક કરીને પ્રિન્ટ કરે છે. ₹${FREE_DELIVERY_THRESHOLD} થી વધુના ઓર્ડર પર ફ્રી ડિલિવરી, અથવા ₹0 હબ પિકઅપ.`,
+    primaryCta: 'PDF અપલોડ & ભાવ જુઓ',
+    secondaryCta: 'GIDC બલ્ક ડેસ્ક',
+    callOwner: 'કૉલ કરો',
     waFallback: 'અપલોડમાં મુશ્કેલી? સીધું WhatsApp પર PDF મોકલો →',
-    privacyNote: 'પ્રિન્ટ પછી ફાઇલ ઓટો-ડિલીટ · 1 આગળ-પાછળ પેજ = 2 સાઈડ',
-    estTag: 'તુરંત બિલ ગણો',
-    estTitle: 'ઓર્ડર પહેલા પાક્કું બિલ જુઓ',
-    pagesLabel: 'કેટલી પ્રિન્ટ સાઈડ છે?',
-    sideHelp: '(1 આગળ-પાછળ શીટ = 2 સાઈડ)',
-    modeLabel: 'કલર પસંદગી',
-    bindField: 'બાઈન્ડિંગ',
-    estTotalLabel: 'અંદાજિત પ્રિન્ટ બિલ',
-    estCta: 'PDF અપલોડ →',
-    catTitle: 'આજે તમારે શું પ્રિન્ટ કરાવવું છે?',
-    seeAll: `બધા ${packCount} પેક જુઓ`,
-    nightNote: 'રાત્રે 11:30–6 વાગ્યે: +₹30 નાઈટ રાઈડર',
+    metricsEyebrow: '01 / લોકલ પ્રિન્ટ ડેસ્ક',
+    metricsTitle: 'વાપી, ચાલા અને GIDC માટે',
+    metricsSub: 'સાફ લેસર પ્રિન્ટ, 100 GSM પેપર, તરત સ્પાયરલ બાઈન્ડિંગ અને કોઈપણ પ્રશ્ન માટે સીધો ફોન સપોર્ટ.',
+    estTitle: 'અપલોડ કરતા પહેલા પાક્કું બિલ જુઓ',
+    nightNote: 'રાત્રે 11:30–6 વાગ્યે: +₹30 નાઈટ રાઈડર (પિકઅપ ₹0)',
   },
   hinglish: {
-    callDesk: 'Call',
-    passCta: '10% OFF Pass',
-    searchPh: 'Search "Aarti, Kids, Spiral..."',
-    shopBtn: 'Shop ↓',
-    deskBadge: 'Chala, Vapi Print Desk',
-    freeDelivPill: `₹${FREE_DELIVERY_THRESHOLD}+ par FREE delivery`,
-    h1: 'Submission kal hai? Dukaan se sasta print aaj ghar aayega.',
-    sub: 'A4 B&W, Mixed Colour aur Spiral Binding ke liye PDF upload karo, ya ready-printed Pooja Books, Kids 100 GSM Sheets aur Exam Kits mangwao.',
-    bwLabel: 'A4 B&W',
-    bwSub: '50+ ₹2.50 · 500+ ₹1.50',
-    colLabel: 'A4 Colour',
-    colSub: 'Mixed PDF split',
-    bindLabel: 'Spiral Bind',
-    bindSub: 'Clear cover sahit',
-    uploadCta: 'Upload PDF & Print',
-    shopCta: 'Ready Shop ↓',
+    badge: 'CHALA, VAPI & DAMAN · 20-MIN PRINT DESK',
+    h1Start: 'Sharp prints aur local packs, ',
+    h1Highlight: 'seedha ghar tak',
+    sub: `Har PDF Chala desk par real operator check karke print karta hai. ₹${FREE_DELIVERY_THRESHOLD}+ par FREE doorstep delivery, ya ₹0 self-pickup.`,
+    primaryCta: 'Upload & Check Rate',
+    secondaryCta: 'GIDC Bulk Desk',
+    callOwner: 'Call Owner',
     waFallback: 'Upload mein dikkat? Seedha WhatsApp pe PDF bhejein →',
-    privacyNote: 'Print ke baad file auto-delete · 1 back-to-back sheet = 2 sides',
-    estTag: 'Instant Bill Calculator',
-    estTitle: 'Order se pehle pakka bill dekho',
-    pagesLabel: 'Kitni printed sides hain?',
-    sideHelp: '(1 back-to-back sheet = 2 sides)',
-    modeLabel: 'Colour mode',
-    bindField: 'Binding',
-    estTotalLabel: 'Estimated print total',
-    estCta: 'Upload PDF →',
-    catTitle: 'Aaj kya print karwana hai?',
-    seeAll: `Sabhi ${packCount} packs dekho`,
-    nightNote: '11:30 PM–6 AM night rider: +₹30',
+    metricsEyebrow: '01 / LOCAL PRINT DESK',
+    metricsTitle: 'Vapi, Chala aur GIDC ke liye',
+    metricsSub: 'Crisp laser prints, 100 GSM paper, instant spiral binding, aur zaroorat pade toh seedha owner se baat.',
+    estTitle: 'Upload karne se pehle pakka bill dekho',
+    nightNote: '11:30 PM–6 AM night rider: +₹30 (Self-pickup ₹0)',
   },
 }[lang];
 
 const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
-  'Hi PrintKarr, main apni PDF WhatsApp par bhej kar Vapi/Daman mein print karwana chahta hoon.'
+  'Hi PrintKarr, I want to send my PDF on WhatsApp for printing in Vapi / Daman.'
 )}`;
+
+const marqueeItems = [
+  { text: '75 & 100 GSM PAPER OPTIONS', yellow: true },
+  { text: '• REAL OPERATOR MARGIN CHECK', yellow: false },
+  { text: `• FREE DELIVERY ABOVE ₹${FREE_DELIVERY_THRESHOLD}`, yellow: true },
+  { text: '• GIDC GST INVOICES READY', yellow: false },
+  { text: '• FILES AUTO-DELETED AFTER PRINT', yellow: true },
+  { text: '• DIRECT DESK +91 90167 03180', yellow: false },
+];
 ---
 
-<section class="pk-home-canvas border-b border-slate-200" aria-labelledby="home-hero-title">
-  <!-- Single-Row Local Area, ETA & Direct Call Strip -->
-  <div class="border-b border-slate-200/80 bg-white">
-    <div class="container py-2 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0 flex-1">
-        <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>
-        <strong id="pk-hero-eta" class="pk-num text-xs sm:text-sm font-bold text-slate-900 shrink-0">18–25 mins</strong>
-        <label for="pk-area-select" class="sr-only">Select Vapi or Daman delivery area</label>
-        <select
-          id="pk-area-select"
-          data-pk-area-select
-          class="min-w-0 flex-1 sm:flex-initial max-w-[190px] sm:max-w-none truncate rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-[#2440E6] hover:border-slate-300 focus:border-[#2440E6]"
-        >
-          {areas.map((a) => (
-            <option value={a.id} data-eta={a.eta} data-fee={a.fee} data-km={a.km} data-label={a.label}>
-              {a.label} ({a.fee === 0 ? '₹0' : `₹${a.fee}`})
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <a
-          href="tel:+919016703180"
-          data-analytics-label="Hero Call Print Desk"
-          class="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-800 no-underline hover:bg-slate-50 transition-colors"
-        >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-          </svg>
-          <span>{ui.callDesk}</span>
-        </a>
-        <a
-          href="#rate-pass"
-          class="hidden sm:inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#EEF2FF] px-3 text-xs font-semibold text-[#2440E6] no-underline hover:bg-[#2440E6] hover:text-white transition-colors"
-        >
-          <span>{ui.passCta}</span>
-        </a>
-      </div>
-    </div>
-    <div id="pk-night-pill" class="hidden border-t border-amber-200/80 bg-amber-50 px-3 py-1 text-center text-[11px] font-semibold text-amber-900">
-      {ui.nightNote} · Self-pickup ₹0
-    </div>
-  </div>
-
-  <!-- Clean Search Bar (Short non-clipping placeholder) -->
-  <div class="container pt-3.5">
-    <div class="relative max-w-2xl mx-auto lg:mx-0">
-      <label for="pk-quick-search" class="sr-only">Search ready prints, stickers, spiral binding, or pooja books</label>
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#64748B"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2"
+<!-- Compact Local Area & Live ETA Strip -->
+<div class="border-b border-[#D4D0C7] bg-[#F3F1EC]">
+  <div class="container py-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0 flex-1">
+      <span class="h-2 w-2 shrink-0 rounded-full bg-[#005959]" aria-hidden="true"></span>
+      <strong id="pk-hero-eta" class="pk-mono text-xs font-bold text-[#111315] shrink-0">18–25 mins</strong>
+      <label for="pk-area-select" class="sr-only">Select Vapi or Daman delivery area</label>
+      <select
+        id="pk-area-select"
+        data-pk-area-select
+        class="min-w-0 flex-1 sm:flex-initial max-w-[195px] sm:max-w-none truncate rounded-[8px] border border-[#D4D0C7] bg-white px-2.5 py-1 text-xs font-semibold text-[#111315] focus:border-[#111315]"
       >
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
-      <input
-        id="pk-quick-search"
-        type="search"
-        autocomplete="off"
-        placeholder={ui.searchPh}
-        class="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white pl-10 pr-20 text-sm font-medium text-slate-900 placeholder:text-slate-400 shadow-[0_2px_8px_rgba(15,23,42,0.04)] focus:outline-none focus:border-[#2440E6] focus:ring-2 focus:ring-[#2440E6]/15 transition-all"
-      />
+        {areas.map((a) => (
+          <option value={a.id} data-eta={a.eta} data-fee={a.fee} data-km={a.km} data-label={a.label}>
+            {a.label} ({a.fee === 0 ? '₹0 pickup' : `₹${a.fee}`})
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
       <a
-        href="#ready-shop"
-        id="pk-search-jump"
-        class="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex min-h-[32px] items-center rounded-lg bg-slate-100 px-3 text-xs font-semibold text-slate-700 no-underline hover:bg-[#2440E6] hover:text-white transition-colors"
+        href="#rate-pass"
+        class="hidden sm:inline-flex min-h-[30px] items-center rounded-full border border-[#D4D0C7] bg-white px-3 text-[11px] font-semibold text-[#854D0E] no-underline hover:border-[#111315] transition-colors"
       >
-        {ui.shopBtn}
+        Get 10% OFF Pass
+      </a>
+      <a
+        href="tel:+919016703180"
+        class="pk-mono inline-flex min-h-[30px] items-center gap-1 rounded-[8px] border border-[#D4D0C7] bg-white px-2.5 text-[11px] font-bold text-[#111315] no-underline hover:border-[#111315] transition-colors"
+      >
+        <span>Call Desk</span>
       </a>
     </div>
   </div>
+  <div id="pk-night-pill" class="hidden border-t border-[#D4D0C7] bg-[#FEF9C3] px-3 py-1 text-center text-[11px] font-semibold text-[#422006]">
+    {ui.nightNote}
+  </div>
+</div>
 
-  <!-- Main Asymmetric Startup Hero Grid: Cobalt Action Card + Clean White Price Calculator -->
-  <div class="container py-4 sm:py-7">
-    <div class="grid gap-5 lg:grid-cols-12 lg:items-stretch">
-      <!-- LEFT (7 cols): Cobalt Print Desk Hero -->
-      <div class="lg:col-span-7 flex flex-col justify-between rounded-[20px] bg-[#2440E6] p-5 sm:p-7 text-white shadow-[0_18px_40px_-16px_rgba(36,64,230,0.45)]">
-        <div>
-          <div class="flex flex-wrap items-center gap-2 mb-3">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-3 py-1 text-xs font-medium text-white">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden="true"></span>
-              <span>{ui.deskBadge}</span>
-            </span>
-            <span class="inline-flex items-center rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-white">
-              {ui.freeDelivPill}
-            </span>
-            {rating != null && reviewCount > 0 && (
-              <a
-                href="#google-reviews"
-                class="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-white no-underline hover:bg-white/20 transition-colors"
-              >
-                <span class="pk-num text-amber-300">{rating.toFixed(1)}★</span>
-                <span>Google ({reviewCount})</span>
-              </a>
-            )}
-          </div>
-
-          <h1
-            id="home-hero-title"
-            class="text-[clamp(1.55rem,1.2rem+2.1vw,2.85rem)] font-bold leading-[1.1] tracking-[-0.03em] text-white"
-          >
-            {ui.h1}
-          </h1>
-
-          <p class="mt-2.5 max-w-[52ch] text-sm sm:text-base leading-relaxed text-indigo-100">
-            {ui.sub}
-          </p>
-
-          <!-- Clean Price Clarity Strip -->
-          <div class="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-white/10 border border-white/12 p-3 text-left">
-            <div>
-              <span class="block text-[11px] text-indigo-100/85">{ui.bwLabel}</span>
-              <strong class="pk-num text-base sm:text-lg font-bold text-white">₹3/side</strong>
-              <span class="block text-[10px] text-indigo-100/80">{ui.bwSub}</span>
-            </div>
-            <div class="border-l border-white/15 pl-2.5">
-              <span class="block text-[11px] text-indigo-100/85">{ui.colLabel}</span>
-              <strong class="pk-num text-base sm:text-lg font-bold text-white">₹6/side</strong>
-              <span class="block text-[10px] text-indigo-100/80">{ui.colSub}</span>
-            </div>
-            <div class="border-l border-white/15 pl-2.5">
-              <span class="block text-[11px] text-indigo-100/85">{ui.bindLabel}</span>
-              <strong class="pk-num text-base sm:text-lg font-bold text-white">₹30</strong>
-              <span class="block text-[10px] text-indigo-100/80">{ui.bindSub}</span>
-            </div>
-          </div>
+<!-- 1. Editorial Hero with Dot-Grid + Studio Yellow Highlighter (Matches Stitch Mobile + Desktop) -->
+<section class="studio-dot-grid" aria-labelledby="home-hero-title">
+  <div class="container py-8 sm:py-12 lg:py-16">
+    <div class="grid gap-8 lg:grid-cols-12 lg:gap-10 lg:items-center">
+      <!-- Left Column: Copy & Primary Actions -->
+      <div class="lg:col-span-6 flex flex-col gap-4 sm:gap-5 pk-enter">
+        <div class="inline-flex items-center gap-2 self-start rounded-full border border-[#D4D0C7] bg-white px-3 py-1">
+          <span class="h-2 w-2 rounded-full bg-[#FACC15]" aria-hidden="true"></span>
+          <span class="text-[11px] sm:text-xs font-semibold tracking-[0.02em] text-[#111315]">
+            {ui.badge}
+          </span>
         </div>
 
-        <!-- Clean Non-Wrapping Startup CTAs + WhatsApp Fallback -->
-        <div class="mt-5 space-y-2.5">
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
-            <a
-              href={orderHref}
-              data-analytics-label="Hero Upload PDF Primary"
-              class="pk-press-btn pk-press-btn--yellow w-full sm:w-auto px-5 text-sm sm:text-base whitespace-nowrap"
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
-              <span>{ui.uploadCta}</span>
-            </a>
+        <h1
+          id="home-hero-title"
+          class="text-[clamp(1.95rem,1.4rem+2.5vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[#111315]"
+          style="font-family: var(--font-family-heading);"
+        >
+          {ui.h1Start}<span class="pk-highlight">{ui.h1Highlight}</span>
+        </h1>
 
-            <a
-              href="#ready-shop"
-              class="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white no-underline hover:bg-white/18 transition-colors whitespace-nowrap"
-            >
-              <span>{ui.shopCta}</span>
-            </a>
-          </div>
+        <p class="max-w-[50ch] text-sm sm:text-base leading-relaxed text-[#4A4E54]">
+          {ui.sub}
+        </p>
 
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 pt-0.5 text-xs text-indigo-100/90">
-            <a
-              href={waHelpUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="font-semibold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white"
-            >
-              {ui.waFallback}
-            </a>
-            <span class="text-[11px] text-indigo-100/80">{ui.privacyNote}</span>
-          </div>
+        <div class="flex items-center gap-2.5 pt-1">
+          <a
+            href={orderHref}
+            data-analytics-label="Hero Upload PDF Primary"
+            class="shimmer-btn pk-press-btn pk-press-btn--yellow flex-1 sm:flex-none px-4 sm:px-6 text-sm sm:text-base whitespace-nowrap"
+          >
+            <span>{ui.primaryCta}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
+              <line x1="7" y1="17" x2="17" y2="7" />
+              <polyline points="7 7 17 7 17 17" />
+            </svg>
+          </a>
+
+          <a
+            href={bulkHref}
+            class="hidden sm:inline-flex pk-press-btn pk-press-btn--paper px-5 text-sm whitespace-nowrap"
+          >
+            {ui.secondaryCta}
+          </a>
+
+          <a
+            href="tel:+919016703180"
+            class="sm:hidden pk-press-btn pk-press-btn--paper px-3.5 text-sm shrink-0 whitespace-nowrap"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <span>Owner</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4A4E54]">
+          <a
+            href={waHelpUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-semibold text-[#005959] underline decoration-[#005959]/40 underline-offset-4 hover:decoration-[#005959]"
+          >
+            {ui.waFallback}
+          </a>
+          <span class="pk-mono text-[11px] text-[#71757C]">B&amp;W ₹3 · Colour ₹6 · Spiral ₹30</span>
         </div>
       </div>
 
-      <!-- RIGHT (5 cols): Calm White Startup Price Estimator (100% synced with BULK_TIERS) -->
-      <div class="lg:col-span-5 pk-press-card p-5 sm:p-6 flex flex-col justify-between bg-white">
-        <div>
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-            <div>
-              <span class="pk-stamp-tag bg-[#EEF2FF] text-[#2440E6]">{ui.estTag}</span>
-              <h2 class="mt-1.5 text-lg font-bold text-slate-900">{ui.estTitle}</h2>
-            </div>
-            <svg width="34" height="40" viewBox="0 0 42 48" fill="none" aria-hidden="true" class="shrink-0">
-              <path d="M4 4h24l10 10v30a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.8" />
-              <path d="M28 4v10h10" fill="#2440E6" stroke="#2440E6" stroke-width="1.5" stroke-linejoin="round" />
-              <circle cx="15" cy="25" r="1.8" fill="#0F172A" />
-              <circle cx="25" cy="25" r="1.8" fill="#0F172A" />
-              <path d="M16.5 31.5c2 2 5 2 7 0" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
+      <!-- Right Column: Framed Obsidian Studio Photography Card -->
+      <div class="lg:col-span-6 pk-enter pk-enter-d1">
+        <div class="overflow-hidden rounded-[20px] border border-[#D4D0C7] bg-[#111315] shadow-[0_16px_38px_-14px_rgba(17,19,21,0.18)]">
+          <img
+            src="/images/studio/hero_studio_3d.webp"
+            alt="PrintKarr sharp A4 documents, spiral binding and ready-printed local packs"
+            width="1200"
+            height="670"
+            loading="eager"
+            fetchpriority="high"
+            class="w-full aspect-[16/10] object-cover block"
+          />
+          <div class="px-4 sm:px-5 py-3.5 bg-[#111315] text-[#FAF9F6] flex flex-wrap items-center justify-between gap-2">
+            {rating != null && reviewCount > 0 ? (
+              <a href="#google-reviews" class="pk-mono text-xs font-bold text-[#FACC15] no-underline hover:underline">
+                {rating.toFixed(1)}★ GOOGLE · {reviewCount} VERIFIED REVIEWS
+              </a>
+            ) : (
+              <span class="pk-mono text-xs font-bold text-[#FACC15]">
+                CHALA, VAPI DESK · ZERO MIN ORDER
+              </span>
+            )}
+            <span class="text-xs font-semibold text-[#FAF9F6]">
+              Free Delivery Above ₹{FREE_DELIVERY_THRESHOLD}
+            </span>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-          <div class="mt-3.5 space-y-3">
-            <div>
-              <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
-                <label for="pk-calc-pages">{ui.pagesLabel}</label>
-                <span id="pk-calc-pages-val" class="pk-num rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-bold text-[#2440E6]">25 sides</span>
-              </div>
-              <p class="text-[11px] text-slate-500 mb-1.5">{ui.sideHelp}</p>
-              <input
-                id="pk-calc-pages"
-                type="range"
-                min="1"
-                max="500"
-                value="25"
-                class="w-full accent-[#2440E6] h-1.5 cursor-pointer"
-              />
-              <div class="mt-2 flex flex-wrap gap-1.5">
-                {[10, 25, 50, 100, 200, 500].map((n) => (
-                  <button
-                    type="button"
-                    data-calc-preset={n}
-                    class="pk-num min-h-[30px] rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 hover:border-[#2440E6] hover:text-[#2440E6] transition-colors"
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </div>
+<!-- 2. Infinite Obsidian Trust Marquee -->
+<section aria-label="Studio guarantees" class="bg-[#111315] text-[#FAF9F6] py-3 overflow-hidden border-y border-[#353940]">
+  <div class="marquee-track flex items-center gap-8">
+    {[0, 1].map(() => (
+      <div class="flex items-center gap-8 shrink-0">
+        {marqueeItems.map((item) => (
+          <span class:list={['pk-mono text-xs font-bold whitespace-nowrap', item.yellow ? 'text-[#FACC15]' : 'text-[#FAF9F6]']}>
+            {item.text}
+          </span>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
 
-            <div>
-              <span class="block text-xs font-semibold text-slate-700 mb-1.5">{ui.modeLabel}</span>
-              <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Calculator colour mode">
-                <button type="button" data-calc-mode="bw" aria-pressed="true" class="min-h-[38px] rounded-xl border border-slate-900 bg-slate-900 text-xs font-semibold text-white">
-                  B&amp;W
-                </button>
-                <button type="button" data-calc-mode="color" aria-pressed="false" class="min-h-[38px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
-                  Colour
-                </button>
-                <button type="button" data-calc-mode="mixed" aria-pressed="false" class="min-h-[38px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
-                  Mixed (20%)
-                </button>
-              </div>
-            </div>
+<!-- 3. Section 01: Asymmetric Bento Metrics + Quick Bill Estimator -->
+<section class="bg-[#FAF9F6] py-10 sm:py-14 lg:py-16" aria-labelledby="studio-metrics-heading">
+  <div class="container flex flex-col gap-7 sm:gap-8">
+    <div class="grid gap-4 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-5">
+        <span class="text-xs font-semibold tracking-[0.04em] text-[#854D0E]">{ui.metricsEyebrow}</span>
+        <h2
+          id="studio-metrics-heading"
+          class="mt-1 text-2xl sm:text-[1.85rem] font-bold leading-tight tracking-[-0.02em] text-[#111315]"
+          style="font-family: var(--font-family-heading);"
+        >
+          {ui.metricsTitle}
+        </h2>
+      </div>
+      <div class="lg:col-span-5">
+        <p class="text-sm text-[#4A4E54] leading-relaxed">
+          {ui.metricsSub}
+        </p>
+      </div>
+      <div class="lg:col-span-2 lg:text-right">
+        <a href="tel:+919016703180" class="text-sm font-semibold text-[#111315] hover:text-[#854D0E] no-underline">
+          Call Desk →
+        </a>
+      </div>
+    </div>
 
-            <div>
-              <span class="block text-xs font-semibold text-slate-700 mb-1.5">{ui.bindField}</span>
-              <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Calculator binding">
-                <button type="button" data-calc-bind="none" aria-pressed="true" class="min-h-[36px] rounded-xl border border-slate-900 bg-slate-900 text-xs font-semibold text-white">
-                  Loose ₹0
-                </button>
-                <button type="button" data-calc-bind="spiral" aria-pressed="false" class="min-h-[36px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
-                  Spiral +₹30
-                </button>
-                <button type="button" data-calc-bind="wiro" aria-pressed="false" class="min-h-[36px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
-                  Wiro +₹45
-                </button>
-              </div>
-            </div>
+    <!-- Asymmetric Bento Grid -->
+    <div class="grid grid-cols-12 gap-3.5 sm:gap-5">
+      <!-- Studio Yellow Hero Bento Card -->
+      <div class="bento-card col-span-7 md:col-span-5 rounded-[20px] bg-[#FACC15] text-[#0F1110] p-5 sm:p-7 flex flex-col justify-between gap-6 border border-[#EAB308]">
+        <div class="flex items-center justify-between gap-2">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
+          </svg>
+          <span class="text-[11px] sm:text-xs font-semibold tracking-[0.03em]">VAPI &amp; DAMAN EXPRESS</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="pk-mono text-2xl sm:text-4xl font-bold leading-none">18–25m</span>
+          <span class="text-xs sm:text-sm font-medium text-[#0F1110]/85">
+            Rider dispatch from Chala. Free delivery above ₹{FREE_DELIVERY_THRESHOLD}.
+          </span>
+        </div>
+      </div>
+
+      <!-- Deep Obsidian Bento Card -->
+      <div class="bento-card col-span-5 md:col-span-4 rounded-[20px] bg-[#111315] text-[#FAF9F6] p-5 sm:p-7 flex flex-col justify-between gap-6 border border-[#353940]">
+        <div class="flex items-center justify-between gap-2">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FACC15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          <span class="hidden sm:inline text-[11px] font-semibold text-[#B8BCC2]">PAPER GRADE</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="pk-mono text-2xl sm:text-3xl font-bold text-[#FACC15] leading-none">100 GSM</span>
+          <span class="text-xs sm:text-sm text-[#B8BCC2]">
+            Crisp thick sheets available — zero bleed-through on back-to-back prints.
+          </span>
+        </div>
+      </div>
+
+      <!-- Stacked White Architectural Cards -->
+      <div class="col-span-12 md:col-span-3 grid grid-cols-2 md:grid-cols-1 gap-3.5 sm:gap-5">
+        <a
+          href="#google-reviews"
+          class="bento-card rounded-[20px] bg-white border border-[#D4D0C7] p-4 sm:p-5 flex flex-col justify-between gap-2 no-underline"
+        >
+          <span class="text-[11px] font-semibold text-[#4A4E54]">
+            {rating != null && reviewCount > 0 ? 'GOOGLE RATING' : 'PRIVACY PROMISE'}
+          </span>
+          <span class="pk-mono text-lg sm:text-xl font-bold text-[#111315]">
+            {rating != null && reviewCount > 0 ? `${rating.toFixed(1)}★ (${reviewCount})` : 'Auto-Deleted'}
+          </span>
+        </a>
+
+        <a
+          href={bulkHref}
+          class="bento-card rounded-[20px] bg-white border border-[#D4D0C7] p-4 sm:p-5 flex flex-col justify-between gap-2 no-underline"
+        >
+          <span class="text-[11px] font-semibold text-[#854D0E]">GIDC BULK RATE</span>
+          <span class="pk-mono text-lg sm:text-xl font-bold text-[#111315]">₹1.50/side →</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Clean Inline Live Rate Estimator (Synced 1:1 with server BULK_TIERS) -->
+    <div class="rounded-[20px] border border-[#D4D0C7] bg-white p-5 sm:p-6">
+      <div class="grid gap-5 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="pk-calc-pages" class="text-xs font-semibold text-[#111315]">{ui.estTitle}</label>
+            <span id="pk-calc-pages-val" class="pk-mono rounded-full bg-[#FEF9C3] px-2.5 py-0.5 text-xs font-bold text-[#422006]">25 sides</span>
+          </div>
+          <input
+            id="pk-calc-pages"
+            type="range"
+            min="1"
+            max="500"
+            value="25"
+            class="w-full accent-[#111315] h-1.5 cursor-pointer"
+          />
+          <div class="flex flex-wrap gap-1.5">
+            {[10, 25, 50, 100, 200, 500].map((n) => (
+              <button
+                type="button"
+                data-calc-preset={n}
+                class="pk-mono min-h-[30px] rounded-[8px] border border-[#D4D0C7] bg-[#FAF9F6] px-2.5 text-xs font-bold text-[#111315] hover:border-[#111315] hover:bg-[#FEF9C3] transition-colors"
+              >
+                {n}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div class="mt-4 pt-3.5 border-t border-slate-100">
-          <div id="pk-calc-nudge" class="mb-2.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+        <div class="lg:col-span-4 grid sm:grid-cols-2 lg:grid-cols-1 gap-3">
+          <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Calculator ink mode">
+            <button type="button" data-calc-mode="bw" aria-pressed="true" class="min-h-[36px] rounded-[10px] border border-[#111315] bg-[#111315] text-xs font-semibold text-[#FAF9F6]">
+              B&amp;W
+            </button>
+            <button type="button" data-calc-mode="color" aria-pressed="false" class="min-h-[36px] rounded-[10px] border border-[#D4D0C7] bg-[#FAF9F6] text-xs font-semibold text-[#111315]">
+              Colour
+            </button>
+            <button type="button" data-calc-mode="mixed" aria-pressed="false" class="min-h-[36px] rounded-[10px] border border-[#D4D0C7] bg-[#FAF9F6] text-xs font-semibold text-[#111315]">
+              Mixed
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Calculator binding">
+            <button type="button" data-calc-bind="none" aria-pressed="true" class="min-h-[36px] rounded-[10px] border border-[#111315] bg-[#FACC15] text-xs font-semibold text-[#0F1110]">
+              Loose ₹0
+            </button>
+            <button type="button" data-calc-bind="spiral" aria-pressed="false" class="min-h-[36px] rounded-[10px] border border-[#D4D0C7] bg-[#FAF9F6] text-xs font-semibold text-[#111315]">
+              Spiral ₹30
+            </button>
+            <button type="button" data-calc-bind="wiro" aria-pressed="false" class="min-h-[36px] rounded-[10px] border border-[#D4D0C7] bg-[#FAF9F6] text-xs font-semibold text-[#111315]">
+              Wiro ₹45
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col gap-2.5 lg:border-l lg:border-[#D4D0C7] lg:pl-5">
+          <div id="pk-calc-nudge" class="rounded-[10px] bg-[#FEF9C3] px-3 py-1.5 text-xs font-semibold text-[#422006]">
             Add 25 more sides to drop B&amp;W rate to ₹2.50/side
           </div>
           <div class="flex items-end justify-between gap-3">
             <div class="min-w-0">
-              <span class="block text-[11px] font-medium text-slate-500">{ui.estTotalLabel}</span>
-              <strong id="pk-calc-total" class="pk-num text-3xl font-bold leading-none text-slate-900">₹75</strong>
-              <span id="pk-calc-rate-note" class="block text-[11px] text-slate-500 mt-1">₹3/side · Delivery ₹20 (FREE ≥ ₹149)</span>
+              <span class="block text-[11px] font-medium text-[#4A4E54]">Estimated print total</span>
+              <strong id="pk-calc-total" class="pk-mono text-3xl font-bold leading-none text-[#111315]">₹75</strong>
+              <span id="pk-calc-rate-note" class="block text-[11px] text-[#4A4E54] mt-1">₹3/side · Delivery ₹20 (FREE ≥ ₹149)</span>
             </div>
-            <a
-              href={orderHref}
-              class="pk-press-btn pk-press-btn--cobalt text-sm px-4 shrink-0 whitespace-nowrap"
-            >
-              {ui.estCta}
+            <a href={orderHref} class="shimmer-btn pk-press-btn pk-press-btn--yellow text-xs sm:text-sm px-4 shrink-0 whitespace-nowrap">
+              Upload PDF →
             </a>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Clean Minimal 8-Tile Category Rail -->
-    <div class="mt-6">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base sm:text-lg font-bold text-slate-900">{ui.catTitle}</h2>
-        <a href="#ready-shop" class="text-xs font-semibold text-[#2440E6] hover:underline underline-offset-4">{ui.seeAll}</a>
-      </div>
-      <div class="grid grid-cols-4 sm:grid-cols-8 gap-2.5 sm:gap-3">
-        {CATEGORIES.map((cat) => (
-          <a
-            href={cat.isUploadShortcut ? cat.href : '#ready-shop'}
-            data-cat-shortcut={cat.isUploadShortcut ? '' : cat.id}
-            class="group flex flex-col items-center gap-1.5 text-center no-underline"
-          >
-            <div class="w-full aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-all duration-150 group-hover:-translate-y-0.5 group-hover:border-slate-300 group-hover:shadow-md">
-              <img
-                src={cat.image}
-                alt={cat.name}
-                width="140"
-                height="140"
-                loading="eager"
-                class="h-full w-full object-cover"
-              />
-            </div>
-            <span class="text-[11px] sm:text-xs font-semibold leading-tight text-slate-800 group-hover:text-[#2440E6]">
-              {cat.name}
-            </span>
-          </a>
-        ))}
       </div>
     </div>
   </div>
@@ -434,38 +405,6 @@ const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
 
 <script is:inline>
   (function () {
-    // 1. Short non-clipping rotating search hints
-    const searchInput = document.getElementById('pk-quick-search');
-    const hints = [
-      'Aarti Sangrah',
-      'Spiral binding',
-      'Kids colouring sheets',
-      'Student exam kit',
-      'Passport photos',
-      'Graph & Ruled sheets',
-    ];
-    let hIdx = 0;
-    if (searchInput) {
-      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!reduced) {
-        setInterval(() => {
-          if (document.activeElement !== searchInput && !searchInput.value) {
-            hIdx = (hIdx + 1) % hints.length;
-            searchInput.placeholder = `Search "${hints[hIdx]}"`;
-          }
-        }, 3000);
-      }
-      searchInput.addEventListener('input', () => {
-        window.dispatchEvent(new CustomEvent('pk:shop-search', { detail: searchInput.value }));
-      });
-      searchInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          document.getElementById('ready-shop')?.scrollIntoView({ behavior: 'smooth' });
-        }
-      });
-    }
-
     function isLateNightIST() {
       const now = new Date();
       const ist = new Date(now.getTime() + (now.getTimezoneOffset() + 330) * 60000);
@@ -478,7 +417,6 @@ const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
       nightPill.classList.remove('hidden');
     }
 
-    // 2. Area selector sync across hero + calculator + cart
     const areaSelect = document.getElementById('pk-area-select');
     const heroEta = document.getElementById('pk-hero-eta');
     function broadcastArea() {
@@ -496,6 +434,7 @@ const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
       window.dispatchEvent(new CustomEvent('pk:area-change', { detail }));
       updateCalc();
     }
+
     if (areaSelect) {
       try {
         const saved = JSON.parse(localStorage.getItem('pk_web_area_v1') || 'null');
@@ -504,16 +443,6 @@ const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
       areaSelect.addEventListener('change', broadcastArea);
     }
 
-    // 3. Category shortcut links filter the Ready Prints shop directly
-    document.querySelectorAll('[data-cat-shortcut]').forEach((el) => {
-      const cat = el.getAttribute('data-cat-shortcut');
-      if (!cat) return;
-      el.addEventListener('click', () => {
-        window.dispatchEvent(new CustomEvent('pk:shop-category', { detail: cat }));
-      });
-    });
-
-    // 4. Interactive Price Calculator (1:1 synced with server BULK_TIERS)
     const slider = document.getElementById('pk-calc-pages');
     const pagesVal = document.getElementById('pk-calc-pages-val');
     const totalEl = document.getElementById('pk-calc-total');
@@ -559,16 +488,16 @@ const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
       if (nudgeEl) {
         if (slab.nextAt && slab.nextAt - pages <= 40) {
           nudgeEl.textContent = `Add ${slab.nextAt - pages} more sides to drop B&W rate to ₹${slab.nextBw.toFixed(2)}/side`;
-          nudgeEl.className = 'mb-2.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700';
+          nudgeEl.className = 'rounded-[10px] bg-[#FEF9C3] px-3 py-1.5 text-xs font-semibold text-[#422006]';
         } else if (!freeDel && 149 - subtotal <= 70) {
           nudgeEl.textContent = `Add ₹${Math.ceil(149 - subtotal)} (e.g. Spiral bind or Folder) for FREE delivery`;
-          nudgeEl.className = 'mb-2.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-900';
+          nudgeEl.className = 'rounded-[10px] bg-[#FEF9C3] px-3 py-1.5 text-xs font-semibold text-[#422006]';
         } else if (freeDel) {
-          nudgeEl.textContent = 'FREE doorstep delivery unlocked + bulk slab pricing applied';
-          nudgeEl.className = 'mb-2.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700';
+          nudgeEl.textContent = 'FREE doorstep delivery unlocked + bulk slab applied';
+          nudgeEl.className = 'rounded-[10px] bg-[#D7F3F2] px-3 py-1.5 text-xs font-semibold text-[#005959]';
         } else {
           nudgeEl.textContent = 'Bulk rates: 50+ ₹2.50 · 100+ ₹2.20 · 200+ ₹1.90 · 500+ ₹1.50/side';
-          nudgeEl.className = 'mb-2.5 rounded-xl bg-[#EEF2FF] px-3 py-2 text-xs font-semibold text-[#2440E6]';
+          nudgeEl.className = 'rounded-[10px] bg-[#F3F1EC] px-3 py-1.5 text-xs font-semibold text-[#111315]';
         }
       }
     }
@@ -588,8 +517,8 @@ const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
             const on = b === btn;
             b.setAttribute('aria-pressed', String(on));
             b.className = on
-              ? 'min-h-[38px] rounded-xl border border-slate-900 bg-slate-900 text-xs font-semibold text-white'
-              : 'min-h-[38px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700';
+              ? 'min-h-[36px] rounded-[10px] border border-[#111315] bg-[#111315] text-xs font-semibold text-[#FAF9F6]'
+              : 'min-h-[36px] rounded-[10px] border border-[#D4D0C7] bg-[#FAF9F6] text-xs font-semibold text-[#111315]';
           });
           updateCalc();
         });
@@ -601,8 +530,8 @@ const waHelpUrl = `https://wa.me/919016703180?text=${encodeURIComponent(
             const on = b === btn;
             b.setAttribute('aria-pressed', String(on));
             b.className = on
-              ? 'min-h-[36px] rounded-xl border border-slate-900 bg-slate-900 text-xs font-semibold text-white'
-              : 'min-h-[36px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700';
+              ? 'min-h-[36px] rounded-[10px] border border-[#111315] bg-[#FACC15] text-xs font-semibold text-[#0F1110]'
+              : 'min-h-[36px] rounded-[10px] border border-[#D4D0C7] bg-[#FAF9F6] text-xs font-semibold text-[#111315]';
           });
           updateCalc();
         });

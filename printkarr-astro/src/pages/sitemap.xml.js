@@ -22,6 +22,7 @@ const LEGAL_ROUTES = [
 ];
 
 const LOCAL_SERVICE_ROUTES = [
+  { path: '/packs', priority: '0.85', changefreq: 'weekly' },
   { path: '/business-printing-india', priority: '0.75', changefreq: 'weekly' },
   { path: '/brochure-printing-india', priority: '0.75', changefreq: 'weekly' },
   { path: '/custom-sticker-printing-india', priority: '0.75', changefreq: 'weekly' },
@@ -34,7 +35,7 @@ const LOCAL_SERVICE_ROUTES = [
   { path: '/certificate-card-printing-vapi', priority: '0.85', changefreq: 'weekly' },
 ];
 
-const SITEMAP_LASTMOD = '2026-12-22';
+const SITEMAP_LASTMOD = '2026-12-24';
 
 export async function GET() {
   const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://printkarr.in').replace(/\/$/, '');

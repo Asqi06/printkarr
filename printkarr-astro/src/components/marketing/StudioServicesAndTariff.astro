@@ -1,0 +1,162 @@
+---
+import { localizePath, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang || 'en';
+const orderHref = localizePath('/order', lang);
+
+const rateRows = [
+  { num: '01', name: 'B&W A4 Prints (75 GSM)', price: '₹3/side', href: orderHref },
+  { num: '02', name: 'Colour Laser Prints', price: '₹6/side', href: orderHref },
+  { num: '03', name: 'Spiral & Wiro Binding', price: '₹30 / ₹45', href: '/order?preset=binding' },
+  { num: '04', name: 'A4 Gloss Lamination', price: '₹30/sheet', href: '/packs' },
+  { num: '05', name: 'Custom Sticker Sheets', price: '₹69/A4', href: '/order?preset=sticker' },
+  { num: '06', name: '250 GSM Certificates', price: '₹25/sheet', href: '/order?preset=cardstock' },
+  { num: '07', name: 'Hanuman Chalisa Bold', price: '₹29 (bulk ₹17)', href: '/packs' },
+  { num: '08', name: 'GIDC Bulk Retainers', price: '₹1.50/side', href: '/business-printing-india' },
+];
+---
+
+<!-- 3. Asymmetric Bento Service Showcase (Matches Stitch Section 03) -->
+<section class="bg-[#FAF9F6] py-12 sm:py-16" aria-labelledby="services-bento-heading">
+  <div class="container flex flex-col gap-6 sm:gap-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-semibold tracking-[0.04em] text-[#854D0E]">03 / WHAT WE PRINT</span>
+        <h2
+          id="services-bento-heading"
+          class="mt-1 text-2xl sm:text-[1.85rem] font-bold tracking-[-0.02em] text-[#111315]"
+          style="font-family: var(--font-family-heading);"
+        >
+          Documents, Packs &amp; Bulk Jobs
+        </h2>
+      </div>
+      <a href="/packs" class="text-sm font-semibold text-[#111315] hover:text-[#854D0E] no-underline">
+        Browse Local Packs →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-12 gap-3.5 sm:gap-5">
+      <!-- Featured Large Tile -->
+      <a
+        href={orderHref}
+        class="bento-card col-span-12 lg:col-span-6 rounded-[20px] overflow-hidden border border-[#D4D0C7] bg-white flex flex-col no-underline"
+      >
+        <img
+          src="/images/studio/print_desk_hero.webp"
+          alt="PDF, Xerox and spiral binding counter at PrintKarr Chala, Vapi"
+          width="1200"
+          height="670"
+          loading="lazy"
+          class="w-full aspect-[16/10] object-cover block"
+        />
+        <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="text-base font-semibold text-[#111315]">PDF, Xerox &amp; Spiral Binding</span>
+            <span class="text-xs text-[#4A4E54]">75/100 GSM B&amp;W, Mixed Colour Laser &amp; Wiro</span>
+          </div>
+          <span class="pk-mono shrink-0 rounded-[6px] bg-[#FACC15] px-3 py-1 text-xs font-bold text-[#0F1110]">
+            ₹3/side
+          </span>
+        </div>
+      </a>
+
+      <!-- Right 2x2 Bento Grid -->
+      <div class="col-span-12 lg:col-span-6 grid grid-cols-2 gap-3.5 sm:gap-5">
+        <a
+          href="/packs"
+          class="bento-card rounded-[20px] overflow-hidden border border-[#D4D0C7] bg-white flex flex-col no-underline"
+        >
+          <img src="/images/studio/pack_pooja.webp" alt="Large-print Pooja and Aarti books" width="600" height="450" loading="lazy" class="w-full aspect-[4/3] object-cover block" />
+          <div class="bg-[#111315] text-[#FAF9F6] px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 mt-auto">
+            <span class="text-xs font-semibold">Pooja Books</span>
+            <span class="pk-mono text-xs font-bold text-[#FACC15]">₹29+</span>
+          </div>
+        </a>
+
+        <a
+          href="/packs"
+          class="bento-card rounded-[20px] overflow-hidden border border-[#D4D0C7] bg-white flex flex-col no-underline"
+        >
+          <img src="/images/studio/pack_kids.webp" alt="Kids 100 GSM tracing and colouring kits" width="600" height="450" loading="lazy" class="w-full aspect-[4/3] object-cover block" />
+          <div class="bg-[#FACC15] text-[#0F1110] px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 mt-auto">
+            <span class="text-xs font-semibold">Kids Tracing</span>
+            <span class="pk-mono text-xs font-bold">₹99</span>
+          </div>
+        </a>
+
+        <a
+          href="/packs"
+          class="bento-card rounded-[20px] overflow-hidden border border-[#D4D0C7] bg-white flex flex-col no-underline"
+        >
+          <img src="/images/studio/pack_exam.webp" alt="Student exam and assignment kits" width="600" height="450" loading="lazy" class="w-full aspect-[4/3] object-cover block" />
+          <div class="bg-[#FACC15] text-[#0F1110] px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 mt-auto">
+            <span class="text-xs font-semibold">Exam Kits</span>
+            <span class="pk-mono text-xs font-bold">₹129</span>
+          </div>
+        </a>
+
+        <a
+          href="/business-printing-india"
+          class="bento-card rounded-[20px] overflow-hidden border border-[#D4D0C7] bg-white flex flex-col no-underline"
+        >
+          <img src="/images/studio/illus_b2b_desk.webp" alt="GIDC bulk manuals and corporate print desk" width="600" height="450" loading="lazy" class="w-full aspect-[4/3] object-cover block" />
+          <div class="bg-[#111315] text-[#FAF9F6] px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 mt-auto">
+            <span class="text-xs font-semibold">GIDC Bulk</span>
+            <span class="pk-mono text-xs font-bold text-[#FACC15]">₹1.50</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Editorial Hairline Rate Directory (01–08) (Matches Stitch Section 04) -->
+<section class="bg-white border-t border-[#D4D0C7] py-12 sm:py-16" aria-labelledby="tariff-directory-heading">
+  <div class="container">
+    <div class="grid gap-8 lg:grid-cols-12 lg:gap-10 lg:items-start">
+      <div class="lg:col-span-4 flex flex-col gap-2">
+        <span class="text-xs font-semibold tracking-[0.04em] text-[#854D0E]">04 / CLEAR RATES</span>
+        <h2
+          id="tariff-directory-heading"
+          class="text-2xl sm:text-[1.85rem] font-bold tracking-[-0.02em] text-[#111315]"
+          style="font-family: var(--font-family-heading);"
+        >
+          Studio Rate Card
+        </h2>
+        <p class="text-sm text-[#4A4E54] leading-relaxed">
+          Plain, upfront pricing for every format. No handling charges or surprise checkout fees.
+        </p>
+        <div class="pt-2">
+          <a href={localizePath('/printing-prices', lang)} class="text-xs font-semibold text-[#111315] underline underline-offset-4 hover:text-[#854D0E]">
+            See full slab table &amp; paper upgrades →
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8 grid sm:grid-cols-2 gap-x-8">
+        {rateRows.map((row, idx) => (
+          <a
+            href={row.href}
+            class:list={[
+              'group flex items-center justify-between py-4 px-2.5 border-t border-[#D4D0C7] hover:bg-[#FEF08A] transition-colors no-underline',
+              idx >= rateRows.length - 2 ? 'sm:border-b' : '',
+              idx === rateRows.length - 1 ? 'border-b' : '',
+            ]}
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="pk-mono text-xs font-bold text-[#854D0E] shrink-0">{row.num}</span>
+              <span class="text-sm font-semibold text-[#111315] truncate">{row.name}</span>
+            </div>
+            <span class="pk-mono text-xs font-bold text-[#111315] shrink-0 ml-3 transition-transform duration-150 group-hover:translate-x-0.5">
+              {row.price} →
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

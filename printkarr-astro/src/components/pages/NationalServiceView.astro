@@ -91,35 +91,91 @@ const crumbs = [
   lang="en"
   structuredData={structuredData}
 >
-  <section class="pt-10 pb-12 lg:pt-14 lg:pb-16">
+  <section class="studio-dot-grid border-b border-[#D4D0C7] pt-8 pb-12 lg:pt-12 lg:pb-16">
     <div class="container">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-6xl mx-auto flex flex-col gap-10">
         <Breadcrumbs items={crumbs} />
 
-        <header class="mb-8">
-          <h1 class="pk-display text-[clamp(2rem,1.3rem+2.8vw,3.4rem)] text-ink">
-            {service.h1}
-          </h1>
-          <p class="mt-4 mb-6 max-w-[62ch] text-sm sm:text-base leading-relaxed text-ink-2">
-            {service.subtitle}
-          </p>
-          <div class="flex flex-wrap gap-3">
-            <a href={waHref} target="_blank" rel="noopener noreferrer" class="btn-primary px-6 py-3 text-sm sm:text-base">
-              Get Pan-India quote on WhatsApp
-            </a>
-            <a href={service.primaryCtaHref} class="btn-secondary px-5 py-3 text-sm">
-              {service.primaryCtaLabel}
-            </a>
-            <a href="/printing-prices" class="btn-secondary px-5 py-3 text-sm">
-              View live rate card
-            </a>
-          </div>
-        </header>
+        <!-- Stitch Business & GIDC Bulk Hero -->
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+          <header class="lg:col-span-6 flex flex-col gap-4 pk-enter">
+            <span class="text-xs font-semibold tracking-[0.04em] text-[#854D0E]">01 / VAPI GIDC &amp; PAN-INDIA BULK DESK</span>
+            <h1 class="text-3xl sm:text-4xl font-bold leading-tight tracking-[-0.025em] text-[#111315]" style="font-family: var(--font-family-heading);">
+              {service.h1}
+            </h1>
+            <p class="max-w-[54ch] text-sm sm:text-base leading-relaxed text-[#4A4E54]">
+              {service.subtitle}
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href={waHref} target="_blank" rel="noopener noreferrer" class="shimmer-btn pk-press-btn pk-press-btn--yellow px-6 text-sm sm:text-base">
+                Request Bulk Quote on WhatsApp
+              </a>
+              <a href="tel:+919016703180" class="pk-press-btn pk-press-btn--paper px-5 text-sm">
+                Call Owner (+91 90167 03180)
+              </a>
+            </div>
+          </header>
 
-        <!-- Direct AEO / AI Overview Summary -->
-        <aside class="mb-8 rounded-[12px] border border-line bg-sheet p-5">
-          <p class="text-xs font-medium text-ink-muted mb-1">Summary</p>
-          <p class="text-sm text-ink leading-relaxed">{service.directAnswer}</p>
+          <div class="lg:col-span-6 pk-enter pk-enter-d1">
+            <img
+              src="/images/studio/banner_dark_studio.webp"
+              alt="PrintKarr corporate kits, manuals and brochures for Vapi GIDC and India"
+              width="1200"
+              height="670"
+              loading="eager"
+              class="w-full aspect-[16/9] object-cover rounded-[20px] border border-[#D4D0C7]"
+            />
+          </div>
+        </div>
+
+        <!-- Volume Rate Tiers (01-04) + Direct Owner Obsidian Card (Matches Stitch BusinessDesk) -->
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+          <div class="lg:col-span-7 rounded-[20px] border border-[#D4D0C7] bg-white p-6 flex flex-col gap-1">
+            <h2 class="text-lg font-bold text-[#111315] pb-3" style="font-family: var(--font-family-heading);">
+              Volume Rate Tiers (B&amp;W A4)
+            </h2>
+            <div class="flex items-center justify-between py-3 border-t border-[#D4D0C7] text-sm">
+              <span class="text-[#111315]"><span class="pk-mono text-[#854D0E] font-bold mr-2">01</span>50 – 99 sides</span>
+              <span class="pk-mono font-bold text-[#111315]">₹2.50 / side</span>
+            </div>
+            <div class="flex items-center justify-between py-3 border-t border-[#D4D0C7] text-sm">
+              <span class="text-[#111315]"><span class="pk-mono text-[#854D0E] font-bold mr-2">02</span>100 – 199 sides</span>
+              <span class="pk-mono font-bold text-[#111315]">₹2.20 / side</span>
+            </div>
+            <div class="flex items-center justify-between py-3 border-t border-[#D4D0C7] text-sm">
+              <span class="text-[#111315]"><span class="pk-mono text-[#854D0E] font-bold mr-2">03</span>200 – 499 sides</span>
+              <span class="pk-mono font-bold text-[#111315]">₹1.90 / side</span>
+            </div>
+            <div class="flex items-center justify-between p-3.5 mt-1 rounded-[12px] bg-[#FACC15] text-[#0F1110]">
+              <span class="text-sm font-semibold"><span class="pk-mono font-bold mr-2">04</span>500+ sides (GIDC &amp; Bulk)</span>
+              <span class="pk-mono text-sm font-bold">₹1.50 / side</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 rounded-[20px] bg-[#111315] text-[#FAF9F6] p-6 flex flex-col gap-3 border border-[#353940]">
+            <span class="pk-mono text-xs font-bold text-[#FACC15]">DIRECT OWNER DESK</span>
+            <h2 class="text-xl font-bold text-[#FAF9F6]" style="font-family: var(--font-family-heading);">
+              Why Vapi GIDC &amp; Indian Teams Order Here
+            </h2>
+            <ul class="space-y-2 text-xs sm:text-sm text-[#B8BCC2] list-none p-0 m-0">
+              <li>• Proper GST tax invoices ready for Input Tax Credit</li>
+              <li>• 75 GSM, 100 GSM, glossy brochures &amp; SOP manuals</li>
+              <li>• Same-day dispatch in Vapi GIDC &amp; tracked Pan-India courier</li>
+              <li>• Direct owner phone: <a href="tel:+919016703180" class="pk-mono text-[#FACC15] font-bold no-underline">+91 90167 03180</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 lg:py-16 bg-[#FAF9F6]">
+    <div class="container">
+      <div class="max-w-5xl mx-auto">
+        <!-- Direct Summary -->
+        <aside class="mb-8 rounded-[16px] border border-[#D4D0C7] bg-white p-5">
+          <p class="text-xs font-semibold text-[#854D0E] mb-1">QUICK SUMMARY</p>
+          <p class="text-sm text-[#111315] leading-relaxed">{service.directAnswer}</p>
         </aside>
 
         <!-- Key Specs -->

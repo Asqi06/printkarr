@@ -5,9 +5,10 @@ import type { Lang } from '../../lib/i18n';
 interface Props {
   snapshot: GoogleReviewsSnapshot;
   lang?: Lang;
+  showStudioBanner?: boolean;
 }
 
-const { snapshot, lang = 'en' } = Astro.props;
+const { snapshot, lang = 'en', showStudioBanner = false } = Astro.props;
 
 const copy: Record<
   Lang,
@@ -18,35 +19,31 @@ const copy: Record<
     emptyBody: string;
     leaveCta: string;
     viewAllCta: string;
-    badge: string;
   }
 > = {
   en: {
-    eyebrow: 'Google Business Profile · Printkarr Vapi',
-    heading: 'Verified Google reviews from Vapi & Daman customers.',
-    subtitle: 'Synced automatically from our Google Business Profile (Printkarr Vapi).',
-    emptyBody: 'Ordered your prints from Printkarr Vapi? Read our verified Google Business Profile listing or share your honest review directly on Google — new reviews appear here automatically.',
+    eyebrow: 'VERIFIED GOOGLE REVIEWS · PRINTKARR VAPI',
+    heading: 'What Vapi & Daman customers say on Google',
+    subtitle: 'Synced directly from our Google Business Profile (Printkarr Vapi).',
+    emptyBody: 'Ordered from PrintKarr? Check our verified Google Business Profile listing or share your honest review — new reviews appear here automatically.',
     leaveCta: 'Leave a Google review',
-    viewAllCta: 'View on Google Maps',
-    badge: 'Google review',
+    viewAllCta: 'View all on Google Maps',
   },
   gu: {
-    eyebrow: 'Google Business Profile · Printkarr Vapi',
-    heading: 'વાપી અને દમણના ગ્રાહકોના Google રિવ્યુ.',
-    subtitle: 'અમારી Google પ્રોફાઇલ (Printkarr Vapi) પરથી ઓટોમેટિક સિંક થાય છે.',
-    emptyBody: 'Printkarr Vapi પરથી પ્રિન્ટ કરાવી હોય તો Google પર તમારો સાચો અભિપ્રાય શેર કરો — નવા Google રિવ્યુ અહીં ઓટોમેટિક દેખાશે.',
+    eyebrow: 'GOOGLE રિવ્યુ · PRINTKARR વાપી',
+    heading: 'વાપી અને દમણના ગ્રાહકોનો Google અનુભવ',
+    subtitle: 'અમારી Google પ્રોફાઇલ (Printkarr Vapi) પરથી સીધું સિંક થાય છે.',
+    emptyBody: 'PrintKarr પરથી પ્રિન્ટ કરાવી હોય તો Google પર તમારો સાચો અભિપ્રાય શેર કરો.',
     leaveCta: 'Google રિવ્યુ આપો',
     viewAllCta: 'Google Maps પર જુઓ',
-    badge: 'Google રિવ્યુ',
   },
   hinglish: {
-    eyebrow: 'Google Business Profile · Printkarr Vapi',
-    heading: 'Vapi & Daman customers ke real Google reviews.',
-    subtitle: 'Hamare Google Business Profile (Printkarr Vapi) se automatically sync hote hain.',
-    emptyBody: 'Printkarr Vapi se print order kiya hai? Google par apna honest review share karein — naye Google reviews site par automatically reflect hote hain.',
+    eyebrow: 'VERIFIED GOOGLE REVIEWS · PRINTKARR VAPI',
+    heading: 'Vapi & Daman customers ke real Google reviews',
+    subtitle: 'Hamare Google Business Profile (Printkarr Vapi) se direct sync hota hai.',
+    emptyBody: 'PrintKarr se print mangwaya hai? Google par apna honest review share karein.',
     leaveCta: 'Google review dein',
     viewAllCta: 'Google Maps par dekhein',
-    badge: 'Google review',
   },
 };
 
@@ -69,37 +66,52 @@ const cleanAuthorName = (raw: string) =>
     .trim() || 'Customer';
 ---
 
-<section id="google-reviews" class="border-b border-slate-200 bg-white py-10 sm:py-14" aria-labelledby="google-reviews-title">
+{showStudioBanner && (
+  <section aria-label="Dark studio showcase" class="bg-[#111315]">
+    <img
+      src="/images/studio/banner_dark_studio.webp"
+      alt="PrintKarr dark studio brochures, spiral reports and custom stationery showcase"
+      width="1200"
+      height="670"
+      loading="lazy"
+      class="w-full aspect-[16/9] sm:aspect-[21/7] object-cover block"
+    />
+  </section>
+)}
+
+<section id="google-reviews" class="bg-[#111315] text-[#FAF9F6] py-12 sm:py-16 border-b border-[#353940]" aria-labelledby="google-reviews-title">
   <div class="container">
-    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
       <div>
-        <h2 id="google-reviews-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 max-w-[26ch]">
+        <span class="pk-mono text-xs font-bold text-[#FACC15]">
+          {snapshot.rating != null && snapshot.userRatingCount > 0
+            ? `${snapshot.rating.toFixed(1)}★ GOOGLE · ${snapshot.userRatingCount} VERIFIED REVIEWS`
+            : t.eyebrow}
+        </span>
+        <h2
+          id="google-reviews-title"
+          class="mt-2 text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#FAF9F6] max-w-[28ch]"
+          style="font-family: var(--font-family-heading);"
+        >
           {t.heading}
         </h2>
-        <p class="mt-2 text-sm text-slate-600">
-          {snapshot.rating != null ? (
-            <span class="inline-flex flex-wrap items-center gap-2">
-              <strong class="pk-num text-slate-900">{snapshot.rating.toFixed(1)}★ on Google ({snapshot.userRatingCount} review{snapshot.userRatingCount === 1 ? '' : 's'})</strong>
-              <span>{t.subtitle}</span>
-            </span>
-          ) : (
-            t.subtitle
-          )}
+        <p class="mt-1.5 text-sm text-[#B8BCC2]">
+          {t.subtitle}
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
         <a
           href="/order"
-          class="pk-press-btn pk-press-btn--cobalt px-4 text-xs sm:text-sm"
+          class="shimmer-btn pk-press-btn pk-press-btn--yellow px-5 text-xs sm:text-sm"
         >
-          Order your print →
+          Upload &amp; Print →
         </a>
         <a
           href={snapshot.mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="pk-press-btn pk-press-btn--paper px-3.5 text-xs"
+          class="inline-flex min-h-[44px] items-center rounded-[12px] border border-[#353940] bg-[#1E2125] px-4 text-xs font-semibold text-[#FAF9F6] no-underline hover:border-[#FACC15] transition-colors"
         >
           {t.viewAllCta}
         </a>
@@ -107,7 +119,7 @@ const cleanAuthorName = (raw: string) =>
           href={snapshot.reviewUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="text-xs font-semibold text-slate-600 underline underline-offset-4 hover:text-[#2440E6] px-1"
+          class="text-xs font-semibold text-[#FACC15] underline underline-offset-4 hover:text-[#FEF08A] px-1"
         >
           {t.leaveCta}
         </a>
@@ -115,64 +127,62 @@ const cleanAuthorName = (raw: string) =>
     </div>
 
     {snapshot.reviews.length > 0 ? (
-      <div class="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {snapshot.reviews.slice(0, 6).map((rev) => {
           const displayName = cleanAuthorName(rev.authorName);
           return (
-          <article class="pk-press-card-soft bg-slate-50/70 p-4 sm:p-5 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2.5">
-                <div class="flex items-center gap-0.5 text-amber-500 text-sm" role="img" aria-label={`${rev.rating} out of 5 stars`}>
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <span class={i < rev.rating ? 'text-amber-500' : 'text-slate-300'} aria-hidden="true">★</span>
-                  ))}
+            <article class="rounded-[16px] border border-[#353940] bg-[#181A1D] p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-0.5 text-sm" role="img" aria-label={`${rev.rating} out of 5 stars`}>
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <span class={i < rev.rating ? 'text-[#FACC15]' : 'text-[#353940]'} aria-hidden="true">★</span>
+                    ))}
+                  </div>
+                  <span class="pk-mono text-[11px] font-bold text-[#858990]">GOOGLE</span>
                 </div>
-                <span class="rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                  {t.badge}
-                </span>
+
+                <blockquote class="text-sm text-[#FAF9F6]/90 leading-relaxed line-clamp-5 m-0">
+                  <p class="m-0">&ldquo;{rev.text}&rdquo;</p>
+                </blockquote>
               </div>
 
-              <blockquote class="text-sm text-slate-700 leading-relaxed line-clamp-5">
-                <p>{rev.text}</p>
-              </blockquote>
-            </div>
-
-            <footer class="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-200/80">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-full bg-[#EEF2FF] text-[#2440E6] font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">
-                  {displayName.charAt(0).toUpperCase()}
-                </span>
-                <div class="min-w-0">
-                  <strong class="block text-xs sm:text-sm text-slate-900 font-semibold truncate">{displayName}</strong>
-                  <span class="text-[11px] text-slate-500 block truncate">{rev.relativeTime || formatDate(rev.publishTime)}</span>
+              <footer class="flex items-center justify-between gap-3 pt-3 border-t border-[#353940]">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-8 h-8 rounded-full bg-[#FACC15] text-[#0F1110] font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">
+                    {displayName.charAt(0).toUpperCase()}
+                  </span>
+                  <div class="min-w-0">
+                    <strong class="block text-xs sm:text-sm text-[#FAF9F6] font-semibold truncate">{displayName}</strong>
+                    <span class="text-[11px] text-[#858990] block truncate">{rev.relativeTime || formatDate(rev.publishTime)}</span>
+                  </div>
                 </div>
-              </div>
-              {rev.authorUrl && (
-                <a
-                  href={rev.authorUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-[11px] font-medium text-slate-500 hover:text-slate-900 underline shrink-0"
-                >
-                  Google ↗
-                </a>
-              )}
-            </footer>
-          </article>
+                {rev.authorUrl && (
+                  <a
+                    href={rev.authorUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[11px] font-semibold text-[#FACC15] hover:underline shrink-0"
+                  >
+                    Google ↗
+                  </a>
+                )}
+              </footer>
+            </article>
           );
         })}
       </div>
     ) : (
-      <div class="pk-press-card-soft bg-slate-50 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="rounded-[16px] border border-[#353940] bg-[#181A1D] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
-          <p class="text-sm font-semibold text-slate-900">{snapshot.placeName} · Google Business Profile</p>
-          <p class="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">{t.emptyBody}</p>
+          <p class="text-sm font-semibold text-[#FAF9F6]">{snapshot.placeName} · Google Business Profile</p>
+          <p class="text-xs sm:text-sm text-[#B8BCC2] max-w-2xl leading-relaxed">{t.emptyBody}</p>
         </div>
         <a
           href={snapshot.reviewUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="pk-press-btn pk-press-btn--cobalt px-4 text-xs sm:text-sm shrink-0"
+          class="pk-press-btn pk-press-btn--yellow px-5 text-xs sm:text-sm shrink-0"
         >
           {t.leaveCta} ↗
         </a>

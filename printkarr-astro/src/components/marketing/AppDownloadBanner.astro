@@ -9,43 +9,43 @@ const lang: Lang = Astro.props.lang || 'en';
 
 const COPY_MAP = {
   en: {
-    badge: 'PrintKarr Android App',
-    title: 'Share PDFs straight from WhatsApp & track your rider live',
-    sub: 'Save time on repeat orders. Share any PDF or photo from WhatsApp directly into the PrintKarr app, see live rider updates, and get 10% OFF on app orders (Code: APP10).',
+    badge: 'PRINTKARR ANDROID APP',
+    title: 'Share PDFs straight from WhatsApp & watch your rider live',
+    sub: 'Skip opening the browser every time. Share any PDF or photo from WhatsApp directly into the PrintKarr app, track delivery live, and save 10% with code APP10.',
     cta: 'Download Android App (6.4 MB)',
-    stepsTitle: 'Quick 3-step install (100% safe official PrintKarr app):',
+    stepsTitle: '3-step install (official PrintKarr APK):',
     steps: '1. Tap Download → 2. Open PrintKarr.apk → 3. Tap Allow & Install',
     perks: [
       { title: 'WhatsApp Share-to-Print', body: 'Tap Share on any PDF or photo → pick PrintKarr directly.' },
-      { title: 'Live Rider Map & Updates', body: 'See your rider route and distance updates right on your phone.' },
-      { title: 'App-Only 10% OFF (APP10)', body: 'Instant discount up to ₹30 on app orders of ₹50+.' },
-      { title: 'FREE Delivery Above ₹149', body: 'Same Vapi & Daman rates + ₹0 Chala hub pickup.' },
+      { title: 'Live Rider Map & Alerts', body: 'See rider distance and status updates right on your phone.' },
+      { title: 'App-Only 10% OFF (APP10)', body: 'Instant savings up to ₹30 on app orders of ₹50+.' },
+      { title: 'FREE Delivery Above ₹149', body: 'Same Chala rates + ₹0 self-pickup anytime.' },
     ],
   },
   gu: {
-    badge: 'PrintKarr Android એપ',
-    title: 'WhatsApp માંથી સીધી PDF શેર કરો અને રાઈડર લાઈવ ટ્રેક કરો',
-    sub: 'વારંવાર ઓર્ડર માટે સૌથી સરળ રસ્તો. WhatsApp માંથી સીધી ફાઈલ શેર કરો, લાઈવ ડિલિવરી ટ્રેક કરો અને એપ પર 10% OFF (કોડ: APP10) મેળવો.',
+    badge: 'PRINTKARR ANDROID એપ',
+    title: 'WhatsApp માંથી સીધી PDF શેર કરો અને રાઈડર લાઈવ જુઓ',
+    sub: 'વારંવાર બ્રાઉઝર ખોલવાની જરૂર નહીં. WhatsApp માંથી સીધી PDF શેર કરો, લાઈવ ડિલિવરી ટ્રેક કરો અને APP10 કોડથી 10% બચાવો.',
     cta: 'Android એપ ડાઉનલોડ કરો (6.4 MB)',
-    stepsTitle: 'ઇન્સ્ટોલ કરવાના 3 સરળ સ્ટેપ (100% સુરક્ષિત ઓફિશિયલ એપ):',
-    steps: '1. Download દબાવો → 2. PrintKarr.apk ખોલો → 3. Allow & Install દબાવો',
+    stepsTitle: '3 સરળ સ્ટેપમાં ઇન્સ્ટોલ:',
+    steps: '1. Download દબાવો → 2. PrintKarr.apk ખોલો → 3. Allow & Install',
     perks: [
       { title: 'WhatsApp થી સીધું પ્રિન્ટ', body: 'કોઈપણ PDF પર Share દબાવો → PrintKarr પસંદ કરો.' },
-      { title: 'લાઈવ રાઈડર મેપ અને અપડેટ', body: 'તમારો ઓર્ડર ક્યાં પહોંચ્યો તે ફોન પર લાઈવ જુઓ.' },
+      { title: 'લાઈવ રાઈડર મેપ', body: 'તમારો ઓર્ડર ક્યાં પહોંચ્યો તે ફોન પર લાઈવ જુઓ.' },
       { title: 'એપ પર 10% OFF (APP10)', body: '₹50+ એપ ઓર્ડર પર ₹30 સુધીની બચત.' },
       { title: '₹149 ઉપર ફ્રી ડિલિવરી', body: 'ચાલા હબ પિકઅપ હંમેશા ₹0.' },
     ],
   },
   hinglish: {
-    badge: 'PrintKarr Android App',
+    badge: 'PRINTKARR ANDROID APP',
     title: 'WhatsApp se seedha PDF share karo aur rider live track karo',
-    sub: 'Baar-baar browser kholne ka jhanjhat chhodo. WhatsApp se seedha PDF PrintKarr app par share karo, live rider location dekho aur app orders par 10% OFF (Code: APP10) pao.',
+    sub: 'Baar-baar browser kholne ka jhanjhat chhodo. WhatsApp se seedha PDF PrintKarr app par share karo aur code APP10 se 10% OFF pao.',
     cta: 'Download PrintKarr App (6.4 MB)',
-    stepsTitle: 'Install karne ke 3 aasaan steps (100% safe official app):',
-    steps: '1. Download tap karo → 2. PrintKarr.apk kholo → 3. Allow & Install dabao',
+    stepsTitle: 'Install karne ke 3 steps:',
+    steps: '1. Download tap karo → 2. PrintKarr.apk kholo → 3. Allow & Install',
     perks: [
       { title: 'WhatsApp Share-to-Print', body: 'Kisi bhi PDF par Share dabao → PrintKarr chuno.' },
-      { title: 'Live Rider Map & Updates', body: 'Rider kitni door hai, phone par live dekho.' },
+      { title: 'Live Rider Map', body: 'Rider kitni door hai, phone par live dekho.' },
       { title: 'App-Only 10% OFF (APP10)', body: '₹50+ app order par ₹30 tak turant discount.' },
       { title: '₹149+ par FREE Delivery', body: 'Chala Hub self-pickup hamesha ₹0.' },
     ],
@@ -55,17 +55,17 @@ const COPY_MAP = {
 const c = COPY_MAP[lang] || COPY_MAP.en;
 ---
 
-<section id="get-app" class="bg-white py-10 sm:py-14 border-b border-slate-200" aria-label="Download PrintKarr Android App">
+<section id="get-app" class="bg-white py-12 sm:py-16 border-b border-[#D4D0C7]" aria-label="Download PrintKarr Android App">
   <div class="container">
-    <div class="pk-press-card overflow-hidden bg-slate-50/70 p-5 sm:p-8">
+    <div class="rounded-[20px] border border-[#D4D0C7] bg-[#FAF9F6] p-6 sm:p-8">
       <div class="grid lg:grid-cols-12 gap-6 items-center">
         <div class="lg:col-span-7 space-y-3.5">
-          <span class="pk-stamp-tag bg-[#EEF2FF] text-[#2440E6]">{c.badge}</span>
+          <span class="text-xs font-semibold tracking-[0.04em] text-[#854D0E]">{c.badge}</span>
 
-          <h2 class="text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-slate-900">
+          <h2 class="text-2xl sm:text-3xl font-bold leading-tight tracking-[-0.02em] text-[#111315]" style="font-family: var(--font-family-heading);">
             {c.title}
           </h2>
-          <p class="text-sm sm:text-base leading-relaxed text-slate-600 max-w-xl">
+          <p class="text-sm sm:text-base leading-relaxed text-[#4A4E54] max-w-xl">
             {c.sub}
           </p>
 
@@ -73,7 +73,7 @@ const c = COPY_MAP[lang] || COPY_MAP.en;
             <a
               href="/downloads/printkarr.apk"
               download="PrintKarr.apk"
-              class="pk-press-btn pk-press-btn--cobalt text-sm px-5"
+              class="shimmer-btn pk-press-btn pk-press-btn--yellow text-sm px-5"
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -82,22 +82,22 @@ const c = COPY_MAP[lang] || COPY_MAP.en;
               </svg>
               <span>{c.cta}</span>
             </a>
-            <span class="pk-num text-xs font-bold px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-800">
-              App Code: APP10
+            <span class="pk-mono text-xs font-bold px-3.5 py-2.5 rounded-[10px] bg-[#111315] text-[#FACC15]">
+              CODE: APP10
             </span>
           </div>
 
-          <div class="rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs text-slate-600 max-w-lg">
-            <strong class="block font-semibold text-slate-900">{c.stepsTitle}</strong>
+          <div class="rounded-[12px] bg-white border border-[#D4D0C7] px-3.5 py-2.5 text-xs text-[#4A4E54] max-w-lg">
+            <strong class="block font-semibold text-[#111315]">{c.stepsTitle}</strong>
             <span class="block mt-0.5">{c.steps}</span>
           </div>
         </div>
 
-        <div class="lg:col-span-5 grid sm:grid-cols-2 gap-2.5">
+        <div class="lg:col-span-5 grid sm:grid-cols-2 gap-3">
           {c.perks.map((perk) => (
-            <div class="rounded-xl bg-white border border-slate-200 p-3.5">
-              <strong class="block text-sm font-bold text-slate-900">{perk.title}</strong>
-              <span class="block text-xs text-slate-600 mt-1 leading-relaxed">{perk.body}</span>
+            <div class="rounded-[14px] bg-white border border-[#D4D0C7] p-4">
+              <strong class="block text-sm font-semibold text-[#111315]">{perk.title}</strong>
+              <span class="block text-xs text-[#4A4E54] mt-1 leading-relaxed">{perk.body}</span>
             </div>
           ))}
         </div>

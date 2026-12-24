@@ -15,23 +15,39 @@ const {
 
 const sizes = {
   sm: 'text-[1.0625rem]',
-  md: 'text-[1.25rem] sm:text-[1.375rem]',
+  md: 'text-[1.0625rem] sm:text-[1.425rem]',
   lg: 'text-[1.875rem] sm:text-[2.25rem]',
 };
 
-const tone = light ? 'text-on-accent' : 'text-ink';
+const dotSizes = {
+  sm: 'w-2.5 h-2.5',
+  md: 'w-2.5 h-2.5 sm:w-3 sm:h-3',
+  lg: 'w-3.5 h-3.5',
+};
+
+const tone = light ? 'text-[#FAF9F6]' : 'text-[#111315]';
 ---
 
 <a
   href={href}
   class:list={[
-    'inline-flex items-center gap-2 no-underline',
+    'inline-flex items-center gap-1.5 sm:gap-2.5 no-underline group',
     tone,
     className,
   ]}
   aria-label="PrintKarr home"
 >
-  <span class:list={['font-semibold tracking-[-0.04em] leading-none', sizes[size]]}>
+  <span
+    class:list={[
+      'inline-block rounded-[4px] bg-[#FACC15] shrink-0 transition-transform duration-150 group-hover:rotate-12',
+      dotSizes[size],
+    ]}
+    aria-hidden="true"
+  ></span>
+  <span
+    class:list={['font-bold tracking-[-0.03em] leading-none', sizes[size]]}
+    style="font-family: var(--font-family-heading);"
+  >
     PrintKarr
   </span>
 </a>

@@ -1,12 +1,11 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import PressHeroAndCommand from '../marketing/PressHeroAndCommand.astro';
-import ReadyPrintsShop from '../marketing/ReadyPrintsShop.astro';
 import CompareVsQuickApps from '../marketing/CompareVsQuickApps.astro';
-import SpecialtyGuidesAndCalls from '../marketing/SpecialtyGuidesAndCalls.astro';
+import StudioServicesAndTariff from '../marketing/StudioServicesAndTariff.astro';
+import ReadyPrintsShop from '../marketing/ReadyPrintsShop.astro';
 import RatePassLeadCapture from '../marketing/RatePassLeadCapture.astro';
 import AppDownloadBanner from '../marketing/AppDownloadBanner.astro';
-import Process from '../marketing/Process.astro';
 import GoogleReviews from '../marketing/GoogleReviews.astro';
 import LocalCoverage from '../marketing/LocalCoverage.astro';
 import FAQ from '../marketing/FAQ.astro';
@@ -73,14 +72,13 @@ const structuredData = {
     rating={googleSnap.rating}
     reviewCount={googleSnap.userRatingCount}
   />
-  <ReadyPrintsShop lang={lang} />
   <CompareVsQuickApps lang={lang} />
-  <SpecialtyGuidesAndCalls lang={lang} />
+  <StudioServicesAndTariff lang={lang} />
+  <ReadyPrintsShop lang={lang} />
+  <GoogleReviews snapshot={googleSnap} lang={lang} showStudioBanner={true} />
+  <LocalCoverage lang={lang} />
   <RatePassLeadCapture lang={lang} />
   <AppDownloadBanner lang={lang} />
-  <Process lang={lang} />
-  <GoogleReviews snapshot={googleSnap} lang={lang} />
-  <LocalCoverage lang={lang} />
   <FAQ lang={lang} />
   <ClosingCta lang={lang} />
 </MarketingLayout>

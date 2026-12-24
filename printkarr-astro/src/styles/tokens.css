@@ -980,18 +980,18 @@
   }
 
   .pk-enter {
-    animation: pk-spring-in 520ms var(--ease-spring-snappy) both;
+    animation: pk-spring-in 240ms var(--ease-out) both;
   }
 
-  .pk-enter-d1 { animation-delay: 70ms; }
-  .pk-enter-d2 { animation-delay: 140ms; }
-  .pk-enter-d3 { animation-delay: 210ms; }
+  .pk-enter-d1 { animation-delay: 50ms; }
+  .pk-enter-d2 { animation-delay: 100ms; }
+  .pk-enter-d3 { animation-delay: 150ms; }
 }
 
 @keyframes pk-spring-in {
   from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.98);
+    opacity: 0.01;
+    transform: translate3d(0, 10px, 0) scale(0.99);
   }
   to {
     opacity: 1;
@@ -1048,154 +1048,278 @@
 }
 
 /* ==========================================================================
-   PrintKarr Minimal Startup Design System (Zero Neobrutalism · Zero Slop)
-   Cool Slate Paper (#F8FAFC) · Crisp White (#FFFFFF) · Deep Slate (#0F172A)
-   Brand Cobalt (#2440E6) · Soft Emerald (#059669) · Warm Amber Highlight
+   PrintKarr Studio Design System (Stitch DESIGN.md + UI/UX Pro Max + Motion Primitives)
+   Warm Alabaster (#FAF9F6) · Pure White (#FFFFFF) · Stone Low (#F3F1EC) · Hairline (#D4D0C7)
+   Deep Obsidian (#111315) · Studio Yellow (#FACC15 / #0F1110) · Studio Gold (#854D0E) · Deep Teal (#005959)
+   Type: Outfit (Display/Headlines) · Inter (Body/UI) · Space Mono (Prices/Specs/ETAs)
    ========================================================================== */
 :root {
-  --pk-warm-paper: #F8FAFC;
-  --pk-press-ink: #0F172A;
-  --pk-press-cobalt: #2440E6;
-  --pk-press-cobalt-deep: #1D35C4;
-  --pk-press-cobalt-soft: #EEF2FF;
-  --pk-press-yellow: #FDE047;
-  --pk-press-yellow-soft: #FEFCE8;
-  --pk-press-green: #059669;
-  --pk-press-green-soft: #ECFDF5;
-  --pk-press-red: #DC2626;
-  --pk-press-red-soft: #FEF2F2;
-  --pk-press-line: #E2E8F0;
+  --pk-surface: #FAF9F6;
+  --pk-surface-low: #F3F1EC;
+  --pk-surface-med: #EAE7E0;
+  --pk-surface-high: #DFDCD4;
+  --pk-paper: #FFFFFF;
+  --pk-obsidian: #111315;
+  --pk-obsidian-soft: #1E2125;
+  --pk-obsidian-border: #353940;
+  --pk-ink: #111315;
+  --pk-ink-variant: #4A4E54;
+  --pk-outline: #71757C;
+  --pk-line: #D4D0C7;
 
-  /* Override global site surfaces for 100% minimal startup cohesion across all subpages */
-  --color-background-body: #F8FAFC;
+  --pk-studio-yellow: #FACC15;
+  --pk-studio-yellow-hover: #EAB308;
+  --pk-studio-yellow-ink: #0F1110;
+  --pk-studio-yellow-container: #FEF08A;
+  --pk-studio-cream: #FEF9C3;
+  --pk-studio-gold: #854D0E;
+  --pk-studio-teal: #005959;
+  --pk-studio-teal-soft: #D7F3F2;
+
+  /* Legacy alias bindings so every existing subpage inherits PrintKarr Studio seamlessly */
+  --pk-warm-paper: #FAF9F6;
+  --pk-press-ink: #111315;
+  --pk-press-cobalt: #111315;
+  --pk-press-cobalt-deep: #000000;
+  --pk-press-cobalt-soft: #FEF9C3;
+  --pk-press-yellow: #FACC15;
+  --pk-press-yellow-soft: #FEF9C3;
+  --pk-press-green: #005959;
+  --pk-press-green-soft: #D7F3F2;
+  --pk-press-red: #BA1A1A;
+  --pk-press-red-soft: #FFDAD6;
+  --pk-press-line: #D4D0C7;
+
+  /* Override global Astryx/Tailwind surface tokens site-wide */
+  --color-background-body: #FAF9F6;
   --color-background-surface: #FFFFFF;
-  --color-background-muted: #F1F5F9;
-  --color-border: #E2E8F0;
-  --color-border-emphasized: #CBD5E1;
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #475569;
-  --color-info: #2440E6;
-  --color-text-info: #1D35C4;
-  --color-background-blue: #EEF2FF;
-  --shadow-low: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-med: 0 4px 16px -4px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --shadow-high: 0 14px 36px -12px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --color-background-muted: #F3F1EC;
+  --color-background-gray: #EAE7E0;
+  --color-border: #D4D0C7;
+  --color-border-emphasized: #B8B3A8;
+  --color-text-primary: #111315;
+  --color-text-secondary: #4A4E54;
+  --color-icon-secondary: #71757C;
+  --color-on-light: #111315;
+  --color-on-dark: #FAF9F6;
+  --color-accent: #111315;
+  --color-on-accent: #FAF9F6;
+  --color-info: #FACC15;
+  --color-text-info: #854D0E;
+  --color-on-info: #0F1110;
+  --color-background-blue: #FEF9C3;
+  --color-text-success: #005959;
+  --color-background-green: #D7F3F2;
+  --color-text-error: #BA1A1A;
+  --color-background-red: #FFDAD6;
+
+  /* PrintKarr Studio Typography */
+  --font-family-heading: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-family-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-code: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --shadow-low: 0 1px 2px rgba(17, 19, 21, 0.04);
+  --shadow-med: 0 6px 20px -6px rgba(17, 19, 21, 0.08), 0 1px 3px rgba(17, 19, 21, 0.04);
+  --shadow-high: 0 16px 38px -14px rgba(17, 19, 21, 0.16), 0 2px 6px rgba(17, 19, 21, 0.06);
 }
 
 .pk-home-canvas {
-  background-color: #F8FAFC;
-  color: #0F172A;
+  background-color: var(--pk-surface);
+  color: var(--pk-ink);
 }
 
-/* Minimal Startup Elevated Card (hairline border + soft diffused shadow) */
+/* Stitch Studio Editorial Dot Grid */
+.studio-dot-grid {
+  background-color: var(--pk-surface);
+  background-image: radial-gradient(#D4D0C7 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Studio Yellow Highlight Marker Span */
+.pk-highlight {
+  background-color: var(--pk-studio-yellow);
+  color: var(--pk-studio-yellow-ink);
+  padding: 0.06em 0.32em;
+  border-radius: 6px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* GPU-composited Shimmer Button (transform only) */
+.shimmer-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.shimmer-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-110%, 0, 0);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  pointer-events: none;
+  animation: pk-studio-shimmer 3.2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+@keyframes pk-studio-shimmer {
+  0%, 55% { transform: translate3d(-110%, 0, 0); }
+  100% { transform: translate3d(120%, 0, 0); }
+}
+
+/* Infinite Seamless Obsidian Marquee (GPU transform only) */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: pk-studio-marquee 28s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes pk-studio-marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Tactile Bento Card Motion Primitive */
+.bento-card {
+  transition: transform 180ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bento-card:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: var(--pk-ink);
+    box-shadow: var(--shadow-med);
+  }
+}
+
+.bento-card:active {
+  transform: scale3d(0.985, 0.985, 1);
+}
+
+/* PrintKarr Studio Elevated & Architectural Cards */
 .pk-press-card {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 18px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -14px rgba(15, 23, 42, 0.08);
+  border: 1px solid #D4D0C7;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.04);
   transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 
 .pk-press-card-soft {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: 1px solid #D4D0C7;
   border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.03);
   transition: border-color 160ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
 
-.pk-press-card-soft:hover {
-  border-color: #CBD5E1;
-  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.1);
+@media (hover: hover) and (pointer: fine) {
+  .pk-press-card-soft:hover {
+    border-color: #111315;
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--shadow-med);
+  }
 }
 
-/* Refined Minimal Startup CTA Button */
+@layer components {
+/* PrintKarr Studio Primary & Secondary CTA Buttons (in @layer components so Tailwind hidden/sm:inline-flex utilities always win) */
 .pk-press-btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   min-block-size: 46px;
-  padding: 0.625rem 1.25rem;
+  padding: 0.65rem 1.25rem;
   border-radius: 12px;
   border: 1px solid transparent;
+  font-family: var(--font-family-body);
   font-weight: 600;
   font-size: 0.9375rem;
-  line-height: 1.15;
+  line-height: 1.2;
   text-decoration: none;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
-  transition: transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+  transition: transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 140ms ease-out, border-color 140ms ease-out;
+}
 }
 
-.pk-press-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.16);
+@media (hover: hover) and (pointer: fine) {
+  .pk-press-btn:hover {
+    transform: translate3d(0, -1px, 0);
+    box-shadow: 0 8px 20px -8px rgba(17, 19, 21, 0.18);
+  }
 }
 
 .pk-press-btn:active {
-  transform: scale(0.985);
+  transform: scale3d(0.975, 0.975, 1);
 }
 
-.pk-press-btn--yellow {
-  background: #FFFFFF;
-  color: #0F172A;
-  border-color: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.2);
-}
-
-.pk-press-btn--yellow:hover {
-  background: #F8FAFC;
-}
-
+.pk-press-btn--yellow,
 .pk-press-btn--cobalt {
-  background-color: #2440E6 !important;
-  color: #FFFFFF !important;
-  border-color: #2440E6 !important;
+  background-color: #FACC15 !important;
+  color: #0F1110 !important;
+  border-color: #FACC15 !important;
 }
 
+.pk-press-btn--yellow:hover,
 .pk-press-btn--cobalt:hover {
-  background-color: #1D35C4 !important;
-  border-color: #1D35C4 !important;
+  background-color: #EAB308 !important;
+  border-color: #EAB308 !important;
 }
 
 .pk-press-btn--ink {
-  background: #0F172A;
-  color: #FFFFFF;
-  border-color: #0F172A;
+  background-color: #111315;
+  color: #FAF9F6;
+  border-color: #111315;
 }
 
 .pk-press-btn--ink:hover {
-  background: #1E293B;
+  background-color: #26292D;
 }
 
 .pk-press-btn--paper {
-  background: #FFFFFF;
-  color: #0F172A;
-  border-color: #E2E8F0;
+  background-color: #FFFFFF;
+  color: #111315;
+  border-color: #D4D0C7;
 }
 
 .pk-press-btn--paper:hover {
-  background: #F8FAFC;
-  border-color: #CBD5E1;
+  background-color: #F3F1EC;
+  border-color: #111315;
 }
 
-/* Subtle section divider */
+/* Hairline section divider */
 .pk-perf-line {
   border: 0;
-  border-top: 1px solid #E2E8F0;
+  border-top: 1px solid #D4D0C7;
 }
 
-/* Quiet minimal pill badge (no harsh borders) */
+/* Studio Eyebrow Pill Tag */
 .pk-stamp-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid rgba(36, 64, 230, 0.14);
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 9999px;
+  border: 1px solid #D4D0C7;
+  background-color: #FFFFFF;
+  color: #854D0E;
+  font-family: var(--font-family-body);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.02em;
+}
+
+/* Space Mono tabular numerals for prices, GSM, ETAs */
+.pk-mono {
+  font-family: var(--font-family-code);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 /* Rotating search hint roll */

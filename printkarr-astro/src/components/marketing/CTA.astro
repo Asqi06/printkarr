@@ -9,43 +9,47 @@ const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].home;
 ---
 
-<section class="py-12 lg:py-20" aria-labelledby="cta-title">
+<section class="py-12 lg:py-16" aria-labelledby="cta-title">
   <div class="container">
-    <div class="relative overflow-hidden rounded-[14px] bg-ink text-paper px-6 py-12 sm:px-12 sm:py-16 lg:px-16 pk-reveal">
-      <div class="max-w-2xl">
-        <p class="text-xs font-medium text-paper/75">
-          {t.closingEyebrow}
-        </p>
+    <div class="relative overflow-hidden rounded-[20px] border border-[#353940] bg-[#111315] text-[#FAF9F6] px-6 py-10 sm:px-12 sm:py-14 pk-reveal">
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-8">
+          <span class="pk-mono text-xs font-bold uppercase tracking-[0.06em] text-[#FACC15]">
+            {t.closingEyebrow}
+          </span>
 
-        <h2 id="cta-title" class="pk-display mt-4 text-[clamp(2rem,4.2vw,3.3rem)] text-paper">
-          {t.closingTitle}
-        </h2>
+          <h2 id="cta-title" class="mt-3 text-2xl sm:text-4xl font-bold leading-tight tracking-[-0.03em] text-[#FAF9F6]" style="font-family: var(--font-family-heading);">
+            {t.closingTitle}
+          </h2>
 
-        <p class="mt-4 text-sm sm:text-base leading-relaxed text-paper/80 mb-8">
-          {t.closingSubtitle}
-        </p>
+          <p class="mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-[#B8BCC2]">
+            {t.closingSubtitle}
+          </p>
+        </div>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <a href={localizePath('/order', lang)} class="btn-accent px-7 py-3.5 text-base">
-            {t.closingPrimaryCta}
+        <div class="lg:col-span-4 flex flex-col gap-2.5">
+          <a href={localizePath('/order', lang)} class="shimmer-btn pk-press-btn pk-press-btn--yellow w-full text-sm sm:text-base">
+            <span>{t.closingPrimaryCta}</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14M13 6l6 6-6 6"/>
             </svg>
           </a>
-          <a
-            href={localizePath('/printing-prices', lang)}
-            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-paper/30 text-paper font-medium text-sm sm:text-base transition-colors hover:bg-paper/10"
-          >
-            {t.closingSecondaryCta}
-          </a>
-          <a
-            href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20a%20printing%20quote%20in%20Vapi%20%2F%20Daman"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full border border-paper/20 text-paper/90 font-medium text-sm transition-colors hover:bg-paper/10 hover:text-paper"
-          >
-            WhatsApp Quote
-          </a>
+          <div class="grid grid-cols-2 gap-2.5">
+            <a
+              href={localizePath('/printing-prices', lang)}
+              class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-[#353940] bg-[#1E2125] px-4 text-xs font-semibold text-[#FAF9F6] no-underline hover:border-[#FACC15] transition-colors"
+            >
+              {t.closingSecondaryCta}
+            </a>
+            <a
+              href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20a%20printing%20quote%20in%20Vapi%20%2F%20Daman"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-[#353940] bg-[#1E2125] px-4 text-xs font-semibold text-[#FACC15] no-underline hover:border-[#FACC15] transition-colors"
+            >
+              WhatsApp Desk
+            </a>
+          </div>
         </div>
       </div>
     </div>

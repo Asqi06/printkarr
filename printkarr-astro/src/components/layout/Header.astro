@@ -2,7 +2,6 @@
 import { getUserFromRequest } from '../../lib/auth/session';
 import { env as cfEnv } from 'cloudflare:workers';
 import Brand from '../ui/Brand.astro';
-import PrintOrderButton from '../ui/PrintOrderButton.astro';
 import {
   COPY,
   isLocalizedPagePath,
@@ -25,51 +24,59 @@ const t = COPY[lang].nav;
 
 const sessionUser = await getUserFromRequest(Astro.request, cfEnv);
 
-const isApp = /^\/(order|customer|account|admin|partner|track|pay|login|s|ops-gate-pk94)(\/|$)/.test(basePath);
+const isApp = /^\/(customer|account|admin|partner|pay|login|s|ops-gate-pk94)(\/|$)/.test(basePath);
+const isOrderFlow = basePath === '/order' || basePath.startsWith('/order/');
 const isActive = (href: string) =>
   href === '/' ? basePath === '/' : basePath === href || basePath.startsWith(`${href}/`);
 
-const shopHref = `${localizePath('/', lang)}#ready-shop`;
-
-const dockLinks = [
-  { href: shopHref, base: '/shop', label: lang === 'gu' ? 'રેડી શોપ' : 'Shop', short: lang === 'gu' ? 'શોપ' : 'Shop', mobile: true },
-  { href: localizePath('/printing-prices', lang), base: '/printing-prices', label: t.prices, short: t.prices, mobile: true },
-  { href: 'tel:+919016703180', base: '/call', label: lang === 'gu' ? 'કૉલ કરો' : 'Call', short: lang === 'gu' ? 'કૉલ' : 'Call', mobile: true },
-];
-
+const homeHref = localizePath('/', lang);
+const orderHref = localizePath('/order', lang);
+const packsHref = '/packs';
+const bulkHref = '/business-printing-india';
+const pricesHref = localizePath('/printing-prices', lang);
 const isCustomerSession = sessionUser?.role === 'customer';
 const accountHref = isCustomerSession ? '/customer' : '/login';
 
 const desktopLinks = [
-  { href: shopHref, base: '/shop', label: lang === 'gu' ? 'રેડી શોપ' : 'Ready Shop' },
-  { href: localizePath('/printing-prices', lang), base: '/printing-prices', label: t.prices },
-  { href: localizePath('/printing-in-vapi', lang), base: '/printing-in-vapi', label: 'Vapi' },
-  { href: localizePath('/printing-in-daman', lang), base: '/printing-in-daman', label: 'Daman' },
-  { href: '/refer-and-earn', base: '/refer-and-earn', label: t.refer },
+  { href: homeHref, base: '/', label: t.home },
+  { href: orderHref, base: '/order', label: lang === 'gu' ? 'પ્રિન્ટ & અપલોડ' : 'Print & Upload' },
+  { href: packsHref, base: '/packs', label: lang === 'gu' ? 'લોકલ પેક્સ' : 'Local Packs' },
+  { href: bulkHref, base: '/business-printing-india', label: 'GIDC Bulk' },
+  { href: pricesHref, base: '/printing-prices', label: t.prices },
+];
+
+const mobileQuickLinks = [
+  { href: orderHref, base: '/order', label: lang === 'gu' ? 'ઓર્ડર' : 'Order' },
+  { href: packsHref, base: '/packs', label: lang === 'gu' ? 'પેક્સ' : 'Packs' },
+  { href: bulkHref, base: '/business-printing-india', label: 'Bulk' },
+];
+
+const dockLinks = [
+  { href: packsHref, base: '/packs', label: lang === 'gu' ? 'પેક્સ' : 'Packs', short: lang === 'gu' ? 'પેક્સ' : 'Packs' },
+  { href: pricesHref, base: '/printing-prices', label: t.prices, short: t.prices },
+  { href: 'tel:+919016703180', base: '/call', label: lang === 'gu' ? 'કૉલ' : 'Call', short: lang === 'gu' ? 'કૉલ' : 'Call' },
 ];
 
 const menuLinks = [
-  { href: localizePath('/', lang), base: '/', label: t.home },
-  { href: localizePath('/printing-prices', lang), base: '/printing-prices', label: t.prices },
-  { href: '/business-printing-india', base: '/business-printing-india', label: 'Business printing (Pan-India)' },
-  { href: '/brochure-printing-india', base: '/brochure-printing-india', label: 'Brochures & catalogues (India)' },
-  { href: '/custom-sticker-printing-india', base: '/custom-sticker-printing-india', label: 'Custom stickers & labels (India)' },
-  { href: '/online-bulk-printing-india', base: '/online-bulk-printing-india', label: 'Bulk PDF & book printing (India)' },
-  { href: '/refer-and-earn', base: '/refer-and-earn', label: t.refer },
-  ...(isCustomerSession ? [{ href: '/customer/referrals', base: '/customer/referrals', label: 'My Referral Tracker' }] : []),
-  { href: localizePath('/how-it-works', lang), base: '/how-it-works', label: t.howItWorks },
+  { href: homeHref, base: '/', label: t.home },
+  { href: orderHref, base: '/order', label: 'Upload & Print Order' },
+  { href: packsHref, base: '/packs', label: 'Local Packs & Ready Prints' },
+  { href: bulkHref, base: '/business-printing-india', label: 'GIDC & Business Bulk Desk' },
+  { href: pricesHref, base: '/printing-prices', label: t.prices },
+  { href: '/brochure-printing-india', base: '/brochure-printing-india', label: 'Brochures & Catalogues' },
+  { href: '/custom-sticker-printing-india', base: '/custom-sticker-printing-india', label: 'Custom Stickers & Labels' },
+  { href: '/online-bulk-printing-india', base: '/online-bulk-printing-india', label: 'Bulk PDF & Book Printing' },
+  { href: '/spiral-binding-vapi', base: '/spiral-binding-vapi', label: 'Spiral & Thesis Binding' },
   { href: localizePath('/printing-in-vapi', lang), base: '/printing-in-vapi', label: COPY[lang].footer.printingVapi },
   { href: localizePath('/printing-in-daman', lang), base: '/printing-in-daman', label: COPY[lang].footer.printingDaman },
   { href: localizePath('/admit-card-printing', lang), base: '/admit-card-printing', label: COPY[lang].footer.admitCards },
-  { href: '/spiral-binding-vapi', base: '/spiral-binding-vapi', label: 'Spiral & thesis binding' },
+  { href: localizePath('/track', lang), base: '/track', label: t.track },
+  { href: '/refer-and-earn', base: '/refer-and-earn', label: t.refer },
   { href: localizePath('/for-shops', lang), base: '/for-shops', label: t.forShops },
   { href: localizePath('/faq', lang), base: '/faq', label: t.faq },
-  { href: localizePath('/track', lang), base: '/track', label: t.track },
+  { href: localizePath('/about', lang), base: '/about', label: COPY[lang].footer.aboutLink },
   { href: localizePath('/contact', lang), base: '/contact', label: t.contact },
 ];
-
-const homeHref = localizePath('/', lang);
-const orderHref = localizePath('/order', lang);
 
 function langSwitchHref(target: Lang): string {
   if (isLocalizedPagePath(basePath)) {
@@ -82,47 +89,30 @@ function langSwitchHref(target: Lang): string {
 }
 ---
 
-<header class="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-[0_1px_0_rgba(15,23,42,0.06)]" style="background-color: #FFFFFF;" data-header>
+<header class="sticky top-0 z-40 border-b border-[#D4D0C7] bg-white" data-header>
   <div class="container">
     {isApp ? (
-      <div class="flex h-[68px] items-center justify-between gap-3 sm:h-[76px]">
+      <div class="flex h-[64px] items-center justify-between gap-3 sm:h-[72px]">
         <div class="flex items-center gap-4">
           <Brand href={homeHref} size="md" />
           <a
             href={homeHref}
-            class="hidden items-center gap-1.5 text-xs font-medium text-ink-2 underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink sm:inline-flex"
+            class="hidden items-center gap-1.5 text-xs font-medium text-[#4A4E54] underline decoration-[#D4D0C7] underline-offset-4 transition-colors hover:text-[#111315] sm:inline-flex"
           >
             {t.backToSite}
           </a>
         </div>
 
         <div class="flex items-center gap-2">
-          <nav aria-label={t.languageLabel} data-pk-seg class="pk-seg bg-sheet">
-            {SUPPORTED_LANGS.map((code) => {
-              const active = code === lang;
-              const meta = LANG_META[code];
-              return (
-                <a
-                  href={langSwitchHref(code)}
-                  hreflang={meta.hreflang}
-                  lang={meta.htmlLang}
-                  data-lang-switch={code}
-                  aria-current={active ? 'true' : undefined}
-                  class:list={[
-                    'pk-seg-item inline-flex min-h-[34px] items-center rounded-[6px] px-2.5 text-[11px] font-medium no-underline transition-colors',
-                    active ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink',
-                  ]}
-                >
-                  <span class="sm:hidden">{meta.shortLabel}</span>
-                  <span class="hidden sm:inline">{meta.label}</span>
-                </a>
-              );
-            })}
-          </nav>
-
+          <a
+            href="tel:+919016703180"
+            class="pk-mono hidden sm:inline-flex text-xs font-bold text-[#4A4E54] hover:text-[#111315] no-underline"
+          >
+            +91 90167 03180
+          </a>
           <button
             type="button"
-            class="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-ink/20 bg-sheet text-ink transition-colors hover:bg-ink hover:text-paper active:scale-95 lg:hidden"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#D4D0C7] bg-[#FAF9F6] text-[#111315] transition-colors hover:border-[#111315] lg:hidden"
             aria-label="Open menu"
             aria-haspopup="dialog"
             data-menu-open
@@ -136,27 +126,55 @@ function langSwitchHref(target: Lang): string {
         </div>
       </div>
     ) : (
-      <div class="flex h-[68px] items-center justify-between gap-4 sm:h-[76px]">
-        <div class="flex items-center gap-8">
-          <Brand href={homeHref} size="md" />
-          <nav aria-label="Primary" class="hidden items-center gap-6 lg:flex">
-            {desktopLinks.map((link) => (
-              <a
-                href={link.href}
-                aria-current={isActive(link.base) ? 'page' : undefined}
-                class:list={[
-                  'inline-flex min-h-[40px] items-center text-sm no-underline transition-colors',
-                  isActive(link.base) ? 'font-semibold text-ink underline decoration-ink decoration-2 underline-offset-8' : 'font-normal text-ink-2 hover:text-ink',
-                ]}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        </div>
+      <div class="flex h-[58px] items-center justify-between gap-2 sm:h-[72px] sm:gap-3">
+        <Brand href={homeHref} size="md" class="shrink-0" />
 
-        <div class="flex items-center gap-3">
-          <nav aria-label={t.languageLabel} data-pk-seg class="pk-seg bg-paper">
+        <!-- Mobile inline quick links (exact Stitch Mobile Studio Header, fits 360px cleanly) -->
+        <nav aria-label="Primary sections" class="flex items-center gap-2 sm:gap-3 lg:hidden">
+          {mobileQuickLinks.map((link) => (
+            <a
+              href={link.href}
+              aria-current={isActive(link.base) ? 'page' : undefined}
+              class:list={[
+                'text-[11.5px] font-semibold no-underline transition-colors',
+                isActive(link.base)
+                  ? 'text-[#111315] border-b-2 border-[#FACC15] pb-0.5'
+                  : 'text-[#4A4E54] hover:text-[#111315]',
+              ]}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <!-- Desktop Stitch Studio Navigation -->
+        <nav aria-label="Primary" class="hidden items-center gap-7 lg:flex">
+          {desktopLinks.map((link) => (
+            <a
+              href={link.href}
+              aria-current={isActive(link.base) ? 'page' : undefined}
+              class:list={[
+                'inline-flex min-h-[38px] items-center text-[13px] font-semibold no-underline transition-colors',
+                isActive(link.base)
+                  ? 'text-[#111315] border-b-2 border-[#FACC15] pb-0.5'
+                  : 'text-[#4A4E54] hover:text-[#111315]',
+              ]}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <!-- Right utility actions: Mono Phone + Lang Switcher + Yellow WhatsApp CTA -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <a
+            href="tel:+919016703180"
+            class="pk-mono hidden xl:inline-flex items-center text-xs font-bold text-[#4A4E54] hover:text-[#111315] no-underline"
+          >
+            +91 90167 03180
+          </a>
+
+          <nav aria-label={t.languageLabel} class="hidden sm:inline-flex items-center rounded-[10px] border border-[#D4D0C7] bg-[#FAF9F6] p-0.5">
             {SUPPORTED_LANGS.map((code) => {
               const active = code === lang;
               const meta = LANG_META[code];
@@ -168,49 +186,35 @@ function langSwitchHref(target: Lang): string {
                   data-lang-switch={code}
                   aria-current={active ? 'true' : undefined}
                   class:list={[
-                    'pk-seg-item inline-flex min-h-[36px] items-center rounded-[6px] px-2.5 text-xs font-medium no-underline transition-colors sm:px-3',
-                    active ? 'bg-accent text-on-accent' : 'text-ink-2 hover:text-ink',
+                    'inline-flex min-h-[30px] items-center rounded-[8px] px-2 text-[11px] font-semibold no-underline transition-colors',
+                    active ? 'bg-[#111315] text-[#FAF9F6]' : 'text-[#4A4E54] hover:text-[#111315]',
                   ]}
                 >
-                  <span class="sm:hidden">{meta.shortLabel}</span>
-                  <span class="hidden sm:inline">{meta.label}</span>
+                  {meta.shortLabel}
                 </a>
               );
             })}
           </nav>
 
           <a
-            href={localizePath('/track', lang)}
-            class="hidden min-h-[40px] items-center text-sm font-normal text-ink-2 no-underline transition-colors hover:text-ink xl:inline-flex"
+            href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20want%20to%20print%20a%20document%20in%20Vapi%20%2F%20Daman."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[34px] sm:min-h-[40px] items-center justify-center rounded-[10px] bg-[#FACC15] px-2.5 sm:px-4 text-[11.5px] sm:text-xs font-semibold text-[#0F1110] no-underline hover:bg-[#EAB308] active:scale-[0.97] transition-all"
           >
-            {t.track}
+            WhatsApp
           </a>
-
-          <a
-            href={accountHref}
-            class="hidden min-h-[40px] items-center text-sm font-normal text-ink-2 no-underline transition-colors hover:text-ink lg:inline-flex"
-          >
-            {isCustomerSession ? t.account : t.login}
-          </a>
-
-          <PrintOrderButton
-            href={orderHref}
-            label={t.startPrint}
-            size="sm"
-            variant="obsidian"
-            class="hidden lg:inline-flex"
-          />
         </div>
       </div>
     )}
   </div>
 </header>
 
-{!isApp && (
+{!isApp && !isOrderFlow && (
   <nav class="pk-dock lg:hidden" aria-label="Mobile quick links" data-dock>
     <button
       type="button"
-      class="pk-dock-menu pk-dock-link min-h-[44px]"
+      class="pk-dock-menu pk-dock-link min-h-[42px]"
       aria-haspopup="dialog"
       data-menu-open
     >
@@ -220,20 +224,18 @@ function langSwitchHref(target: Lang): string {
     {dockLinks.map((link) => (
       <a
         href={link.href}
-        class:list={['pk-dock-link min-h-[44px]', !link.mobile && 'pk-dock-hide-sm']}
+        class="pk-dock-link min-h-[42px]"
         aria-current={isActive(link.base) ? 'page' : undefined}
       >
-        <span class="sm:hidden">{link.short}</span>
-        <span class="hidden sm:inline">{link.label}</span>
+        {link.short}
       </a>
     ))}
 
-    <a href={orderHref} class="pk-dock-login inline-flex min-h-[44px] sm:hidden">
+    <a
+      href={orderHref}
+      class="inline-flex min-h-[42px] items-center justify-center whitespace-nowrap rounded-full bg-[#FACC15] px-3.5 text-xs font-semibold text-[#0F1110] no-underline hover:bg-[#EAB308] active:scale-95 transition-transform"
+    >
       {t.startPrint}
-    </a>
-
-    <a href={accountHref} class="pk-dock-login hidden min-h-[44px] sm:inline-flex">
-      {isCustomerSession ? t.account : t.login}
     </a>
   </nav>
 )}
@@ -244,7 +246,7 @@ function langSwitchHref(target: Lang): string {
       <Brand href={homeHref} size="md" />
       <button
         type="button"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink bg-ink text-paper transition-transform hover:rotate-90 active:scale-95"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#111315] bg-[#111315] text-[#FAF9F6] transition-transform hover:rotate-90 active:scale-95"
         aria-label="Close menu"
         data-menu-close
       >
@@ -264,15 +266,15 @@ function langSwitchHref(target: Lang): string {
         return (
           <a
             href={langSwitchHref(code)}
-            hreflang={meta.hreflang}
+            hreflang={code !== 'hinglish' ? meta.hreflang : undefined}
             lang={meta.htmlLang}
             data-lang-switch={code}
             aria-current={active ? 'true' : undefined}
             class:list={[
-              'inline-flex min-h-[44px] items-center rounded-[8px] border px-4 text-sm font-medium no-underline transition-colors',
+              'inline-flex min-h-[40px] items-center rounded-[10px] border px-4 text-xs font-semibold no-underline transition-colors',
               active
-                ? 'border-ink bg-ink text-paper'
-                : 'border-line-strong bg-sheet text-ink hover:bg-tray',
+                ? 'border-[#111315] bg-[#111315] text-[#FAF9F6]'
+                : 'border-[#D4D0C7] bg-white text-[#111315] hover:border-[#111315]',
             ]}
           >
             {meta.label}
@@ -281,36 +283,36 @@ function langSwitchHref(target: Lang): string {
       })}
     </div>
 
-    <nav class="mt-6 flex flex-col overflow-y-auto sm:mt-8" aria-label="Full site">
+    <nav class="mt-6 flex flex-col overflow-y-auto" aria-label="Full site">
       {menuLinks.map((link, i) => (
         <a
           href={link.href}
-          class="group flex items-center justify-between gap-4 border-b border-ink/15 py-3 no-underline sm:py-3.5"
+          class="group flex items-center justify-between gap-4 border-b border-[#D4D0C7] py-3 no-underline hover:bg-[#FEF9C3]/60 px-2 transition-colors"
           aria-current={isActive(link.base) ? 'page' : undefined}
         >
-          <span class="text-[clamp(1.5rem,5.5vw,3.4rem)] font-medium leading-[1.06] tracking-[-0.04em] text-ink transition-transform duration-200 group-hover:translate-x-2 group-hover:text-accent">
+          <span class="text-xl sm:text-3xl font-bold tracking-[-0.03em] text-[#111315] transition-transform duration-150 group-hover:translate-x-1.5" style="font-family: var(--font-family-heading);">
             {link.label}
           </span>
-          <span class="pk-num shrink-0 text-sm text-ink-muted transition-colors group-hover:text-accent">
-            0{i + 1}
+          <span class="pk-mono shrink-0 text-xs font-bold text-[#854D0E]">
+            {String(i + 1).padStart(2, '0')}
           </span>
         </a>
       ))}
     </nav>
 
-    <div class="mt-auto flex flex-col gap-5 pt-6 sm:flex-row sm:items-end sm:justify-between">
-      <div class="flex flex-wrap gap-2">
-        <a href={orderHref} class="btn-accent px-5 py-2.5 text-sm" data-menu-close>
+    <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div class="flex flex-wrap gap-2.5">
+        <a href={orderHref} class="pk-press-btn pk-press-btn--yellow px-5 text-sm" data-menu-close>
           {t.startPrint}
         </a>
-        <a href={accountHref} class="btn-secondary px-5 py-2.5 text-sm" data-menu-close>
+        <a href={accountHref} class="pk-press-btn pk-press-btn--paper px-5 text-sm" data-menu-close>
           {isCustomerSession ? t.account : t.login}
         </a>
       </div>
-      <div class="text-xs leading-relaxed text-ink-muted">
-        <p class="font-semibold text-ink">PrintKarr Vapi &amp; Daman</p>
-        <p><a href="tel:+919016703180" class="hover:text-ink">+91 90167 03180</a></p>
-        <p>Sarjan Residency, Chala, Vapi, 396191</p>
+      <div class="text-xs leading-relaxed text-[#4A4E54]">
+        <p class="font-semibold text-[#111315]">PrintKarr · Chala, Vapi</p>
+        <p><a href="tel:+919016703180" class="pk-mono font-bold text-[#111315] no-underline">+91 90167 03180</a></p>
+        <p>Sarjan Residency, near Saga Casa, Chala, Vapi 396191</p>
       </div>
     </div>
   </div>
