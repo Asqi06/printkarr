@@ -1,0 +1,343 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import CTA from '../../components/marketing/CTA.astro';
+import { SITE_URL, buildOrganizationNode } from '../../lib/seo/schema';
+
+const pagePath = '/blogs/admit-card-printing-checklist';
+const pageUrl = `${SITE_URL}${pagePath}`;
+const metaTitle = 'Admit Card Size (cm), Print Guide & Checklist | PrintKarr';
+const metaDesc = 'Exact admit card paper size (A4: 21 × 29.7 cm), 100% scale rule, B&W vs colour rules for NEET, JEE, CAT, UGC NET, Madhyamik & IGNOU + printable checklist.';
+
+const examSpecs = [
+  { exam: 'NEET UG', size: 'A4 (21 × 29.7 cm)', color: 'Colour preferred', pages: '3–4 pages (print all)', note: 'Paste postcard (4×6 in) + passport photo before exam.' },
+  { exam: 'JEE Main', size: 'A4 (21 × 29.7 cm)', color: 'Colour or B&W', pages: '3–4 pages', note: 'Carry Self-Declaration page with left thumb & photo.' },
+  { exam: 'CAT (IIM)', size: 'A4 (21 × 29.7 cm)', color: 'Laser print (B&W/Colour)', pages: '1–2 pages', note: 'Keep barcode crisp; avoid shrinking margins.' },
+  { exam: 'UGC NET', size: 'A4 (21 × 29.7 cm)', color: 'Colour recommended', pages: '2–3 pages', note: 'Undertaking form must be clearly legible.' },
+  { exam: 'WB Madhyamik', size: 'A4 (21 × 29.7 cm)', color: 'B&W or Colour', pages: '1 page', note: 'Standard official sheet printed at 100% scale.' },
+  { exam: 'IGNOU Hall Ticket', size: 'A4 (21 × 29.7 cm)', color: 'B&W acceptable', pages: '1–2 pages', note: 'Bring IGNOU student ID alongside hall ticket.' },
+  { exam: 'SSC CGL / CHSL', size: 'A4 (21 × 29.7 cm)', color: 'Colour preferred', pages: '2–4 pages', note: 'Keep roll number, exam shift & QR code unobstructed.' },
+  { exam: 'Gujarat Board / GSSSB', size: 'A4 (21 × 29.7 cm)', color: 'Colour or B&W', pages: '1–2 pages', note: 'Carry original Aadhaar/photo ID matching hall ticket.' },
+];
+
+const steps = [
+  { step: '01 · Download original PDF', body: 'Always download the official admit card PDF straight from the exam portal. Avoid WhatsApp screenshots — screenshots blur barcodes and shrink text.' },
+  { step: '02 · Check password lock', body: 'Some portals lock the PDF with your Date of Birth or Application ID. Enter the password, print to PDF once unlocked, or send it safely on WhatsApp.' },
+  { step: '03 · Set paper to A4 Portrait', body: 'Select A4 (21 × 29.7 cm / 210 × 297 mm) in Portrait orientation. Do not use Letter or Legal paper, which clips headers or instructions.' },
+  { step: '04 · Print at 100% (Actual size)', body: 'Turn off "Fit to printable area" if it distorts the QR/barcode. Keep scale at 100% so your photo and barcode scan cleanly at the gate.' },
+  { step: '05 · Single-sided & spare copy', body: 'Print single-sided on clean 75 or 100 GSM white paper. Keep 1 extra copy folded flat in a clear sleeve or laminated (+₹30) if the exam allows.' },
+];
+
+const checklistItems = [
+  { id: 'c1', text: 'Printed on A4 paper (21 × 29.7 cm) in Portrait at 100% scale' },
+  { id: 'c2', text: 'Candidate photo, signature, roll number & QR/barcode are sharp' },
+  { id: 'c3', text: 'All instruction / self-declaration pages printed (not just page 1)' },
+  { id: 'c4', text: 'Original photo ID matches exact name & DOB on admit card' },
+  { id: 'c5', text: 'Spare copy packed flat in a protective clear folder' },
+  { id: 'c6', text: 'Extra passport-size photos pasted (only if required by your exam)' },
+];
+
+const faqs = [
+  {
+    q: 'What is the official admit card paper size in cm?',
+    a: 'Indian exam admit cards use standard A4 paper: 21 × 29.7 cm (210 × 297 mm, or 8.27 × 11.69 inches) in Portrait mode at 100% ("Actual size") scale.',
+  },
+  {
+    q: 'What does "printed admit card" mean on exam instructions?',
+    a: 'It means a physical hard copy printed on white A4 paper (single-sided recommended) — digital copies or PDFs shown on a mobile phone screen are not accepted at exam centres.',
+  },
+  {
+    q: 'Is colour or black & white printout required for admit cards?',
+    a: 'Unless the exam instruction line explicitly says "colour printout only", a sharp laser B&W printout is accepted for most exams (like IGNOU, SSC, Madhyamik). For NEET, UGC NET, and photo-heavy hall tickets, colour (₹6/side at PrintKarr) is safer and recommended.',
+  },
+  {
+    q: 'How many pages are in a CAT, NEET, or JEE admit card?',
+    a: 'CAT admit cards are typically 1–2 pages, while NEET UG and JEE Main are 3–4 pages including self-declaration and exam-day guidelines. Print all mandatory pages single-sided.',
+  },
+  {
+    q: 'Can I get a 1-page admit card printed and delivered urgently in Vapi or Daman?',
+    a: 'Yes. PrintKarr has zero minimum order. Upload your PDF on /order for ₹3 B&W / ₹6 Colour (+₹30 optional lamination) with Same-Day delivery (₹15 Vapi / ₹25 Daman), 15–45 min fast dispatch (₹20 base + ₹6/km, free above ₹149), or ₹0 Chala pickup.',
+  },
+];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationNode(),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Admit card printing', item: `${SITE_URL}/admit-card-printing` },
+        { '@type': 'ListItem', position: 3, name: 'Admit card size & checklist', item: pageUrl },
+      ],
+    },
+    {
+      '@type': 'Article',
+      headline: 'Admit Card Size in cm, Print Guide & 2026 Exam Checklist',
+      description: metaDesc,
+      url: pageUrl,
+      datePublished: '2026-12-01',
+      dateModified: '2026-12-26',
+      author: { '@id': `${SITE_URL}/#organization` },
+      publisher: { '@id': `${SITE_URL}/#organization` },
+      mainEntityOfPage: pageUrl,
+    },
+    {
+      '@type': 'HowTo',
+      name: 'How to print an exam admit card correctly on A4 paper',
+      totalTime: 'PT10M',
+      step: steps.map((s, idx) => ({
+        '@type': 'HowToStep',
+        position: idx + 1,
+        name: s.step,
+        text: s.body,
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ],
+};
+---
+
+<MarketingLayout
+  title={metaTitle}
+  description={metaDesc}
+  canonical={pagePath}
+  lang="en"
+  structuredData={structuredData}
+>
+  <article class="studio-dot-grid border-b border-[#D4D0C7] pt-8 pb-12 lg:pt-12 lg:pb-16">
+    <div class="container">
+      <div class="max-w-4xl mx-auto flex flex-col gap-8">
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Admit card printing', href: '/admit-card-printing' },
+            { label: 'Size & print checklist', href: pagePath },
+          ]}
+        />
+
+        <header class="flex flex-col gap-4 pk-enter">
+          <span class="text-xs font-semibold tracking-[0.04em] text-[#854D0E]">
+            EXAM PRINT GUIDE · UPDATED 2026
+          </span>
+          <h1
+            class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold leading-[1.08] tracking-[-0.025em] text-[#111315]"
+            style="font-family: var(--font-family-heading);"
+          >
+            Admit card paper size in cm &amp; <span class="pk-highlight">print checklist</span>
+          </h1>
+          <p class="text-sm sm:text-base leading-relaxed text-[#4A4E54] max-w-[60ch]">
+            Quick, exact reference for printing Indian exam hall tickets cleanly on the first try — dimensions, 100% scale rule, B&amp;W vs colour guide, and an interactive pre-exam checklist.
+          </p>
+        </header>
+
+        <!-- Direct Answer Box (AI Overview / Featured Snippet friendly) -->
+        <aside class="rounded-[16px] border border-[#111315] bg-[#111315] text-[#FAF9F6] p-5 sm:p-6">
+          <p class="pk-mono text-xs font-bold text-[#FACC15] mb-2">QUICK ANSWER · OFFICIAL SIZE</p>
+          <p class="text-sm sm:text-base leading-relaxed text-[#FAF9F6]">
+            <strong class="text-white">Standard Admit Card Size = A4 Paper: 21 × 29.7 cm (210 × 297 mm / 8.27 × 11.69 inches).</strong>{' '}
+            Always print single-sided in <strong class="text-white">Portrait</strong> mode at <strong class="text-white">100% ("Actual size")</strong> scale so candidate photos, signatures, and barcodes scan properly.
+            "Printed admit card" means a physical paper hard copy — mobile PDFs are rejected at exam gates.
+          </p>
+        </aside>
+
+        <!-- Exam-by-Exam Table -->
+        <section aria-labelledby="exam-table-heading" class="flex flex-col gap-3">
+          <h2
+            id="exam-table-heading"
+            class="text-2xl font-bold tracking-[-0.02em] text-[#111315]"
+            style="font-family: var(--font-family-heading);"
+          >
+            Exam-wise admit card size, pages &amp; colour rules
+          </h2>
+          <div class="overflow-x-auto rounded-[16px] border border-[#D4D0C7] bg-white">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-[#D4D0C7] bg-[#F3F1EC]">
+                  <th class="py-3 px-4 font-semibold text-[#111315]">Exam</th>
+                  <th class="py-3 px-4 font-semibold text-[#111315]">Paper Size</th>
+                  <th class="py-3 px-4 font-semibold text-[#111315]">B&amp;W / Colour</th>
+                  <th class="py-3 px-4 font-semibold text-[#111315]">Typical Pages</th>
+                  <th class="py-3 px-4 font-semibold text-[#111315]">Key Rule</th>
+                </tr>
+              </thead>
+              <tbody>
+                {examSpecs.map((row) => (
+                  <tr class="border-b border-[#D4D0C7] last:border-b-0 hover:bg-[#FEF9C3]/40 transition-colors">
+                    <td class="py-3 px-4 font-semibold text-[#111315] whitespace-nowrap">{row.exam}</td>
+                    <td class="py-3 px-4 pk-mono text-xs font-bold text-[#111315] whitespace-nowrap">{row.size}</td>
+                    <td class="py-3 px-4 text-[#4A4E54] whitespace-nowrap">{row.color}</td>
+                    <td class="py-3 px-4 text-[#4A4E54] whitespace-nowrap">{row.pages}</td>
+                    <td class="py-3 px-4 text-[#4A4E54]">{row.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-[#71757C]">
+            Always cross-check the latest official bulletin on your exam portal before printing — guidelines can change slightly each session.
+          </p>
+        </section>
+
+        <!-- Interactive Checklist -->
+        <section
+          aria-labelledby="interactive-checklist-heading"
+          class="rounded-[16px] border border-[#D4D0C7] bg-white p-5 sm:p-7 flex flex-col gap-4"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2
+                id="interactive-checklist-heading"
+                class="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#111315]"
+                style="font-family: var(--font-family-heading);"
+              >
+                Pre-exam print checklist
+              </h2>
+              <p class="text-xs sm:text-sm text-[#4A4E54] mt-0.5">
+                Tick off each item before leaving for your exam centre.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span
+                id="pk-ac-progress"
+                class="pk-mono rounded-full bg-[#FEF08A] px-3 py-1 text-xs font-bold text-[#111315]"
+              >
+                0 / {checklistItems.length} ready
+              </span>
+              <button
+                type="button"
+                id="pk-ac-print-btn"
+                class="inline-flex min-h-[34px] items-center rounded-[8px] border border-[#D4D0C7] bg-[#FAF9F6] px-3 text-xs font-semibold text-[#111315] hover:border-[#111315] cursor-pointer"
+              >
+                Print list
+              </button>
+            </div>
+          </div>
+
+          <ul class="flex flex-col gap-2.5" id="pk-ac-checklist">
+            {checklistItems.map((item) => (
+              <li>
+                <label class="flex items-start gap-3 rounded-[10px] border border-[#D4D0C7] bg-[#FAF9F6] px-3.5 py-3 cursor-pointer hover:border-[#111315] transition-colors">
+                  <input
+                    type="checkbox"
+                    data-ac-check
+                    class="mt-0.5 h-4 w-4 accent-[#111315] shrink-0"
+                  />
+                  <span class="text-sm text-[#111315] leading-snug">{item.text}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <!-- Step-by-Step How-To -->
+        <section aria-labelledby="howto-heading" class="flex flex-col gap-4">
+          <h2
+            id="howto-heading"
+            class="text-2xl font-bold tracking-[-0.02em] text-[#111315]"
+            style="font-family: var(--font-family-heading);"
+          >
+            How to print an admit card correctly
+          </h2>
+          <ol class="grid sm:grid-cols-2 gap-3.5">
+            {steps.map((s) => (
+              <li class="rounded-[12px] border border-[#D4D0C7] bg-white p-4 sm:p-5">
+                <strong class="pk-mono text-xs font-bold text-[#854D0E] block mb-1.5">{s.step}</strong>
+                <p class="text-sm text-[#4A4E54] leading-relaxed">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <!-- Local Conversion Bridge (Vapi & Daman) -->
+        <section class="rounded-[16px] border border-[#111315] bg-[#FEF9C3] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="max-w-lg">
+            <p class="pk-mono text-xs font-bold text-[#854D0E] mb-1">IN VAPI OR DAMAN? ZERO MIN ORDER</p>
+            <h2 class="text-xl font-bold text-[#111315]" style="font-family: var(--font-family-heading);">
+              Print 1 admit card at 100% scale — delivered 24×7
+            </h2>
+            <p class="text-sm text-[#422006] mt-1">
+              B&amp;W ₹3 · Colour ₹6 · Optional lamination +₹30. Pick up at Chala (₹0) or get Same-Day (₹15 Vapi / ₹25 Daman) or 15–45 min delivery.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <a href="/order" class="shimmer-btn pk-press-btn pk-press-btn--yellow px-5 text-sm">
+              Upload PDF →
+            </a>
+            <a href="/admit-card-printing" class="pk-press-btn pk-press-btn--paper px-4 text-sm">
+              Vapi/Daman Service
+            </a>
+          </div>
+        </section>
+
+        <!-- Helpful Internal Links -->
+        <div class="flex flex-wrap gap-2.5 text-xs">
+          <a href="/photo-printing-vapi" class="rounded-full border border-[#D4D0C7] bg-white px-3.5 py-2 font-semibold text-[#111315] no-underline hover:border-[#111315]">
+            Passport size photos (₹79) →
+          </a>
+          <a href="/printing-prices" class="rounded-full border border-[#D4D0C7] bg-white px-3.5 py-2 font-semibold text-[#111315] no-underline hover:border-[#111315]">
+            2026 Xerox Price List →
+          </a>
+          <a href="/printing-in-vapi" class="rounded-full border border-[#D4D0C7] bg-white px-3.5 py-2 font-semibold text-[#111315] no-underline hover:border-[#111315]">
+            Printing in Vapi →
+          </a>
+          <a href="/printing-in-daman" class="rounded-full border border-[#D4D0C7] bg-white px-3.5 py-2 font-semibold text-[#111315] no-underline hover:border-[#111315]">
+            Printing in Daman →
+          </a>
+        </div>
+
+        <!-- FAQ -->
+        <section aria-labelledby="ac-faq-heading" class="flex flex-col gap-3 pt-2">
+          <h2
+            id="ac-faq-heading"
+            class="text-2xl font-bold tracking-[-0.02em] text-[#111315]"
+            style="font-family: var(--font-family-heading);"
+          >
+            Admit card printing FAQs
+          </h2>
+          <div class="flex flex-col gap-2.5">
+            {faqs.map((item) => (
+              <details class="rounded-[12px] border border-[#D4D0C7] bg-white px-4 py-3.5 group">
+                <summary class="cursor-pointer font-semibold text-sm sm:text-base text-[#111315] list-none flex items-center justify-between gap-3">
+                  <span>{item.q}</span>
+                  <span class="pk-mono text-xs text-[#854D0E] shrink-0">+</span>
+                </summary>
+                <p class="mt-2.5 text-sm leading-relaxed text-[#4A4E54]">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  </article>
+
+  <CTA lang="en" />
+</MarketingLayout>
+
+<script is:inline>
+  (function () {
+    const boxes = Array.from(document.querySelectorAll('[data-ac-check]'));
+    const progress = document.getElementById('pk-ac-progress');
+    const printBtn = document.getElementById('pk-ac-print-btn');
+
+    function update() {
+      const done = boxes.filter((b) => b.checked).length;
+      if (progress) {
+        progress.textContent = `${done} / ${boxes.length} ready`;
+      }
+    }
+
+    boxes.forEach((box) => box.addEventListener('change', update));
+    if (printBtn) {
+      printBtn.addEventListener('click', () => window.print());
+    }
+  })();
+</script>

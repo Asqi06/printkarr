@@ -169,11 +169,11 @@ export interface InnerPagesCopy {
 export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
   en: {
     prices: {
-      metaTitle: 'Xerox Rates Vapi: B&W ₹1.50, Colour ₹3.20 | PrintKarr',
-      metaDesc: 'Exact xerox & print rates in Vapi & Daman: B&W ₹1.50–₹3/side, Colour ₹3.20–₹6/side, Student ₹2, Spiral binding ₹30. 15-45 min 24x7 delivery.',
+      metaTitle: 'Xerox Price List 2026 Vapi: B&W ₹1.50 | PrintKarr',
+      metaDesc: '2026 xerox & colour print price list for Vapi & Daman: B&W ₹1.50–₹3/side, Colour ₹3.20–₹6/side, Student ₹2, Spiral ₹30, Glossy ₹17. Free delivery ₹149+.',
       breadcrumb: 'Printing prices',
-      eyebrow: 'Vapi & Daman · Clear rates',
-      h1: 'Print and xerox prices in Vapi and Daman.',
+      eyebrow: 'Vapi & Daman · 2026 Price List',
+      h1: '2026 print and xerox price list in Vapi and Daman.',
       subtitle: 'Pay less than regular market rates. Prices drop automatically when your total printed sides reach 50, 100, 200, or 500+.',
       cards: [
         { tag: 'Everyday', note: 'Drops to ₹1.50/side', title: 'Black & white A4', price: '₹3', suffix: '/ side', sub: 'All taxes included · 500+ sides: ₹1.50/side' },

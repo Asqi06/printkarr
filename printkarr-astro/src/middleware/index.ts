@@ -25,7 +25,6 @@ const NO_INDEX_PATHS = [
 ];
 
 const LEGACY_REDIRECTS: Record<string, string> = {
-  '/blogs/admit-card-printing-checklist': '/admit-card-printing',
   '/blogs/colleges-24-7-print': '/printing-in-vapi',
   '/blogs/prepare-documents-for-printing-vapi': '/how-it-works',
   '/blogs/replacing-xerox-queues': '/how-it-works',
@@ -78,11 +77,22 @@ const securityHeaders = defineMiddleware(async (context, next) => {
   if (!import.meta.env.DEV) {
     const host = url.hostname.toLowerCase();
     if (host === 'www.printkarr.in' || (host === 'printkarr.in' && url.protocol === 'http:')) {
-      return Response.redirect(`https://printkarr.in${redirectTarget || pathname}${url.search}`, 301);
+      const target = redirectTarget || (pathname.length > 1 && pathname.endsWith('/') && !pathname.startsWith('/api/') ? normalizedPath : pathname);
+      return Response.redirect(`https://printkarr.in${target}${url.search}`, 301);
     }
   }
   if (redirectTarget) {
     return Response.redirect(new URL(`${redirectTarget}${url.search}`, url.origin).toString(), 301);
+  }
+  // Enforce single canonical non-trailing-slash URL on public HTML pages (avoids /gu vs /gu/ split)
+  if (
+    pathname.length > 1 &&
+    pathname.endsWith('/') &&
+    !pathname.startsWith('/api/') &&
+    !pathname.startsWith('/_astro/') &&
+    (request.method === 'GET' || request.method === 'HEAD')
+  ) {
+    return Response.redirect(new URL(`${normalizedPath}${url.search}`, url.origin).toString(), 301);
   }
 
   const response = await next();
@@ -146,6 +156,7 @@ const securityHeaders = defineMiddleware(async (context, next) => {
       pathname.startsWith('/printing-') ||
       pathname.startsWith('/how-it-works') ||
       pathname.startsWith('/admit-card-printing') ||
+      pathname.startsWith('/blogs/') ||
       pathname.startsWith('/custom-printing-vapi') ||
       pathname.startsWith('/spiral-binding-vapi') ||
       pathname.startsWith('/photo-printing-vapi') ||

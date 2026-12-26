@@ -129,5 +129,23 @@ describe('SEO title & local service metadata invariants', () => {
     const biz = buildLocalBusinessNode();
     expect(biz.address.addressLocality).toBe('Vapi');
     expect(biz.address.postalCode).toBe('396191');
+    expect(biz.hasMap).toBe('https://maps.google.com/?cid=17968441840201713949');
+    expect(biz.sameAs).toContain(BUSINESS_NAP.gbpReviewUrl);
+    expect(org.sameAs).toContain(BUSINESS_NAP.mapUrl);
+    expect(sitemapSrc).toContain("'/blogs/admit-card-printing-checklist'");
+  });
+
+  it('keeps the standalone Admit Card checklist guide live, non-redirected, and free of delivery pricing contradiction', () => {
+    const mw = readFileSync(resolve(process.cwd(), 'src/middleware/index.ts'), 'utf8');
+    expect(mw).not.toContain("'/blogs/admit-card-printing-checklist': '/admit-card-printing'");
+    expect(mw).toContain("pathname.endsWith('/')");
+
+    const biz = buildLocalBusinessNode() as Record<string, any>;
+    const deliveryOffer = biz.hasOfferCatalog.itemListElement.find((o: any) =>
+      String(o?.itemOffered?.name || '').includes('Free Delivery')
+    );
+    expect(deliveryOffer?.itemOffered?.name).toContain('₹15 Vapi / ₹25 Daman');
+    expect(deliveryOffer?.itemOffered?.name).toContain('₹20 base');
+    expect(deliveryOffer?.itemOffered?.name).toContain('₹149');
   });
 });

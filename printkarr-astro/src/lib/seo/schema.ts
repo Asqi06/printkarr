@@ -13,7 +13,9 @@ export const BUSINESS_NAP = {
   email: 'team@printkarr.in',
   lat: 20.3872,
   lng: 72.8885,
-  mapUrl: 'https://maps.google.com/?q=20.3872,72.8885',
+  mapUrl: 'https://maps.google.com/?cid=17968441840201713949',
+  gbpPlaceId: 'ChIJS7c5vYQ-y0kRHUl9HKe6XPk',
+  gbpReviewUrl: 'https://g.page/r/CR1JfRynulz5EBM/review',
   whatsappUrl: 'https://wa.me/919016703180',
   heroImage: `${SITE_URL}/images/hero-prints.webp`,
   logoUrl: `${SITE_URL}/android-chrome-512x512.png`,
@@ -48,7 +50,7 @@ export function buildOrganizationNode() {
       areaServed: ['India', 'Vapi', 'Daman', 'Sarigam', 'Bhilad'],
       availableLanguage: ['English', 'Hindi', 'Gujarati'],
     },
-    sameAs: [BUSINESS_NAP.whatsappUrl],
+    sameAs: [BUSINESS_NAP.whatsappUrl, BUSINESS_NAP.mapUrl, BUSINESS_NAP.gbpReviewUrl],
   };
 }
 
@@ -104,7 +106,10 @@ export function buildDefaultOfferCatalog() {
         priceCurrency: 'INR',
         price: '15.00',
         url: `${SITE_URL}/printing-in-vapi`,
-        itemOffered: { '@type': 'Service', name: 'Same-Day Delivery (₹15 Vapi / ₹25 Daman) & 15–45 Min Fast Dispatch' },
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Same-Day (₹15 Vapi / ₹25 Daman), Fast 15–45 Min (₹20 base + ₹6/km) & Free Delivery above ₹149',
+        },
       },
       {
         '@type': 'Offer',
@@ -165,7 +170,7 @@ export function buildLocalBusinessNode(opts?: {
     hasMap: BUSINESS_NAP.mapUrl,
     telephone: BUSINESS_NAP.phone,
     email: BUSINESS_NAP.email,
-    sameAs: [BUSINESS_NAP.whatsappUrl, BUSINESS_NAP.mapUrl],
+    sameAs: [BUSINESS_NAP.whatsappUrl, BUSINESS_NAP.mapUrl, BUSINESS_NAP.gbpReviewUrl],
     ...(validRating ? { aggregateRating: validRating } : {}),
     parentOrganization: { '@id': `${SITE_URL}/#organization` },
     address: {

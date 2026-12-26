@@ -11,6 +11,12 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
+      serialize(item) {
+        if (item.url !== 'https://printkarr.in/' && item.url.endsWith('/')) {
+          item.url = item.url.slice(0, -1);
+        }
+        return item;
+      },
       filter: (page) =>
         !page.includes('/hinglish') &&
         !page.includes('/order') &&
