@@ -24,6 +24,8 @@ const NO_INDEX_PATHS = [
   ADMIN_LOGIN_PATH,
 ];
 
+const GONE_PATHS = new Set(['/collections/trending-decor']);
+
 const LEGACY_REDIRECTS: Record<string, string> = {
   '/blogs/colleges-24-7-print': '/printing-in-vapi',
   '/blogs/prepare-documents-for-printing-vapi': '/how-it-works',
@@ -31,7 +33,6 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   '/blogs/running-a-printkarr-kiosk': '/for-shops',
   '/blogs': '/faq',
   '/xerox': '/printing-in-vapi',
-  '/collections/trending-decor': '/custom-printing-vapi',
   '/franchise': '/for-shops',
   '/kiosks': '/for-shops',
 };
@@ -80,6 +81,16 @@ const securityHeaders = defineMiddleware(async (context, next) => {
       const target = redirectTarget || (pathname.length > 1 && pathname.endsWith('/') && !pathname.startsWith('/api/') ? normalizedPath : pathname);
       return Response.redirect(`https://printkarr.in${target}${url.search}`, 301);
     }
+  }
+  if (GONE_PATHS.has(normalizedPath)) {
+    return new Response('410 Gone — This legacy decor collection has been permanently removed.', {
+      status: 410,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': 'public, max-age=86400',
+      },
+    });
   }
   if (redirectTarget) {
     return Response.redirect(new URL(`${redirectTarget}${url.search}`, url.origin).toString(), 301);

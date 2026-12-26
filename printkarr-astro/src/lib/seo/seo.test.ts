@@ -53,18 +53,11 @@ describe('SEO title & local service metadata invariants', () => {
     expect(prod.offers.priceCurrency).toBe('INR');
   });
 
-  it('emits real AggregateRating schema only when verified reviews exist', () => {
-    const withoutReviews = buildLocalBusinessNode({ aggregateRating: { ratingValue: 5, reviewCount: 0 } });
-    expect('aggregateRating' in withoutReviews).toBe(false);
-
-    const withReviews = buildLocalBusinessNode({ aggregateRating: { ratingValue: 4.86, reviewCount: 19 } }) as Record<string, any>;
-    expect(withReviews.aggregateRating).toEqual({
-      '@type': 'AggregateRating',
-      ratingValue: 4.9,
-      reviewCount: 19,
-      bestRating: 5,
-      worstRating: 1,
-    });
+  it('omits AggregateRating from LocalBusiness and sets real Chala hub pickup hours (10:00–22:00)', () => {
+    const biz = buildLocalBusinessNode() as Record<string, any>;
+    expect('aggregateRating' in biz).toBe(false);
+    expect(biz.openingHoursSpecification[0].opens).toBe('10:00');
+    expect(biz.openingHoursSpecification[0].closes).toBe('22:00');
   });
 
   it('keeps hreflang strictly ISO 639-1 + ISO 3166-1 and excludes noindex utility routes', () => {
@@ -94,7 +87,9 @@ describe('SEO title & local service metadata invariants', () => {
     const llmsFull = readFileSync(resolve(process.cwd(), 'public/llms-full.txt'), 'utf8');
     const indexNowKey = readFileSync(resolve(process.cwd(), 'public/pk94indexnow2026vapi.txt'), 'utf8').trim();
 
-    expect(llms).toContain('Same-Day Delivery');
+    expect(llms).toContain('Doorstep Delivery');
+    expect(llms).toContain('10:00 AM – 10:00 PM IST');
+    expect(llms).not.toContain('Same-Day Delivery');
     expect(llms).toContain('/photo-printing-vapi');
     expect(llms).toContain('/custom-stickers-vapi');
     expect(llms).toContain('/certificate-card-printing-vapi');
@@ -135,17 +130,19 @@ describe('SEO title & local service metadata invariants', () => {
     expect(sitemapSrc).toContain("'/blogs/admit-card-printing-checklist'");
   });
 
-  it('keeps the standalone Admit Card checklist guide live, non-redirected, and free of delivery pricing contradiction', () => {
+  it('keeps the standalone Admit Card checklist guide live, returns 410 on trending-decor, and aligns delivery schema', () => {
     const mw = readFileSync(resolve(process.cwd(), 'src/middleware/index.ts'), 'utf8');
     expect(mw).not.toContain("'/blogs/admit-card-printing-checklist': '/admit-card-printing'");
+    expect(mw).toContain("GONE_PATHS = new Set(['/collections/trending-decor'])");
+    expect(mw).toContain("status: 410");
     expect(mw).toContain("pathname.endsWith('/')");
 
     const biz = buildLocalBusinessNode() as Record<string, any>;
     const deliveryOffer = biz.hasOfferCatalog.itemListElement.find((o: any) =>
-      String(o?.itemOffered?.name || '').includes('Free Delivery')
+      String(o?.itemOffered?.name || '').includes('FREE above')
     );
-    expect(deliveryOffer?.itemOffered?.name).toContain('₹15 Vapi / ₹25 Daman');
     expect(deliveryOffer?.itemOffered?.name).toContain('₹20 base');
     expect(deliveryOffer?.itemOffered?.name).toContain('₹149');
+    expect(deliveryOffer?.itemOffered?.name).toContain('10 AM–10 PM');
   });
 });
