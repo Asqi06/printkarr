@@ -8,6 +8,7 @@ import { COPY, localizePath, type Lang } from '../../lib/i18n';
 import { INNER_COPY } from '../../lib/i18n/pages';
 import { SITE_URL, buildLocalBusinessNode, buildProductOfferNode } from '../../lib/seo/schema';
 import { getGoogleReviewsSnapshot } from '../../lib/google-reviews';
+import { CHALA_HUB_HOURS, FREE_DELIVERY_THRESHOLD, getLocalityFee, LOCALITIES, NIGHT_FEE_WINDOW, NIGHT_RIDER_FEE } from '../../lib/pricing';
 
 interface Props {
   lang?: Lang;
@@ -79,15 +80,37 @@ const aeoVapiQuick: Record<Lang, { q: string; a: string }> = {
 };
 const quickVapi = aeoVapiQuick[lang];
 
-const vapiZones = [
-  ['Chala / Saga Casa / Sarjan Residency', '396191 / 396145', '~1.0 km', '₹20 (or ₹0 pickup)', '15-25 mins (24x7)'],
-  ['ROFEL Campus / Namdha / Hostels', '396191', '~2.2 km', '₹21', '15-30 mins (24x7)'],
-  ['Gunjan / Koparli Road / Galaxy High St', '396191', '~2.8 km', '₹25', '20-30 mins (24x7)'],
-  ['Vapi Railway Station / Bazar / Imran Nagar', '396191', '~3.6 km', '₹30', '20-35 mins (24x7)'],
-  ['Vapi GIDC Phases 1, 2 & 3 / VIA Club', '396195', '~4.5 km', '₹35', '25-40 mins (24x7)'],
-  ['Morarji Circle / NH-48 / CM Circle', '396195', '~5.2 km', '₹39', '25-40 mins (24x7)'],
-  ['Chanod Colony / Dungra / Salvav / GIDC Ph 4', '396195 / 396193', '~6.2–7.5 km', '₹45–₹53', '30-45 mins (24x7)'],
-];
+const vapiKeys = ['chala', 'rofel', 'gunjan', 'station', 'gidc_ph1_2', 'morarji', 'chanod', 'salvav'] as const;
+const vapiZones = vapiKeys.map((key) => {
+  const loc = LOCALITIES[key];
+  const fee = getLocalityFee(key);
+  return [
+    loc.name,
+    loc.pin,
+    `~${loc.approxKm.toFixed(1)} km`,
+    key === 'chala' ? `₹${fee} (or ₹0 pickup)` : `₹${fee}`,
+    loc.eta,
+  ];
+});
+
+const tableHdr =
+  lang === 'gu'
+    ? {
+        caption: `ચાલા હબથી વાપી ડિલિવરી વિસ્તારો (પિકઅપ: ${CHALA_HUB_HOURS} · નાઈટ રાઈડર ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · ₹${FREE_DELIVERY_THRESHOLD}+ ફ્રી)`,
+        area: 'વિસ્તાર',
+        pin: 'પિન',
+        km: 'અંતર',
+        fee: 'ચાર્જ',
+        eta: 'સમય',
+      }
+    : {
+        caption: `Vapi delivery zones from Chala Hub (Pickup: ${CHALA_HUB_HOURS} · Night ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · FREE above ₹${FREE_DELIVERY_THRESHOLD})`,
+        area: 'Locality',
+        pin: 'PIN',
+        km: 'Distance',
+        fee: 'Fee',
+        eta: 'ETA',
+      };
 ---
 
 <MarketingLayout
@@ -161,15 +184,15 @@ const vapiZones = [
           <div class="overflow-x-auto pk-card pk-reveal" role="region" aria-label="Vapi delivery zones and fees" tabindex="0">
             <table class="w-full text-left text-xs sm:text-sm border-collapse">
               <caption class="px-5 py-3 text-left text-xs font-medium text-ink-muted border-b border-line bg-tray/60">
-                Vapi delivery zones from Chala Hub (Sarjan Residency · 24x7 delivery, ₹30 night fee 11:30 PM–6 AM)
+                {tableHdr.caption}
               </caption>
               <thead>
                 <tr class="border-b border-line text-ink">
-                  <th scope="col" class="px-4 py-2.5 font-medium">Locality</th>
-                  <th scope="col" class="px-4 py-2.5 font-medium">PIN</th>
-                  <th scope="col" class="px-4 py-2.5 font-medium">Distance</th>
-                  <th scope="col" class="px-4 py-2.5 font-medium">Fee</th>
-                  <th scope="col" class="px-4 py-2.5 font-medium">ETA</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">{tableHdr.area}</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">{tableHdr.pin}</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">{tableHdr.km}</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">{tableHdr.fee}</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">{tableHdr.eta}</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-line">

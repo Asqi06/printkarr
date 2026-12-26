@@ -63,23 +63,21 @@ describe('delivery fee pricing without surge', () => {
     expect(eveningAddress.lateNightFee).toBe(0);
   });
 
-  it('prices Same-Day batched delivery at minimal flat ₹15 in Vapi and ₹25 in Daman with zero late-night fee', () => {
-    const midnight = new Date('2026-12-05T02:00:00+05:30');
-    const vapiSameDay = calculateDynamicDeliveryFee({
+  it('routes removed legacy same_day mode to standard distance-based delivery (₹20 base + ₹6/km)', () => {
+    const afternoon = new Date('2026-12-05T14:00:00+05:30');
+    const vapi = calculateDynamicDeliveryFee({
       deliveryMode: 'same_day',
       localityKey: 'gidc_ph1_2',
-      date: midnight,
+      date: afternoon,
     });
-    const damanSameDay = calculateDynamicDeliveryFee({
+    const daman = calculateDynamicDeliveryFee({
       deliveryMode: 'same_day',
       localityKey: 'daman_nani',
-      date: midnight,
+      date: afternoon,
     });
 
-    expect(vapiSameDay.totalDeliveryFee).toBe(15);
-    expect(vapiSameDay.lateNightFee).toBe(0);
-    expect(damanSameDay.totalDeliveryFee).toBe(25);
-    expect(damanSameDay.lateNightFee).toBe(0);
+    expect(vapi.totalDeliveryFee).toBe(35); // 20 + round((4.5 - 2) * 6)
+    expect(daman.totalDeliveryFee).toBe(77); // 20 + round((11.5 - 2) * 6)
   });
 
   it('unlocks free base delivery when subtotal reaches ₹149 (PRD §10 & §19)', () => {

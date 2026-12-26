@@ -65,9 +65,15 @@ export const STICKER_SHEET_RATE = 69; // ₹69.00 per A4 glossy self-adhesive st
 export const STICKER_SHEET_PAISE = 6900;
 export const PAPER_100GSM_SURCHARGE_RATE = 0.5; // ₹0.50 per side for 100 GSM bond
 export const PAPER_100GSM_SURCHARGE_PAISE = 50;
-export const SAME_DAY_VAPI_FEE = 15; // Legacy fallback alias (removed from UI)
-export const SAME_DAY_DAMAN_FEE = 25; // Legacy fallback alias (removed from UI)
+export const DELIVERY_BASE_FEE = 20; // ₹20 up to 2.0 km from Chala Hub
+export const DELIVERY_BASE_KM = 2.0;
+export const DELIVERY_PER_KM = 6; // +₹6 per km beyond 2.0 km
+export const EXPRESS_PRIORITY_FEE = 25; // Waived above FREE_DELIVERY_THRESHOLD
+export const NIGHT_RIDER_FEE = 30; // 11:30 PM – 6:00 AM IST on doorstep/express delivery (₹0 on pickup)
 export const FREE_DELIVERY_THRESHOLD = 149; // Free delivery above ₹149
+export const CHALA_HUB_HOURS = '10:00 AM – 10:00 PM IST';
+export const SUPPORT_HOURS = '9:00 AM – 9:00 PM IST';
+export const NIGHT_FEE_WINDOW = '11:30 PM – 6:00 AM IST';
 
 export function calculatePaperSurchargePaise(paperGsm: string | null | undefined, printedSides: number): number {
   if (String(paperGsm || '').toLowerCase() !== '100gsm') return 0;
@@ -79,6 +85,7 @@ export function calculatePaperSurchargePaise(paperGsm: string | null | undefined
 export const CHALA_HUB = {
   name: 'Sarjan Residency, near Saga Casa, Chala, Vapi',
   address: 'Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191',
+  hours: CHALA_HUB_HOURS,
   lat: 20.3872,
   lng: 72.8885,
 };
@@ -86,27 +93,37 @@ export const CHALA_HUB = {
 export interface Locality {
   id: string;
   name: string;
+  shortName: string;
   zone: 'vapi' | 'daman';
+  pin: string;
   approxKm: number;
+  eta: string; // Real OSRM driving ETA + ~10 min print prep buffer
   lat: number;
   lng: number;
 }
 
+// Verified road-time ETAs from Sarjan Residency, Chala (20.3872, 72.8885) via OSRM + print prep buffer
 export const LOCALITIES: Record<string, Locality> = {
-  'chala': { id: 'chala', name: 'Chala / Saga Casa / Sarjan Residency', zone: 'vapi', approxKm: 1.0, lat: 20.3872, lng: 72.8885 },
-  'gunjan': { id: 'gunjan', name: 'Gunjan / Koparli Road / Galaxy High St', zone: 'vapi', approxKm: 2.8, lat: 20.3780, lng: 72.9050 },
-  'station': { id: 'station', name: 'Vapi Railway Station / Imran Nagar / Bazar', zone: 'vapi', approxKm: 3.6, lat: 20.3715, lng: 72.9105 },
-  'gidc_ph1_2': { id: 'gidc_ph1_2', name: 'GIDC Phase 1 & 2 / VIA Club / 3rd Phase', zone: 'vapi', approxKm: 4.5, lat: 20.3620, lng: 72.9190 },
-  'morarji': { id: 'morarji', name: 'Morarji Circle / National Highway 48 / CM Circle', zone: 'vapi', approxKm: 5.2, lat: 20.3550, lng: 72.9240 },
-  'chanod': { id: 'chanod', name: 'Chanod Colony / Dungra Road', zone: 'vapi', approxKm: 6.2, lat: 20.3480, lng: 72.9350 },
-  'salvav': { id: 'salvav', name: 'Salvav / Dungra / GIDC 4th Phase', zone: 'vapi', approxKm: 7.5, lat: 20.3390, lng: 72.9420 },
-  'rofel': { id: 'rofel', name: 'ROFEL Campus / Namdha / College Hostels', zone: 'vapi', approxKm: 2.2, lat: 20.3950, lng: 72.8990 },
-  'daman_kachigam': { id: 'daman_kachigam', name: 'Daman - Kachigam / Dabhel / Somnath', zone: 'daman', approxKm: 7.8, lat: 20.4050, lng: 72.8650 },
-  'daman_nani': { id: 'daman_nani', name: 'Daman - Nani Daman / Seaface / Kathiria', zone: 'daman', approxKm: 11.5, lat: 20.4140, lng: 72.8320 },
-  'daman_moti': { id: 'daman_moti', name: 'Daman - Moti Daman / Fort / Collectorate', zone: 'daman', approxKm: 14.0, lat: 20.3980, lng: 72.8250 },
-  'other_vapi': { id: 'other_vapi', name: 'Other Vapi Locality', zone: 'vapi', approxKm: 3.5, lat: 20.3750, lng: 72.9000 },
-  'other_daman': { id: 'other_daman', name: 'Other Daman Locality', zone: 'daman', approxKm: 12.0, lat: 20.4100, lng: 72.8400 },
+  'chala': { id: 'chala', name: 'Chala / Saga Casa / Sarjan Residency', shortName: 'Chala, Vapi', zone: 'vapi', pin: '396191 / 396145', approxKm: 1.0, eta: '15–25 mins', lat: 20.3872, lng: 72.8885 },
+  'rofel': { id: 'rofel', name: 'ROFEL Campus / Namdha / College Hostels', shortName: 'ROFEL / Namdha', zone: 'vapi', pin: '396191', approxKm: 2.2, eta: '15–30 mins', lat: 20.3950, lng: 72.8990 },
+  'gunjan': { id: 'gunjan', name: 'Gunjan / Koparli Road / Galaxy High St', shortName: 'Gunjan / Koparli', zone: 'vapi', pin: '396191', approxKm: 2.8, eta: '20–30 mins', lat: 20.3780, lng: 72.9050 },
+  'station': { id: 'station', name: 'Vapi Railway Station / Imran Nagar / Bazar', shortName: 'Vapi Station / Bazar', zone: 'vapi', pin: '396191', approxKm: 3.6, eta: '20–30 mins', lat: 20.3715, lng: 72.9105 },
+  'gidc_ph1_2': { id: 'gidc_ph1_2', name: 'GIDC Phase 1 & 2 / VIA Club / 3rd Phase', shortName: 'Vapi GIDC / VIA', zone: 'vapi', pin: '396195', approxKm: 4.5, eta: '20–35 mins', lat: 20.3620, lng: 72.9190 },
+  'morarji': { id: 'morarji', name: 'Morarji Circle / National Highway 48 / CM Circle', shortName: 'Morarji Circle', zone: 'vapi', pin: '396195', approxKm: 5.2, eta: '20–35 mins', lat: 20.3550, lng: 72.9240 },
+  'chanod': { id: 'chanod', name: 'Chanod Colony / Dungra Road', shortName: 'Chanod / Dungra', zone: 'vapi', pin: '396195', approxKm: 6.2, eta: '20–35 mins', lat: 20.3480, lng: 72.9350 },
+  'salvav': { id: 'salvav', name: 'Salvav / Dungra / GIDC 4th Phase', shortName: 'Salvav / GIDC Ph 4', zone: 'vapi', pin: '396195 / 396193', approxKm: 7.5, eta: '25–40 mins', lat: 20.3390, lng: 72.9420 },
+  'daman_kachigam': { id: 'daman_kachigam', name: 'Daman - Kachigam / Dabhel / Somnath', shortName: 'Kachigam / Dabhel', zone: 'daman', pin: '396210', approxKm: 7.8, eta: '25–40 mins', lat: 20.4050, lng: 72.8650 },
+  'daman_nani': { id: 'daman_nani', name: 'Daman - Nani Daman / Seaface / Kathiria', shortName: 'Nani Daman', zone: 'daman', pin: '396210', approxKm: 11.5, eta: '30–45 mins', lat: 20.4140, lng: 72.8320 },
+  'daman_moti': { id: 'daman_moti', name: 'Daman - Moti Daman / Fort / Collectorate', shortName: 'Moti Daman', zone: 'daman', pin: '396220', approxKm: 14.0, eta: '30–45 mins', lat: 20.3980, lng: 72.8250 },
+  'other_vapi': { id: 'other_vapi', name: 'Other Vapi Locality', shortName: 'Other Vapi', zone: 'vapi', pin: '396191', approxKm: 3.5, eta: '20–35 mins', lat: 20.3750, lng: 72.9000 },
+  'other_daman': { id: 'other_daman', name: 'Other Daman Locality', shortName: 'Other Daman', zone: 'daman', pin: '396210', approxKm: 12.0, eta: '30–45 mins', lat: 20.4100, lng: 72.8400 },
 };
+
+export function getLocalityFee(localityKey: string): number {
+  const loc = LOCALITIES[localityKey];
+  const km = loc ? loc.approxKm : 3.5;
+  return DELIVERY_BASE_FEE + Math.round(Math.max(0, km - DELIVERY_BASE_KM) * DELIVERY_PER_KM);
+}
 
 export function getBulkTier(totalSides: number): BulkTier {
   return BULK_TIERS.find(t => totalSides >= t.min && totalSides <= t.max) || BULK_TIERS[BULK_TIERS.length - 1];
@@ -246,8 +263,8 @@ export function isLateNightIST(date = new Date()): boolean {
 }
 
 export function getLateNightFee(deliveryMode: string, date = new Date()): number {
-  if (deliveryMode === 'pickup' || deliveryMode === 'same_day') return 0;
-  return isLateNightIST(date) ? 30 : 0;
+  if (deliveryMode === 'pickup') return 0;
+  return isLateNightIST(date) ? NIGHT_RIDER_FEE : 0;
 }
 
 export interface DynamicDeliveryQuote {
@@ -299,32 +316,16 @@ export function calculateDynamicDeliveryFee(params: {
 
   const distanceKm = Math.max(0.5, Math.round(km * 10) / 10);
 
-  if (deliveryMode === 'same_day') {
-    const isDaman =
-      (params.localityKey && LOCALITIES[params.localityKey]?.zone === 'daman') ||
-      distanceKm >= 7.8;
-    const flatFee = isDaman ? SAME_DAY_DAMAN_FEE : SAME_DAY_VAPI_FEE;
-    return {
-      distanceKm,
-      baseDeliveryFee: flatFee,
-      lateNightFee: 0,
-      surgeFee: 0,
-      surgeReason: '',
-      expressFee: 0,
-      totalDeliveryFee: flatFee,
-      pickupHub: CHALA_HUB.name,
-    };
-  }
-
-  // Dynamic distance rate from Sarjan Residency, Chala, Vapi (PRD §11 locked formula):
+  // Dynamic distance rate from Sarjan Residency, Chala, Vapi:
   // Base ₹20 up to 2.0 km + ₹6/km for each km beyond 2.0 km. Free delivery above ₹149.
-  const extraKm = Math.max(0, distanceKm - 2.0);
-  const rawBaseFee = 20 + Math.round(extraKm * 6);
+  // Any legacy 'same_day' requests fall back to standard distance delivery pricing.
+  const extraKm = Math.max(0, distanceKm - DELIVERY_BASE_KM);
+  const rawBaseFee = DELIVERY_BASE_FEE + Math.round(extraKm * DELIVERY_PER_KM);
   const freeDeliveryApplied =
     typeof params.subtotal === 'number' && params.subtotal >= FREE_DELIVERY_THRESHOLD;
   const baseDeliveryFee = freeDeliveryApplied ? 0 : rawBaseFee;
 
-  const expressFee = deliveryMode === 'express' && !freeDeliveryApplied ? 25 : 0;
+  const expressFee = deliveryMode === 'express' && !freeDeliveryApplied ? EXPRESS_PRIORITY_FEE : 0;
   const lateNightFee = getLateNightFee(deliveryMode, date);
   const totalDeliveryFee = baseDeliveryFee + expressFee + lateNightFee;
 

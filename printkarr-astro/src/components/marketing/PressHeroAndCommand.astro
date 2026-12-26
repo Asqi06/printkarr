@@ -1,5 +1,12 @@
 ---
-import { FREE_DELIVERY_THRESHOLD } from '../../lib/pricing';
+import {
+  CHALA_HUB_HOURS,
+  FREE_DELIVERY_THRESHOLD,
+  getLocalityFee,
+  LOCALITIES,
+  NIGHT_FEE_WINDOW,
+  NIGHT_RIDER_FEE,
+} from '../../lib/pricing';
 import { localizePath, type Lang } from '../../lib/i18n';
 
 interface Props {
@@ -12,24 +19,25 @@ const { lang = 'en', rating = null, reviewCount = 0 } = Astro.props;
 const orderHref = localizePath('/order', lang);
 const bulkHref = '/business-printing-india';
 
+const areaKeys = ['chala', 'rofel', 'gunjan', 'station', 'gidc_ph1_2', 'chanod', 'daman_nani', 'daman_moti'] as const;
 const areas = [
-  { id: 'chala', label: 'Chala, Vapi', eta: '18–25 mins', fee: 20, km: 1.0 },
-  { id: 'pickup', label: 'Chala Hub Pickup', eta: '10–15 mins', fee: 0, km: 0 },
-  { id: 'rofel', label: 'ROFEL / Namdha', eta: '22–30 mins', fee: 21, km: 2.2 },
-  { id: 'gunjan', label: 'Gunjan / Koparli', eta: '25–35 mins', fee: 25, km: 2.8 },
-  { id: 'station', label: 'Vapi Station / Bazar', eta: '25–35 mins', fee: 30, km: 3.6 },
-  { id: 'gidc', label: 'Vapi GIDC / VIA', eta: '28–40 mins', fee: 35, km: 4.5 },
-  { id: 'chanod', label: 'Chanod / Dungra', eta: '32–45 mins', fee: 45, km: 6.2 },
-  { id: 'daman_nani', label: 'Nani Daman', eta: '40–50 mins', fee: 65, km: 9.5 },
-  { id: 'daman_moti', label: 'Moti Daman', eta: '50–60 mins', fee: 89, km: 13.5 },
+  { id: 'chala', label: LOCALITIES.chala.shortName, eta: LOCALITIES.chala.eta, fee: getLocalityFee('chala'), km: LOCALITIES.chala.approxKm },
+  { id: 'pickup', label: 'Chala Hub Pickup', eta: CHALA_HUB_HOURS, fee: 0, km: 0 },
+  ...areaKeys.slice(1).map((key) => ({
+    id: key,
+    label: LOCALITIES[key].shortName,
+    eta: LOCALITIES[key].eta,
+    fee: getLocalityFee(key),
+    km: LOCALITIES[key].approxKm,
+  })),
 ];
 
 const ui = {
   en: {
-    badge: 'CHALA, VAPI & DAMAN · 20-MIN PRINT DESK',
+    badge: 'CHALA, VAPI & DAMAN · 15–45 MIN DELIVERY',
     h1Start: 'Xerox & print delivery in ',
     h1Highlight: 'Vapi & Daman',
-    sub: `Every PDF is checked by a real operator at our Chala desk before ink hits paper. Free doorstep delivery above ₹${FREE_DELIVERY_THRESHOLD}, or ₹0 hub pickup.`,
+    sub: `Every PDF is checked by a real operator at our Chala desk before ink hits paper. Delivery from ₹20 (+₹6/km), FREE above ₹${FREE_DELIVERY_THRESHOLD}. Chala hub pickup ₹0 (${CHALA_HUB_HOURS}).`,
     primaryCta: 'Upload & Check Rate',
     secondaryCta: 'GIDC Bulk Desk',
     callOwner: 'Call Owner',
@@ -38,7 +46,7 @@ const ui = {
     metricsTitle: 'Built for Vapi, Chala & GIDC',
     metricsSub: 'Sharp laser prints, 100 GSM paper options, instant spiral binding, and a real person on the phone when your deadline is tight.',
     estTitle: 'Check your exact bill before uploading',
-    nightNote: '11:30 PM–6 AM night rider: +₹30 (Self-pickup ₹0)',
+    nightNote: `${NIGHT_FEE_WINDOW} night rider: +₹${NIGHT_RIDER_FEE} (Pickup ₹0 · Hub ${CHALA_HUB_HOURS})`,
   },
   gu: {
     badge: 'ચાલા, વાપી & દમણ · 20-મિનિટ પ્રિન્ટ ડેસ્ક',
@@ -68,7 +76,7 @@ const ui = {
     metricsTitle: 'Vapi, Chala aur GIDC ke liye',
     metricsSub: 'Crisp laser prints, 100 GSM paper, instant spiral binding, aur zaroorat pade toh seedha owner se baat.',
     estTitle: 'Upload karne se pehle pakka bill dekho',
-    nightNote: '11:30 PM–6 AM night rider: +₹30 (Self-pickup ₹0)',
+    nightNote: `${NIGHT_FEE_WINDOW} night rider: +₹${NIGHT_RIDER_FEE} (Pickup ₹0 · Hub ${CHALA_HUB_HOURS})`,
   },
 }[lang];
 
@@ -91,7 +99,7 @@ const marqueeItems = [
   <div class="container py-2 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 min-w-0 flex-1">
       <span class="h-2 w-2 shrink-0 rounded-full bg-[#005959]" aria-hidden="true"></span>
-      <strong id="pk-hero-eta" class="pk-mono text-xs font-bold text-[#111315] shrink-0">18–25 mins</strong>
+      <strong id="pk-hero-eta" class="pk-mono text-xs font-bold text-[#111315] shrink-0">{LOCALITIES.chala.eta}</strong>
       <label for="pk-area-select" class="sr-only">Select Vapi or Daman delivery area</label>
       <select
         id="pk-area-select"
@@ -279,7 +287,7 @@ const marqueeItems = [
           <span class="text-[11px] sm:text-xs font-semibold tracking-[0.03em]">VAPI &amp; DAMAN EXPRESS</span>
         </div>
         <div class="flex flex-col gap-1">
-          <span class="pk-mono text-2xl sm:text-4xl font-bold leading-none">18–25m</span>
+          <span class="pk-mono text-2xl sm:text-4xl font-bold leading-none">15–45m</span>
           <span class="text-xs sm:text-sm font-medium text-[#0F1110]/85">
             Rider dispatch from Chala. Free delivery above ₹{FREE_DELIVERY_THRESHOLD}.
           </span>

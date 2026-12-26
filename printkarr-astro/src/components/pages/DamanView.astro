@@ -8,6 +8,7 @@ import { COPY, localizePath, type Lang } from '../../lib/i18n';
 import { INNER_COPY } from '../../lib/i18n/pages';
 import { SITE_URL, buildLocalBusinessNode, buildProductOfferNode } from '../../lib/seo/schema';
 import { getGoogleReviewsSnapshot } from '../../lib/google-reviews';
+import { CHALA_HUB_HOURS, FREE_DELIVERY_THRESHOLD, getLocalityFee, LOCALITIES, NIGHT_FEE_WINDOW, NIGHT_RIDER_FEE } from '../../lib/pricing';
 
 interface Props {
   lang?: Lang;
@@ -78,11 +79,36 @@ const aeoDamanQuick: Record<Lang, { q: string; a: string }> = {
 };
 const quickDaman = aeoDamanQuick[lang];
 
-const damanZones = [
-  ['Kachigam / Dabhel / Somnath', '396210', '~7.8 km', '₹55', '25-40 mins (24x7)'],
-  ['Nani Daman / Tin Batti / Seaface / Kathiria', '396210', '~11.5 km', '₹77', '30-45 mins (24x7)'],
-  ['Moti Daman / Fort / Govt College / Collectorate', '396220', '~14.0 km', '₹92', '35-45 mins (24x7)'],
-];
+const damanKeys = ['daman_kachigam', 'daman_nani', 'daman_moti'] as const;
+const damanZones = damanKeys.map((key) => {
+  const loc = LOCALITIES[key];
+  return [
+    loc.name,
+    loc.pin,
+    `~${loc.approxKm.toFixed(1)} km`,
+    `₹${getLocalityFee(key)}`,
+    loc.eta,
+  ];
+});
+
+const tableHdr =
+  lang === 'gu'
+    ? {
+        caption: `ચાલા, વાપી હબથી દમણ ડિલિવરી (પિકઅપ: ${CHALA_HUB_HOURS} · નાઈટ રાઈડર ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · ₹${FREE_DELIVERY_THRESHOLD}+ ફ્રી)`,
+        area: 'વિસ્તાર',
+        pin: 'પિન',
+        km: 'અંતર',
+        fee: 'ચાર્જ',
+        eta: 'સમય',
+      }
+    : {
+        caption: `Daman delivery zones from Vapi Chala Hub (Pickup: ${CHALA_HUB_HOURS} · Night ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · FREE above ₹${FREE_DELIVERY_THRESHOLD})`,
+        area: 'Locality',
+        pin: 'PIN',
+        km: 'Distance',
+        fee: 'Fee',
+        eta: 'ETA',
+      };
 ---
 
 <MarketingLayout
@@ -117,10 +143,38 @@ const damanZones = [
         </div>
       </header>
 
-      <aside class="mb-8 pk-card border-line-strong p-5 pk-enter">
+      <aside class="mb-6 pk-card border-line-strong p-5 pk-enter">
         <p class="text-xs font-semibold text-accent mb-1">{quickDaman.q}</p>
         <p class="text-sm text-ink leading-relaxed">{quickDaman.a}</p>
       </aside>
+
+      <div class="mb-8 overflow-x-auto pk-card pk-enter" role="region" aria-label="Daman delivery zones and fees" tabindex="0">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <caption class="px-5 py-3 text-left text-xs font-medium text-ink-muted border-b border-line bg-tray/60">
+            {tableHdr.caption}
+          </caption>
+          <thead>
+            <tr class="border-b border-line text-ink">
+              <th scope="col" class="px-4 py-2.5 font-medium">{tableHdr.area}</th>
+              <th scope="col" class="px-4 py-2.5 font-medium">{tableHdr.pin}</th>
+              <th scope="col" class="px-4 py-2.5 font-medium">{tableHdr.km}</th>
+              <th scope="col" class="px-4 py-2.5 font-medium">{tableHdr.fee}</th>
+              <th scope="col" class="px-4 py-2.5 font-medium">{tableHdr.eta}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {damanZones.map(([area, pin, km, fee, eta]) => (
+              <tr class="transition-colors hover:bg-tray/45">
+                <th scope="row" class="px-4 py-2.5 font-medium text-ink">{area}</th>
+                <td class="px-4 py-2.5 pk-num text-ink-muted">{pin}</td>
+                <td class="px-4 py-2.5 pk-num text-ink-2">{km}</td>
+                <td class="px-4 py-2.5 pk-num font-medium text-ink">{fee}</td>
+                <td class="px-4 py-2.5 text-ink-2">{eta}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         <aside class="lg:col-span-4 lg:sticky lg:top-24">
@@ -152,34 +206,6 @@ const damanZones = [
               <p class="text-sm sm:text-base text-ink-2 leading-relaxed">{s.body}</p>
             </section>
           ))}
-
-          <div class="overflow-x-auto pk-card pk-reveal" role="region" aria-label="Daman delivery zones and fees" tabindex="0">
-            <table class="w-full text-left text-xs sm:text-sm border-collapse">
-              <caption class="px-5 py-3 text-left text-xs font-medium text-ink-muted border-b border-line bg-tray/60">
-                Daman delivery zones from Vapi Chala Hub (24x7 delivery, ₹30 night fee 11:30 PM–6 AM)
-              </caption>
-              <thead>
-                <tr class="border-b border-line text-ink">
-                  <th scope="col" class="px-4 py-2.5 font-medium">Locality</th>
-                  <th scope="col" class="px-4 py-2.5 font-medium">PIN</th>
-                  <th scope="col" class="px-4 py-2.5 font-medium">Distance</th>
-                  <th scope="col" class="px-4 py-2.5 font-medium">Fee</th>
-                  <th scope="col" class="px-4 py-2.5 font-medium">ETA</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-line">
-                {damanZones.map(([area, pin, km, fee, eta]) => (
-                  <tr class="transition-colors hover:bg-tray/45">
-                    <th scope="row" class="px-4 py-2.5 font-medium text-ink">{area}</th>
-                    <td class="px-4 py-2.5 pk-num text-ink-muted">{pin}</td>
-                    <td class="px-4 py-2.5 pk-num text-ink-2">{km}</td>
-                    <td class="px-4 py-2.5 pk-num font-medium text-ink">{fee}</td>
-                    <td class="px-4 py-2.5 text-ink-2">{eta}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
 
           <div class="pk-card p-5 sm:p-6 border-accent/35 bg-accent-light/20 flex flex-wrap items-center justify-between gap-4 pk-reveal">
             <div>

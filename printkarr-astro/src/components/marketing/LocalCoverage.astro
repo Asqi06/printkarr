@@ -1,5 +1,6 @@
 ---
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
+import { CHALA_HUB_HOURS, FREE_DELIVERY_THRESHOLD, getLocalityFee, LOCALITIES, NIGHT_FEE_WINDOW, NIGHT_RIDER_FEE } from '../../lib/pricing';
 
 interface Props {
   lang?: Lang;
@@ -8,16 +9,12 @@ interface Props {
 const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].home;
 
-const zones = [
-  { name: 'Chala & Sarjan Residency', eta: '18–25 mins', fee: '₹20 · Pickup ₹0' },
-  { name: 'ROFEL & Namdha Hostels', eta: '22–30 mins', fee: '₹21' },
-  { name: 'Gunjan & Koparli Road', eta: '25–35 mins', fee: '₹25' },
-  { name: 'Vapi Station & Bazar', eta: '25–35 mins', fee: '₹30' },
-  { name: 'Vapi GIDC (Phases 1–4)', eta: '28–40 mins', fee: '₹35' },
-  { name: 'Chanod Colony & Dungra', eta: '32–45 mins', fee: '₹45' },
-  { name: 'Nani Daman (Tin Batti / Devka)', eta: '40–50 mins', fee: '₹65' },
-  { name: 'Moti Daman (Fort / Colleges)', eta: '50–60 mins', fee: '₹89' },
-];
+const zoneKeys = ['chala', 'rofel', 'gunjan', 'station', 'gidc_ph1_2', 'chanod', 'daman_nani', 'daman_moti'] as const;
+const zones = zoneKeys.map((key) => ({
+  name: LOCALITIES[key].shortName,
+  eta: LOCALITIES[key].eta,
+  fee: key === 'chala' ? `₹${getLocalityFee(key)} · Pickup ₹0` : `₹${getLocalityFee(key)}`,
+}));
 ---
 
 <section id="local-coverage" class="bg-[#FAF9F6] border-b border-[#D4D0C7] py-12 sm:py-16" aria-labelledby="coverage-title">
@@ -29,10 +26,10 @@ const zones = [
           {t.coverageTitle}
         </h2>
         <p class="text-sm leading-relaxed text-[#4A4E54]">
-          Printed fresh at our desk in <strong class="text-[#111315]">Sarjan Residency, near Saga Casa, Chala, Vapi (396191)</strong> — free delivery on orders ₹149+ or ₹0 self-pickup.
+          Printed fresh at our desk in <strong class="text-[#111315]">Sarjan Residency, near Saga Casa, Chala, Vapi (396191)</strong> — delivery from ₹20 (+₹6/km), free above ₹{FREE_DELIVERY_THRESHOLD}, or ₹0 pickup ({CHALA_HUB_HOURS}).
         </p>
         <p class="text-xs text-[#71757C]">
-          11:30 PM–6:00 AM night doorstep orders carry a +₹30 night-rider fee (₹0 for pickup).
+          {NIGHT_FEE_WINDOW} night doorstep orders carry a +₹{NIGHT_RIDER_FEE} night-rider fee (₹0 for pickup).
         </p>
         <div class="pt-1 flex flex-wrap gap-2.5">
           <a href={localizePath('/order', lang)} class="pk-press-btn pk-press-btn--yellow text-xs px-4">
