@@ -280,11 +280,13 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     // Dynamic distance-based delivery calculation from Sarjan Residency, Chala, Vapi hub
+    const deliverySubtotal = fromPaise(Math.max(0, subtotalPaise - couponDiscountPaise));
     const deliveryCalc = calculateDynamicDeliveryFee({
       deliveryMode: deliveryMode as any,
       localityKey: locality,
       userLat,
       userLng,
+      subtotal: deliverySubtotal,
     });
 
     const deliveryFeePaise = toPaise(deliveryCalc.baseDeliveryFee + deliveryCalc.expressFee);

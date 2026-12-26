@@ -1,5 +1,14 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { calculateDynamicDeliveryFee, calculatePrintPrice, DEFAULT_PRINT_OFFERS } from './index';
+import {
+  calculateDynamicDeliveryFee,
+  calculatePaperSurchargePaise,
+  calculatePrintPrice,
+  DEFAULT_PRINT_OFFERS,
+  FREE_DELIVERY_THRESHOLD,
+} from './index';
+import { fromPaise, toPaise } from '../compliance';
 
 describe('delivery fee pricing without surge', () => {
   it('charges zero surge fee during previous peak rush hours (11:00 IST & 18:30 IST)', () => {
@@ -116,5 +125,54 @@ describe('Dec 20 B&W Print 1 Get 1 Free offer', () => {
     const afterExpiry = calculatePrintPrice(2, 0, 1, pricing, false, pricing.print_offers, 0, '2026-12-21');
     expect(afterExpiry.subtotal).toBe(6);
     expect(afterExpiry.appliedOffer).toBeNull();
+  });
+});
+
+describe('Part A billing parity: 100 GSM surcharge & free delivery above ₹149', () => {
+  const pricing = { bw: 3, color: 6, student_bw: 2, student_color: 4.5, print_offers: [] };
+  const daytime = new Date('2026-12-26T14:00:00+05:30');
+  const night = new Date('2026-12-26T01:00:00+05:30');
+
+  it('charges ₹0.50/side for 100 GSM and ₹0 for 75 GSM across both checkouts', () => {
+    expect(calculatePaperSurchargePaise('75gsm', 20)).toBe(0);
+    expect(calculatePaperSurchargePaise('100gsm', 20)).toBe(1000); // ₹10.00
+    expect(calculatePaperSurchargePaise('100gsm', 1)).toBe(50); // ₹0.50
+
+    // Same basket through both checkout formulas: 10 B&W pages, 2 copies, 100gsm, address in gunjan
+    const quote = calculatePrintPrice(10, 0, 2, pricing, false);
+    const paperPaise = calculatePaperSurchargePaise('100gsm', 20);
+    const subtotal = fromPaise(toPaise(quote.subtotal) + paperPaise);
+    const delivery = calculateDynamicDeliveryFee({ deliveryMode: 'address', localityKey: 'gunjan', date: daytime, subtotal });
+    expect(subtotal).toBe(70); // 20 * 3 + 20 * 0.50 = 70
+    expect(delivery.totalDeliveryFee).toBe(25);
+    expect(subtotal + delivery.totalDeliveryFee).toBe(95);
+
+    const orderCreateSrc = readFileSync(resolve(process.cwd(), 'src/pages/api/order/create.ts'), 'utf8');
+    const cartCheckoutSrc = readFileSync(resolve(process.cwd(), 'src/pages/api/cart/checkout.ts'), 'utf8');
+    expect(orderCreateSrc).toContain('calculatePaperSurchargePaise(');
+    expect(cartCheckoutSrc).toContain('calculatePaperSurchargePaise(');
+    expect(orderCreateSrc).toContain('subtotal: deliverySubtotal');
+    expect(cartCheckoutSrc).toContain('subtotal: afterDiscountSubtotal');
+  });
+
+  it('applies free delivery threshold accurately at subtotals 148, 149, and 150 across all modes and night orders', () => {
+    expect(FREE_DELIVERY_THRESHOLD).toBe(149);
+
+    for (const [sub, expectedFree] of [[148, false], [149, true], [150, true]] as const) {
+      const addr = calculateDynamicDeliveryFee({ deliveryMode: 'address', localityKey: 'gunjan', date: daytime, subtotal: sub });
+      const exp = calculateDynamicDeliveryFee({ deliveryMode: 'express', localityKey: 'gunjan', date: daytime, subtotal: sub });
+      const pickup = calculateDynamicDeliveryFee({ deliveryMode: 'pickup', localityKey: 'gunjan', date: daytime, subtotal: sub });
+      const addrNight = calculateDynamicDeliveryFee({ deliveryMode: 'address', localityKey: 'gunjan', date: night, subtotal: sub });
+
+      expect(addr.freeDeliveryApplied).toBe(expectedFree);
+      expect(addr.totalDeliveryFee).toBe(expectedFree ? 0 : 25);
+      expect(exp.totalDeliveryFee).toBe(expectedFree ? 0 : 50); // 25 base + 25 express waived at >=149
+      expect(pickup.totalDeliveryFee).toBe(0);
+      expect(addrNight.lateNightFee).toBe(30);
+      expect(addrNight.totalDeliveryFee).toBe(expectedFree ? 30 : 55);
+    }
+
+    const nightPickup = calculateDynamicDeliveryFee({ deliveryMode: 'pickup', localityKey: 'chala', date: night, subtotal: 50 });
+    expect(nightPickup.totalDeliveryFee).toBe(0);
   });
 });

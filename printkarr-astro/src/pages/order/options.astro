@@ -3,7 +3,7 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { getDraftById, getPricing, type DbEnv } from '../../lib/db';
 import { getUserFromRequest } from '../../lib/auth/session';
-import { CHALA_HUB, getActiveOffers, LOCALITIES } from '../../lib/pricing';
+import { CHALA_HUB, FREE_DELIVERY_THRESHOLD, getActiveOffers, LOCALITIES, PAPER_100GSM_SURCHARGE_RATE } from '../../lib/pricing';
 
 export const prerender = false;
 
@@ -104,6 +104,8 @@ if (sessionUser && runtime.DB) {
           data-student-bw={pricing.student_bw || 2}
           data-student-color={pricing.student_color || 4.5}
           data-print-offers={JSON.stringify(activeOffers)}
+          data-free-delivery-threshold={FREE_DELIVERY_THRESHOLD}
+          data-paper-100gsm-rate={PAPER_100GSM_SURCHARGE_RATE}
           data-wallet-balance={walletBalance}
           data-logged-in={sessionUser ? '1' : '0'}
         >
@@ -417,7 +419,7 @@ if (sessionUser && runtime.DB) {
                 </label>
                 <label class="pk-seg-item cursor-pointer">
                   <input type="radio" name="delivery_mode" value="express" class="sr-only peer" />
-                  <span class="block text-center py-2.5 px-2.5 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
+                  <span id="express-mode-label" class="block text-center py-2.5 px-2.5 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
                     Express (+₹25)
                   </span>
                 </label>
@@ -678,6 +680,9 @@ if (sessionUser && runtime.DB) {
     let activeOffers = [];
     try { activeOffers = JSON.parse(form.getAttribute('data-print-offers') || '[]'); } catch { activeOffers = []; }
     const walletBalance = Number(form.getAttribute('data-wallet-balance') || '0');
+    const freeDeliveryThreshold = Number(form.getAttribute('data-free-delivery-threshold') || '149');
+    const paper100GsmRate = Number(form.getAttribute('data-paper-100gsm-rate') || '0.5');
+    const expressModeLabel = document.getElementById('express-mode-label');
 
     const customRangeBox = document.getElementById('custom-range-box');
     const customRangeWrap = document.getElementById('custom-range-input-wrap');
@@ -1154,7 +1159,7 @@ if (sessionUser && runtime.DB) {
         ? printCost
         : (bwSides * baseBw + colorSides * baseColor);
       const bulkSaved = specialty ? 0 : Math.max(0, regularCost - printCost);
-      const paperCost = paper === '100gsm' ? totalSides * 0.5 : 0;
+      const paperCost = paper === '100gsm' ? totalSides * paper100GsmRate : 0;
       const bindCost = (BIND_FEES[binding] || 0) * copies;
       const subtotal = printCost + paperCost + bindCost;
 
@@ -1174,14 +1179,20 @@ if (sessionUser && runtime.DB) {
       const isLateNight = checkLateNightIST();
       const isSameDay = mode === 'same_day';
       const isDamanLoc = LOCALITY_DATA[locKey]?.zone === 'daman' || deliveryKm >= 7.8;
+      const freeDeliveryApplied = !isPickup && !isSameDay && subtotal >= freeDeliveryThreshold;
+
+      if (expressModeLabel) {
+        expressModeLabel.textContent = subtotal >= freeDeliveryThreshold ? 'Express (FREE)' : 'Express (+₹25)';
+      }
 
       if (!isPickup) {
         if (isSameDay) {
           baseDeliveryFee = isDamanLoc ? 25 : 15;
         } else {
           const extraKm = Math.max(0, deliveryKm - 2.0);
-          baseDeliveryFee = 20 + Math.round(extraKm * 6);
-          if (mode === 'express') expressFee = 25;
+          const rawBase = 20 + Math.round(extraKm * 6);
+          baseDeliveryFee = freeDeliveryApplied ? 0 : rawBase;
+          if (mode === 'express' && !freeDeliveryApplied) expressFee = 25;
           if (isLateNight) lateNightFee = 30;
         }
       }
@@ -1214,8 +1225,10 @@ if (sessionUser && runtime.DB) {
         delLabel.textContent = `Same-Day Delivery (${isDamanLoc ? 'Daman' : 'Vapi'})`;
         document.getElementById('sum-delivery').textContent = inr(deliveryTotal);
       } else {
-        delLabel.textContent = `Delivery (${deliveryKm} km)`;
-        document.getElementById('sum-delivery').textContent = inr(deliveryTotal);
+        delLabel.textContent = freeDeliveryApplied
+          ? `Delivery (${deliveryKm} km · FREE above ₹${freeDeliveryThreshold})`
+          : `Delivery (${deliveryKm} km)`;
+        document.getElementById('sum-delivery').textContent = freeDeliveryApplied ? 'FREE' : inr(deliveryTotal);
       }
 
       const lateNightRow = document.getElementById('sum-late-night-row');
