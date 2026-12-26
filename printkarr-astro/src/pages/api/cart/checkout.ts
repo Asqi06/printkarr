@@ -5,6 +5,7 @@ import { getProductById, getUnitPriceForQty } from '../../../lib/catalog';
 import {
   calculateCouponDiscount,
   calculateDynamicDeliveryFee,
+  calculatePaperSurchargePaise,
   calculatePrintPrice,
   FREE_DELIVERY_THRESHOLD,
 } from '../../../lib/pricing';
@@ -94,7 +95,7 @@ function serverCalculateCart(params: {
             ? Math.max(0, Math.min(pages, Math.floor(Number(f.colorPages || 0))))
             : 0;
       const bwPages = Math.max(0, pages - cPages);
-      const gsmSurcharge = paper === '100gsm' ? pages * copies * 100 : 0; // +₹1/side for 100 GSM
+      const gsmSurcharge = calculatePaperSurchargePaise(paper, pages * copies);
       totalBwSides += bwPages * copies;
       totalColorSides += cPages * copies;
       filePrintPaise = gsmSurcharge;

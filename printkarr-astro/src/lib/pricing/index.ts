@@ -63,9 +63,17 @@ export const CARDSTOCK_250_RATE = 25; // ₹25.00 per page (250 GSM matte cardst
 export const CARDSTOCK_250_PAISE = 2500;
 export const STICKER_SHEET_RATE = 69; // ₹69.00 per A4 glossy self-adhesive sticker sheet (single-sided)
 export const STICKER_SHEET_PAISE = 6900;
-export const SAME_DAY_VAPI_FEE = 15; // Legacy alias
-export const SAME_DAY_DAMAN_FEE = 25; // Legacy alias
-export const FREE_DELIVERY_THRESHOLD = 149; // PRD §10 & §19 locked threshold: Free delivery above ₹149
+export const PAPER_100GSM_SURCHARGE_RATE = 0.5; // ₹0.50 per side for 100 GSM bond
+export const PAPER_100GSM_SURCHARGE_PAISE = 50;
+export const SAME_DAY_VAPI_FEE = 15; // Legacy fallback alias (removed from UI)
+export const SAME_DAY_DAMAN_FEE = 25; // Legacy fallback alias (removed from UI)
+export const FREE_DELIVERY_THRESHOLD = 149; // Free delivery above ₹149
+
+export function calculatePaperSurchargePaise(paperGsm: string | null | undefined, printedSides: number): number {
+  if (String(paperGsm || '').toLowerCase() !== '100gsm') return 0;
+  const safeSides = Math.max(0, Math.floor(printedSides));
+  return Math.round(safeSides * PAPER_100GSM_SURCHARGE_PAISE);
+}
 
 // Central Pickup Hub
 export const CHALA_HUB = {

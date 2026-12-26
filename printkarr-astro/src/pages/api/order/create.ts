@@ -15,6 +15,7 @@ import {
 } from '../../../lib/db';
 import {
   calculateCouponDiscount,
+  calculatePaperSurchargePaise,
   calculatePrintPrice,
   calculateDynamicDeliveryFee,
   CHALA_HUB,
@@ -251,7 +252,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     const bindingFeePaise = toPaise(BINDING_FEE_PER_COPY[binding]) * copies;
     const specialtyPrintPaise = selectedPageCount * copies * specialtyPaisePerPage;
-    const paperAddPaise = paperGsm === '100gsm' ? Math.round(selectedPageCount * copies * 50) : 0; // +₹0.50/side for 100 GSM
+    const paperAddPaise = calculatePaperSurchargePaise(paperGsm, selectedPageCount * copies);
     const subtotalPaise = isSpecialtyStock
       ? specialtyPrintPaise + bindingFeePaise
       : toPaise(quote.subtotal) + paperAddPaise + bindingFeePaise;
