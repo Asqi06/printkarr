@@ -78,14 +78,11 @@ const menuLinks = [
   { href: localizePath('/contact', lang), base: '/contact', label: t.contact },
 ];
 
+const isTranslatedPage = isLocalizedPagePath(basePath);
+
 function langSwitchHref(target: Lang): string {
-  if (isLocalizedPagePath(basePath)) {
-    const query = Astro.url.search;
-    return `${localizePath(basePath, target)}${query}`;
-  }
-  const params = new URLSearchParams(Astro.url.searchParams);
-  params.set('lang', target);
-  return `${basePath}?${params.toString()}`;
+  const query = Astro.url.search;
+  return `${localizePath(basePath, target)}${query}`;
 }
 ---
 
@@ -174,27 +171,29 @@ function langSwitchHref(target: Lang): string {
             +91 90167 03180
           </a>
 
-          <nav aria-label={t.languageLabel} class="hidden sm:inline-flex items-center rounded-[10px] border border-[#D4D0C7] bg-[#FAF9F6] p-0.5">
-            {SUPPORTED_LANGS.map((code) => {
-              const active = code === lang;
-              const meta = LANG_META[code];
-              return (
-                <a
-                  href={langSwitchHref(code)}
-                  hreflang={code !== 'hinglish' ? meta.hreflang : undefined}
-                  lang={meta.htmlLang}
-                  data-lang-switch={code}
-                  aria-current={active ? 'true' : undefined}
-                  class:list={[
-                    'inline-flex min-h-[30px] items-center rounded-[8px] px-2 text-[11px] font-semibold no-underline transition-colors',
-                    active ? 'bg-[#111315] text-[#FAF9F6]' : 'text-[#4A4E54] hover:text-[#111315]',
-                  ]}
-                >
-                  {meta.shortLabel}
-                </a>
-              );
-            })}
-          </nav>
+          {isTranslatedPage && (
+            <nav aria-label={t.languageLabel} class="hidden sm:inline-flex items-center rounded-[10px] border border-[#D4D0C7] bg-[#FAF9F6] p-0.5">
+              {SUPPORTED_LANGS.map((code) => {
+                const active = code === lang;
+                const meta = LANG_META[code];
+                return (
+                  <a
+                    href={langSwitchHref(code)}
+                    hreflang={code !== 'hinglish' ? meta.hreflang : undefined}
+                    lang={meta.htmlLang}
+                    data-lang-switch={code}
+                    aria-current={active ? 'true' : undefined}
+                    class:list={[
+                      'inline-flex min-h-[30px] items-center rounded-[8px] px-2 text-[11px] font-semibold no-underline transition-colors',
+                      active ? 'bg-[#111315] text-[#FAF9F6]' : 'text-[#4A4E54] hover:text-[#111315]',
+                    ]}
+                  >
+                    {meta.shortLabel}
+                  </a>
+                );
+              })}
+            </nav>
+          )}
 
           <a
             href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20want%20to%20print%20a%20document%20in%20Vapi%20%2F%20Daman."
@@ -259,29 +258,31 @@ function langSwitchHref(target: Lang): string {
 
     <h2 id="pk-menu-title" class="sr-only">Site menu</h2>
 
-    <div class="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label={t.languageLabel}>
-      {SUPPORTED_LANGS.map((code) => {
-        const active = code === lang;
-        const meta = LANG_META[code];
-        return (
-          <a
-            href={langSwitchHref(code)}
-            hreflang={code !== 'hinglish' ? meta.hreflang : undefined}
-            lang={meta.htmlLang}
-            data-lang-switch={code}
-            aria-current={active ? 'true' : undefined}
-            class:list={[
-              'inline-flex min-h-[40px] items-center rounded-[10px] border px-4 text-xs font-semibold no-underline transition-colors',
-              active
-                ? 'border-[#111315] bg-[#111315] text-[#FAF9F6]'
-                : 'border-[#D4D0C7] bg-white text-[#111315] hover:border-[#111315]',
-            ]}
-          >
-            {meta.label}
-          </a>
-        );
-      })}
-    </div>
+    {isTranslatedPage && (
+      <div class="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label={t.languageLabel}>
+        {SUPPORTED_LANGS.map((code) => {
+          const active = code === lang;
+          const meta = LANG_META[code];
+          return (
+            <a
+              href={langSwitchHref(code)}
+              hreflang={code !== 'hinglish' ? meta.hreflang : undefined}
+              lang={meta.htmlLang}
+              data-lang-switch={code}
+              aria-current={active ? 'true' : undefined}
+              class:list={[
+                'inline-flex min-h-[40px] items-center rounded-[10px] border px-4 text-xs font-semibold no-underline transition-colors',
+                active
+                  ? 'border-[#111315] bg-[#111315] text-[#FAF9F6]'
+                  : 'border-[#D4D0C7] bg-white text-[#111315] hover:border-[#111315]',
+              ]}
+            >
+              {meta.label}
+            </a>
+          );
+        })}
+      </div>
+    )}
 
     <nav class="mt-6 flex flex-col overflow-y-auto" aria-label="Full site">
       {menuLinks.map((link, i) => (
