@@ -6,18 +6,11 @@ import { SITE_URL, buildOrganizationNode } from '../../lib/seo/schema';
 
 const pagePath = '/blogs/admit-card-printing-checklist';
 const pageUrl = `${SITE_URL}${pagePath}`;
-const metaTitle = 'Admit Card Size (cm), Print Guide & Checklist | PrintKarr';
-const metaDesc = 'Exact admit card paper size (A4: 21 × 29.7 cm), 100% scale rule, B&W vs colour rules for NEET, JEE, CAT, UGC NET, Madhyamik & IGNOU + printable checklist.';
+const metaTitle = 'Admit Card Size in cm (A4) & Print Checklist | PrintKarr';
+const metaDesc = 'Standard Indian exam admit card paper size is A4 (21 × 29.7 cm, Portrait, 100% scale). Practical print checklist + B&W vs colour tips. Check your exam bulletin.';
 
-const examSpecs = [
-  { exam: 'NEET UG', size: 'A4 (21 × 29.7 cm)', color: 'Colour preferred', pages: '3–4 pages (print all)', note: 'Paste postcard (4×6 in) + passport photo before exam.' },
-  { exam: 'JEE Main', size: 'A4 (21 × 29.7 cm)', color: 'Colour or B&W', pages: '3–4 pages', note: 'Carry Self-Declaration page with left thumb & photo.' },
-  { exam: 'CAT (IIM)', size: 'A4 (21 × 29.7 cm)', color: 'Laser print (B&W/Colour)', pages: '1–2 pages', note: 'Keep barcode crisp; avoid shrinking margins.' },
-  { exam: 'UGC NET', size: 'A4 (21 × 29.7 cm)', color: 'Colour recommended', pages: '2–3 pages', note: 'Undertaking form must be clearly legible.' },
-  { exam: 'WB Madhyamik', size: 'A4 (21 × 29.7 cm)', color: 'B&W or Colour', pages: '1 page', note: 'Standard official sheet printed at 100% scale.' },
-  { exam: 'IGNOU Hall Ticket', size: 'A4 (21 × 29.7 cm)', color: 'B&W acceptable', pages: '1–2 pages', note: 'Bring IGNOU student ID alongside hall ticket.' },
-  { exam: 'SSC CGL / CHSL', size: 'A4 (21 × 29.7 cm)', color: 'Colour preferred', pages: '2–4 pages', note: 'Keep roll number, exam shift & QR code unobstructed.' },
-  { exam: 'Gujarat Board / GSSSB', size: 'A4 (21 × 29.7 cm)', color: 'Colour or B&W', pages: '1–2 pages', note: 'Carry original Aadhaar/photo ID matching hall ticket.' },
+const examNotes = [
+  { exam: 'Most Indian exams (NTA, SSC, UPSC, Boards)', size: 'A4 (21 × 29.7 cm)', note: 'Always check your latest official admit card PDF for specific colour, page-count, photo, and ID instructions.' },
 ];
 
 const steps = [
@@ -48,15 +41,15 @@ const faqs = [
   },
   {
     q: 'Is colour or black & white printout required for admit cards?',
-    a: 'Unless the exam instruction line explicitly says "colour printout only", a sharp laser B&W printout is accepted for most exams (like IGNOU, SSC, Madhyamik). For NEET, UGC NET, and photo-heavy hall tickets, colour (₹6/side at PrintKarr) is safer and recommended.',
+    a: 'Requirements vary by exam and year — always read the instructions printed on your official admit card PDF. If it does not specify colour, a sharp laser B&W printout (₹3/side at PrintKarr) is widely accepted; if it requests colour, choose colour (₹6/side).',
   },
   {
-    q: 'How many pages are in a CAT, NEET, or JEE admit card?',
-    a: 'CAT admit cards are typically 1–2 pages, while NEET UG and JEE Main are 3–4 pages including self-declaration and exam-day guidelines. Print all mandatory pages single-sided.',
+    q: 'How many pages should I print from my admit card PDF?',
+    a: 'Print every mandatory page shown in your official PDF (including self-declaration or exam-day instruction sheets if your portal marks them required) single-sided at 100% scale.',
   },
   {
     q: 'Can I get a 1-page admit card printed and delivered urgently in Vapi or Daman?',
-    a: 'Yes. PrintKarr has zero minimum order. Upload your PDF on /order for ₹3 B&W / ₹6 Colour (+₹30 optional lamination) with Same-Day delivery (₹15 Vapi / ₹25 Daman), 15–45 min fast dispatch (₹20 base + ₹6/km, free above ₹149), or ₹0 Chala pickup.',
+    a: 'Yes. PrintKarr has zero minimum order. Upload your PDF on /order for ₹3 B&W / ₹6 Colour (+₹30 optional lamination) with doorstep delivery from ₹20 (+₹6/km, free above ₹149; +₹30 night rider 11:30 PM–6:00 AM IST), or ₹0 Chala pickup (10 AM–10 PM IST).',
   },
 ];
 
@@ -149,33 +142,40 @@ const structuredData = {
           </p>
         </aside>
 
-        <!-- Exam-by-Exam Table -->
+        <!-- Direct Order CTA right under Quick Answer -->
+        <div class="rounded-[14px] border border-[#111315] bg-[#FEF9C3] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-bold text-[#111315]">In Vapi or Daman? Print even 1 admit card at 100% scale.</p>
+            <p class="text-xs text-[#422006] mt-0.5">B&amp;W ₹3 · Colour ₹6 · Lamination +₹30 · Delivery from ₹20 (FREE ₹149+) or ₹0 Chala pickup (10 AM–10 PM).</p>
+          </div>
+          <a href="/order" class="shimmer-btn pk-press-btn pk-press-btn--yellow px-5 text-sm whitespace-nowrap">
+            Upload Admit Card PDF →
+          </a>
+        </div>
+
+        <!-- Verified Size Summary (Removed unverified per-exam page/colour claims) -->
         <section aria-labelledby="exam-table-heading" class="flex flex-col gap-3">
           <h2
             id="exam-table-heading"
             class="text-2xl font-bold tracking-[-0.02em] text-[#111315]"
             style="font-family: var(--font-family-heading);"
           >
-            Exam-wise admit card size, pages &amp; colour rules
+            Standard A4 print spec (check your exam bulletin for extras)
           </h2>
           <div class="overflow-x-auto rounded-[16px] border border-[#D4D0C7] bg-white">
             <table class="w-full text-left border-collapse text-sm">
               <thead>
                 <tr class="border-b border-[#D4D0C7] bg-[#F3F1EC]">
-                  <th class="py-3 px-4 font-semibold text-[#111315]">Exam</th>
+                  <th class="py-3 px-4 font-semibold text-[#111315]">Exam Group</th>
                   <th class="py-3 px-4 font-semibold text-[#111315]">Paper Size</th>
-                  <th class="py-3 px-4 font-semibold text-[#111315]">B&amp;W / Colour</th>
-                  <th class="py-3 px-4 font-semibold text-[#111315]">Typical Pages</th>
-                  <th class="py-3 px-4 font-semibold text-[#111315]">Key Rule</th>
+                  <th class="py-3 px-4 font-semibold text-[#111315]">Important Note</th>
                 </tr>
               </thead>
               <tbody>
-                {examSpecs.map((row) => (
-                  <tr class="border-b border-[#D4D0C7] last:border-b-0 hover:bg-[#FEF9C3]/40 transition-colors">
-                    <td class="py-3 px-4 font-semibold text-[#111315] whitespace-nowrap">{row.exam}</td>
+                {examNotes.map((row) => (
+                  <tr class="border-b border-[#D4D0C7] last:border-b-0">
+                    <td class="py-3 px-4 font-semibold text-[#111315]">{row.exam}</td>
                     <td class="py-3 px-4 pk-mono text-xs font-bold text-[#111315] whitespace-nowrap">{row.size}</td>
-                    <td class="py-3 px-4 text-[#4A4E54] whitespace-nowrap">{row.color}</td>
-                    <td class="py-3 px-4 text-[#4A4E54] whitespace-nowrap">{row.pages}</td>
                     <td class="py-3 px-4 text-[#4A4E54]">{row.note}</td>
                   </tr>
                 ))}
@@ -183,7 +183,7 @@ const structuredData = {
             </table>
           </div>
           <p class="text-xs text-[#71757C]">
-            Always cross-check the latest official bulletin on your exam portal before printing — guidelines can change slightly each session.
+            We intentionally do not list static per-exam page counts or colour mandates here because exam authorities change rules between sessions — always follow the instructions printed inside your downloaded official admit card PDF.
           </p>
         </section>
 
@@ -265,7 +265,7 @@ const structuredData = {
               Print 1 admit card at 100% scale — delivered 24×7
             </h2>
             <p class="text-sm text-[#422006] mt-1">
-              B&amp;W ₹3 · Colour ₹6 · Optional lamination +₹30. Pick up at Chala (₹0) or get Same-Day (₹15 Vapi / ₹25 Daman) or 15–45 min delivery.
+              B&amp;W ₹3 · Colour ₹6 · Optional lamination +₹30. Pick up at Chala (₹0, 10 AM–10 PM) or get doorstep delivery from ₹20 (+₹6/km, FREE ₹149+; +₹30 night rider 11:30 PM–6 AM).
             </p>
           </div>
           <div class="flex flex-wrap gap-2.5 shrink-0">
