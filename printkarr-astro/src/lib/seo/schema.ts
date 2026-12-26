@@ -62,16 +62,16 @@ export function buildDefaultOfferCatalog() {
       {
         '@type': 'Offer',
         priceCurrency: 'INR',
-        price: '1.50',
+        price: '3.00',
         url: `${SITE_URL}/printing-prices`,
-        itemOffered: { '@type': 'Service', name: 'A4 B&W Xerox & PDF Printing (₹1.50–₹3/side)' },
+        itemOffered: { '@type': 'Service', name: 'A4 B&W Xerox & PDF Printing (₹3/side; ₹1.50/side on 500+ sides)' },
       },
       {
         '@type': 'Offer',
         priceCurrency: 'INR',
-        price: '3.20',
+        price: '6.00',
         url: `${SITE_URL}/printing-prices`,
-        itemOffered: { '@type': 'Service', name: 'A4 Colour Printing & Mixed Colour+B&W PDF Split (₹3.20–₹6/side)' },
+        itemOffered: { '@type': 'Service', name: 'A4 Colour Printing & Mixed Colour+B&W PDF Split (₹6/side; ₹3.20/side on 500+ sides)' },
       },
       {
         '@type': 'Offer',
@@ -104,33 +104,29 @@ export function buildDefaultOfferCatalog() {
       {
         '@type': 'Offer',
         priceCurrency: 'INR',
-        price: '15.00',
+        price: '20.00',
         url: `${SITE_URL}/printing-in-vapi`,
         itemOffered: {
           '@type': 'Service',
-          name: 'Same-Day (₹15 Vapi / ₹25 Daman), Fast 15–45 Min (₹20 base + ₹6/km) & Free Delivery above ₹149',
+          name: 'Doorstep Delivery (₹20 base up to 2 km + ₹6/km, FREE above ₹149; +₹30 night 11:30 PM–6 AM; ₹0 Chala pickup 10 AM–10 PM)',
         },
       },
       {
         '@type': 'Offer',
-        priceCurrency: 'INR',
-        price: '25.00',
         url: `${SITE_URL}/brochure-printing-india`,
-        itemOffered: { '@type': 'Service', name: 'Pan-India Business Brochure, Catalogue & Pamphlet Printing (GST Invoice)' },
+        itemOffered: { '@type': 'Service', name: 'B2B Brochure, Catalogue & Pamphlet Printing (Quote on Call/WhatsApp)' },
       },
       {
         '@type': 'Offer',
         priceCurrency: 'INR',
         price: '69.00',
         url: `${SITE_URL}/custom-sticker-printing-india`,
-        itemOffered: { '@type': 'Service', name: 'Pan-India Custom Sticker Sheets, Waterproof Vinyl & Product Packaging Labels' },
+        itemOffered: { '@type': 'Service', name: 'B2B Custom A4 Sticker Sheets & Product Labels (from ₹69/sheet; bulk quoted)' },
       },
       {
         '@type': 'Offer',
-        priceCurrency: 'INR',
-        price: '1.50',
         url: `${SITE_URL}/business-printing-india`,
-        itemOffered: { '@type': 'Service', name: 'Pan-India Corporate & Commercial Printing (Visiting Cards, Bill Books & Bulk Manuals)' },
+        itemOffered: { '@type': 'Service', name: 'B2B Corporate & Commercial Printing (Visiting Cards, Bill Books & Bulk — Quote on Call/WhatsApp)' },
       },
     ],
   };
@@ -143,26 +139,11 @@ export function buildLocalBusinessNode(opts?: {
   inLanguage?: string;
   areaServed?: Array<Record<string, unknown>>;
   hasOfferCatalog?: Record<string, unknown>;
-  aggregateRating?: { ratingValue: number; reviewCount: number } | null;
 }) {
-  const validRating =
-    opts?.aggregateRating &&
-    Number.isFinite(opts.aggregateRating.ratingValue) &&
-    opts.aggregateRating.ratingValue > 0 &&
-    opts.aggregateRating.reviewCount > 0
-      ? {
-          '@type': 'AggregateRating',
-          ratingValue: Number(opts.aggregateRating.ratingValue.toFixed(1)),
-          reviewCount: Math.round(opts.aggregateRating.reviewCount),
-          bestRating: 5,
-          worstRating: 1,
-        }
-      : undefined;
-
   return {
     '@type': ['LocalBusiness', 'PrintShop'],
     '@id': `${SITE_URL}/#localbusiness`,
-    name: opts?.name || 'PrintKarr - 24x7 Online Xerox & Printing Shop in Vapi & Daman',
+    name: opts?.name || 'PrintKarr - Xerox & Printing Shop in Vapi & Daman',
     ...(opts?.description ? { description: opts.description } : {}),
     ...(opts?.inLanguage ? { inLanguage: opts.inLanguage } : {}),
     url: opts?.url || SITE_URL,
@@ -171,7 +152,6 @@ export function buildLocalBusinessNode(opts?: {
     telephone: BUSINESS_NAP.phone,
     email: BUSINESS_NAP.email,
     sameAs: [BUSINESS_NAP.whatsappUrl, BUSINESS_NAP.mapUrl, BUSINESS_NAP.gbpReviewUrl],
-    ...(validRating ? { aggregateRating: validRating } : {}),
     parentOrganization: { '@id': `${SITE_URL}/#organization` },
     address: {
       '@type': 'PostalAddress',
@@ -196,15 +176,15 @@ export function buildLocalBusinessNode(opts?: {
       { '@type': 'City', name: 'Moti Daman 396220' },
       { '@type': 'City', name: 'Sarigam' },
     ],
-    priceRange: '₹1.50 - ₹399',
+    priceRange: '₹3 - ₹399',
     currenciesAccepted: 'INR',
     paymentAccepted: 'UPI, Cards, NetBanking, Wallet, Cash on Delivery',
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
         dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-        opens: '00:00',
-        closes: '23:59',
+        opens: '10:00',
+        closes: '22:00',
       },
     ],
     hasOfferCatalog: opts?.hasOfferCatalog || buildDefaultOfferCatalog(),

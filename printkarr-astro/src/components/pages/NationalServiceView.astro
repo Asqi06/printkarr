@@ -59,15 +59,19 @@ const graph: Record<string, unknown>[] = [
       acceptedAnswer: { '@type': 'Answer', text: item.a },
     })),
   },
-  buildProductOfferNode({
-    name: service.productOffer.name,
-    description: service.metaDesc,
-    sku: service.productOffer.sku,
-    url: selfUrl,
-    lowPrice: service.productOffer.lowPrice,
-    highPrice: service.productOffer.highPrice,
-    offerCount: service.productOffer.offerCount,
-  }),
+  ...(service.productOffer
+    ? [
+        buildProductOfferNode({
+          name: service.productOffer.name,
+          description: service.metaDesc,
+          sku: service.productOffer.sku,
+          url: selfUrl,
+          lowPrice: service.productOffer.lowPrice,
+          highPrice: service.productOffer.highPrice,
+          offerCount: service.productOffer.offerCount,
+        }),
+      ]
+    : []),
 ];
 
 const structuredData = {
@@ -153,7 +157,7 @@ const crumbs = [
           </div>
 
           <div class="lg:col-span-5 rounded-[20px] bg-[#111315] text-[#FAF9F6] p-6 flex flex-col gap-3 border border-[#353940]">
-            <span class="pk-mono text-xs font-bold text-[#FACC15]">DIRECT OWNER DESK</span>
+            <span class="pk-mono text-xs font-bold text-[#FACC15]">B2B / BUSINESS ORDERS ONLY · OWNER CONSULTATION</span>
             <h2 class="text-xl font-bold text-[#FAF9F6]" style="font-family: var(--font-family-heading);">
               Why Vapi GIDC &amp; Indian Teams Order Here
             </h2>

@@ -40,7 +40,7 @@ export interface NationalServicePageData {
   useCases: Array<{ badge: string; title: string; desc: string }>;
   faqTitle: string;
   faqs: NationalServiceFaq[];
-  productOffer: {
+  productOffer?: {
     name: string;
     sku: string;
     lowPrice: string;
@@ -61,7 +61,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
     eyebrow: 'Pan-India B2B Dispatch · Printed in Vapi GIDC · GST Tax Invoice',
     h1: 'Business & commercial printing online across India.',
     directAnswer:
-      'PrintKarr prints commercial brochures, custom product stickers, visiting cards, bill books, letterheads, envelopes, and corporate bulk documents at our Vapi GIDC industrial hub with GST Input Tax Credit invoices and tracked Pan-India courier delivery.',
+      'PrintKarr accepts Pan-India B2B / business printing inquiries only (brochures, custom labels, visiting cards, bill books, and bulk corporate runs). Speak directly with the owner (+91 90167 03180) to confirm pricing, GST invoicing, and courier dispatch.',
     subtitle:
       'Built for D2C brands, factories, coaching institutes, clinics, cafés, and SMEs across Maharashtra, Gujarat, Delhi NCR, Bengaluru, Hyderabad, Chennai, and all serviceable Indian PIN codes — without middleman markups.',
     primaryCtaLabel: 'Upload print-ready PDF',
@@ -120,13 +120,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
         a: 'No. Digital sheets (A4 sticker sheets at ₹69, 250 GSM cardstock at ₹25, A4 colour prints from ₹3.20/side) have zero minimum quantity so you can proof your print before placing bulk offset orders.',
       },
     ],
-    productOffer: {
-      name: 'Pan-India Commercial & Business Printing Services (Brochures, Stickers, Cards & Bulk)',
-      sku: 'PK-B2B-INDIA',
-      lowPrice: '1.50',
-      highPrice: '25000.00',
-      offerCount: '5',
-    },
+    productOffer: undefined,
     serviceName: 'Pan-India Business Printing Online (Brochures, Stickers, Cards, Bill Books & Bulk)',
     localCompanionHref: '/printing-services-vapi',
     localCompanionLabel: 'Need 15–45 min local delivery in Vapi or Daman?',
@@ -197,13 +191,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
         a: 'Courier charges depend on parcel weight (paper GSM and quantity) and destination PIN code. We confirm the exact printing + courier + GST total upfront before you pay.',
       },
     ],
-    productOffer: {
-      name: 'Custom Business Brochure, Catalogue & Pamphlet Printing Online India',
-      sku: 'PK-BROCHURE-IN',
-      lowPrice: '25.00',
-      highPrice: '25000.00',
-      offerCount: '4',
-    },
+    productOffer: undefined,
     serviceName: 'Business Brochure, Catalogue & Pamphlet Printing Online in India',
     localCompanionHref: '/custom-printing-vapi',
     localCompanionLabel: 'Need brochures or custom prints locally in Vapi / Daman?',
@@ -274,20 +262,14 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
         a: 'Yes. Upload your A4 layout on /order with zero minimum order quantity, check your colours and font legibility on real print stock, then scale up with bulk pricing.',
       },
     ],
-    productOffer: {
-      name: 'Custom Sticker Sheets, Waterproof Vinyl & Product Labels Online India',
-      sku: 'PK-STICKERS-IN',
-      lowPrice: '69.00',
-      highPrice: '15000.00',
-      offerCount: '4',
-    },
+    productOffer: undefined,
     serviceName: 'Custom Sticker & Product Label Printing Online in India',
     localCompanionHref: '/custom-stickers-vapi',
-    localCompanionLabel: 'Need Same-Day stickers in Vapi or Daman (₹15/₹25 delivery)?',
+    localCompanionLabel: 'Need custom stickers delivered in Vapi or Daman?',
   },
   'online-bulk-printing-india': {
     slug: 'online-bulk-printing-india',
-    metaTitle: 'Online Bulk PDF & Book Printing India (₹1.50+) | PrintKarr',
+    metaTitle: 'Online Bulk PDF Printing India (500+ ₹1.50) | PrintKarr',
     metaDesc: 'Get PDF printouts, colour xerox (₹3.20+), B&W bulk printing (₹1.50+), training manuals & bound books printed online and couriered anywhere in India.',
     breadcrumb: 'Bulk PDF & book printing (India)',
     eyebrow: 'B&W ₹1.50–₹3 · Colour ₹3.20–₹6 · Spiral / Wiro / Hardcover · India',

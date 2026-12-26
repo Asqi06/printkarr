@@ -43,10 +43,6 @@ const structuredData = {
       description: t.metaDescription,
       inLanguage: LANG_META[lang].htmlLang,
       url: canonicalUrl || SITE_URL,
-      aggregateRating:
-        googleSnap.rating != null && googleSnap.userRatingCount > 0
-          ? { ratingValue: googleSnap.rating, reviewCount: googleSnap.userRatingCount }
-          : null,
     }),
     {
       "@type": "FAQPage",
