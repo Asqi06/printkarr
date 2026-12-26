@@ -410,6 +410,9 @@ const initialError = errorParam ? (errorMessages[errorParam] || 'Could not proce
         resetPreview();
         return;
       }
+      if (typeof window.pkTrack === 'function') {
+        window.pkTrack('upload_started', { label: (file.type || 'file').slice(0, 40), stage: 4 }, true);
+      }
 
       if (file.size > maxMb * 1024 * 1024) {
         if (uploadStatus) {

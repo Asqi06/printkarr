@@ -218,11 +218,23 @@ const fontsHref =
       });
     });
 
-    // First-party funnel, attribution & drop-off tracker (uses fetchLater + keepalive/sendBeacon polyfill, priority: low)
+    // First-party funnel, attribution & drop-off tracker (strictly gated by CookieConsent analytics choice)
     (function () {
       var pathname = window.location.pathname || '/';
       if (/^\/(admin|ops-gate-pk94|partner|rider|pay)(\/|$)/.test(pathname)) return;
       if (navigator.webdriver) return;
+
+      function hasAnalyticsConsent() {
+        try {
+          var raw = localStorage.getItem('pk_cookie_consent_v1');
+          if (!raw) return false;
+          var parsed = JSON.parse(raw);
+          return Boolean(parsed && parsed.analytics === true);
+        } catch {
+          return false;
+        }
+      }
+      window.pkHasAnalyticsConsent = hasAnalyticsConsent;
 
       globalThis.fetchLater ??= function fetchLater(url, init) {
         init = init || {};
@@ -367,7 +379,10 @@ const fontsHref =
       }
 
       window.pkTrack = function (type, extra, immediate) {
-        if (!type) return;
+        if (!type || !hasAnalyticsConsent()) return;
+        if (typeof window.gtag === 'function') {
+          try { window.gtag('event', type, extra || {}); } catch {}
+        }
         if (fetchLaterRes && fetchLaterRes.activated) {
           fetchLaterRes = null;
           fetchLaterCtrl = null;
@@ -379,28 +394,43 @@ const fontsHref =
         scheduleFlush(Boolean(immediate));
       };
 
-      // 1. Initial page / conversion milestone tracking
-      var sp = new URLSearchParams(window.location.search || '');
-      if (/^\/(?:gu|hinglish)?\/?order\/success\/?$/.test(pathname)) {
-        window.pkTrack('order_completed', {
-          orderId: sp.get('order') || '',
-          revenue: Number(sp.get('total') || 0) || 0,
-          stage: 7,
-        }, true);
-      } else if (/^\/(?:gu|hinglish)?\/?order\/failure\/?$/.test(pathname)) {
-        window.pkTrack('payment_abandoned', {
-          label: (sp.get('reason') || 'Payment failed or closed').slice(0, 80),
-          stage: 6,
-        }, true);
-      } else if (/^\/order\/options\/?$/.test(pathname)) {
-        window.pkTrack('options_view', { stage: 5 });
-      } else if (/^\/(?:gu|hinglish)?\/?order\/?$/.test(pathname)) {
-        window.pkTrack('order_page_view', { stage: 3 });
-      } else {
-        window.pkTrack('page_view', { stage: 1 });
+      function fireInitialPageEvent() {
+        var sp = new URLSearchParams(window.location.search || '');
+        if (/^\/(?:gu|hinglish)?\/?order\/success\/?$/.test(pathname)) {
+          var orderData = {
+            orderId: sp.get('order') || '',
+            revenue: Number(sp.get('total') || 0) || 0,
+            stage: 7,
+          };
+          window.pkTrack('order_completed', orderData, true);
+          window.pkTrack('order_paid', orderData, true);
+        } else if (/^\/(?:gu|hinglish)?\/?order\/failure\/?$/.test(pathname)) {
+          window.pkTrack('payment_abandoned', {
+            label: (sp.get('reason') || 'Payment failed or closed').slice(0, 80),
+            stage: 6,
+          }, true);
+        } else if (/^\/order\/options\/?$/.test(pathname)) {
+          window.pkTrack('options_view', { stage: 5 });
+        } else if (/^\/(?:gu|hinglish)?\/?order\/?$/.test(pathname)) {
+          window.pkTrack('order_page_view', { stage: 3 });
+        } else {
+          window.pkTrack('page_view', { stage: 1 });
+        }
       }
 
-      // 2. Clean delegated CTA & interactive click tracking
+      // 1. Defer initial analytics until browser is idle (reduces mobile TBT)
+      if (hasAnalyticsConsent()) {
+        if (typeof requestIdleCallback === 'function') {
+          requestIdleCallback(fireInitialPageEvent, { timeout: 1500 });
+        } else {
+          setTimeout(fireInitialPageEvent, 400);
+        }
+      }
+      window.addEventListener('pk:consent-updated', function (ev) {
+        if (ev && ev.detail && ev.detail.analytics) fireInitialPageEvent();
+      });
+
+      // 2. Clean delegated CTA, WhatsApp, Call & interactive click tracking
       document.addEventListener('click', function (e) {
         var el = e.target && e.target.closest ? e.target.closest('a, button, [role="button"], summary') : null;
         if (!el || el.closest('#pk-cookie-banner, #pk-cookie-dialog')) return;
@@ -409,13 +439,15 @@ const fontsHref =
         if (!label) return;
         var href = el.tagName === 'A' ? (el.getAttribute('href') || '').slice(0, 140) : '';
         var isWa = href.indexOf('wa.me') !== -1;
+        var isCall = href.indexOf('tel:') === 0;
         var isCta = el.classList.contains('btn-accent') || el.classList.contains('btn-primary') || /\/order(\?|$)/.test(href);
         var sectionEl = el.closest('section, header, footer, aside');
         var section = sectionEl ? (sectionEl.id || sectionEl.tagName.toLowerCase()) : '';
+        var evType = isWa ? 'whatsapp_click' : (isCall ? 'call_click' : (isCta ? 'cta_click' : 'click'));
         window.pkTrack(
-          isWa ? 'whatsapp_click' : (isCta ? 'cta_click' : 'click'),
+          evType,
           { label: label, href: href, section: section },
-          isWa || el.tagName === 'A'
+          isWa || isCall || el.tagName === 'A'
         );
       }, { passive: true });
 

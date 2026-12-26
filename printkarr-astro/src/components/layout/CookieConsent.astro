@@ -213,6 +213,7 @@ const t = copy[lang];
       } catch {}
       banner?.classList.add('hidden');
       window.dispatchEvent(new CustomEvent('pk:cookie-banner', { detail: { visible: false } }));
+      window.dispatchEvent(new CustomEvent('pk:consent-updated', { detail: record }));
 
       fetch('/api/consent', {
         method: 'POST',
