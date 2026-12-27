@@ -1804,13 +1804,16 @@ dialog.pk-sheet-dialog::backdrop {
   border-color: var(--pk-press-green) !important;
 }
 
-/* Keep PrintBot FAB cleanly above the floating Mini-Cart Bar on mobile */
+/* Keep PrintBot FAB cleanly above the floating Mini-Cart Bar, and hide duplicate FAB on mobile when bottom dock has Ask AI */
 #pk-support-widget {
   transition: transform 200ms var(--ease-out);
 }
 @media (max-width: 1023px) {
   html[data-cart-bar-open] #pk-support-widget {
     transform: translateY(-76px);
+  }
+  html:has([data-dock]) #pk-chat-open-btn {
+    display: none;
   }
 }
 

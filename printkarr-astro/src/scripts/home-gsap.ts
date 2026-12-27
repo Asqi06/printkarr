@@ -7,6 +7,7 @@ declare global {
   interface Window {
     pkAnimatePrice?: (el: HTMLElement | null, target: number) => void;
     pkPenguinSay?: (text: string, opts?: { badge?: string; stage?: 'hero' | 'delivery' }) => void;
+    pkOpenAssistant?: (opts?: { prompt?: string; prefill?: string }) => void;
   }
 }
 
@@ -67,6 +68,9 @@ function initPrintKarrDynamics() {
     const waveEl = stageEl.querySelector<HTMLElement>('[data-penguin-wave]');
     const triggerBtn = stageEl.querySelector<HTMLButtonElement>('[data-penguin-trigger]');
     const timerBar = stageEl.querySelector<HTMLElement>('[data-penguin-timer-bar]');
+    const askCtaWrap = stageEl.querySelector<HTMLElement>('[data-penguin-ask-cta]');
+    const confirmChatBtn = stageEl.querySelector<HTMLButtonElement>('[data-penguin-confirm-chat]');
+    const askIndex = Number(stageEl.dataset.penguinAskIndex ?? '-1');
 
     let lines: string[] = [];
     try {
@@ -79,6 +83,25 @@ function initPrintKarrDynamics() {
     let autoTimerId: number | null = null;
     let timerTween: gsap.core.Tween | null = null;
     let isHovered = false;
+
+    const syncAskCta = (activeMessage: string) => {
+      if (!askCtaWrap) return;
+      const isAskLine = askIndex >= 0 && lines[askIndex] === activeMessage;
+      askCtaWrap.classList.toggle('hidden', !isAskLine);
+    };
+
+    const openAssistantChat = () => {
+      if (typeof window.pkOpenAssistant === 'function') {
+        window.pkOpenAssistant();
+      } else {
+        window.dispatchEvent(new CustomEvent('pk:open-assistant'));
+      }
+    };
+
+    confirmChatBtn?.addEventListener('click', () => {
+      react(lines[askIndex] || 'Chat khol di! Jo puchna hai puch lo.', 'Chat open!', false);
+      openAssistantChat();
+    });
 
     const resetAutoRotation = () => {
       if (autoTimerId !== null) {
@@ -109,12 +132,13 @@ function initPrintKarrDynamics() {
           return;
         }
         lineIdx = (lineIdx + 1) % lines.length;
-        const autoBadges = ['Hiii!', '20 mins!', 'Bulk ₹1.50!', '100 GSM!', 'Safe PDF!'];
+        const autoBadges = ['Hiii!', 'Puch lo!', '20 mins!', 'Bulk ₹1.50!', '100 GSM!', 'Safe PDF!'];
         react(lines[lineIdx], autoBadges[lineIdx % autoBadges.length], true);
       }, AUTO_MS);
     };
 
     const react = (message: string, badgeText = 'Hiii!', gentle = false) => {
+      syncAskCta(message);
       if (textEl) {
         if (!prefersReduced) {
           gsap.fromTo(
@@ -186,7 +210,7 @@ function initPrintKarrDynamics() {
     triggerBtn?.addEventListener('click', () => {
       if (!lines.length) return;
       lineIdx = (lineIdx + 1) % lines.length;
-      const badges = ['Hiii!', '20 mins!', 'Bulk ₹1.50!', '100 GSM!', 'Safe PDF!'];
+      const badges = ['Hiii!', 'Puch lo!', '20 mins!', 'Bulk ₹1.50!', '100 GSM!', 'Safe PDF!'];
       react(lines[lineIdx], badges[lineIdx % badges.length], false);
     });
 
@@ -195,10 +219,13 @@ function initPrintKarrDynamics() {
       chip.addEventListener('click', () => {
         const line = chip.dataset.penguinChip || lines[0] || '';
         const scrollSel = chip.dataset.penguinScroll || '';
+        const shouldOpenChat = chip.dataset.penguinOpenChat === '1';
         const matchedIdx = lines.indexOf(line);
         if (matchedIdx >= 0) lineIdx = matchedIdx;
-        react(line, chip.textContent?.trim() || 'Hiii!', false);
-        if (scrollSel) {
+        react(line, shouldOpenChat ? 'Puch lo!' : chip.textContent?.trim() || 'Hiii!', false);
+        if (shouldOpenChat) {
+          setTimeout(openAssistantChat, 180);
+        } else if (scrollSel) {
           const target = document.querySelector(scrollSel);
           if (target) {
             setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 260);
@@ -208,6 +235,7 @@ function initPrintKarrDynamics() {
     });
 
     // Kick off automatic 5-second rotation on load
+    syncAskCta(lines[0] || '');
     resetAutoRotation();
   });
 

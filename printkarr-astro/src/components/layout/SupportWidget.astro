@@ -126,7 +126,7 @@ const t = uiCopy[lang];
   <!-- Chat Drawer -->
   <div
     id="pk-chat-drawer"
-    class="pointer-events-auto hidden fixed bottom-4 right-4 lg:bottom-5 lg:right-5 w-[calc(100vw-32px)] sm:w-[390px] h-[520px] max-h-[82dvh] flex-col rounded-[14px] bg-sheet border border-line-strong shadow-[var(--shadow-desk)] overflow-hidden z-50"
+    class="pointer-events-auto hidden fixed bottom-4 right-4 lg:bottom-5 lg:right-5 w-[calc(100vw-32px)] sm:w-[390px] h-[520px] max-h-[82dvh] flex-col rounded-[20px] bg-sheet border border-line-strong shadow-[0_24px_60px_-14px_rgba(17,19,21,0.34)] overflow-hidden z-[60]"
     role="dialog"
     aria-modal="true"
     aria-label={t.title}
@@ -271,11 +271,24 @@ const t = uiCopy[lang];
       const willShow = typeof show === 'boolean' ? show : isHidden;
 
       if (willShow) {
+        if (widgetRoot) {
+          widgetRoot.classList.remove('opacity-0', 'translate-y-4');
+        }
         drawer.classList.remove('hidden');
         drawer.classList.add('flex');
+        if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && typeof drawer.animate === 'function') {
+          drawer.animate(
+            [
+              { opacity: 0, transform: 'translate3d(0, 18px, 0) scale(0.96)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+            ],
+            { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+        }
         openBtn?.classList.add('hidden');
         openBtn?.setAttribute('aria-expanded', 'true');
-        setTimeout(() => input?.focus(), 60);
+        document.querySelectorAll('[data-open-assistant]').forEach((el) => el.setAttribute('aria-expanded', 'true'));
+        setTimeout(() => input?.focus(), 80);
         scrollToBottom();
         if (window.pkTrack) {
           window.pkTrack('chat_open', { label: 'PrintBot Opened', stage: 2 });
@@ -285,9 +298,30 @@ const t = uiCopy[lang];
         drawer.classList.remove('flex');
         openBtn?.classList.remove('hidden');
         openBtn?.setAttribute('aria-expanded', 'false');
-        openBtn?.focus();
+        document.querySelectorAll('[data-open-assistant]').forEach((el) => el.setAttribute('aria-expanded', 'false'));
+        syncWidgetPosition();
       }
     }
+
+    window.pkOpenAssistant = function (opts) {
+      toggleDrawer(true);
+      if (opts && typeof opts.prefill === 'string' && input) {
+        input.value = opts.prefill;
+        input.focus();
+      }
+      if (opts && typeof opts.prompt === 'string' && opts.prompt.trim()) {
+        sendQuery(opts.prompt);
+      }
+    };
+    window.addEventListener('pk:open-assistant', (ev) => {
+      window.pkOpenAssistant(ev && ev.detail ? ev.detail : undefined);
+    });
+    document.addEventListener('click', (ev) => {
+      const trigger = ev.target instanceof Element ? ev.target.closest('[data-open-assistant]') : null;
+      if (!trigger) return;
+      ev.preventDefault();
+      toggleDrawer(true);
+    });
 
     function scrollToBottom() {
       if (messagesContainer) {
@@ -367,6 +401,11 @@ const t = uiCopy[lang];
     let cartBarOpen = false;
     function syncWidgetPosition() {
       if (!widgetRoot) return;
+      const drawerOpen = Boolean(drawer && !drawer.classList.contains('hidden'));
+      if (drawerOpen) {
+        widgetRoot.classList.remove('opacity-0', 'translate-y-4');
+        return;
+      }
       if (cartBarOpen) {
         widgetRoot.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
         openBtn?.classList.remove('pointer-events-auto');

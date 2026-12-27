@@ -12,6 +12,7 @@ const heroLines =
   lang === 'gu'
     ? [
         'હાય! ક્યાં ચાલીને જશો? ડોક્યુમેન્ટ અપલોડ કરો, હું પ્રિન્ટ કરીને ઘરે મોકલી દઉં છું!',
+        'કોઈ સવાલ છે પ્રિન્ટ કે ભાવ વિશે? પૂછી લો, હમણાં જ ચેટ ખોલી દઉં છું!',
         'તડકામાં ઝેરોક્ષની લાઈન કેમ? PDF મોકલો, 20 મિનિટમાં ઘરે બેલ વાગશે!',
         '50+ સાઈડ્સ પર ભાવ ઓટોમેટિક ઓછો થાય છે. નીચે કેલ્ક્યુલેટર ચેક કરો!',
         'સ્પાયરલ બાઈન્ડિંગ અને 100 GSM પેપર: ચાલા ડેસ્ક પર તાજું પ્રિન્ટ થાય છે!',
@@ -19,6 +20,7 @@ const heroLines =
       ]
     : [
         'Hiii! Kaha chalke jaaoge? Document upload karo aur main print karke ghar bhej deta hu!',
+        'Koi sawaal hai print, rate ya delivery ke baare mein? Puch lo, abhi chat khol deta hu!',
         'Dhoop mein xerox ki line? Chhodo yaar, PDF upload karo, 20 min mein door bell bajegi!',
         '50+ pages pe rate apne aap kam hota hai! Neeche slider hila ke live bill dekho!',
         'Spiral binding aur 100 GSM thick paper: Chala desk pe bilkul crisp print nikalta hu!',
@@ -29,16 +31,20 @@ const deliveryLines =
   lang === 'gu'
     ? [
         'વાપી, GIDC કે દમણ: પાર્સલ પેક છે, બસ એડ્રેસ મોકલો!',
+        'કોઈ સવાલ છે ડિલિવરી કે ભાવ વિશે? પૂછી લો, ચેટ ખોલી દઉં!',
         '₹149+ પર ડિલિવરી ફ્રી અને ચાલા હબ પિકઅપ હંમેશા ₹0!',
         'GIDC બલ્ક 500+ સાઈડ્સ માત્ર ₹1.50/સાઈડ, GST બિલ સાથે!',
       ]
     : [
         'Vapi, GIDC ya Daman: parcel pack hai, bas document bhejo aur main nikal padta hu!',
+        'Koi sawaal hai delivery ya rate ke baare mein? Puch lo, abhi chat khol deta hu!',
         '₹149+ par delivery bilkul FREE hai, aur Chala hub pickup hamesha ₹0!',
         'GIDC office ke liye 500+ sides sirf ₹1.50/side, proper GST invoice ke saath!',
       ];
 
 const lines = variant === 'hero' ? heroLines : deliveryLines;
+const askLineIndex = 1;
+const askConfirmLabel = lang === 'gu' ? 'હા, પૂછવું છે' : 'Haan, puchna hai';
 const imgSrc = variant === 'hero' ? '/images/mascot/penguin-hero.jpg' : '/images/mascot/penguin-delivery.jpg';
 const imgW = variant === 'hero' ? 1024 : 1152;
 const imgH = variant === 'hero' ? 1024 : 864;
@@ -51,12 +57,13 @@ const chips =
   variant === 'hero'
     ? [
         { label: 'Say Hi!', line: lines[0] },
-        { label: 'Kitne min mein?', line: lines[1] },
-        { label: 'Bulk discount?', line: lines[2], scrollTo: '#live-estimator' },
+        { label: 'Kitne min mein?', line: lines[2] },
+        { label: 'Bulk discount?', line: lines[3], scrollTo: '#live-estimator' },
+        { label: lang === 'gu' ? 'કોઈ સવાલ?' : 'Koi sawaal?', line: lines[1], openChat: true },
       ]
     : [
-        { label: 'Free delivery?', line: deliveryLines[1] },
-        { label: 'GIDC Bulk rate?', line: deliveryLines[2] },
+        { label: 'Free delivery?', line: deliveryLines[2] },
+        { label: lang === 'gu' ? 'કોઈ સવાલ?' : 'Koi sawaal?', line: deliveryLines[1], openChat: true },
       ];
 ---
 
@@ -67,6 +74,7 @@ const chips =
   ]}
   data-penguin-stage={variant}
   data-penguin-lines={JSON.stringify(lines)}
+  data-penguin-ask-index={String(askLineIndex)}
 >
   <!-- Reactive Speech Bubble (auto-rotates every 5s + instant click reaction) -->
   <div
@@ -84,6 +92,18 @@ const chips =
       </span>
     </div>
 
+    <!-- Contextual confirm CTA when Pingu asks "Koi sawaal hai toh puchlo" -->
+    <div class="hidden mt-2" data-penguin-ask-cta>
+      <button
+        type="button"
+        data-penguin-confirm-chat
+        class="inline-flex min-h-[30px] items-center gap-1.5 rounded-full bg-[#D93F1F] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#BA3216] active:scale-95 transition-all cursor-pointer"
+      >
+        <span>{askConfirmLabel}</span>
+        <span aria-hidden="true">-&gt;</span>
+      </button>
+    </div>
+
     <!-- Interactive Quick Banter Chips -->
     <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
       {chips.map((c) => (
@@ -91,7 +111,13 @@ const chips =
           type="button"
           data-penguin-chip={c.line}
           data-penguin-scroll={c.scrollTo || ''}
-          class="min-h-[28px] rounded-full border border-[#E3E1DA] bg-[#F7F6F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#111315] hover:border-[#D93F1F] hover:bg-[#FFF0EC] hover:text-[#D93F1F] transition-colors"
+          data-penguin-open-chat={c.openChat ? '1' : ''}
+          class:list={[
+            'min-h-[28px] rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer',
+            c.openChat
+              ? 'border-[#D93F1F]/40 bg-[#FFF0EC] text-[#D93F1F] hover:bg-[#D93F1F] hover:text-white'
+              : 'border-[#E3E1DA] bg-[#F7F6F2] text-[#111315] hover:border-[#D93F1F] hover:bg-[#FFF0EC] hover:text-[#D93F1F]',
+          ]}
         >
           {c.label}
         </button>
