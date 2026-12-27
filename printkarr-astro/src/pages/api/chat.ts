@@ -44,7 +44,7 @@ KEY BUSINESS FACTS (Always cite these exact numbers):
   1. Visit https://printkarr.in/order and upload PDF, JPG, or PNG.
   2. Select print options (B&W or colour, single/double sided, binding, copies).
   3. Enter delivery address in Vapi or Daman (or select free Chala pickup).
-  4. Pay online via UPI (GPay, PhonePe, Paytm), Cards, NetBanking, Wallet, or Cash on Delivery (COD).
+  4. Pay online via UPI (GPay, PhonePe, Paytm), Cards, NetBanking, or PrintKarr Wallet (prepaid online only; Cash on Delivery is not available).
 - Human Support & WhatsApp: Phone & WhatsApp: +91 90167 03180 (Direct link: https://wa.me/919016703180). Email: team@printkarr.in.
 - Order Tracking: Check status anytime at https://printkarr.in/track with your Order ID.
 
@@ -174,6 +174,18 @@ You can pick your paper grade and binding right on the [Order Options Page](/ord
 Just enter your Order ID (such as PK-XXXX). If you need an immediate rider update, you can also message our dispatch team on [WhatsApp (+91 90167 03180)](https://wa.me/919016703180).`;
   }
 
+  // Cash on Delivery / payment methods query
+  if (/\bcod\b|cash on delivery|pay on delivery|payment method|how to pay|upi|razorpay/.test(q)) {
+    return `All PrintKarr orders are prepaid online before printing starts — **Cash on Delivery (COD) is not available**.
+
+You can pay instantly and securely via:
+• **UPI** (GPay, PhonePe, Paytm, BHIM, or QR)
+• **Debit / Credit Cards & NetBanking** (via Razorpay)
+• **PrintKarr Wallet**
+
+Ready to print? [Upload your document here](/order) or message us on [WhatsApp (+91 90167 03180)](https://wa.me/919016703180).`;
+  }
+
   // How to order
   if (q.includes('order') || q.includes('how') || q.includes('kaise') || q.includes('upload') || q.includes('pdf')) {
     return `Ordering on PrintKarr is quick and simple:
@@ -181,7 +193,7 @@ Just enter your Order ID (such as PK-XXXX). If you need an immediate rider updat
 1. Visit [printkarr.in/order](/order) and upload your PDF, JPG, or Word doc.
 2. Select whether you want B&W or Colour, single or double-sided, binding, and copies.
 3. Enter your address in Vapi or Daman (or choose free Chala pickup).
-4. Pay securely via UPI, Card, NetBanking, Wallet, or COD.
+4. Pay securely online via UPI (GPay, PhonePe, Paytm), Card, NetBanking, or PrintKarr Wallet (prepaid only, no Cash on Delivery).
 
 Your order will be printed and delivered in 15-45 minutes (24x7, midnight or morning)! Let me know if you need help with anything specific.`;
   }

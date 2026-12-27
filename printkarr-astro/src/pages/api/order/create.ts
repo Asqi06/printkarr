@@ -296,11 +296,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const totalPaise = Math.max(0, subtotalPaise - couponDiscountPaise + deliveryFeePaise + lateNightFeePaise);
     const total = fromPaise(totalPaise);
 
-    const paymentMethod = ['wallet', 'upi', 'razorpay', 'cod'].includes(body.payment_method) ? body.payment_method : 'cod';
-    const isRazorpayFlow = paymentMethod === 'razorpay' || paymentMethod === 'upi';
-    if (paymentMethod === 'cod' && body.cod_confirmed !== true) {
-      return json({ error: 'Please tick the Cash / Pay on Delivery confirmation checkbox.' }, 400);
+    const rawPayMethod = String(body.payment_method || 'upi').toLowerCase();
+    if (rawPayMethod === 'cod') {
+      return json({ error: 'Cash on Delivery is not available. Please pay online via UPI, Cards, NetBanking, or PrintKarr Wallet.' }, 400);
     }
+    const paymentMethod = ['wallet', 'upi', 'razorpay'].includes(rawPayMethod) ? rawPayMethod : 'upi';
+    const isRazorpayFlow = paymentMethod === 'razorpay' || paymentMethod === 'upi';
 
     let walletCustomerId = sessionUser?.id || null;
     let currentWalletBalance = 0;
@@ -516,10 +517,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         print_stop_requested: false,
       });
 
-      if (gstin || companyName || paymentMethod === 'cod') {
+      if (gstin || companyName) {
         await runtime.DB.prepare(
-          'UPDATE orders SET gstin = ?, company_name = ?, cod_confirmed = ? WHERE purchase_id = ?'
-        ).bind(gstin || null, companyName || null, paymentMethod === 'cod' ? 1 : 0, purchaseId).run();
+          'UPDATE orders SET gstin = ?, company_name = ? WHERE purchase_id = ?'
+        ).bind(gstin || null, companyName || null, purchaseId).run();
       }
     } else {
       let finalStored = draft.stored;
@@ -604,10 +605,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         }
       }
 
-      if (gstin || companyName || paymentMethod === 'cod') {
+      if (gstin || companyName) {
         await runtime.DB.prepare(
-          'UPDATE orders SET gstin = ?, company_name = ?, cod_confirmed = ? WHERE id = ?'
-        ).bind(gstin || null, companyName || null, paymentMethod === 'cod' ? 1 : 0, orderId).run();
+          'UPDATE orders SET gstin = ?, company_name = ? WHERE id = ?'
+        ).bind(gstin || null, companyName || null, orderId).run();
       }
     }
     } catch (orderPersistErr) {
@@ -650,42 +651,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       });
     }
 
-    if (paymentMethod === 'cod') {
-      await recordConsentAudit(runtime, {
-        user_id: sessionUser?.id || null,
-        guest_id: draft.guest || null,
-        consent_type: 'cod_confirmation',
-        policy_version: POLICY_VERSION,
-        accepted: true,
-        ip_address: request.headers.get('CF-Connecting-IP') || null,
-        user_agent: request.headers.get('User-Agent') || null,
-        metadata: { orderId, splitOrderId, total },
-      });
-
-      await notifyOrderCreated(runtime, {
-        orderId,
-        customerName: name,
-        document: draft.document,
-        pages: selectedPageCount,
-        total,
-        paymentMethod: 'cod',
-      });
-
-      const gstinParam = gstin ? `&gstin=${encodeURIComponent(gstin)}` : '';
-      return json({
-        ok: true,
-        mode: 'cod',
-        orderId,
-        splitOrderId,
-        redirectUrl: `/order/success?order=${encodeURIComponent(orderId)}${splitParam}&total=${encodeURIComponent(total.toFixed(2))}${gstinParam}`,
-      });
-    }
-
     // Razorpay online payment flow
     const keyId = String(runtime.RAZORPAY_KEY_ID || import.meta.env.RAZORPAY_KEY_ID || '').trim();
     const keySecret = String(runtime.RAZORPAY_KEY_SECRET || import.meta.env.RAZORPAY_KEY_SECRET || '').trim();
     if (!keyId || !keySecret) {
-      return json({ error: 'Online UPI/Card payment is not enabled yet. Please choose Pay on Delivery / Desk Pickup.' }, 400);
+      return json({ error: 'Online UPI/Card payment is temporarily unavailable. Please retry shortly or contact +91 90167 03180.' }, 503);
     }
 
     const rzRes = await fetch('https://api.razorpay.com/v1/orders', {
@@ -703,7 +673,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     });
     const rzData = await rzRes.json() as any;
     if (!rzRes.ok || !rzData.id) {
-      return json({ error: rzData?.error?.description || 'Could not initiate Razorpay payment. Try Pay on Delivery instead.' }, 502);
+      return json({ error: rzData?.error?.description || 'Could not initiate Razorpay payment. Please try again.' }, 502);
     }
 
     return json({

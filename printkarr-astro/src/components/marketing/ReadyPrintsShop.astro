@@ -286,7 +286,7 @@ const serializedProducts = JSON.stringify(
   </div>
 </dialog>
 
-<!-- Native <dialog> Quick-Commerce AOV Cart & Live Checkout Sheet (Razorpay + COD) -->
+<!-- Native <dialog> Quick-Commerce AOV Cart & Live Checkout Sheet (Prepaid Razorpay UPI/Card) -->
 <dialog id="pk-web-cart-dialog" class="pk-sheet-dialog" closedby="any" aria-labelledby="pk-cart-dialog-title">
   <div class="flex flex-col max-h-[90dvh]">
     <div class="flex items-center justify-between gap-3 border-b border-[#D8DCE6] px-5 py-4 bg-white sticky top-0 z-10">
@@ -412,8 +412,7 @@ const serializedProducts = JSON.stringify(
             <div>
               <label for="pk-co-paymode" class="block text-xs font-bold text-[#12141D] mb-1">Payment Mode</label>
               <select id="pk-co-paymode" class="w-full min-h-[44px] rounded-xl border border-[#D8DCE6] bg-white px-2.5 text-xs font-bold text-[#12141D]">
-                <option value="cod">Cash / UPI on Delivery</option>
-                <option value="razorpay">Pay Now (Razorpay UPI/Card)</option>
+                <option value="razorpay" selected>Pay Online (UPI / Card / NetBanking)</option>
               </select>
             </div>
           </div>
@@ -447,12 +446,12 @@ const serializedProducts = JSON.stringify(
         <p id="pk-co-err" role="alert" class="hidden rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#C62828]"></p>
 
         <div class="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] font-semibold text-emerald-800 flex items-center justify-between gap-2">
-          <span>Pay on Delivery (Cash / UPI) · ₹0 extra COD charge</span>
+          <span>Prepaid online checkout via UPI, Cards or NetBanking</span>
           <a href={orderHref} class="text-[#2440E6] underline whitespace-nowrap">Also upload PDF →</a>
         </div>
 
         <button type="submit" id="pk-co-submit" class="pk-press-btn pk-press-btn--cobalt w-full text-sm">
-          Confirm Order →
+          Pay &amp; Confirm Order →
         </button>
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#555B6B]">
@@ -906,7 +905,7 @@ const serializedProducts = JSON.stringify(
       applyCoupon(document.getElementById('pk-cart-coupon')?.value || '');
     });
 
-    // Live Checkout Submission -> /api/cart/checkout (Real D1 + Razorpay / COD)
+    // Live Checkout Submission -> /api/cart/checkout (Real D1 + Razorpay Prepaid)
     const form = document.getElementById('pk-web-checkout-form');
     const errEl = document.getElementById('pk-co-err');
     const submitBtn = document.getElementById('pk-co-submit');
@@ -933,7 +932,7 @@ const serializedProducts = JSON.stringify(
       const phone = (document.getElementById('pk-co-phone')?.value || '').replace(/\D/g, '').slice(-10);
       const street = (document.getElementById('pk-co-street')?.value || '').trim();
       const pin = (document.getElementById('pk-co-pin')?.value || '396191').trim();
-      const payMode = document.getElementById('pk-co-paymode')?.value || 'cod';
+      const payMode = document.getElementById('pk-co-paymode')?.value || 'razorpay';
 
       if (name.length < 2 || !/^[6-9]\d{9}$/.test(phone)) {
         if (errEl) { errEl.textContent = 'Enter your name and a valid 10-digit WhatsApp/mobile number.'; errEl.classList.remove('hidden'); }
@@ -968,7 +967,7 @@ const serializedProducts = JSON.stringify(
 
         if (payMode === 'razorpay' && data.razorpay?.keyId && data.razorpay?.orderId) {
           const okSdk = await loadRazorpay();
-          if (!okSdk || !window.Razorpay) throw new Error('Could not load Razorpay. Try Cash on Delivery.');
+          if (!okSdk || !window.Razorpay) throw new Error('Could not load Razorpay checkout. Please check your connection and retry.');
           const rzp = new window.Razorpay({
             key: data.razorpay.keyId,
             amount: data.razorpay.amountPaise,

@@ -619,22 +619,18 @@ if (sessionUser && runtime.DB) {
                   </label>
                 )}
 
-                <label class="flex items-center gap-2.5 p-3 rounded-[8px] border border-line bg-paper cursor-pointer hover:border-ink/40 transition">
-                  <input type="radio" name="payment_method" value="cod" checked={!razorpayReady && (!sessionUser || walletBalance <= 0)} class="accent-ink" />
-                  <span class="text-xs sm:text-sm font-medium text-ink">Pay on Delivery / Counter Pickup (Cash or UPI)</span>
-                </label>
-
-                <label id="cod-confirm-wrap" class:list={['flex items-start gap-2.5 p-3 rounded-[8px] bg-tray/70 border border-line text-xs text-ink cursor-pointer', (razorpayReady || walletBalance > 0) ? 'hidden' : '']}>
-                  <input type="checkbox" id="cod-confirm" name="cod_confirmed" class="mt-0.5 accent-ink" />
-                  <span>I confirm this custom print order and agree to pay the exact total above on delivery or desk pickup.</span>
-                </label>
+                {!razorpayReady && (!sessionUser || walletBalance <= 0) && (
+                  <p class="p-3 rounded-[8px] bg-tray/70 border border-line text-xs text-ink-2">
+                    Online prepaid payment (UPI, Cards, NetBanking, or PrintKarr Wallet) is required for all orders.
+                  </p>
+                )}
               </div>
 
               <p id="opt-error" class="text-xs font-medium text-error min-h-[1rem]" role="alert"></p>
 
               <div class="space-y-2">
                 <button type="submit" id="place-order-btn" class="btn-accent w-full py-3.5 text-sm sm:text-base">
-                  {razorpayReady ? 'Pay with UPI only' : 'Place print order'}
+                  Pay with UPI only
                 </button>
                 {razorpayReady && (
                   <button
@@ -964,8 +960,6 @@ if (sessionUser && runtime.DB) {
     const userLatInput = document.getElementById('user-lat');
     const userLngInput = document.getElementById('user-lng');
 
-    const codWrap = document.getElementById('cod-confirm-wrap');
-    const codCheck = document.getElementById('cod-confirm');
     const errEl = document.getElementById('opt-error');
     const submitBtn = document.getElementById('place-order-btn');
 
@@ -1082,7 +1076,7 @@ if (sessionUser && runtime.DB) {
       const copies = Math.min(500, Math.max(1, Math.floor(Number(form.copies.value) || 1)));
       const binding = form.binding.value;
       const mode = form.querySelector('input[name="delivery_mode"]:checked')?.value || 'address';
-      const pay = form.querySelector('input[name="payment_method"]:checked')?.value || 'cod';
+      const pay = form.querySelector('input[name="payment_method"]:checked')?.value || 'upi';
 
       customRangeBox?.classList.toggle('hidden', printType === 'mixed');
       customRangeWrap?.classList.toggle('hidden', pageScope !== 'custom');
@@ -1108,10 +1102,7 @@ if (sessionUser && runtime.DB) {
       if (addrInput) addrInput.required = !isPickup;
       if (pinInput) pinInput.required = !isPickup;
 
-      const isCod = pay === 'cod';
       const isWallet = pay === 'wallet';
-      codWrap?.classList.toggle('hidden', !isCod);
-      if (codCheck) codCheck.required = isCod;
 
       const bwCount = sel.valid ? sel.bwPages.length : 0;
       const colorCount = sel.valid ? sel.colorPages.length : 0;
@@ -1280,8 +1271,6 @@ if (sessionUser && runtime.DB) {
         errEl.textContent = '';
         if (pay === 'upi') {
           submitBtn.textContent = `Pay with UPI only (${inr(total)})`;
-        } else if (isCod) {
-          submitBtn.textContent = `Confirm order (${inr(total)})`;
         } else {
           submitBtn.textContent = `Pay ${inr(total)} (Card / NetBanking)`;
         }
@@ -1334,8 +1323,7 @@ if (sessionUser && runtime.DB) {
         address: fd.get('address') || '',
         pin: fd.get('pin') || '',
         coupon_code: fd.get('coupon_code') || '',
-        payment_method: fd.get('payment_method') || 'cod',
-        cod_confirmed: Boolean(codCheck?.checked),
+        payment_method: fd.get('payment_method') || 'upi',
       };
 
       submitBtn.disabled = true;
@@ -1358,7 +1346,7 @@ if (sessionUser && runtime.DB) {
           throw new Error(data.error || 'Could not place order.');
         }
 
-        if ((data.mode === 'cod' || data.mode === 'wallet') && data.redirectUrl) {
+        if (data.mode === 'wallet' && data.redirectUrl) {
           window.location.href = data.redirectUrl;
           return;
         }
@@ -1419,7 +1407,7 @@ if (sessionUser && runtime.DB) {
           return;
         }
 
-        throw new Error('Payment checkout could not be opened. Try Pay on Delivery.');
+        throw new Error('Online payment checkout could not be opened. Please retry or message us on WhatsApp (+91 90167 03180).');
       } catch (err) {
         errEl.textContent = err.message || 'Something went wrong.';
         submitBtn.disabled = false;

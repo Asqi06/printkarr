@@ -189,7 +189,7 @@ export function buildLocalBusinessNode(opts?: {
     ],
     priceRange: '₹3 - ₹399',
     currenciesAccepted: 'INR',
-    paymentAccepted: 'UPI, Cards, NetBanking, Wallet, Cash on Delivery',
+    paymentAccepted: 'UPI, Cards, NetBanking, Wallet',
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',

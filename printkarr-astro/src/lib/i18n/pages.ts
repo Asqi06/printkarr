@@ -215,7 +215,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
         { id: 'what-can-you-print', label: 'What can you print', title: 'Printing services available in Vapi', body: 'Order laser B&W and colour A4 prints 24/7 for college assignments, ROFEL & GIDC Degree projects, admit cards, resumes, and office or factory manuals across Vapi GIDC (Phases 1-4), Chala, Gunjan, Char Rasta, Imran Nagar, Vapi Railway Station, Chanod, Dungra, and Salvav. Custom brochures & catalogues are quoted on Call or WhatsApp.' },
         { id: 'delivery-areas-and-timing', label: '24x7 15-45 min delivery', title: '24x7 15-45 minute delivery & free Chala pickup', body: 'Print and get delivery 24x7, midnight or early morning, in 15 to 45 minutes across Vapi. Delivery starts at ₹20 (up to 2 km from Sarjan Residency, Chala) + ₹6/km beyond (flat ₹30 night-rider fee 11:30 PM-6 AM), or ₹0 for Chala self-pickup.' },
         { id: 'how-much-does-printing-cost', label: 'Rates & savings', title: 'Lower rates than regular market shops', body: 'B&W starts at ₹3/side and drops automatically to ₹1.50/side on 500+ sides. Colour starts at ₹6/side and drops to ₹3.20/side. Student B&W starts at ₹2.00/side.' },
-        { id: 'how-do-i-order', label: 'How to order', title: 'Order in 2 minutes from your phone', body: 'Upload your PDF, JPG, or PNG on /order, choose B&W or colour pages and binding, check your exact Vapi delivery total, and pay via UPI, card, wallet, or Cash on Delivery.' },
+        { id: 'how-do-i-order', label: 'How to order', title: 'Order in 2 minutes from your phone', body: 'Upload your PDF, JPG, or PNG on /order, choose B&W or colour pages and binding, check your exact Vapi delivery total, and pay securely online via UPI, card, netbanking, or PrintKarr Wallet.' },
       ],
     },
     daman: {
@@ -454,7 +454,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
         { id: 'what-can-you-print', label: 'શું પ્રિન્ટ થાય છે', title: 'વાપીમાં તમે શું પ્રિન્ટ કરાવી શકો?', body: 'કોલેજ અસાઇનમેન્ટ, ROFEL અને GIDC ડિગ્રી પ્રોજેક્ટ્સ, એડમિટ કાર્ડ, રિઝ્યુમે અને ઓફિસ કે ફેક્ટરી ફાઈલો 24/7 ઓર્ડર કરો. વાપી GIDC (ફેઝ 1-4), ચાલા, ગુંજન, ચણોદ અને સલવાવમાં ડિલિવરી.' },
         { id: 'delivery-areas-and-timing', label: '24x7 15-45 મિનિટમાં ડિલિવરી', title: '24x7 15-45 મિનિટમાં ડિલિવરી અને ફ્રી પિકઅપ', body: 'અડધી રાત હોય કે વહેલી સવાર, વાપીમાં 24x7 ઓર્ડર અને 15 થી 45 મિનિટમાં ડિલિવરી મળે છે (ચાલા હબથી 2 km સુધી ₹20 + ₹6/km, રાત્રે 11:30–6 AM ફ્લેટ ₹30). ચાલા હબથી ₹0 માં પિકઅપ પણ કરી શકો.' },
         { id: 'how-much-does-printing-cost', label: 'ભાવ અને બચત', title: 'બજારની દુકાનો કરતા ઓછો ભાવ', body: 'B&W ₹3/સાઈડથી શરૂ થઈ 500+ સાઈડ પર ₹1.50/સાઈડ થાય છે. કલર ₹6/સાઈડથી ₹3.20/સાઈડ સુધી ઘટે છે. વિદ્યાર્થી B&W ₹2.00/સાઈડથી.' },
-        { id: 'how-do-i-order', label: 'ઓર્ડર કેવી રીતે કરવો', title: 'ફોનથી માત્ર 2 મિનિટમાં ઓર્ડર કરો', body: 'તમારી PDF, JPG કે PNG અપલોડ કરો, B&W કે કલર અને બાઈન્ડિંગ પસંદ કરો, વાપીનું પાક્કું બિલ જુઓ અને UPI, કાર્ડ, વોલેટ કે COD થી પેમેન્ટ કરો.' },
+        { id: 'how-do-i-order', label: 'ઓર્ડર કેવી રીતે કરવો', title: 'ફોનથી માત્ર 2 મિનિટમાં ઓર્ડર કરો', body: 'તમારી PDF, JPG કે PNG અપલોડ કરો, B&W કે કલર અને બાઈન્ડિંગ પસંદ કરો, વાપીનું પાક્કું બિલ જુઓ અને UPI, કાર્ડ, નેટબેંકિંગ કે વોલેટથી ઓનલાઈન પેમેન્ટ કરો.' },
       ],
     },
     daman: {
@@ -693,7 +693,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
         { id: 'what-can-you-print', label: 'Kya print hoga', title: 'Vapi mein aap kya print karwa sakte ho?', body: 'College assignments, ROFEL & GIDC Degree projects, admit cards, resumes aur office ya factory files 24/7 order karo. Vapi GIDC (Phase 1-4), Chala, Gunjan, Chanod aur Salvav mein delivery.' },
         { id: 'delivery-areas-and-timing', label: '24x7 15-45 min delivery', title: '24x7 sirf 15-45 mins mein delivery aur free pickup', body: 'Aadhi raat ho ya subah, Vapi mein 24x7 print aur 15-45 minutes mein doorstep delivery milti hai (Chala hub se 2 km tak ₹20 + ₹6/km, raat 11:30-6 AM flat ₹30 night-rider fee). Chala hub se ₹0 pickup bhi kar sakte ho.' },
         { id: 'how-much-does-printing-cost', label: 'Rates aur bachat', title: 'Market ki dukaan se kam rate', body: 'B&W ₹3/side se shuru hokar 500+ sides par ₹1.50/side ho jata hai. Colour ₹6/side se ₹3.20/side tak kam hota hai. Student B&W ₹2.00/side se.' },
-        { id: 'how-do-i-order', label: 'Order kaise karein', title: 'Phone se 2 minute mein order karo', body: 'Apni PDF, JPG ya PNG upload karo, B&W ya colour aur binding select karo, Vapi ka pakka total dekho aur UPI, card, wallet ya COD se pay karo.' },
+        { id: 'how-do-i-order', label: 'Order kaise karein', title: 'Phone se 2 minute mein order karo', body: 'Apni PDF, JPG ya PNG upload karo, B&W ya colour aur binding select karo, Vapi ka pakka total dekho aur UPI, card, netbanking ya wallet se online pay karo.' },
       ],
     },
     daman: {

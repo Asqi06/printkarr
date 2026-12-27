@@ -327,14 +327,18 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     const paymentMethodRaw = String(body.paymentMethod || (body.useWallet ? 'wallet' : 'razorpay')).toLowerCase();
-    const paymentMethod: 'razorpay' | 'wallet' | 'cod' =
-      paymentMethodRaw === 'cod' ? 'cod' : paymentMethodRaw === 'wallet' ? 'wallet' : 'razorpay';
-    const isCod = paymentMethod === 'cod';
+    if (paymentMethodRaw === 'cod') {
+      return json(
+        { error: 'Cash on Delivery is not available. Please pay online via UPI, Cards, NetBanking, or PrintKarr Wallet.' },
+        400
+      );
+    }
+    const paymentMethod: 'razorpay' | 'wallet' = paymentMethodRaw === 'wallet' ? 'wallet' : 'razorpay';
     const isWalletOnly = paymentMethod === 'wallet';
 
     if (isWalletOnly && quote.payableTotal > 0) {
       return json(
-        { error: `Wallet balance (₹${walletBalance.toFixed(2)}) is insufficient for this order. Choose Razorpay or Cash on Delivery.` },
+        { error: `Wallet balance (₹${walletBalance.toFixed(2)}) is insufficient for this order. Please pay online via Razorpay UPI/Card.` },
         400
       );
     }
@@ -412,9 +416,9 @@ export const POST: APIRoute = async ({ request }) => {
           late_night_fee: quote.lateNightFee,
           surge_fee: 0,
           total: quote.payableTotal,
-          status: isCod || quote.payableTotal <= 0 ? 'CONFIRMED' : 'PAYMENT_PENDING',
+          status: quote.payableTotal <= 0 ? 'CONFIRMED' : 'PAYMENT_PENDING',
           payment_status: quote.payableTotal <= 0 ? 'paid' : 'pending',
-          payment_method: isCod ? 'cod' : quote.payableTotal <= 0 ? 'wallet' : 'upi',
+          payment_method: quote.payableTotal <= 0 ? 'wallet' : 'upi',
           pack_restored: false,
           print_awaiting_verification: false,
           print_agent_active: false,
@@ -436,17 +440,6 @@ export const POST: APIRoute = async ({ request }) => {
       } catch (err) {
         console.error('[cart/checkout] D1 write error:', err);
       }
-    }
-
-    // Cash on Delivery confirmed immediately
-    if (isCod) {
-      return json({
-        ok: true,
-        orderId,
-        cod: true,
-        paymentMethod: 'cod',
-        redirectUrl: `/track?order=${encodeURIComponent(orderId)}&confirmed=1`,
-      });
     }
 
     // If fully covered by wallet
@@ -485,12 +478,10 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    return json({
-      ok: true,
-      orderId,
-      razorpayFallback: true,
-      redirectUrl: `/order/success?order=${encodeURIComponent(orderId)}&total=${quote.payableTotal.toFixed(2)}`,
-    });
+    return json(
+      { error: 'Online UPI/Card payment could not be initiated right now. Please retry shortly or call +91 90167 03180.' },
+      503
+    );
   }
 
   return json({ error: 'Unknown action' }, 400);
