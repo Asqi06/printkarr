@@ -15,17 +15,17 @@ const shopCopy = {
   en: {
     tag: 'Ready Pre-Printed Store',
     title: 'No PDF? Order freshly printed local packs',
-    sub: `Printed fresh on 100 GSM & bright white paper at our Chala desk — FREE doorstep delivery above ₹${FREE_DELIVERY_THRESHOLD}.`,
+    sub: `Printed fresh on 100 GSM and bright white paper at our Chala desk. FREE doorstep delivery above ₹${FREE_DELIVERY_THRESHOLD}.`,
   },
   gu: {
     tag: 'રેડી પ્રિન્ટેડ સ્ટોર',
     title: 'PDF નથી? તૈયાર લોકલ પ્રિન્ટ પેક મંગાવો',
-    sub: `ચાલા ડેસ્ક પર તાજું પ્રિન્ટ કરેલું — ₹${FREE_DELIVERY_THRESHOLD} થી વધુના ઓર્ડર પર ફ્રી ડિલિવરી.`,
+    sub: `ચાલા ડેસ્ક પર તાજું પ્રિન્ટ કરેલું. ₹${FREE_DELIVERY_THRESHOLD} થી વધુના ઓર્ડર પર ફ્રી ડિલિવરી.`,
   },
   hinglish: {
     tag: 'Ready Pre-Printed Store',
     title: 'PDF nahi hai? Freshly printed local packs mangwao',
-    sub: `Chala desk par 100 GSM & bright white paper par fresh print — ₹${FREE_DELIVERY_THRESHOLD}+ par FREE doorstep delivery.`,
+    sub: `Chala desk par 100 GSM & bright white paper par fresh print. ₹${FREE_DELIVERY_THRESHOLD}+ par FREE doorstep delivery.`,
   },
 }[lang];
 
@@ -62,33 +62,32 @@ const serializedProducts = JSON.stringify(
 );
 ---
 
-<section id="ready-shop" class="bg-[#FAF9F6] py-12 sm:py-16 border-b border-[#D4D0C7]" aria-labelledby="ready-shop-heading">
+<section id="ready-shop" class="bg-white py-12 sm:py-16 lg:py-24 border-y border-[#E3E1DA]" aria-labelledby="ready-shop-heading">
   <div class="container">
-    <div class="grid gap-6 lg:grid-cols-12 lg:items-end mb-7">
+    <div class="grid gap-5 lg:grid-cols-12 lg:items-end mb-7 sm:mb-10">
       <div class="lg:col-span-7">
-        <span class="text-xs font-semibold tracking-[0.04em] text-[#854D0E]">05 / {shopCopy.tag.toUpperCase()}</span>
-        <h2 id="ready-shop-heading" class="mt-1.5 text-2xl sm:text-[1.85rem] font-bold tracking-[-0.02em] text-[#111315]" style="font-family: var(--font-family-heading);">
+        <h2 id="ready-shop-heading" class="text-[clamp(1.75rem,4vw,3.4rem)] font-extrabold leading-[1.04] tracking-[-0.04em] text-[#111315]" style="font-family: var(--font-family-heading);">
           {shopCopy.title}
         </h2>
-        <p class="mt-1.5 text-sm text-[#4A4E54] max-w-xl">
+        <p class="mt-2.5 text-sm sm:text-base text-[#4F5359] max-w-xl leading-relaxed">
           {shopCopy.sub}
         </p>
       </div>
 
-      <!-- Stitch Obsidian Free-Delivery Progress Strip -->
-      <div class="lg:col-span-5 rounded-[16px] bg-[#111315] text-[#FAF9F6] p-4 flex flex-col gap-2.5 border border-[#353940]">
+      <!-- Free-Delivery Progress Strip (Cinematic 4-color grain) -->
+      <div class="lg:col-span-5 pk-cinematic-dark--cta rounded-[20px] text-[#F7F6F2] p-5 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2 text-xs font-semibold">
-          <span id="pk-shop-deliv-msg" class="text-[#FAF9F6]">Add ₹{FREE_DELIVERY_THRESHOLD} for FREE delivery</span>
-          <span id="pk-shop-deliv-pct" class="pk-mono text-[#FACC15]">0%</span>
+          <span id="pk-shop-deliv-msg" class="text-white">Add ₹{FREE_DELIVERY_THRESHOLD} for FREE delivery</span>
+          <span id="pk-shop-deliv-pct" class="pk-mono text-[#F26444]">0%</span>
         </div>
-        <div class="h-2 w-full rounded-full bg-[#353940] overflow-hidden">
-          <div id="pk-shop-deliv-bar" class="h-full rounded-full bg-[#FACC15] transition-all duration-300" style="width: 0%;"></div>
+        <div class="h-2 w-full rounded-full bg-white/15 overflow-hidden">
+          <div id="pk-shop-deliv-bar" class="h-full rounded-full bg-[#D93F1F] transition-all duration-300" style="width: 0%;"></div>
         </div>
       </div>
     </div>
 
-    <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between mb-6">
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Ready print categories">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-8">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" style="scrollbar-width: none;" role="tablist" aria-label="Ready print categories">
         {filterTabs.map((tab, idx) => (
           <button
             type="button"
@@ -96,10 +95,10 @@ const serializedProducts = JSON.stringify(
             aria-selected={idx === 0 ? 'true' : 'false'}
             data-shop-cat={tab.id}
             class:list={[
-              'shrink-0 min-h-[38px] rounded-full border px-4 text-xs sm:text-sm font-semibold transition-colors',
+              'shrink-0 min-h-[40px] rounded-full border px-4 text-xs sm:text-sm font-semibold transition-colors',
               idx === 0
-                ? 'border-[#111315] bg-[#111315] text-[#FAF9F6]'
-                : 'border-[#D4D0C7] bg-white text-[#111315] hover:border-[#111315]',
+                ? 'border-[#111315] bg-[#111315] text-white'
+                : 'border-[#E3E1DA] bg-white text-[#111315] hover:border-[#111315]',
             ]}
           >
             {tab.label}
@@ -114,10 +113,10 @@ const serializedProducts = JSON.stringify(
             data-shop-lang={lg}
             aria-pressed={idx === 0 ? 'true' : 'false'}
             class:list={[
-              'min-h-[34px] rounded-full border px-3 text-xs font-semibold transition-colors',
+              'min-h-[36px] rounded-full border px-3.5 text-xs font-semibold transition-colors',
               idx === 0
-                ? 'border-[#111315] bg-[#FEF08A] text-[#0F1110]'
-                : 'border-[#D4D0C7] bg-white text-[#4A4E54] hover:text-[#111315]',
+                ? 'border-[#D93F1F] bg-[#FFF0EC] text-[#D93F1F]'
+                : 'border-[#E3E1DA] bg-white text-[#4F5359] hover:text-[#111315]',
             ]}
           >
             {lg === 'all' ? 'All Langs' : lg}
@@ -126,19 +125,24 @@ const serializedProducts = JSON.stringify(
       </div>
     </div>
 
-    <div id="pk-shop-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
-      {CATALOG_PRODUCTS.map((p) => {
+    <div id="pk-shop-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
+      {CATALOG_PRODUCTS.map((p, idx) => {
         const save = Math.max(0, p.mrp - p.price);
+        const mobileCollapsed = idx >= 4;
         return (
           <article
             data-product-card
+            data-mobile-extra={mobileCollapsed ? '1' : '0'}
             data-id={p.id}
             data-cat={p.category}
             data-langs={p.languages.join('|')}
             data-search={`${p.name} ${p.shortName} ${p.category} ${p.description} ${p.binding} ${p.languages.join(' ')}`.toLowerCase()}
-            class="bento-card rounded-[16px] border border-[#D4D0C7] flex flex-col overflow-hidden bg-white"
+            class:list={[
+              'bento-card rounded-[20px] border border-[#E3E1DA] flex flex-col overflow-hidden bg-white',
+              mobileCollapsed ? 'hidden md:flex' : '',
+            ]}
           >
-            <div class="relative aspect-square w-full bg-[#F3F1EC] overflow-hidden border-b border-[#D4D0C7]">
+            <div class="relative aspect-square w-full bg-[#F7F6F2] overflow-hidden border-b border-[#E3E1DA]">
               <img
                 src={p.image}
                 alt={p.name}
@@ -148,43 +152,43 @@ const serializedProducts = JSON.stringify(
                 class="h-full w-full object-cover"
               />
               {p.isBundle ? (
-                <span class="absolute top-2.5 left-2.5 rounded-[6px] bg-[#FACC15] px-2.5 py-0.5 text-[10px] font-bold text-[#0F1110]">
+                <span class="absolute top-3 left-3 rounded-full bg-[#D93F1F] px-2.5 py-0.5 text-[10px] font-bold text-white">
                   Value Bundle
                 </span>
               ) : save > 0 ? (
-                <span class="pk-mono absolute top-2.5 left-2.5 rounded-[6px] bg-[#111315] px-2.5 py-0.5 text-[10px] font-bold text-[#FACC15]">
+                <span class="pk-mono absolute top-3 left-3 rounded-full bg-[#111315] px-2.5 py-0.5 text-[10px] font-bold text-white">
                   Save ₹{save}
                 </span>
               ) : null}
               <button
                 type="button"
                 data-preview-product={p.id}
-                class="absolute bottom-2 right-2 min-h-[28px] rounded-[8px] border border-[#D4D0C7] bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#111315] hover:bg-[#111315] hover:text-[#FAF9F6] transition-colors"
+                class="absolute bottom-2.5 right-2.5 min-h-[30px] rounded-full border border-[#E3E1DA] bg-white/95 px-3 py-0.5 text-[11px] font-semibold text-[#111315] hover:bg-[#111315] hover:text-white transition-colors"
               >
-                Specs &amp; Preview
+                Specs
               </button>
             </div>
 
-            <div class="p-3.5 flex flex-col flex-1">
-              <h3 class="text-sm font-semibold leading-snug text-[#111315] line-clamp-2 min-h-[2.4rem]">
+            <div class="p-4 flex flex-col flex-1">
+              <h3 class="text-sm font-bold leading-snug text-[#111315] line-clamp-2 min-h-[2.4rem]">
                 {p.name}
               </h3>
 
-              <p class="mt-1 text-[11px] leading-snug text-[#4A4E54]">
+              <p class="mt-1 text-xs leading-snug text-[#4F5359]">
                 {p.pages} · {p.paper}
               </p>
 
               {p.multiCopyTiers && p.multiCopyTiers.length > 0 && (
-                <span class="mt-1.5 inline-block self-start rounded-[6px] bg-[#FEF9C3] px-2 py-0.5 text-[10px] font-semibold text-[#422006] pk-mono">
+                <span class="mt-2 inline-block self-start rounded-[8px] bg-[#FFF0EC] px-2 py-0.5 text-[10px] font-bold text-[#9E2B14] pk-mono">
                   Bulk: {p.multiCopyTiers[0].label}
                 </span>
               )}
 
-              <div class="mt-auto pt-3 flex items-center justify-between gap-2">
+              <div class="mt-auto pt-3.5 flex items-center justify-between gap-2">
                 <div>
                   <span class="pk-mono block text-base font-bold leading-none text-[#111315]">₹{p.price}</span>
                   {p.mrp > p.price && (
-                    <span class="pk-mono block text-[11px] text-[#71757C] line-through mt-0.5">₹{p.mrp}</span>
+                    <span class="pk-mono block text-[11px] text-[#6B7077] line-through mt-0.5">₹{p.mrp}</span>
                   )}
                 </div>
 
@@ -193,7 +197,7 @@ const serializedProducts = JSON.stringify(
                     type="button"
                     data-add-product={p.id}
                     aria-label={`Add ${p.name} to cart`}
-                    class="min-h-[36px] min-w-[66px] rounded-[10px] bg-[#FACC15] px-3 text-xs font-semibold text-[#0F1110] hover:bg-[#EAB308] active:scale-95 transition-all"
+                    class="min-h-[38px] min-w-[70px] rounded-full bg-[#D93F1F] px-3.5 text-xs font-semibold text-white hover:bg-[#BA3216] active:scale-95 transition-all"
                   >
                     + Add
                   </button>
@@ -205,9 +209,21 @@ const serializedProducts = JSON.stringify(
       })}
     </div>
 
+    <!-- Mobile anti-scroll-fatigue toggle (keeps 4 featured packs visible by default on <768px, expands all 16 on tap) -->
+    <div id="pk-shop-mobile-more-wrap" class="mt-6 flex justify-center md:hidden">
+      <button
+        type="button"
+        id="pk-shop-mobile-more"
+        aria-expanded="false"
+        class="pk-press-btn pk-press-btn--paper px-6 min-h-[44px] text-xs font-bold"
+      >
+        Show all {packCount} packs
+      </button>
+    </div>
+
     <div id="pk-shop-empty" class="hidden mt-6 pk-press-card p-6 text-center max-w-md mx-auto">
       <p class="text-base font-extrabold text-[#12141D]">No matching ready print found</p>
-      <p class="mt-1 text-xs text-[#555B6B]">Reset filters or upload your own PDF/photo — we print anything on demand.</p>
+      <p class="mt-1 text-xs text-[#555B6B]">Reset filters or upload your own PDF/photo. We print anything on demand.</p>
       <div class="mt-4 flex flex-wrap justify-center gap-2">
         <button type="button" id="pk-shop-reset" class="pk-press-btn pk-press-btn--paper text-xs">Reset filters</button>
         <a href="/order" class="pk-press-btn pk-press-btn--cobalt text-xs">Upload your PDF →</a>
@@ -223,21 +239,21 @@ const serializedProducts = JSON.stringify(
   style="padding-bottom: env(safe-area-inset-bottom, 0px);"
   aria-live="polite"
 >
-  <div class="rounded-[16px] border border-[#353940] bg-[#111315] text-[#FAF9F6] p-2.5 pl-4 shadow-[0_14px_34px_rgba(17,19,21,0.36)] flex items-center justify-between gap-2.5">
+  <div class="rounded-full border border-white/15 bg-[#111315] text-[#F7F6F2] p-2 pl-5 shadow-[0_14px_34px_rgba(17,19,21,0.36)] flex items-center justify-between gap-3">
     <button
       type="button"
       id="pk-open-cart-btn"
-      class="flex-1 min-w-0 flex items-center justify-between gap-3 text-left bg-transparent border-0 p-0 text-[#FAF9F6]"
+      class="flex-1 min-w-0 flex items-center justify-between gap-3 text-left bg-transparent border-0 p-0 text-[#F7F6F2]"
     >
       <div class="min-w-0">
         <span id="pk-bar-title" class="block text-xs font-semibold text-[#B8BCC2] truncate">1 item in cart</span>
         <div class="flex items-baseline gap-2 mt-0.5">
-          <strong id="pk-bar-total" class="pk-mono text-base font-bold text-[#FAF9F6]">₹0</strong>
-          <span id="pk-bar-save" class="pk-mono text-[11px] font-bold text-[#FACC15]"></span>
+          <strong id="pk-bar-total" class="pk-mono text-base font-bold text-white">₹0</strong>
+          <span id="pk-bar-save" class="pk-mono text-[11px] font-bold text-[#F26444]"></span>
         </div>
       </div>
-      <span class="shrink-0 inline-flex items-center gap-1 rounded-[10px] bg-[#FACC15] px-3.5 py-2 text-xs font-semibold text-[#0F1110] hover:bg-[#EAB308] transition-colors">
-        View Cart →
+      <span class="shrink-0 inline-flex items-center rounded-full bg-[#D93F1F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#BA3216] transition-colors">
+        View Cart
       </span>
     </button>
   </div>
@@ -295,7 +311,7 @@ const serializedProducts = JSON.stringify(
       <div class="rounded-xl border border-[#D8DCE6] bg-[#FAF8F3] p-3">
         <div class="flex items-center justify-between text-xs font-bold">
           <span id="pk-cart-deliv-msg" class="text-[#12141D]">Add ₹149 for FREE delivery</span>
-          <span id="pk-cart-deliv-badge" class="pk-mono text-[#854D0E]">0%</span>
+          <span id="pk-cart-deliv-badge" class="pk-mono text-[#D93F1F]">0%</span>
         </div>
         <div class="mt-2 h-2 rounded-full bg-white overflow-hidden border border-[#D4D0C7]">
           <div id="pk-cart-deliv-fill" class="h-full rounded-full bg-[#111315] transition-all duration-300" style="width: 0%;"></div>
@@ -321,9 +337,9 @@ const serializedProducts = JSON.stringify(
                 <button
                   type="button"
                   data-add-product={item.id}
-                  class="min-h-[28px] rounded-[8px] bg-[#FACC15] px-2 text-[10px] font-bold text-[#0F1110] hover:bg-[#EAB308]"
+                  class="min-h-[28px] rounded-full bg-[#D93F1F] px-2.5 text-[10px] font-bold text-white hover:bg-[#BA3216]"
                 >
-                  + ADD
+                  + Add
                 </button>
               </div>
             </div>
@@ -338,9 +354,9 @@ const serializedProducts = JSON.stringify(
           <a
             href="#rate-pass"
             id="pk-get-pass-link"
-            class="rounded-[8px] border border-dashed border-[#854D0E] bg-[#FEF9C3] px-2.5 py-1 text-[11px] font-bold text-[#422006] no-underline hover:bg-[#FACC15] transition-colors"
+            class="rounded-full border border-[#D93F1F]/35 bg-[#FFF0EC] px-3 py-1 text-[11px] font-bold text-[#9E2B14] no-underline hover:bg-[#D93F1F] hover:text-white transition-colors"
           >
-            Need a 10% OFF code? Get Pass ↓
+            Need a 10% OFF code?
           </a>
         </div>
         <div class="flex gap-2">
@@ -518,23 +534,50 @@ const serializedProducts = JSON.stringify(
       return { count, subtotal, mrpSavings: mrpSavings + discount, discount, deliveryFee, nightFee, total, freeUnlocked, isPickup, items };
     }
 
+    let mobileExpanded = false;
+    const mobileMoreBtn = document.getElementById('pk-shop-mobile-more');
+    const mobileMoreWrap = document.getElementById('pk-shop-mobile-more-wrap');
+
     function filterGrid() {
       const cards = document.querySelectorAll('[data-product-card]');
       let visible = 0;
       const q = searchQuery.trim().toLowerCase();
+      const hasActiveFilter = activeCat !== 'all' || activeLang !== 'all' || Boolean(q);
+      const expandMobile = mobileExpanded || hasActiveFilter;
+
       cards.forEach((card) => {
         const cat = card.getAttribute('data-cat') || '';
         const langs = (card.getAttribute('data-langs') || '').split('|');
         const hay = card.getAttribute('data-search') || '';
+        const isExtra = card.getAttribute('data-mobile-extra') === '1';
         const okCat = activeCat === 'all' || cat === activeCat;
         const okLang = activeLang === 'all' || langs.includes(activeLang) || langs.includes('Universal');
         const okSearch = !q || q.split(/\s+/).every((part) => hay.includes(part));
         const show = okCat && okLang && okSearch;
-        card.classList.toggle('hidden', !show);
-        if (show) visible += 1;
+
+        card.classList.remove('hidden', 'md:flex');
+        if (!show) {
+          card.classList.add('hidden');
+        } else {
+          visible += 1;
+          if (isExtra && !expandMobile) {
+            card.classList.add('hidden', 'md:flex');
+          }
+        }
       });
+
+      if (mobileMoreWrap && mobileMoreBtn) {
+        mobileMoreWrap.classList.toggle('hidden', hasActiveFilter || visible <= 4);
+        mobileMoreBtn.setAttribute('aria-expanded', String(mobileExpanded));
+        mobileMoreBtn.textContent = mobileExpanded ? 'Show fewer packs' : `Show all ${visible} packs`;
+      }
       document.getElementById('pk-shop-empty')?.classList.toggle('hidden', visible > 0);
     }
+
+    mobileMoreBtn?.addEventListener('click', () => {
+      mobileExpanded = !mobileExpanded;
+      filterGrid();
+    });
 
     function renderUI() {
       const sum = calcSummary();
@@ -544,9 +587,9 @@ const serializedProducts = JSON.stringify(
         const id = slot.getAttribute('data-card-action');
         const qty = Number(cart[id]?.qty || 0);
         if (qty <= 0) {
-          slot.innerHTML = `<button type="button" data-add-product="${id}" class="min-h-[36px] min-w-[66px] rounded-[10px] bg-[#FACC15] px-3 text-xs font-semibold text-[#0F1110] hover:bg-[#EAB308] active:scale-95 transition-all">+ Add</button>`;
+          slot.innerHTML = `<button type="button" data-add-product="${id}" class="min-h-[38px] min-w-[70px] rounded-full bg-[#D93F1F] px-3.5 text-xs font-semibold text-white hover:bg-[#BA3216] active:scale-95 transition-all">+ Add</button>`;
         } else {
-          slot.innerHTML = `<div class="inline-flex min-h-[36px] items-center rounded-[10px] bg-[#111315] text-[#FAF9F6] font-bold text-xs overflow-hidden" style="background:#111315;color:#FAF9F6;"><button type="button" data-dec-product="${id}" aria-label="Decrease quantity" style="color:#FACC15;background:transparent;border:0;" class="w-8 h-9 inline-flex items-center justify-center hover:bg-white/10 cursor-pointer">−</button><span class="pk-mono px-2 text-white" style="color:#FAF9F6;">${qty}</span><button type="button" data-add-product="${id}" aria-label="Increase quantity" style="color:#FACC15;background:transparent;border:0;" class="w-8 h-9 inline-flex items-center justify-center hover:bg-white/10 cursor-pointer">+</button></div>`;
+          slot.innerHTML = `<div class="inline-flex min-h-[38px] items-center rounded-full bg-[#111315] text-white font-bold text-xs overflow-hidden" style="background:#111315;color:#FFFFFF;"><button type="button" data-dec-product="${id}" aria-label="Decrease quantity" style="color:#F26444;background:transparent;border:0;" class="w-8 h-9 inline-flex items-center justify-center hover:bg-white/10 cursor-pointer">−</button><span class="pk-mono px-2 text-white" style="color:#FFFFFF;">${qty}</span><button type="button" data-add-product="${id}" aria-label="Increase quantity" style="color:#F26444;background:transparent;border:0;" class="w-8 h-9 inline-flex items-center justify-center hover:bg-white/10 cursor-pointer">+</button></div>`;
         }
       });
 
@@ -563,11 +606,11 @@ const serializedProducts = JSON.stringify(
       if (shopMsg) shopMsg.textContent = msg;
       if (shopPct) {
         shopPct.textContent = sum.freeUnlocked ? 'FREE' : `${pct}%`;
-        shopPct.style.color = sum.freeUnlocked ? '#7FD5D5' : '#FACC15';
+        shopPct.style.color = sum.freeUnlocked ? '#5EEAD4' : '#F26444';
       }
       if (shopBar) {
         shopBar.style.width = `${pct}%`;
-        shopBar.style.backgroundColor = sum.freeUnlocked ? '#7FD5D5' : '#FACC15';
+        shopBar.style.backgroundColor = sum.freeUnlocked ? '#116A5B' : '#D93F1F';
       }
 
       // 3. Floating Non-Blocking Mini-Cart Bar
@@ -706,8 +749,8 @@ const serializedProducts = JSON.stringify(
           const on = b === btn;
           b.setAttribute('aria-selected', String(on));
           b.className = on
-            ? 'shrink-0 min-h-[40px] rounded-xl border-[1.5px] border-[#12141D] bg-[#12141D] px-3.5 text-xs sm:text-sm font-bold text-white transition-colors'
-            : 'shrink-0 min-h-[40px] rounded-xl border-[1.5px] border-[#D8DCE6] bg-white px-3.5 text-xs sm:text-sm font-bold text-[#12141D] hover:border-[#12141D] transition-colors';
+            ? 'shrink-0 min-h-[40px] rounded-full border border-[#111315] bg-[#111315] px-4 text-xs sm:text-sm font-semibold text-white transition-colors'
+            : 'shrink-0 min-h-[40px] rounded-full border border-[#E3E1DA] bg-white px-4 text-xs sm:text-sm font-semibold text-[#111315] hover:border-[#111315] transition-colors';
         });
         filterGrid();
       });
@@ -720,8 +763,8 @@ const serializedProducts = JSON.stringify(
           const on = b === btn;
           b.setAttribute('aria-pressed', String(on));
           b.className = on
-            ? 'min-h-[36px] rounded-lg border border-[#2440E6] bg-[#EEF1FD] px-2.5 text-xs font-bold text-[#2440E6] transition-colors'
-            : 'min-h-[36px] rounded-lg border border-[#D8DCE6] bg-white px-2.5 text-xs font-bold text-[#555B6B] hover:text-[#12141D] transition-colors';
+            ? 'min-h-[36px] rounded-full border border-[#D93F1F] bg-[#FFF0EC] px-3.5 text-xs font-semibold text-[#D93F1F] transition-colors'
+            : 'min-h-[36px] rounded-full border border-[#E3E1DA] bg-white px-3.5 text-xs font-semibold text-[#4F5359] hover:text-[#111315] transition-colors';
         });
         filterGrid();
       });

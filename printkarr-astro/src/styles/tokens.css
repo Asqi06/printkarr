@@ -1011,7 +1011,7 @@
   display: none;
 }
 
-/* Menu drawer dialog */
+/* Menu drawer dialog — silky curtain open/close with top-layer transitions */
 .pk-menu-dialog {
   width: 100%;
   max-width: none;
@@ -1020,18 +1020,101 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background-color: var(--color-background-surface);
+  background-color: #F7F6F2;
   color: var(--color-text-primary);
   overscroll-behavior: contain;
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: clip;
 }
 
 .pk-menu-dialog::backdrop {
-  background-color: var(--color-overlay);
+  background-color: rgba(17, 19, 21, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .pk-menu-dialog {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0) scale(0.985);
+    transition:
+      opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      overlay 340ms allow-discrete,
+      display 340ms allow-discrete;
+  }
+
+  .pk-menu-dialog[open] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  @starting-style {
+    .pk-menu-dialog[open] {
+      opacity: 0;
+      transform: translate3d(0, -24px, 0) scale(0.985);
+    }
+  }
+
+  .pk-menu-dialog[data-closing] {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.985);
+    transition-duration: 210ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  .pk-menu-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 260ms ease,
+      overlay 340ms allow-discrete,
+      display 340ms allow-discrete;
+  }
+
+  .pk-menu-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .pk-menu-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .pk-menu-dialog[data-closing]::backdrop {
+    opacity: 0;
+  }
+
+  .pk-menu-dialog [data-menu-item] {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition:
+      opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 160ms ease;
+    transition-delay: var(--menu-delay, 0ms);
+  }
+
+  .pk-menu-dialog.is-menu-entered [data-menu-item] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .pk-menu-dialog[data-closing] [data-menu-item] {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+    transition-delay: 0ms;
+    transition-duration: 160ms;
+  }
+}
+
 .pk-menu-inner {
+  position: relative;
+  z-index: 2;
   max-width: 78rem;
   margin-inline: auto;
   padding: 1.5rem 1.25rem 3rem;
@@ -1048,79 +1131,87 @@
 }
 
 /* ==========================================================================
-   PrintKarr Studio Design System (Stitch DESIGN.md + UI/UX Pro Max + Motion Primitives)
-   Warm Alabaster (#FAF9F6) · Pure White (#FFFFFF) · Stone Low (#F3F1EC) · Hairline (#D4D0C7)
-   Deep Obsidian (#111315) · Studio Yellow (#FACC15 / #0F1110) · Studio Gold (#854D0E) · Deep Teal (#005959)
-   Type: Outfit (Display/Headlines) · Inter (Body/UI) · Space Mono (Prices/Specs/ETAs)
+   PrintKarr Flagship Design System (Minimal · Bold · High Whitespace · Mascot-Led)
+   Canvas: #F7F6F2 (exact seamless match to Penguin Brand Ambassador render)
+   Surface: #FFFFFF · Hairline: #E3E1DA · Matte Ink: #111315 · Graphite: #4F5359
+   Single Deliberate Accent: Penguin Coral #D93F1F (4.85:1 WCAG AA contrast)
+   Type: Bricolage Grotesque (Display) · Plus Jakarta Sans (Body/UI) · Space Mono (Prices/IDs)
+   Shape Lock: Pills (999px) for primary CTAs · 20px Cards · 12px Controls
    ========================================================================== */
 :root {
-  --pk-surface: #FAF9F6;
-  --pk-surface-low: #F3F1EC;
-  --pk-surface-med: #EAE7E0;
-  --pk-surface-high: #DFDCD4;
+  --pk-surface: #F7F6F2;
+  --pk-surface-low: #EFECE6;
+  --pk-surface-med: #E7E4DC;
+  --pk-surface-high: #DDD9CF;
   --pk-paper: #FFFFFF;
   --pk-obsidian: #111315;
-  --pk-obsidian-soft: #1E2125;
-  --pk-obsidian-border: #353940;
+  --pk-obsidian-soft: #1B1E22;
+  --pk-obsidian-border: #2C3036;
   --pk-ink: #111315;
-  --pk-ink-variant: #4A4E54;
-  --pk-outline: #71757C;
-  --pk-line: #D4D0C7;
+  --pk-ink-variant: #4F5359;
+  --pk-outline: #6B7077;
+  --pk-line: #E3E1DA;
 
-  --pk-studio-yellow: #FACC15;
-  --pk-studio-yellow-hover: #EAB308;
-  --pk-studio-yellow-ink: #0F1110;
-  --pk-studio-yellow-container: #FEF08A;
-  --pk-studio-cream: #FEF9C3;
-  --pk-studio-gold: #854D0E;
-  --pk-studio-teal: #005959;
-  --pk-studio-teal-soft: #D7F3F2;
+  /* Single Brand Accent: Penguin Goggle Vermilion Coral */
+  --pk-accent: #D93F1F;
+  --pk-accent-hover: #BA3216;
+  --pk-accent-ink: #FFFFFF;
+  --pk-accent-soft: #FFF0EC;
 
-  /* Legacy alias bindings so every existing subpage inherits PrintKarr Studio seamlessly */
-  --pk-warm-paper: #FAF9F6;
+  /* Mapped legacy variable names so every page updates cleanly */
+  --pk-studio-yellow: #D93F1F;
+  --pk-studio-yellow-hover: #BA3216;
+  --pk-studio-yellow-ink: #FFFFFF;
+  --pk-studio-yellow-container: #FFF0EC;
+  --pk-studio-cream: #FFF0EC;
+  --pk-studio-gold: #D93F1F;
+  --pk-studio-teal: #116A5B;
+  --pk-studio-teal-soft: #E6F4F1;
+
+  --pk-warm-paper: #F7F6F2;
   --pk-press-ink: #111315;
-  --pk-press-cobalt: #111315;
-  --pk-press-cobalt-deep: #000000;
-  --pk-press-cobalt-soft: #FEF9C3;
-  --pk-press-yellow: #FACC15;
-  --pk-press-yellow-soft: #FEF9C3;
-  --pk-press-green: #005959;
-  --pk-press-green-soft: #D7F3F2;
-  --pk-press-red: #BA1A1A;
-  --pk-press-red-soft: #FFDAD6;
-  --pk-press-line: #D4D0C7;
+  --pk-press-cobalt: #D93F1F;
+  --pk-press-cobalt-deep: #BA3216;
+  --pk-press-cobalt-soft: #FFF0EC;
+  --pk-press-yellow: #D93F1F;
+  --pk-press-yellow-soft: #FFF0EC;
+  --pk-press-green: #116A5B;
+  --pk-press-green-soft: #E6F4F1;
+  --pk-press-red: #C62828;
+  --pk-press-red-soft: #FDECEC;
+  --pk-press-line: #E3E1DA;
 
   /* Override global Astryx/Tailwind surface tokens site-wide */
-  --color-background-body: #FAF9F6;
+  --color-background-body: #F7F6F2;
   --color-background-surface: #FFFFFF;
-  --color-background-muted: #F3F1EC;
-  --color-background-gray: #EAE7E0;
-  --color-border: #D4D0C7;
-  --color-border-emphasized: #B8B3A8;
+  --color-background-muted: #EFECE6;
+  --color-background-gray: #E7E4DC;
+  --color-border: #E3E1DA;
+  --color-border-emphasized: #C9C5BC;
   --color-text-primary: #111315;
-  --color-text-secondary: #4A4E54;
-  --color-icon-secondary: #71757C;
+  --color-text-secondary: #4F5359;
+  --color-icon-secondary: #6B7077;
   --color-on-light: #111315;
-  --color-on-dark: #FAF9F6;
+  --color-on-dark: #F7F6F2;
   --color-accent: #111315;
-  --color-on-accent: #FAF9F6;
-  --color-info: #FACC15;
-  --color-text-info: #854D0E;
-  --color-on-info: #0F1110;
-  --color-background-blue: #FEF9C3;
-  --color-text-success: #005959;
-  --color-background-green: #D7F3F2;
-  --color-text-error: #BA1A1A;
-  --color-background-red: #FFDAD6;
+  --color-on-accent: #FFFFFF;
+  --color-info: #D93F1F;
+  --color-text-info: #D93F1F;
+  --color-on-info: #FFFFFF;
+  --color-background-blue: #FFF0EC;
+  --color-text-success: #116A5B;
+  --color-background-green: #E6F4F1;
+  --color-text-error: #C62828;
+  --color-background-red: #FDECEC;
 
-  /* PrintKarr Studio Typography */
-  --font-family-heading: 'Outfit', system-ui, -apple-system, sans-serif;
-  --font-family-body: 'Inter', system-ui, -apple-system, sans-serif;
+  /* Typography */
+  --font-family-heading: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-family-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-family-code: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --shadow-low: 0 1px 2px rgba(17, 19, 21, 0.04);
-  --shadow-med: 0 6px 20px -6px rgba(17, 19, 21, 0.08), 0 1px 3px rgba(17, 19, 21, 0.04);
-  --shadow-high: 0 16px 38px -14px rgba(17, 19, 21, 0.16), 0 2px 6px rgba(17, 19, 21, 0.06);
+  --shadow-med: 0 10px 28px -12px rgba(17, 19, 21, 0.1), 0 1px 3px rgba(17, 19, 21, 0.04);
+  --shadow-high: 0 22px 48px -18px rgba(17, 19, 21, 0.16), 0 2px 6px rgba(17, 19, 21, 0.05);
 }
 
 .pk-home-canvas {
@@ -1128,43 +1219,275 @@
   color: var(--pk-ink);
 }
 
-/* Stitch Studio Editorial Dot Grid */
+/* Open pure whitespace canvas (dot-grid pattern retired) */
 .studio-dot-grid {
   background-color: var(--pk-surface);
-  background-image: radial-gradient(#D4D0C7 1px, transparent 1px);
-  background-size: 20px 20px;
 }
 
-/* Studio Yellow Highlight Marker Span */
+/* Crisp same-font editorial accent highlight (no highlighter box) */
 .pk-highlight {
-  background-color: var(--pk-studio-yellow);
-  color: var(--pk-studio-yellow-ink);
-  padding: 0.06em 0.32em;
-  border-radius: 6px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+  color: var(--pk-accent);
+  background: transparent;
+  padding: 0;
 }
 
-/* GPU-composited Shimmer Button (transform only) */
-.shimmer-btn {
+/* Seamless edge-feathered mascot presentation directly on #F7F6F2 canvas */
+.pk-mascot-figure {
+  display: block;
+  mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 84%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 84%, transparent 100%);
+}
+
+/* GPU-composited satin sheen shimmer for main conversion CTA buttons */
+.pk-cta-shimmer,
+.shimmer-btn,
+.pk-press-btn--coral {
   position: relative;
   overflow: hidden;
   isolation: isolate;
 }
 
-.shimmer-btn::after {
+@media (prefers-reduced-motion: no-preference) {
+  .pk-cta-shimmer::after,
+  .shimmer-btn::after,
+  .pk-press-btn--coral::after {
+    content: "";
+    position: absolute;
+    top: -15%;
+    bottom: -15%;
+    left: -65%;
+    width: 48%;
+    transform: translate3d(0, 0, 0) skewX(-22deg);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.36) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    pointer-events: none;
+    will-change: transform;
+    animation: pk-cta-sheen 3.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .pk-cta-shimmer:hover::after,
+  .shimmer-btn:hover::after,
+  .pk-press-btn--coral:hover::after {
+    animation-duration: 1.5s;
+  }
+}
+
+@keyframes pk-cta-sheen {
+  0%, 42% {
+    transform: translate3d(0, 0, 0) skewX(-22deg);
+  }
+  100% {
+    transform: translate3d(420%, 0, 0) skewX(-22deg);
+  }
+}
+
+/* Interactive Penguin Speech Bubble */
+.pk-speech-bubble {
+  position: relative;
+  background: #FFFFFF;
+  color: #111315;
+  border: 1.5px solid #111315;
+  border-radius: 20px;
+  box-shadow: 0 14px 34px -14px rgba(17, 19, 21, 0.2);
+}
+
+.pk-speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 38px;
+  width: 16px;
+  height: 16px;
+  background: #FFFFFF;
+  border-right: 1.5px solid #111315;
+  border-bottom: 1.5px solid #111315;
+  transform: rotate(45deg);
+}
+
+/* 5-second auto-rotate progress bar inside Pingu's bubble */
+.pk-penguin-timer-track {
+  height: 2.5px;
+  width: 100%;
+  border-radius: 9999px;
+  background: #EFECE6;
+  overflow: hidden;
+}
+
+.pk-penguin-timer-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #D93F1F 0%, #F59E0B 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* ==========================================================================
+   Cinematic 4-Color High-Noise Atmospheric Gradients
+   Harmonized 4-color blend: Coral Vermilion (#E84C2B) + Warm Amber (#F59E0B)
+   + Deep Rose Crimson (#C81E52) + Goggle Cobalt (#2563EB) with crisp SVG film grain
+   ========================================================================== */
+.pk-cinematic-dark--footer,
+.pk-cinematic-dark--cta,
+.pk-cinematic-light {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.pk-cinematic-dark--footer > *,
+.pk-cinematic-dark--cta > *,
+.pk-cinematic-light > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Footer: refined 4-color gradient emerging strictly from the bottom-right corner */
+.pk-cinematic-dark--footer {
+  background-color: #111315;
+  background-image:
+    radial-gradient(ellipse 34% 46% at 100% 100%, rgba(251, 191, 36, 0.48) 0%, rgba(245, 158, 11, 0.30) 38%, transparent 74%),
+    radial-gradient(ellipse 50% 60% at 96% 98%, rgba(232, 76, 43, 0.44) 0%, rgba(232, 76, 43, 0.18) 46%, transparent 76%),
+    radial-gradient(ellipse 62% 70% at 88% 100%, rgba(200, 30, 82, 0.30) 0%, rgba(200, 30, 82, 0.10) 52%, transparent 78%),
+    radial-gradient(ellipse 72% 64% at 74% 104%, rgba(37, 99, 235, 0.24) 0%, rgba(37, 99, 235, 0.06) 48%, transparent 74%);
+}
+
+/* Dark CTA & Bulk Boxes: refined 4-color cinematic glow rising from bottom-right corner */
+.pk-cinematic-dark--cta {
+  background-color: #111315;
+  background-image:
+    radial-gradient(ellipse 44% 58% at 100% 100%, rgba(251, 191, 36, 0.50) 0%, rgba(245, 158, 11, 0.28) 40%, transparent 74%),
+    radial-gradient(ellipse 62% 72% at 96% 100%, rgba(232, 76, 43, 0.44) 0%, rgba(232, 76, 43, 0.17) 48%, transparent 76%),
+    radial-gradient(ellipse 76% 80% at 86% 102%, rgba(200, 30, 82, 0.30) 0%, rgba(200, 30, 82, 0.09) 54%, transparent 78%),
+    radial-gradient(ellipse 82% 72% at 70% 106%, rgba(37, 99, 235, 0.24) 0%, rgba(37, 99, 235, 0.05) 50%, transparent 74%);
+}
+
+/* Protective top-left contrast scrim so dark copy stays razor sharp while bottom-right blooms */
+.pk-cinematic-dark--footer::before,
+.pk-cinematic-dark--cta::before {
   content: "";
   position: absolute;
   inset: 0;
-  transform: translate3d(-110%, 0, 0);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  z-index: 1;
   pointer-events: none;
-  animation: pk-studio-shimmer 3.2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  background: radial-gradient(ellipse 72% 72% at 12% 16%, rgba(17, 19, 21, 0.78) 0%, rgba(17, 19, 21, 0.26) 62%, transparent 100%);
 }
 
-@keyframes pk-studio-shimmer {
-  0%, 55% { transform: translate3d(-110%, 0, 0); }
-  100% { transform: translate3d(120%, 0, 0); }
+/* Heavy high-contrast 35mm film-grain noise texture across dark cinematic surfaces */
+.pk-cinematic-dark--footer::after,
+.pk-cinematic-dark--cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.58;
+  mix-blend-mode: overlay;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.8' intercept='-0.9'/%3E%3CfeFuncG type='linear' slope='2.8' intercept='-0.9'/%3E%3CfeFuncB type='linear' slope='2.8' intercept='-0.9'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* Light Highlight Cards, Menu & Closing CTA: soft 4-color bottom-right corner bloom + tactile grain */
+.pk-cinematic-light {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(ellipse 44% 56% at 100% 100%, rgba(245, 158, 11, 0.24) 0%, rgba(245, 158, 11, 0.10) 44%, transparent 76%),
+    radial-gradient(ellipse 60% 70% at 96% 100%, rgba(232, 76, 43, 0.18) 0%, rgba(232, 76, 43, 0.06) 50%, transparent 78%),
+    radial-gradient(ellipse 72% 76% at 86% 102%, rgba(200, 30, 82, 0.12) 0%, transparent 74%),
+    radial-gradient(ellipse 78% 66% at 70% 106%, rgba(37, 99, 235, 0.11) 0%, transparent 70%);
+}
+
+.pk-cinematic-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.30;
+  mix-blend-mode: multiply;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.2' intercept='-0.55'/%3E%3CfeFuncG type='linear' slope='2.2' intercept='-0.55'/%3E%3CfeFuncB type='linear' slope='2.2' intercept='-0.55'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 150px 150px;
+}
+
+/* ==========================================================================
+   Smooth Native <details> QnA / FAQ Accordion Animation
+   Follows modern-web-guidance (accordion + animate-to-intrinsic-sizes)
+   ========================================================================== */
+details > summary {
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details::details-content {
+  overflow: clip;
+  contain: layout;
+}
+
+details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    opacity: 1;
+    transition:
+      block-size 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 260ms ease,
+      content-visibility 340ms allow-discrete,
+      display 340ms allow-discrete;
+  }
+
+  details:not([open])::details-content {
+    opacity: 0;
+  }
+}
+
+details[open] > summary .pk-faq-plus {
+  transform: rotate(45deg);
+  background-color: #111315;
+  border-color: #111315;
+  color: #FFFFFF;
+}
+
+.pk-faq-plus {
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+/* Horizontal mobile swipe rail helper (hides ugly scrollbars while preserving touch scroll) */
+.pk-swipe-rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.pk-swipe-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* Top GSAP ScrollTrigger reading progress hairline */
+.pk-scroll-hairline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--pk-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 60;
+  pointer-events: none;
 }
 
 /* Infinite Seamless Obsidian Marquee (GPU transform only) */
@@ -1201,118 +1524,112 @@
   transform: scale3d(0.985, 0.985, 1);
 }
 
-/* PrintKarr Studio Elevated & Architectural Cards */
-.pk-press-card {
-  background: #FFFFFF;
-  border: 1px solid #D4D0C7;
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.04);
-  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 160ms var(--ease-out);
-}
-
+/* PrintKarr Tactile Cards (20px architectural radius) */
+.pk-press-card,
 .pk-press-card-soft {
   background: #FFFFFF;
-  border: 1px solid #D4D0C7;
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.03);
-  transition: border-color 160ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out);
+  border: 1px solid var(--pk-line);
+  border-radius: 20px;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 180ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pk-press-card-soft:hover {
-    border-color: #111315;
+    border-color: var(--pk-ink);
     transform: translate3d(0, -2px, 0);
     box-shadow: var(--shadow-med);
   }
 }
 
 @layer components {
-/* PrintKarr Studio Primary & Secondary CTA Buttons (in @layer components so Tailwind hidden/sm:inline-flex utilities always win) */
+/* PrintKarr Flagship Pill CTAs (Shape Lock: 9999px primary action pills) */
 .pk-press-btn {
   position: relative;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-block-size: 46px;
-  padding: 0.65rem 1.25rem;
-  border-radius: 12px;
+  min-block-size: 48px;
+  padding: 0.7rem 1.5rem;
+  border-radius: 9999px;
   border: 1px solid transparent;
   font-family: var(--font-family-body);
   font-weight: 600;
   font-size: 0.9375rem;
   line-height: 1.2;
+  white-space: nowrap;
   text-decoration: none;
-  transition: transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 140ms ease-out, border-color 140ms ease-out;
+  transition: transform 160ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
 }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pk-press-btn:hover {
     transform: translate3d(0, -1px, 0);
-    box-shadow: 0 8px 20px -8px rgba(17, 19, 21, 0.18);
+    box-shadow: 0 10px 24px -10px rgba(17, 19, 21, 0.22);
   }
 }
 
 .pk-press-btn:active {
-  transform: scale3d(0.975, 0.975, 1);
+  transform: scale3d(0.98, 0.98, 1);
 }
 
+.pk-press-btn--coral,
 .pk-press-btn--yellow,
 .pk-press-btn--cobalt {
-  background-color: #FACC15 !important;
-  color: #0F1110 !important;
-  border-color: #FACC15 !important;
+  background-color: var(--pk-accent) !important;
+  color: #FFFFFF !important;
+  border-color: var(--pk-accent) !important;
 }
 
+.pk-press-btn--coral:hover,
 .pk-press-btn--yellow:hover,
 .pk-press-btn--cobalt:hover {
-  background-color: #EAB308 !important;
-  border-color: #EAB308 !important;
+  background-color: var(--pk-accent-hover) !important;
+  border-color: var(--pk-accent-hover) !important;
 }
 
 .pk-press-btn--ink {
-  background-color: #111315;
-  color: #FAF9F6;
-  border-color: #111315;
+  background-color: var(--pk-ink);
+  color: #FFFFFF;
+  border-color: var(--pk-ink);
 }
 
 .pk-press-btn--ink:hover {
-  background-color: #26292D;
+  background-color: #262A30;
+  border-color: #262A30;
 }
 
 .pk-press-btn--paper {
   background-color: #FFFFFF;
-  color: #111315;
-  border-color: #D4D0C7;
+  color: var(--pk-ink);
+  border-color: var(--pk-line);
 }
 
 .pk-press-btn--paper:hover {
-  background-color: #F3F1EC;
-  border-color: #111315;
+  background-color: var(--pk-surface-low);
+  border-color: var(--pk-ink);
 }
 
 /* Hairline section divider */
 .pk-perf-line {
   border: 0;
-  border-top: 1px solid #D4D0C7;
+  border-top: 1px solid var(--pk-line);
 }
 
-/* Studio Eyebrow Pill Tag */
+/* Clean functional status tag */
 .pk-stamp-tag {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   padding: 0.25rem 0.7rem;
   border-radius: 9999px;
-  border: 1px solid #D4D0C7;
+  border: 1px solid var(--pk-line);
   background-color: #FFFFFF;
-  color: #854D0E;
+  color: var(--pk-accent);
   font-family: var(--font-family-body);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
 }
 
 /* Space Mono tabular numerals for prices, GSM, ETAs */
@@ -1498,10 +1815,10 @@ dialog.pk-sheet-dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track {
+    animation: none;
   }
 }

@@ -1,0 +1,143 @@
+---
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  variant?: 'hero' | 'delivery';
+  lang?: Lang;
+}
+
+const { variant = 'hero', lang = 'en' } = Astro.props;
+
+const heroLines =
+  lang === 'gu'
+    ? [
+        'હાય! ક્યાં ચાલીને જશો? ડોક્યુમેન્ટ અપલોડ કરો, હું પ્રિન્ટ કરીને ઘરે મોકલી દઉં છું!',
+        'તડકામાં ઝેરોક્ષની લાઈન કેમ? PDF મોકલો, 20 મિનિટમાં ઘરે બેલ વાગશે!',
+        '50+ સાઈડ્સ પર ભાવ ઓટોમેટિક ઓછો થાય છે. નીચે કેલ્ક્યુલેટર ચેક કરો!',
+        'સ્પાયરલ બાઈન્ડિંગ અને 100 GSM પેપર: ચાલા ડેસ્ક પર તાજું પ્રિન્ટ થાય છે!',
+        'ચિંતા ન કરો, પ્રિન્ટ થયા પછી તમારી ફાઈલ ઓટો-ડિલીટ થઈ જાય છે!',
+      ]
+    : [
+        'Hiii! Kaha chalke jaaoge? Document upload karo aur main print karke ghar bhej deta hu!',
+        'Dhoop mein xerox ki line? Chhodo yaar, PDF upload karo, 20 min mein door bell bajegi!',
+        '50+ pages pe rate apne aap kam hota hai! Neeche slider hila ke live bill dekho!',
+        'Spiral binding aur 100 GSM thick paper: Chala desk pe bilkul crisp print nikalta hu!',
+        'Privacy ki tension nahi: print hote hi aapki file server se auto-delete ho jaati hai!',
+      ];
+
+const deliveryLines =
+  lang === 'gu'
+    ? [
+        'વાપી, GIDC કે દમણ: પાર્સલ પેક છે, બસ એડ્રેસ મોકલો!',
+        '₹149+ પર ડિલિવરી ફ્રી અને ચાલા હબ પિકઅપ હંમેશા ₹0!',
+        'GIDC બલ્ક 500+ સાઈડ્સ માત્ર ₹1.50/સાઈડ, GST બિલ સાથે!',
+      ]
+    : [
+        'Vapi, GIDC ya Daman: parcel pack hai, bas document bhejo aur main nikal padta hu!',
+        '₹149+ par delivery bilkul FREE hai, aur Chala hub pickup hamesha ₹0!',
+        'GIDC office ke liye 500+ sides sirf ₹1.50/side, proper GST invoice ke saath!',
+      ];
+
+const lines = variant === 'hero' ? heroLines : deliveryLines;
+const imgSrc = variant === 'hero' ? '/images/mascot/penguin-hero.jpg' : '/images/mascot/penguin-delivery.jpg';
+const imgW = variant === 'hero' ? 1024 : 1152;
+const imgH = variant === 'hero' ? 1024 : 864;
+const imgAlt =
+  variant === 'hero'
+    ? 'PrintKarr penguin ambassador wearing swimming goggles, headphones, sneakers, and a sidebag full of freshly printed papers'
+    : 'PrintKarr penguin mascot striding forward carrying a tied kraft parcel of fresh prints';
+
+const chips =
+  variant === 'hero'
+    ? [
+        { label: 'Say Hi!', line: lines[0] },
+        { label: 'Kitne min mein?', line: lines[1] },
+        { label: 'Bulk discount?', line: lines[2], scrollTo: '#live-estimator' },
+      ]
+    : [
+        { label: 'Free delivery?', line: deliveryLines[1] },
+        { label: 'GIDC Bulk rate?', line: deliveryLines[2] },
+      ];
+---
+
+<div
+  class:list={[
+    'relative w-full flex flex-col items-center',
+    variant === 'hero' ? 'max-w-[330px] sm:max-w-[400px] lg:max-w-[500px]' : 'max-w-[320px] sm:max-w-[380px] lg:max-w-[440px]',
+  ]}
+  data-penguin-stage={variant}
+  data-penguin-lines={JSON.stringify(lines)}
+>
+  <!-- Reactive Speech Bubble (auto-rotates every 5s + instant click reaction) -->
+  <div
+    class="pk-speech-bubble w-full max-w-[390px] px-4 py-3 sm:px-5 sm:py-3.5 mb-3 sm:mb-4 self-center lg:self-start z-10"
+    data-penguin-bubble
+    role="status"
+    aria-live="polite"
+  >
+    <div class="flex items-start justify-between gap-2.5">
+      <p class="text-[0.84rem] sm:text-[0.94rem] font-semibold leading-snug text-[#111315] m-0" data-penguin-text>
+        {lines[0]}
+      </p>
+      <span class="pk-mono text-[10px] font-bold uppercase tracking-wider text-[#D93F1F] shrink-0 pt-0.5">
+        Pingu
+      </span>
+    </div>
+
+    <!-- Interactive Quick Banter Chips -->
+    <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+      {chips.map((c) => (
+        <button
+          type="button"
+          data-penguin-chip={c.line}
+          data-penguin-scroll={c.scrollTo || ''}
+          class="min-h-[28px] rounded-full border border-[#E3E1DA] bg-[#F7F6F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#111315] hover:border-[#D93F1F] hover:bg-[#FFF0EC] hover:text-[#D93F1F] transition-colors"
+        >
+          {c.label}
+        </button>
+      ))}
+    </div>
+
+    <!-- Subtle 5-second auto-message progress bar -->
+    <div class="pk-penguin-timer-track mt-2.5" aria-hidden="true">
+      <div class="pk-penguin-timer-fill" data-penguin-timer-bar></div>
+    </div>
+  </div>
+
+  <!-- Interactive Clickable Penguin Figure -->
+  <button
+    type="button"
+    data-penguin-trigger
+    data-hero-mascot={variant === 'hero' ? '' : undefined}
+    data-mascot-parallax
+    aria-label="Tap PrintKarr penguin mascot to say hi and get print tips"
+    class="group relative w-full max-w-[260px] sm:max-w-[350px] lg:max-w-none bg-transparent border-0 p-0 text-left focus-visible:outline-2 focus-visible:outline-[#D93F1F] rounded-[24px] cursor-pointer"
+  >
+    <div data-penguin-body class="relative will-change-transform">
+      <!-- Floating "Hi!" Wave Pill that pops on tap/hover -->
+      <span
+        data-penguin-wave
+        aria-hidden="true"
+        class="pointer-events-none opacity-0 absolute top-3 right-3 sm:top-6 sm:right-6 z-20 inline-flex items-center rounded-full bg-[#D93F1F] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-md"
+      >
+        Hiii!
+      </span>
+
+      <img
+        src={imgSrc}
+        alt={imgAlt}
+        width={imgW}
+        height={imgH}
+        loading={variant === 'hero' ? 'eager' : 'lazy'}
+        fetchpriority={variant === 'hero' ? 'high' : undefined}
+        class:list={[
+          'pk-mascot-figure w-full h-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]',
+          variant === 'hero' ? 'aspect-square' : 'aspect-[4/3]',
+        ]}
+      />
+    </div>
+    <span class="mt-1 block text-center text-[11px] font-semibold text-[#6B7077] group-hover:text-[#D93F1F] transition-colors">
+      Tap Pingu for instant tips
+    </span>
+  </button>
+</div>

@@ -35,9 +35,9 @@ if (env?.DB) {
         items = [
           ...activeOffers.slice(0, 2).map((o) => ({
             id: `offer-${o.id}`,
-            badge: o.ends_on ? `Until ${o.ends_on.slice(5)}` : 'Active offer',
+            badge: o.ends_on ? `Until ${o.ends_on.slice(5)}` : 'Offer',
             text: o.note || `${o.title || o.name} (${o.sides} sides ₹${o.price})`,
-            cta: 'Order now',
+            cta: 'Upload PDF',
             href: '/order',
             tone: 'accent' as const,
             enabled: true,
@@ -47,7 +47,7 @@ if (env?.DB) {
       }
     }
   } catch {
-    // Keep resilient default items during prerender or transient D1 unavailability
+    // Keep defaults if D1 is unavailable
   }
 }
 
@@ -56,11 +56,11 @@ const activeItems = items.filter((i) => i.enabled && i.text);
 
 {activeItems.length > 0 && (
   <div
-    class="relative z-40 border-b border-slate-800 bg-[#0F172A] text-white"
+    class="relative z-40 bg-[#111315] text-[#F7F6F2]"
     data-promo-strip
     aria-label="Offers and updates"
   >
-    <div class:list={['container flex items-center justify-between gap-2', compact ? 'min-h-[34px] py-1' : 'min-h-[38px] py-1.5']}>
+    <div class:list={['container flex items-center justify-between gap-3', compact ? 'min-h-[34px] py-1' : 'min-h-[38px] py-1.5']}>
       <div class="flex-1 min-w-0">
         {activeItems.map((item, idx) => (
           <a
@@ -68,18 +68,18 @@ const activeItems = items.filter((i) => i.enabled && i.text);
             data-promo-slide
             data-active={idx === 0 ? 'true' : 'false'}
             class:list={[
-              'group items-center justify-start gap-2 text-xs leading-snug text-slate-200 no-underline',
+              'items-center justify-start gap-2.5 text-xs leading-snug text-[#F7F6F2]/90 no-underline',
               idx === 0 ? 'flex' : 'hidden',
             ]}
           >
             {item.badge && (
-              <span class="hidden sm:inline-flex shrink-0 rounded-full bg-white/12 px-2 py-0.5 text-[11px] font-medium text-white">
+              <span class="hidden sm:inline-flex shrink-0 rounded-full bg-[#D93F1F] px-2.5 py-0.5 text-[11px] font-semibold text-white">
                 {item.badge}
               </span>
             )}
-            <span class="truncate font-medium text-white/95">{item.text}</span>
+            <span class="truncate font-medium text-white">{item.text}</span>
             {item.cta && (
-              <span class="hidden md:inline shrink-0 font-semibold text-indigo-300 underline underline-offset-4">
+              <span class="hidden md:inline shrink-0 font-semibold text-[#F7F6F2] underline underline-offset-4">
                 {item.cta}
               </span>
             )}
@@ -87,37 +87,34 @@ const activeItems = items.filter((i) => i.enabled && i.text);
         ))}
       </div>
 
-      <div class="flex shrink-0 items-center gap-1.5">
+      <div class="flex shrink-0 items-center gap-2">
         <a
           href="/#get-app"
-          class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A] no-underline transition-colors hover:bg-slate-100"
+          class="inline-flex items-center rounded-full bg-white/12 px-2.5 py-0.5 text-[11px] font-semibold text-white no-underline transition-colors hover:bg-white/20"
         >
-          <span>Get App</span>
-          <span aria-hidden="true">↓</span>
+          Android App
         </a>
         <a
           href="/refer-and-earn"
-          class="hidden md:inline-flex items-center rounded-full border border-white/25 px-3 py-0.5 text-xs font-medium text-white no-underline hover:bg-white/10 transition-colors"
+          class="hidden md:inline-flex items-center text-xs font-medium text-[#F7F6F2]/80 no-underline hover:text-white transition-colors"
         >
-          Refer &amp; earn
+          Refer &amp; Earn
         </a>
         {activeItems.length > 1 && (
-          <div class="hidden sm:flex items-center gap-1" role="group" aria-label="Switch announcement">
+          <div class="hidden sm:flex items-center gap-0.5" role="group" aria-label="Switch announcement">
             <button
               type="button"
-              data-promo-prev
-              aria-label="Previous update"
-              class="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-accent/80 hover:bg-on-accent/15 hover:text-on-accent transition-colors"
+              data-promo-pause
+              aria-label="Pause announcements"
+              class="inline-flex h-6 px-2 items-center justify-center rounded-full text-[11px] text-[#F7F6F2]/80 hover:bg-white/15 hover:text-white transition-colors"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
+              Pause
             </button>
             <button
               type="button"
               data-promo-next
               aria-label="Next update"
-              class="inline-flex h-6 w-6 items-center justify-center rounded-full text-on-accent/80 hover:bg-on-accent/15 hover:text-on-accent transition-colors"
+              class="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#F7F6F2]/80 hover:bg-white/15 hover:text-white transition-colors"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 18l6-6-6-6" />
@@ -138,7 +135,8 @@ const activeItems = items.filter((i) => i.enabled && i.text);
     if (slides.length <= 1) return;
 
     let idx = 0;
-    let paused = false;
+    let userPaused = false;
+    let hoverPaused = false;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function show(next) {
@@ -151,23 +149,26 @@ const activeItems = items.filter((i) => i.enabled && i.text);
       });
     }
 
-    root.querySelector('[data-promo-prev]')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      show(idx - 1);
+    const pauseBtn = root.querySelector('[data-promo-pause]');
+    pauseBtn?.addEventListener('click', () => {
+      userPaused = !userPaused;
+      pauseBtn.textContent = userPaused ? 'Play' : 'Pause';
+      pauseBtn.setAttribute('aria-label', userPaused ? 'Resume announcements' : 'Pause announcements');
     });
+
     root.querySelector('[data-promo-next]')?.addEventListener('click', (e) => {
       e.preventDefault();
       show(idx + 1);
     });
 
-    root.addEventListener('mouseenter', () => { paused = true; });
-    root.addEventListener('mouseleave', () => { paused = false; });
-    root.addEventListener('focusin', () => { paused = true; });
-    root.addEventListener('focusout', () => { paused = false; });
+    root.addEventListener('mouseenter', () => { hoverPaused = true; });
+    root.addEventListener('mouseleave', () => { hoverPaused = false; });
+    root.addEventListener('focusin', () => { hoverPaused = true; });
+    root.addEventListener('focusout', () => { hoverPaused = false; });
 
     if (!reduced) {
       setInterval(() => {
-        if (!paused) show(idx + 1);
+        if (!userPaused && !hoverPaused) show(idx + 1);
       }, 6000);
     }
   })();

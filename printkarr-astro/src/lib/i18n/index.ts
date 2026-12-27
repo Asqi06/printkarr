@@ -328,13 +328,13 @@ export const COPY: Record<Lang, SiteCopy> = {
       refunds: 'Refunds',
       shipping: 'Shipping',
       cookies: 'Cookies',
-      seoLineTitle: '24x7 online xerox & 15-45 min delivery in Vapi & Daman:',
-      seoLineBody: 'Online ordering 24x7 · 15-45 min delivery in Vapi & Daman (11:30 PM–6 AM +₹30 night rider) · A4 B&W ₹3/side (₹1.50 on 500+ sides) · Colour ₹6/side (₹3.20 on 500+ sides) · Free pickup at Sarjan Residency, Chala (10 AM–10 PM IST).',
+      seoLineTitle: 'Online Printout, 24x7 Xerox & Spiral Binding in Vapi & Daman:',
+      seoLineBody: 'PDF printing online in Chala (396191), Gunjan, Vapi Station, ROFEL, Vapi GIDC (396195), Chanod, Salvav, Nani Daman (396210) & Moti Daman (396220). B&W xerox ₹3/side (₹1.50 on 500+ sides), Colour ₹6/side, Spiral ₹30, Admit Cards, Vapi GIDC GST bulk printing & ₹0 Chala pickup (10 AM to 10 PM).',
       top: 'Top',
     },
     home: {
-      metaTitle: 'Xerox & Print Delivery in Vapi & Daman from ₹3 | PrintKarr',
-      metaDescription: 'Upload PDF or photo for 15-45 min delivery in Vapi & Daman (from ₹20, free ₹149+) or ₹0 Chala pickup (10 AM–10 PM). B&W ₹3/side (500+ sides ₹1.50), Colour ₹6.',
+      metaTitle: 'Online Printout & Xerox in Vapi & Daman ₹1.50 | PrintKarr',
+      metaDescription: 'Online PDF printout, xerox & spiral binding in Vapi & Daman delivered in 15-45 mins (FREE ₹149+, ₹0 Chala 396191 pickup). B&W ₹1.50-₹3, Colour ₹6, GIDC GST.',
       heroEyebrow: '24x7 delivery in 15-45 mins · Even midnight or morning · Vapi & Daman',
       heroTitleLine1: 'Xerox & PDF prints below shop rates.',
       heroTitleLine2: 'Delivered in Vapi & Daman in 15-45 mins.',
@@ -527,6 +527,14 @@ export const COPY: Record<Lang, SiteCopy> = {
         {
           q: 'Are my PDF files safe after printing?',
           a: 'Yes. Files are used only to print your order and are automatically deleted after the retention window.',
+        },
+        {
+          q: 'Where can I get spiral binding, colour PDF printouts, or exam admit cards near me in Vapi & Daman?',
+          a: 'Upload your PDF right on PrintKarr for instant spiral binding (₹30), wiro binding (₹45), 75 or 100 GSM laser prints, or 1-page admit cards. We print at Sarjan Residency, Chala (Vapi 396191) and deliver in 15 to 45 minutes to Gunjan, Vapi Station, ROFEL, Vapi GIDC, Chanod, Nani Daman (396210) and Moti Daman (396220).',
+        },
+        {
+          q: 'Do you provide GST tax invoices for Vapi GIDC bulk office and factory printing?',
+          a: 'Yes. For Vapi GIDC, Sarigam, and Daman industrial units printing 500+ sides (₹1.50/side B&W, ₹3.20/side colour), SOP manuals, training booklets, or product catalogues, we issue proper GST invoices with CGST/SGST split and same-day factory gate delivery.',
         },
       ],
       closingEyebrow: '24x7 delivery in 15-45 mins',
