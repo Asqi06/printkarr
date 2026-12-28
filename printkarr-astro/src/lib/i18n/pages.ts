@@ -187,25 +187,25 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
         { title: 'Pages vs printed sides', body: 'A double-sided sheet has two printed sides. Ten pages printed in 2 copies equals 20 printed sides, which count together toward bulk savings.' },
         { title: 'Mix B&W and colour in one PDF', body: 'Keep text pages in B&W (₹3/side) and mark only diagrams or photos as colour (₹6/side) inside the same upload.' },
         { title: 'Glossy Photo Paper & Brochures', body: 'Choose Glossy Photo Paper (₹17/page, single-sided only) during checkout — best for photos and rich images. For Tri-Fold, Bi-Fold, Z-Fold brochures & catalogues, ask for a custom quote via Call (+91 90167 03180) or WhatsApp.' },
-        { title: 'Delivery fees, wallet & GST invoices', body: 'Self-pickup from Sarjan Residency, Chala is ₹0. Delivery starts at ₹20 (up to 2 km) + ₹6/km beyond. Add balance automatically via Razorpay in your Wallet dashboard and pay seamlessly.' },
+        { title: 'Delivery fees, wallet & GST invoices', body: 'Doorstep delivery only (walk-in pickup is closed). Delivery starts at ₹20 (up to 2 km from Chala, Vapi) + ₹6/km beyond, FREE above ₹149. Add balance automatically via Razorpay in your Wallet dashboard and pay seamlessly.' },
       ],
     },
     howItWorks: {
       metaTitle: '24x7 Online Printing in Vapi & Daman (15-45m) | PrintKarr',
-      metaDesc: 'Upload a PDF or photo in 30s and get 15-45 min doorstep delivery 24x7 across Vapi & Daman (or ₹0 Chala pickup). Exact price shown before payment.',
+      metaDesc: 'Upload a PDF or photo in 30s and get 24x7 doorstep delivery across Vapi & Daman (FREE above ₹149). Exact price shown before payment.',
       breadcrumb: 'How it works',
       eyebrow: 'Delivered 24x7 in 15-45 mins',
       h1: 'How 24x7 online printing works in Vapi and Daman.',
       subtitle: 'Upload a PDF or photo anytime, midnight or morning. See your exact bill upfront and get 15-45 minute doorstep delivery.',
-      pills: ['Delivered 24x7 in 15-45 mins', 'Exact bill before payment', 'Free pickup in Chala', 'PDF, JPG, PNG up to 20 MB'],
+      pills: ['Delivered 24x7 in 15-45 mins', 'Exact bill before payment', 'FREE delivery ₹149+', 'PDF, JPG, PNG up to 20 MB'],
     },
     vapi: {
       metaTitle: 'Xerox & Print Delivery Vapi (Chala, Gunjan) | PrintKarr',
-      metaDesc: 'Everyday A4 B&W (₹3/side, 500+ sides ₹1.50), colour & admit card prints delivered across Chala, Gunjan, ROFEL & Chanod in 15–40 mins. Pickup ₹0 (10 AM–10 PM).',
+      metaDesc: 'Everyday A4 B&W (₹3/side, 500+ sides ₹1.50), colour & admit card prints delivered across Chala, Gunjan, ROFEL & Chanod (FREE above ₹149).',
       breadcrumb: 'Printing in Vapi',
       eyebrow: 'Chala · Gunjan · ROFEL · Chanod · 15–40 min delivery',
       h1: 'Everyday xerox & printout delivery across Vapi.',
-      subtitle: 'For students, families, and personal documents in Chala, Gunjan, Vapi Station, ROFEL, and Chanod. Upload your PDF anytime (24x7 online); pickup ₹0 at Chala (10 AM–10 PM) or doorstep delivery from ₹20 (+₹6/km, FREE ₹149+).',
+      subtitle: 'For students, families, and personal documents in Chala, Gunjan, Vapi Station, ROFEL, and Chanod. Upload your PDF anytime (24x7 online); doorstep delivery from ₹20 (+₹6/km, FREE ₹149+).',
       primaryCta: 'Upload PDF & order',
       secondaryCta: 'See full price list',
       tocTitle: 'On this page',
@@ -213,7 +213,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       otherCityLink: 'See Daman delivery guide',
       sections: [
         { id: 'what-can-you-print', label: 'What can you print', title: 'Printing services available in Vapi', body: 'Order laser B&W and colour A4 prints 24/7 for college assignments, ROFEL & GIDC Degree projects, admit cards, resumes, and office or factory manuals across Vapi GIDC (Phases 1-4), Chala, Gunjan, Char Rasta, Imran Nagar, Vapi Railway Station, Chanod, Dungra, and Salvav. Custom brochures & catalogues are quoted on Call or WhatsApp.' },
-        { id: 'delivery-areas-and-timing', label: '24x7 15-45 min delivery', title: '24x7 15-45 minute delivery & free Chala pickup', body: 'Print and get delivery 24x7, midnight or early morning, in 15 to 45 minutes across Vapi. Delivery starts at ₹20 (up to 2 km from Sarjan Residency, Chala) + ₹6/km beyond (flat ₹30 night-rider fee 11:30 PM-6 AM), or ₹0 for Chala self-pickup.' },
+        { id: 'delivery-areas-and-timing', label: '24x7 doorstep delivery', title: '24x7 doorstep delivery across Vapi', body: 'Print and get doorstep delivery 24x7, midnight or early morning, across Vapi (15–35 mins). Delivery starts at ₹20 (up to 2 km from Chala) + ₹6/km beyond, FREE above ₹149 (flat ₹30 night-rider fee 11:30 PM-6 AM). Walk-in pickup is closed.' },
         { id: 'how-much-does-printing-cost', label: 'Rates & savings', title: 'Lower rates than regular market shops', body: 'B&W starts at ₹3/side and drops automatically to ₹1.50/side on 500+ sides. Colour starts at ₹6/side and drops to ₹3.20/side. Student B&W starts at ₹2.00/side.' },
         { id: 'how-do-i-order', label: 'How to order', title: 'Order in 2 minutes from your phone', body: 'Upload your PDF, JPG, or PNG on /order, choose B&W or colour pages and binding, check your exact Vapi delivery total, and pay securely online via UPI, card, netbanking, or PrintKarr Wallet.' },
       ],
@@ -239,7 +239,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
     },
     admitCard: {
       metaTitle: 'Admit Card Print in Vapi & Daman, Home Delivery | PrintKarr',
-      metaDesc: 'Print exam admit cards from ₹3 B&W / ₹6 Colour (+₹30 lamination) with zero minimum order in Vapi & Daman. Doorstep delivery from ₹20 (FREE ₹149+) or ₹0 pickup.',
+      metaDesc: 'Print exam admit cards from ₹3 B&W / ₹6 Colour (+₹30 lamination) with zero minimum order in Vapi & Daman. Doorstep delivery from ₹20 (FREE ₹149+).',
       breadcrumb: 'Admit card printing',
       eyebrow: 'Exam hall tickets · Zero minimum order',
       h1: 'Admit card printing online in Vapi and Daman.',
@@ -249,7 +249,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       specs: [
         { label: 'Paper size', value: 'A4 (21 × 29.7 cm)', sub: '210 × 297 mm · 100% scale QR & barcode' },
         { label: 'Ink & lamination', value: '₹3 B&W · ₹6 Colour', sub: 'Add waterproof A4 lamination (+₹30)' },
-        { label: 'Delivery options', value: '20–45m · FREE ₹149+', sub: 'Or ₹0 self-pickup at Chala hub · Even 1 page' },
+        { label: 'Delivery options', value: '15–45m · FREE ₹149+', sub: 'Doorstep delivery only · Even 1 page' },
       ],
       checklistTitle: 'Exam-day checklist',
       checklist: [
@@ -290,7 +290,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
     },
     faqPage: {
       metaTitle: 'Xerox Rates, 24x7 Delivery & Binding FAQ Vapi | PrintKarr',
-      metaDesc: 'Answers on Vapi & Daman xerox rates (₹1.50-₹3 B&W, ₹3.20+ colour), 24x7 15-45 min delivery, ₹0 Chala pickup, spiral binding, GST bills & free reprints.',
+      metaDesc: 'Answers on Vapi & Daman xerox rates (₹1.50-₹3 B&W, ₹3.20+ colour), 24x7 doorstep delivery (FREE ₹149+), spiral binding, GST bills & free reprints.',
       breadcrumb: 'FAQ',
       eyebrow: 'Help centre',
       h1: 'Frequently asked questions.',
@@ -307,7 +307,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
           category: 'Ordering & delivery',
           items: [
             { q: 'Do you really deliver 24x7 in 15-45 mins, even late at night or early morning?', a: 'Yes. We print and deliver 24x7 across Vapi & Daman in 15 to 45 minutes, midnight or morning. Late-night deliveries (11:30 PM to 6 AM) add a flat ₹30 night-rider fee shown clearly before payment.' },
-            { q: 'Where do you deliver and how much is delivery?', a: 'We deliver across Vapi and Daman. Delivery from Sarjan Residency, Chala starts at ₹20 (up to 2 km) + ₹6/km beyond. Free self-pickup (₹0) is available at our Chala hub.' },
+            { q: 'Where do you deliver and how much is delivery?', a: 'Doorstep delivery only across Vapi and Daman (walk-in pickup is closed). Delivery from Chala, Vapi starts at ₹20 (up to 2 km) + ₹6/km beyond, and is FREE on orders above ₹149.' },
           ],
         },
         {
@@ -675,7 +675,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       eyebrow: '24x7 delivery sirf 15-45 mins mein',
       h1: 'Vapi aur Daman mein 24x7 online print kaise kaam karta hai.',
       subtitle: 'Aadhi raat ho ya subah, kabhi bhi PDF upload karo. Payment se pehle pakka bill dekho aur 15-45 mins mein ghar delivery pao.',
-      pills: ['24x7 delivery 15-45 mins mein', 'Payment se pehle pakka bill', 'Chala mein free pickup', 'PDF, JPG, PNG 20 MB tak'],
+      pills: ['24x7 delivery 15-45 mins mein', 'Payment se pehle pakka bill', '₹149+ par FREE delivery', 'PDF, JPG, PNG 20 MB tak'],
     },
     vapi: {
       metaTitle: 'Vapi Printing Services & Delivery (24x7) | PrintKarr',
@@ -691,7 +691,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       otherCityLink: 'Daman delivery guide dekho',
       sections: [
         { id: 'what-can-you-print', label: 'Kya print hoga', title: 'Vapi mein aap kya print karwa sakte ho?', body: 'College assignments, ROFEL & GIDC Degree projects, admit cards, resumes aur office ya factory files 24/7 order karo. Vapi GIDC (Phase 1-4), Chala, Gunjan, Chanod aur Salvav mein delivery.' },
-        { id: 'delivery-areas-and-timing', label: '24x7 15-45 min delivery', title: '24x7 sirf 15-45 mins mein delivery aur free pickup', body: 'Aadhi raat ho ya subah, Vapi mein 24x7 print aur 15-45 minutes mein doorstep delivery milti hai (Chala hub se 2 km tak ₹20 + ₹6/km, raat 11:30-6 AM flat ₹30 night-rider fee). Chala hub se ₹0 pickup bhi kar sakte ho.' },
+        { id: 'delivery-areas-and-timing', label: '24x7 doorstep delivery', title: '24x7 doorstep delivery across Vapi', body: 'Aadhi raat ho ya subah, Vapi mein 24x7 print aur doorstep delivery milti hai (Chala se 2 km tak ₹20 + ₹6/km, ₹149+ par FREE; raat 11:30-6 AM flat ₹30 night-rider fee). Walk-in pickup band hai.' },
         { id: 'how-much-does-printing-cost', label: 'Rates aur bachat', title: 'Market ki dukaan se kam rate', body: 'B&W ₹3/side se shuru hokar 500+ sides par ₹1.50/side ho jata hai. Colour ₹6/side se ₹3.20/side tak kam hota hai. Student B&W ₹2.00/side se.' },
         { id: 'how-do-i-order', label: 'Order kaise karein', title: 'Phone se 2 minute mein order karo', body: 'Apni PDF, JPG ya PNG upload karo, B&W ya colour aur binding select karo, Vapi ka pakka total dekho aur UPI, card, netbanking ya wallet se online pay karo.' },
       ],
@@ -739,7 +739,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       faqTitle: 'Admit card ke sawal',
       faqs: [
         { q: 'Indian exams mein kaunsi paper size chalti hai?', a: 'Standard A4 (210 × 297 mm) portrait at 100% scale, taaki photo aur barcode clearly scan hon.' },
-        { q: 'Kya sirf 1 page print ho sakta hai?', a: 'Haan, koi minimum order nahi hai. Chala hub se ₹0 mein pickup bhi le sakte ho.' },
+        { q: 'Kya sirf 1 page print ho sakta hai?', a: 'Haan, koi minimum order nahi hai. Seedha ghar doorstep delivery milti hai (₹149+ par FREE).' },
         { q: 'Colour karvayein ya B&W?', a: 'Page 1 jisme photo hai use colour (₹6) aur baaki pages B&W (₹3) karwana sabse sahi rehta hai.' },
       ],
       sharePrompt: 'Same exam dene wale friends ke saath WhatsApp par share karo.',
@@ -768,7 +768,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
     },
     faqPage: {
       metaTitle: 'Aam Sawal-Jawab (FAQ) | PrintKarr Vapi & Daman',
-      metaDesc: 'Printing rates, bulk discounts, Vapi aur Daman delivery charges, free pickup, GST invoice aur refund ke seedhe jawab.',
+      metaDesc: 'Printing rates, bulk discounts, Vapi aur Daman doorstep delivery charges (FREE ₹149+), GST invoice aur refund ke seedhe jawab.',
       breadcrumb: 'FAQ',
       eyebrow: 'Help centre',
       h1: 'Aksar pooche jaane wale sawal.',
@@ -785,7 +785,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
           category: 'Order aur delivery',
           items: [
             { q: 'Kya aap aadhi raat ya subah bhi 15-45 mins mein 24x7 delivery karte ho?', a: 'Haan, din ho ya raat, Vapi & Daman mein 24x7 sirf 15 se 45 minutes mein doorstep delivery hoti hai. Raat 11:30 PM se subah 6:00 AM ke beech ₹30 night-rider charge payment se pehle saaf dikhta hai.' },
-            { q: 'Delivery charge kitna lagta hai?', a: 'Chala hub se self-pickup ₹0 hai. Ghar delivery 2 km tak ₹20 + uske baad ₹6/km lagta hai.' },
+            { q: 'Delivery charge kitna lagta hai?', a: 'Ab sirf doorstep delivery available hai (walk-in pickup band hai). Ghar delivery 2 km tak ₹20 + uske baad ₹6/km lagta hai, aur ₹149+ par FREE hai.' },
           ],
         },
         {

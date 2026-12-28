@@ -88,8 +88,9 @@ describe('SEO title & local service metadata invariants', () => {
     const indexNowKey = readFileSync(resolve(process.cwd(), 'public/pk94indexnow2026vapi.txt'), 'utf8').trim();
 
     expect(llms).toContain('Doorstep Delivery');
-    expect(llms).toContain('10:00 AM – 10:00 PM IST');
+    expect(llms).toContain('walk-in pickup closed');
     expect(llms).not.toContain('Same-Day Delivery');
+    expect(llms).toContain('/pricing.md');
     expect(llms).toContain('/photo-printing-vapi');
     expect(llms).toContain('/custom-stickers-vapi');
     expect(llms).toContain('/certificate-card-printing-vapi');

@@ -1,0 +1,217 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import ClosingCta from '../../components/marketing/ClosingCta.astro';
+import { getProductById, getProductBySlug } from '../../lib/catalog';
+import { FREE_DELIVERY_THRESHOLD } from '../../lib/pricing';
+import { SITE_URL, buildOrganizationNode } from '../../lib/seo/schema';
+
+export const prerender = false;
+
+const slug = Astro.params.slug || '';
+const product = getProductBySlug(slug);
+
+if (!product) {
+  return Astro.redirect('/packs', 302);
+}
+
+const canonical = `/packs/${product.slug}`;
+const save = Math.max(0, product.mrp - product.price);
+const paired = product.pairedIds.map((id) => getProductById(id)).filter((x): x is NonNullable<typeof x> => Boolean(x));
+const waText = encodeURIComponent(
+  `Hi PrintKarr, I want to order ${product.name} (₹${product.price}) for doorstep delivery in Vapi / Daman. Please share payment link.`
+);
+const waUrl = `https://wa.me/919016703180?text=${waText}`;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationNode(),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Ready Packs', item: `${SITE_URL}/packs` },
+        { '@type': 'ListItem', position: 3, name: product.name, item: `${SITE_URL}${canonical}` },
+      ],
+    },
+    {
+      '@type': 'Product',
+      name: product.name,
+      description: product.description,
+      image: [`${SITE_URL}${product.image}`],
+      sku: product.id,
+      brand: { '@type': 'Brand', name: 'PrintKarr' },
+      offers: {
+        '@type': 'Offer',
+        url: `${SITE_URL}${canonical}`,
+        priceCurrency: 'INR',
+        price: product.price.toFixed(2),
+        availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        seller: { '@type': 'Organization', name: 'PrintKarr' },
+        areaServed: ['Vapi', 'Daman'],
+      },
+    },
+  ],
+};
+---
+
+<MarketingLayout
+  title={`${product.name} (₹${product.price}) Vapi | PrintKarr`}
+  description={`${product.description} ${product.pages}, ${product.paper}. Doorstep delivery across Vapi & Daman (FREE above ₹${FREE_DELIVERY_THRESHOLD}).`}
+  canonical={canonical}
+  lang="en"
+  structuredData={structuredData}
+>
+  <section class="bg-[#F7F6F2] pt-8 pb-12 sm:pt-12 sm:pb-16 border-b border-[#E3E1DA]">
+    <div class="container">
+      <nav aria-label="Breadcrumb" class="mb-6 text-xs text-[#4F5359]">
+        <a href="/" class="hover:text-[#111315] underline-offset-4 hover:underline">Home</a>
+        <span class="mx-2">/</span>
+        <a href="/packs" class="hover:text-[#111315] underline-offset-4 hover:underline">Ready Packs</a>
+        <span class="mx-2">/</span>
+        <span class="text-[#111315] font-semibold">{product.shortName}</span>
+      </nav>
+
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+        <div class="lg:col-span-5">
+          <div class="rounded-[24px] border border-[#E3E1DA] bg-white overflow-hidden">
+            <img
+              src={product.image}
+              alt={product.name}
+              width="640"
+              height="640"
+              loading="eager"
+              class="w-full aspect-square object-cover"
+            />
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          <div class="flex flex-wrap items-center gap-2">
+            {product.isBundle && (
+              <span class="rounded-full bg-[#D93F1F] px-3 py-1 text-xs font-bold text-white">Value Bundle</span>
+            )}
+            {save > 0 && (
+              <span class="pk-mono rounded-full bg-[#111315] px-3 py-1 text-xs font-bold text-white">Save ₹{save}</span>
+            )}
+            {product.price >= FREE_DELIVERY_THRESHOLD && (
+              <span class="rounded-full bg-[#E8F6EE] px-3 py-1 text-xs font-bold text-[#0B7A44]">FREE Doorstep Delivery</span>
+            )}
+          </div>
+
+          <h1
+            class="text-[clamp(1.9rem,4vw,3rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-[#111315]"
+            style="font-family: var(--font-family-heading);"
+          >
+            {product.name}
+          </h1>
+
+          <div class="flex items-baseline gap-3">
+            <span class="pk-mono text-3xl font-extrabold text-[#111315]">₹{product.price}</span>
+            {product.mrp > product.price && (
+              <span class="pk-mono text-lg text-[#6B7077] line-through">₹{product.mrp}</span>
+            )}
+            <span class="text-xs font-semibold text-[#4F5359]">All taxes included</span>
+          </div>
+
+          <p class="text-sm sm:text-base text-[#4F5359] leading-relaxed max-w-[58ch]">
+            {product.description}
+          </p>
+
+          <dl class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <div class="rounded-[14px] border border-[#E3E1DA] bg-white p-3">
+              <dt class="text-[#6B7077]">Pages</dt>
+              <dd class="font-bold text-[#111315] mt-0.5">{product.pages}</dd>
+            </div>
+            <div class="rounded-[14px] border border-[#E3E1DA] bg-white p-3">
+              <dt class="text-[#6B7077]">Paper</dt>
+              <dd class="font-bold text-[#111315] mt-0.5">{product.paper}</dd>
+            </div>
+            <div class="rounded-[14px] border border-[#E3E1DA] bg-white p-3">
+              <dt class="text-[#6B7077]">Binding</dt>
+              <dd class="font-bold text-[#111315] mt-0.5">{product.binding}</dd>
+            </div>
+          </dl>
+
+          {product.multiCopyTiers && product.multiCopyTiers.length > 0 && (
+            <div class="rounded-[16px] border border-[#D93F1F]/25 bg-[#FFF0EC] p-4">
+              <p class="text-xs font-extrabold text-[#9E2B14] mb-2">Bulk pack discounts (temples, events, families)</p>
+              <div class="flex flex-wrap gap-2">
+                {product.multiCopyTiers.map((tier) => (
+                  <span class="pk-mono rounded-full bg-white border border-[#D93F1F]/30 px-3 py-1 text-xs font-bold text-[#111315]">
+                    {tier.label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pk-press-btn pk-press-btn--coral px-6 text-sm"
+            >
+              Order on WhatsApp · ₹{product.price}
+            </a>
+            <a href={`/packs#ready-shop`} class="pk-press-btn pk-press-btn--ink px-6 text-sm">
+              Add to online cart
+            </a>
+            <a href="/order" class="pk-press-btn pk-press-btn--paper px-6 text-sm">
+              Also upload PDF
+            </a>
+          </div>
+
+          <p class="text-xs text-[#4F5359]">
+            Printed fresh in Chala, Vapi · Doorstep delivery only (FREE above ₹{FREE_DELIVERY_THRESHOLD}) · <strong>Torn or misprint? Free same-day replacement.</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {product.previewPages.length > 0 && (
+    <section class="bg-white py-12 sm:py-16 border-b border-[#E3E1DA]">
+      <div class="container">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#111315] mb-6" style="font-family: var(--font-family-heading);">
+          What&apos;s inside {product.shortName}
+        </h2>
+        <div class="grid gap-4 md:grid-cols-3">
+          {product.previewPages.map((pg) => (
+            <div class="rounded-[18px] border border-[#E3E1DA] bg-[#F7F6F2] p-5 space-y-2">
+              <p class="text-sm font-bold text-[#111315]">{pg.title}</p>
+              <p class="text-xs text-[#6B7077]">{pg.subtitle}</p>
+              <ul class="pt-1 space-y-1 text-xs text-[#4F5359] list-disc pl-4">
+                {pg.sampleLines.map((line) => <li>{line}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {paired.length > 0 && (
+    <section class="bg-[#F7F6F2] py-12 sm:py-16">
+      <div class="container">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#111315] mb-6" style="font-family: var(--font-family-heading);">
+          Often bought together (reach ₹{FREE_DELIVERY_THRESHOLD} for FREE delivery)
+        </h2>
+        <div class="grid gap-4 sm:grid-cols-3">
+          {paired.map((item) => (
+            <a href={`/packs/${item.slug}`} class="rounded-[18px] border border-[#E3E1DA] bg-white p-4 flex items-center gap-3.5 no-underline hover:border-[#111315] transition-colors">
+              <img src={item.image} alt={item.shortName} width="72" height="72" loading="lazy" class="h-16 w-16 rounded-xl object-cover bg-[#F7F6F2] shrink-0" />
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-[#111315] truncate">{item.name}</p>
+                <p class="pk-mono text-xs font-bold text-[#D93F1F] mt-0.5">₹{item.price}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <ClosingCta lang="en" />
+</MarketingLayout>

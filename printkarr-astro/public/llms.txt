@@ -1,24 +1,23 @@
 # PrintKarr — Xerox, Printing, Photo Prints, Stickers & Fast Delivery in Vapi & Daman
 
-> PrintKarr (https://printkarr.in) is an online printing, xerox, binding, photo, sticker, and certificate printing service operating from Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191. Customers in Vapi and Daman upload PDF/JPG/PNG files anytime (24x7 online intake), see their exact price before paying, and choose doorstep delivery (₹20 base up to 2 km + ₹6/km, FREE above ₹149), Express priority (+₹25, waived above ₹149), or ₹0 Chala Hub self-pickup (10:00 AM – 10:00 PM IST).
+> PrintKarr (https://printkarr.in) is an online printing, xerox, binding, photo, sticker, and certificate printing service operated by Anirudh A Verma (Proprietorship) from Chala, Vapi, Gujarat 396191. Customers in Vapi and Daman upload PDF/JPG/PNG files anytime (24x7 online intake), see their exact price before paying, and get doorstep delivery (₹20 base up to 2 km + ₹6/km, FREE above ₹149; flat ₹30 night-rider fee 11:30 PM–6:00 AM IST). Walk-in self-pickup is currently closed (doorstep delivery only).
 
 ## A-to-Z Verified Facts & Pricing (INR, All Taxes Included)
-- **Brand & Hub Operator:** PrintKarr
+- **Brand & Legal Entity:** PrintKarr (Anirudh A Verma, Sole Proprietorship)
 - **Google Business Profile:** https://maps.google.com/?cid=17968441840201713949 | Reviews: https://g.page/r/CR1JfRynulz5EBM/review
-- **Hub Address & Coordinates:** Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191 (20.3872 N, 72.8885 E)
-- **Operating Hours:** Online ordering 24x7 | Chala Hub self-pickup: 10:00 AM – 10:00 PM IST daily | Phone/WhatsApp support: 9:00 AM – 9:00 PM IST | +91 90167 03180 | team@printkarr.in
+- **Dispatch Hub:** Chala, Vapi, Gujarat 396191 (20.3872 N, 72.8885 E) — dispatch only, walk-in pickup closed
+- **Operating Hours:** Online ordering 24x7 | Doorstep delivery only (walk-in pickup closed) | Phone/WhatsApp support: 9:00 AM – 9:00 PM IST | +91 90167 03180 | team@printkarr.in
 - **Minimum Order:** Zero minimum order (even 1-page admit cards, 1 photo sheet, or 1 sticker sheet)
 - **Delivery Options:**
-  - **Doorstep Delivery (15–45 mins):** ₹20 base up to 2 km + ₹6/km beyond (FREE above ₹149; flat ₹30 night-rider fee 11:30 PM–6:00 AM IST)
-  - **Express Priority:** +₹25 priority dispatch add-on (waived above ₹149)
-  - **Self-Pickup:** ₹0 at Sarjan Residency, Chala, Vapi (10:00 AM – 10:00 PM IST)
+  - **Doorstep Delivery:** Vapi 15–35 mins, Daman 25–45 mins. ₹20 base up to 2 km + ₹6/km beyond (FREE above ₹149; flat ₹30 night-rider fee 11:30 PM–6:00 AM IST)
+  - **Walk-In Pickup:** Currently closed (doorstep delivery only)
 - **A4 Document Printing / Xerox (75 GSM included, 100 GSM +₹0.50/side):**
   - **B&W:** ₹3.00/side (1–49), ₹2.50 (50–99), ₹2.20 (100–199), ₹1.90 (200–499), ₹1.50/side (500+). Verified Student B&W: ₹2.00/side
   - **Colour:** ₹6.00/side (1–49), ₹5.00 (50–99), ₹4.50 (100–199), ₹3.80 (200–499), ₹3.20/side (500+). Verified Student Colour: ₹4.50/side
   - **Mixed Colour + B&W Split:** Upload one PDF and pick specific pages for colour while printing the rest in B&W
 - **High-Margin Specialty Prints (Same-Day Available):**
   - **Glossy Photo Paper Prints:** ₹17/sheet (single-sided full-colour)
-  - **Passport & Visa Size Photo Sheet:** ₹79 (8–16 pcs) | **Polaroid / 4×6 Pack:** ₹149 (16 pcs)
+  - **Passport Photos Sheet (Ready Pack, 8 copies):** ₹39 | **Custom Visa/Passport Photo Editing Set (8–16 pcs):** ₹79 | **Polaroid / 4×6 Pack:** ₹149 (16 pcs)
   - **Custom A4 Glossy Sticker Sheets & Product Labels:** ₹69/sheet (5-sheet pack ₹299)
   - **250 GSM Matte Cardstock (Certificates, Invitations, Café Menus, Flyers):** ₹25/sheet
   - **Custom Table / Desk Calendars:** ₹249+
@@ -53,3 +52,4 @@
 - [How 24x7 Ordering & Delivery Works](https://printkarr.in/how-it-works)
 - [Frequently Asked Questions](https://printkarr.in/faq)
 - [Complete AI Q&A Reference](https://printkarr.in/llms-full.txt)
+- [Structured Pricing Guide (Markdown)](https://printkarr.in/pricing.md)

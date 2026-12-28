@@ -193,4 +193,18 @@ const whatsappUrl = `https://wa.me/?text=${shareMessage}`;
     autoOpen={true}
     delayMs={1400}
   />
+  {isPaid && orderRow && (
+    <script is:inline define:vars={{ trackedOrderId: orderRow.id, trackedTotal: verifiedTotal }}>
+      (function () {
+        var key = 'pk_tracked_order_' + trackedOrderId;
+        try {
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, '1');
+        } catch {}
+        if (typeof window.pkTrack === 'function') {
+          window.pkTrack('purchase_completed', { label: trackedOrderId + ':INR' + trackedTotal, stage: 5 }, true);
+        }
+      })();
+    </script>
+  )}
 </MarketingLayout>

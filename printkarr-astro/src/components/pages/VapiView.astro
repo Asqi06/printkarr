@@ -67,15 +67,15 @@ const structuredData = {
 const aeoVapiQuick: Record<Lang, { q: string; a: string }> = {
   en: {
     q: '24x7 Xerox & Printout Delivery Summary — Vapi (PIN 396191, 396193, 396195, 396145)',
-    a: 'PrintKarr operates 24x7 from Sarjan Residency, Chala, Vapi with 15–45 minute doorstep delivery (₹20 base up to 2 km + ₹6/km) and ₹0 self-pickup. A4 B&W starts at ₹3/side (₹1.50/side for 500+, Student ₹2/side) and Colour at ₹6/side (₹3.20/side for 500+). Zero minimum order.',
+    a: 'PrintKarr operates 24x7 online from Chala, Vapi with doorstep delivery (15–35 mins across Vapi; ₹20 base up to 2 km + ₹6/km, FREE above ₹149; walk-in pickup closed). A4 B&W starts at ₹3/side (₹1.50/side for 500+, Student ₹2/side) and Colour at ₹6/side (₹3.20/side for 500+). Zero minimum order.',
   },
   gu: {
     q: 'વાપી 24x7 ઝેરોક્ષ અને પ્રિન્ટ ડિલિવરી સારાંશ (PIN 396191, 396195, 396145)',
-    a: 'PrintKarr સરજન રેસીડેન્સી, ચાલા, વાપીથી 24x7 ચાલે છે: 15–45 મિનિટમાં ઘરે ડિલિવરી (₹20 થી શરૂ) અથવા ચાલા હબથી ₹0 ફ્રી પિકઅપ. B&W ₹3/સાઈડથી શરૂ (500+ માં ₹1.50, વિદ્યાર્થી ₹2) અને કલર ₹6/સાઈડથી શરૂ (500+ માં ₹3.20).',
+    a: 'PrintKarr ચાલા, વાપીથી 24x7 ઓનલાઈન ચાલે છે: ફક્ત ઘરે ડિલિવરી (₹20 થી શરૂ, ₹149+ પર ફ્રી; વોક-ઇન પિકઅપ બંધ). B&W ₹3/સાઈડથી શરૂ (500+ માં ₹1.50, વિદ્યાર્થી ₹2) અને કલર ₹6/સાઈડથી શરૂ (500+ માં ₹3.20).',
   },
   hinglish: {
     q: 'Vapi 24x7 Xerox & Printout Delivery Summary (PIN 396191, 396195, 396145)',
-    a: 'PrintKarr Sarjan Residency, Chala, Vapi se 24x7 chalta hai — 15–45 mins mein doorstep delivery (₹20 se shuru) ya Chala hub se ₹0 free pickup. A4 B&W ₹3/side (500+ par ₹1.50, Student ₹2) aur Colour ₹6/side (500+ par ₹3.20). Zero minimum order.',
+    a: 'PrintKarr Chala, Vapi se 24x7 online chalta hai — sirf doorstep delivery (₹20 se shuru, ₹149+ par FREE; walk-in pickup band hai). A4 B&W ₹3/side (500+ par ₹1.50, Student ₹2) aur Colour ₹6/side (500+ par ₹3.20). Zero minimum order.',
   },
 };
 const quickVapi = aeoVapiQuick[lang];
@@ -88,7 +88,7 @@ const vapiZones = vapiKeys.map((key) => {
     loc.name,
     loc.pin,
     `~${loc.approxKm.toFixed(1)} km`,
-    key === 'chala' ? `₹${fee} (or ₹0 pickup)` : `₹${fee}`,
+    `₹${fee}`,
     loc.eta,
   ];
 });
@@ -96,7 +96,7 @@ const vapiZones = vapiKeys.map((key) => {
 const tableHdr =
   lang === 'gu'
     ? {
-        caption: `ચાલા હબથી વાપી ડિલિવરી વિસ્તારો (પિકઅપ: ${CHALA_HUB_HOURS} · નાઈટ રાઈડર ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · ₹${FREE_DELIVERY_THRESHOLD}+ ફ્રી)`,
+        caption: `ચાલા હબથી વાપી ડિલિવરી વિસ્તારો (ફક્ત ઘરે ડિલિવરી · નાઈટ રાઈડર ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · ₹${FREE_DELIVERY_THRESHOLD}+ ફ્રી)`,
         area: 'વિસ્તાર',
         pin: 'પિન',
         km: 'અંતર',
@@ -104,7 +104,7 @@ const tableHdr =
         eta: 'સમય',
       }
     : {
-        caption: `Vapi delivery zones from Chala Hub (Pickup: ${CHALA_HUB_HOURS} · Night ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · FREE above ₹${FREE_DELIVERY_THRESHOLD})`,
+        caption: `Vapi delivery zones from Chala, Vapi (Doorstep delivery only · Night ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · FREE above ₹${FREE_DELIVERY_THRESHOLD})`,
         area: 'Locality',
         pin: 'PIN',
         km: 'Distance',

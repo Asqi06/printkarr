@@ -1,3 +1,5 @@
+import { CATALOG_PRODUCTS } from '../lib/catalog';
+
 export const prerender = false;
 
 const BASE_ROUTES = [
@@ -36,7 +38,13 @@ const LOCAL_SERVICE_ROUTES = [
   { path: '/certificate-card-printing-vapi', priority: '0.85', changefreq: 'weekly' },
 ];
 
-const SITEMAP_LASTMOD = '2026-12-26';
+const SITEMAP_LASTMOD = '2026-12-28';
+
+const PACK_PRODUCT_ROUTES = CATALOG_PRODUCTS.map((p) => ({
+  path: `/packs/${p.slug}`,
+  priority: '0.8',
+  changefreq: 'weekly',
+}));
 
 export async function GET() {
   const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://printkarr.in').replace(/\/$/, '');
@@ -60,7 +68,7 @@ ${alternates}
     );
   });
 
-  const singleLocaleEntries = [...LOCAL_SERVICE_ROUTES, ...LEGAL_ROUTES].map(
+  const singleLocaleEntries = [...LOCAL_SERVICE_ROUTES, ...PACK_PRODUCT_ROUTES, ...LEGAL_ROUTES].map(
     (r) => `  <url>
     <loc>${siteUrl}${r.path}</loc>
     <lastmod>${SITEMAP_LASTMOD}</lastmod>

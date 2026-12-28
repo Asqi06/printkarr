@@ -171,7 +171,7 @@ const serializedProducts = JSON.stringify(
 
             <div class="p-4 flex flex-col flex-1">
               <h3 class="text-sm font-bold leading-snug text-[#111315] line-clamp-2 min-h-[2.4rem]">
-                {p.name}
+                <a href={`/packs/${p.slug}`} class="text-inherit no-underline hover:text-[#D93F1F] transition-colors">{p.name}</a>
               </h3>
 
               <p class="mt-1 text-xs leading-snug text-[#4F5359]">
@@ -449,8 +449,18 @@ const serializedProducts = JSON.stringify(
           Pay &amp; Confirm Order →
         </button>
 
+        <a
+          id="pk-co-whatsapp-btn"
+          href="https://wa.me/919016703180"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pk-press-btn pk-press-btn--paper w-full text-sm text-center"
+        >
+          Order on WhatsApp instead (UPI link)
+        </a>
+
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#555B6B]">
-          <span>Free reprint on defect</span>
+          <span>Torn or misprint? Free replacement</span>
           <span>Need help? <a href="tel:+919016703180" class="font-bold text-[#12141D] underline">+91 90167 03180</a></span>
         </div>
       </form>
@@ -707,6 +717,12 @@ const serializedProducts = JSON.stringify(
       if (bNightRow) bNightRow.classList.toggle('hidden', sum.nightFee <= 0);
       if (bTotal) bTotal.textContent = `₹${sum.total}`;
       if (subBtn) subBtn.textContent = sum.count > 0 ? `Place Order · ₹${sum.total} →` : 'Add items first';
+      const waBtn = document.getElementById('pk-co-whatsapp-btn');
+      if (waBtn) {
+        const lines = sum.items.map((x) => `• ${x.product.shortName} (${x.lang}) x${x.qty} = ₹${x.unit * x.qty}`).join('\n');
+        const msg = `Hi PrintKarr, I want to order:\n${lines || 'Ready Packs'}\nArea: ${area.label}\nTotal: ₹${sum.total}\nPlease share payment link.`;
+        waBtn.setAttribute('href', `https://wa.me/919016703180?text=${encodeURIComponent(msg)}`);
+      }
     }
 
     function changeQty(id, delta, exactQty) {
@@ -718,6 +734,9 @@ const serializedProducts = JSON.stringify(
       else cart[id] = { qty: next, lang: cart[id]?.lang || p.languages[0] || 'English' };
       saveCart();
       renderUI();
+      if (next > cur && typeof window.pkTrack === 'function') {
+        window.pkTrack('add_to_cart', { label: `${p.id}:${next}`, stage: 3 });
+      }
     }
 
     // Event delegation for ADD / − / Bundle switch / Specs Preview
@@ -833,6 +852,9 @@ const serializedProducts = JSON.stringify(
     document.getElementById('pk-open-cart-btn')?.addEventListener('click', () => {
       renderUI();
       cartDialog?.showModal();
+      if (typeof window.pkTrack === 'function') {
+        window.pkTrack('cart_open', { label: 'Ready Packs Cart', stage: 3 });
+      }
     });
     document.getElementById('pk-get-pass-link')?.addEventListener('click', () => {
       cartDialog?.close();
@@ -939,6 +961,9 @@ const serializedProducts = JSON.stringify(
       }
 
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Placing order…'; }
+      if (typeof window.pkTrack === 'function') {
+        window.pkTrack('checkout_started', { label: `packs:${sum.count}:INR${sum.total}`, stage: 4 }, true);
+      }
       try {
         const res = await fetch('/api/cart/checkout', {
           method: 'POST',
@@ -986,6 +1011,9 @@ const serializedProducts = JSON.stringify(
               }).catch(() => null);
               const verifyData = verifyRes ? await verifyRes.json().catch(() => null) : null;
               if (!verifyRes?.ok || !verifyData?.ok) {
+                if (typeof window.pkTrack === 'function') {
+                  window.pkTrack('payment_failed', { label: `verify:${data.orderId}`, stage: 4 }, true);
+                }
                 if (errEl) {
                   errEl.textContent = verifyData?.error || `Payment received for ${data.orderId}, but confirmation is still syncing. Refresh or WhatsApp +91 90167 03180 with ID ${data.orderId}.`;
                   errEl.classList.remove('hidden');
@@ -997,6 +1025,18 @@ const serializedProducts = JSON.stringify(
               saveCart();
               window.location.href = verifyData.redirectUrl || `/order/success?order=${encodeURIComponent(data.orderId)}`;
             },
+            modal: {
+              ondismiss: () => {
+                if (typeof window.pkTrack === 'function') {
+                  window.pkTrack('payment_failed', { label: `dismiss:${data.orderId}`, stage: 4 }, true);
+                }
+              },
+            },
+          });
+          rzp.on?.('payment.failed', () => {
+            if (typeof window.pkTrack === 'function') {
+              window.pkTrack('payment_failed', { label: `rzp_fail:${data.orderId}`, stage: 4 }, true);
+            }
           });
           rzp.open();
           if (submitBtn) { submitBtn.disabled = false; renderUI(); }
