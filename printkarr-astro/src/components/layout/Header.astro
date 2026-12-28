@@ -322,9 +322,15 @@ function langSwitchHref(target: Lang): string {
   (function () {
     const dialog = document.getElementById('pk-menu');
     if (!dialog) return;
+    const inner = dialog.querySelector('.pk-menu-inner');
     const openers = document.querySelectorAll('[data-menu-open]');
     const closers = dialog.querySelectorAll('[data-menu-close]');
     let lastTrigger = null;
+
+    function resetScroll() {
+      if (!inner) return;
+      inner.scrollTop = 0;
+    }
 
     function openMenu(event) {
       lastTrigger = event.currentTarget;
@@ -332,12 +338,15 @@ function langSwitchHref(target: Lang): string {
         dialog.removeAttribute('data-closing');
         dialog.classList.remove('is-menu-entered');
         dialog.showModal();
-        const inner = dialog.querySelector('.pk-menu-inner');
-        if (inner) inner.scrollTop = 0;
+        resetScroll();
         document.documentElement.classList.add('pk-no-scroll');
         requestAnimationFrame(function () {
+          resetScroll();
           requestAnimationFrame(function () {
-            if (dialog.open) dialog.classList.add('is-menu-entered');
+            if (dialog.open) {
+              resetScroll();
+              dialog.classList.add('is-menu-entered');
+            }
           });
         });
       }
@@ -369,6 +378,7 @@ function langSwitchHref(target: Lang): string {
     });
 
     dialog.addEventListener('close', () => {
+      resetScroll();
       dialog.classList.remove('is-menu-entered');
       dialog.removeAttribute('data-closing');
       document.documentElement.classList.remove('pk-no-scroll');
