@@ -32,6 +32,7 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   '/blogs/replacing-xerox-queues': '/how-it-works',
   '/blogs/running-a-printkarr-kiosk': '/for-shops',
   '/blogs': '/faq',
+  '/stationery': '/packs',
   '/xerox': '/printing-in-vapi',
   '/franchise': '/for-shops',
   '/kiosks': '/for-shops',

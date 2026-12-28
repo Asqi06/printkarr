@@ -88,7 +88,10 @@ const errMsg = errCode ? (errMap[errCode] || 'Sign-in could not be completed. Pl
             </div>
 
             <div>
-              <label for="login-password" class="block text-xs font-medium text-ink mb-1">Password</label>
+              <div class="flex items-center justify-between mb-1">
+                <label for="login-password" class="block text-xs font-medium text-ink">Password</label>
+                <a href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20help%20resetting%20my%20account%20password." target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium text-accent hover:underline" data-signin-only>Forgot password?</a>
+              </div>
               <input id="login-password" name="password" type="password" required autocomplete="current-password" minlength="8" placeholder="Min. 8 characters" class="pk-input" />
             </div>
 
@@ -132,6 +135,7 @@ const errMsg = errCode ? (errMap[errCode] || 'Sign-in could not be completed. Pl
   (function () {
     const radios = document.querySelectorAll('input[name="mode"]');
     const signupBlocks = document.querySelectorAll('[data-signup-only]');
+    const signinBlocks = document.querySelectorAll('[data-signin-only]');
     const reqBox = document.querySelector('[data-signup-required]');
     const submitBtn = document.querySelector('[data-login-submit]');
 
@@ -139,6 +143,7 @@ const errMsg = errCode ? (errMap[errCode] || 'Sign-in could not be completed. Pl
       const mode = document.querySelector('input[name="mode"]:checked')?.value || 'signin';
       const isSignup = mode === 'signup';
       signupBlocks.forEach((el) => el.classList.toggle('hidden', !isSignup));
+      signinBlocks.forEach((el) => el.classList.toggle('hidden', isSignup));
       if (reqBox) reqBox.required = isSignup;
       if (submitBtn) submitBtn.textContent = isSignup ? 'Create account' : 'Sign in';
     }

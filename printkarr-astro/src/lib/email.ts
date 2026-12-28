@@ -312,6 +312,50 @@ export async function sendNewOrderEmail(env: EmailEnv, details: OrderEmailDetail
   });
 }
 
+export async function sendCustomerOrderConfirmationEmail(
+  env: EmailEnv & { DB?: D1Database },
+  toEmail: string | null | undefined,
+  details: { orderId: string; customerName?: string | null; document?: string | null; total: number; paymentMethod?: string | null }
+): Promise<boolean> {
+  const cleanTo = String(toEmail || '').trim().toLowerCase();
+  if (!cleanTo || cleanTo.endsWith('@guest.printkarr.in') || !cleanTo.includes('@')) return false;
+  const siteUrl = getSiteUrl(env);
+  const trackUrl = `${siteUrl}/track?order=${encodeURIComponent(details.orderId)}`;
+  const receiptUrl = `${siteUrl}/order/success?order=${encodeURIComponent(details.orderId)}`;
+  const totalText = formatInr(details.total);
+  const docLabel = String(details.document || 'PrintKarr Order');
+  const payLabel = String(details.paymentMethod || 'online').toUpperCase();
+  const subject = `Order Confirmed: ${details.orderId} (${totalText}) — PrintKarr`;
+  const text = [
+    `Hi ${details.customerName || 'there'},`,
+    '',
+    `Your PrintKarr order ${details.orderId} is confirmed and queued for printing.`,
+    `Item: ${docLabel}`,
+    `Total Paid: ${totalText} (${payLabel})`,
+    '',
+    `Track your order: ${trackUrl}`,
+    `View receipt: ${receiptUrl}`,
+    '',
+    'Need help? Call or WhatsApp +91 90167 03180.',
+  ].join('\n');
+  const html = `
+<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;color:#111315;">
+  <div style="background:#111315;color:#F7F6F2;padding:20px 24px;border-radius:12px 12px 0 0;">
+    <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#F26444;font-weight:700;">Payment Confirmed</div>
+    <div style="font-size:20px;font-weight:700;margin-top:4px;">Order ${escapeHtml(details.orderId)} · ${escapeHtml(totalText)}</div>
+  </div>
+  <div style="border:1px solid #E3E1DA;border-top:none;border-radius:0 0 12px 12px;padding:20px 24px;background:#FFFFFF;">
+    <p style="margin:0 0 12px;font-size:14px;">Hi ${escapeHtml(details.customerName || 'there')},</p>
+    <p style="margin:0 0 16px;font-size:14px;color:#4F5359;">We have received your payment (${escapeHtml(payLabel)}) and queued your order for printing.</p>
+    <p style="margin:0 0 16px;padding:12px 14px;background:#F7F6F2;border-radius:8px;font-size:13px;"><strong>Item:</strong> ${escapeHtml(docLabel)}<br/><strong>Total Paid:</strong> ${escapeHtml(totalText)}</p>
+    <a href="${escapeHtml(trackUrl)}" style="display:inline-block;background:#D93F1F;color:#FFFFFF;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:999px;font-size:13px;margin-right:8px;">Track order</a>
+    <a href="${escapeHtml(receiptUrl)}" style="display:inline-block;background:#F7F6F2;color:#111315;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:999px;font-size:13px;border:1px solid #E3E1DA;">View receipt</a>
+    <p style="margin:18px 0 0;font-size:12px;color:#6B7077;">Questions? Call or WhatsApp <a href="tel:+919016703180" style="color:#111315;font-weight:600;">+91 90167 03180</a>.</p>
+  </div>
+</div>`.trim();
+  return sendResendEmail(env, { to: cleanTo, subject, text, html });
+}
+
 export interface NotifyOrderMeta {
   orderId: string;
   shopId?: string | null;

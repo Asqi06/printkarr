@@ -24,6 +24,7 @@ import { POLICY_VERSION, fromPaise, toPaise, todayInIST } from '../../../lib/com
 import { formatPageList, resolveMixedPagePlan, splitPdfByPages } from '../../../lib/pdf';
 import { notifyOrderCreated } from '../../../lib/mobile';
 import { verifyRazorpayOrderPayment } from '../../../lib/razorpay';
+import { sendCustomerOrderConfirmationEmail } from '../../../lib/email';
 
 export const prerender = false;
 
@@ -80,8 +81,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     const row = await runtime.DB.prepare(
-      `SELECT o.id, o.purchase_id, o.total, o.status, o.payment_status, o.gstin, o.document, o.pages, o.payment_method, COALESCE(a.name, 'Customer') AS customer_name
-       FROM orders o LEFT JOIN addresses a ON a.id = o.address_id WHERE o.id = ?`
+      `SELECT o.id, o.purchase_id, o.total, o.status, o.payment_status, o.gstin, o.document, o.pages, o.payment_method,
+              COALESCE(a.name, u.name, 'Customer') AS customer_name, u.email AS customer_email
+       FROM orders o
+       LEFT JOIN addresses a ON a.id = o.address_id
+       LEFT JOIN users u ON u.id = o.customer_id
+       WHERE o.id = ?`
     ).bind(orderId).first<any>();
 
     if (!row) {
@@ -146,14 +151,23 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       });
     }
 
-    await notifyOrderCreated(runtime, {
-      orderId,
-      customerName: String(row.customer_name || 'Customer'),
-      document: String(row.document || 'Document'),
-      pages: Number(row.pages || 1),
-      total: invoiceTotal,
-      paymentMethod: verifiedMethod,
-    });
+    await Promise.allSettled([
+      notifyOrderCreated(runtime, {
+        orderId,
+        customerName: String(row.customer_name || 'Customer'),
+        document: String(row.document || 'Document'),
+        pages: Number(row.pages || 1),
+        total: invoiceTotal,
+        paymentMethod: verifiedMethod,
+      }),
+      sendCustomerOrderConfirmationEmail(runtime, row.customer_email, {
+        orderId,
+        customerName: row.customer_name,
+        document: row.document,
+        total: invoiceTotal,
+        paymentMethod: verifiedMethod,
+      }),
+    ]);
 
     return json({ ok: true, redirectUrl: successUrl });
   }
@@ -226,11 +240,14 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     // Validate delivery contact details
     const name = str(body.name, 80);
     const phone = str(body.phone, 20);
-    const deliveryMode = ['address', 'pickup', 'express', 'same_day'].includes(body.delivery_mode)
+    if (body.delivery_mode === 'pickup' || body.delivery_zone === 'pickup') {
+      return json({ error: 'Chala Hub self-pickup is currently unavailable. Please choose doorstep delivery.' }, 400);
+    }
+    const deliveryMode = ['address', 'express', 'same_day'].includes(body.delivery_mode)
       ? body.delivery_mode
       : 'address';
     const dbDeliveryMode = deliveryMode === 'same_day' ? 'address' : deliveryMode;
-    const deliveryZone = ['vapi', 'daman', 'pickup'].includes(body.delivery_zone) ? body.delivery_zone : 'vapi';
+    const deliveryZone = ['vapi', 'daman'].includes(body.delivery_zone) ? body.delivery_zone : 'vapi';
     const locality = str(body.locality, 40) || (deliveryZone === 'daman' ? 'other_daman' : 'other_vapi');
     const userLat = typeof body.lat === 'number' && !isNaN(body.lat) ? body.lat : undefined;
     const userLng = typeof body.lng === 'number' && !isNaN(body.lng) ? body.lng : undefined;
@@ -632,14 +649,23 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         description: `Payment for print order #${orderId}`,
       });
 
-      await notifyOrderCreated(runtime, {
-        orderId,
-        customerName: name,
-        document: draft.document,
-        pages: selectedPageCount,
-        total,
-        paymentMethod: 'wallet',
-      });
+      await Promise.allSettled([
+        notifyOrderCreated(runtime, {
+          orderId,
+          customerName: name,
+          document: draft.document,
+          pages: selectedPageCount,
+          total,
+          paymentMethod: 'wallet',
+        }),
+        sendCustomerOrderConfirmationEmail(runtime, sessionUser?.email, {
+          orderId,
+          customerName: name,
+          document: draft.document,
+          total,
+          paymentMethod: 'wallet',
+        }),
+      ]);
 
       const gstinParam = gstin ? `&gstin=${encodeURIComponent(gstin)}` : '';
       return json({

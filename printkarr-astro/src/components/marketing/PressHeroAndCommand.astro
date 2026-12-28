@@ -22,7 +22,6 @@ const bulkHref = '/business-printing-india';
 const areaKeys = ['chala', 'rofel', 'gunjan', 'station', 'gidc_ph1_2', 'chanod', 'daman_nani', 'daman_moti'] as const;
 const areas = [
   { id: 'chala', label: LOCALITIES.chala.shortName, eta: LOCALITIES.chala.eta, fee: getLocalityFee('chala'), km: LOCALITIES.chala.approxKm },
-  { id: 'pickup', label: 'Chala Hub Pickup', eta: CHALA_HUB_HOURS, fee: 0, km: 0 },
   ...areaKeys.slice(1).map((key) => ({
     id: key,
     label: LOCALITIES[key].shortName,
@@ -37,7 +36,7 @@ const ui = {
     badge: 'CHALA, VAPI & DAMAN · 15–45 MIN DELIVERY',
     h1Start: 'Xerox & print delivery in ',
     h1Highlight: 'Vapi & Daman',
-    sub: `Every PDF is checked by a real operator at our Chala desk before ink hits paper. Delivery from ₹20 (+₹6/km), FREE above ₹${FREE_DELIVERY_THRESHOLD}. Chala hub pickup ₹0 (${CHALA_HUB_HOURS}).`,
+    sub: `Every PDF is checked by a real operator before ink hits paper. Doorstep delivery across Vapi & Daman from ₹20 (+₹6/km), FREE above ₹${FREE_DELIVERY_THRESHOLD}.`,
     primaryCta: 'Upload & Check Rate',
     secondaryCta: 'GIDC Bulk Desk',
     callOwner: 'Call Owner',
@@ -46,13 +45,13 @@ const ui = {
     metricsTitle: 'Built for Vapi, Chala & GIDC',
     metricsSub: 'Sharp laser prints, 100 GSM paper options, instant spiral binding, and a real person on the phone when your deadline is tight.',
     estTitle: 'Check your exact bill before uploading',
-    nightNote: `${NIGHT_FEE_WINDOW} night rider: +₹${NIGHT_RIDER_FEE} (Pickup ₹0 · Hub ${CHALA_HUB_HOURS})`,
+    nightNote: `${NIGHT_FEE_WINDOW} night rider: +₹${NIGHT_RIDER_FEE}`,
   },
   gu: {
     badge: 'ચાલા, વાપી & દમણ · 20-મિનિટ પ્રિન્ટ ડેસ્ક',
     h1Start: 'વાપી અને દમણમાં ઝેરોક્ષ અને પ્રિન્ટ, ',
     h1Highlight: 'સીધા ઘરે',
-    sub: `ચાલા ડેસ્ક પર ઓપરેટર જાતે તમારી PDF ચેક કરીને પ્રિન્ટ કરે છે. ₹${FREE_DELIVERY_THRESHOLD} થી વધુના ઓર્ડર પર ફ્રી ડિલિવરી, અથવા ₹0 હબ પિકઅપ.`,
+    sub: `ચાલા ડેસ્ક પર ઓપરેટર જાતે તમારી PDF ચેક કરીને પ્રિન્ટ કરે છે. ₹${FREE_DELIVERY_THRESHOLD} થી વધુના ઓર્ડર પર ફ્રી ડોરસ્ટેપ ડિલિવરી.`,
     primaryCta: 'PDF અપલોડ & ભાવ જુઓ',
     secondaryCta: 'GIDC બલ્ક ડેસ્ક',
     callOwner: 'કૉલ કરો',
@@ -61,13 +60,13 @@ const ui = {
     metricsTitle: 'વાપી, ચાલા અને GIDC માટે',
     metricsSub: 'સાફ લેસર પ્રિન્ટ, 100 GSM પેપર, તરત સ્પાયરલ બાઈન્ડિંગ અને કોઈપણ પ્રશ્ન માટે સીધો ફોન સપોર્ટ.',
     estTitle: 'અપલોડ કરતા પહેલા પાક્કું બિલ જુઓ',
-    nightNote: 'રાત્રે 11:30–6 વાગ્યે: +₹30 નાઈટ રાઈડર (પિકઅપ ₹0)',
+    nightNote: 'રાત્રે 11:30–6 વાગ્યે: +₹30 નાઈટ રાઈડર',
   },
   hinglish: {
     badge: 'CHALA, VAPI & DAMAN · 20-MIN PRINT DESK',
     h1Start: 'Vapi & Daman mein xerox & prints, ',
     h1Highlight: 'seedha ghar',
-    sub: `Har PDF Chala desk par real operator check karke print karta hai. ₹${FREE_DELIVERY_THRESHOLD}+ par FREE doorstep delivery, ya ₹0 self-pickup.`,
+    sub: `Har PDF real operator check karke print karta hai. Vapi & Daman doorstep delivery ₹${FREE_DELIVERY_THRESHOLD}+ par FREE.`,
     primaryCta: 'Upload & Check Rate',
     secondaryCta: 'GIDC Bulk Desk',
     callOwner: 'Call Owner',
@@ -76,7 +75,7 @@ const ui = {
     metricsTitle: 'Vapi, Chala aur GIDC ke liye',
     metricsSub: 'Crisp laser prints, 100 GSM paper, instant spiral binding, aur zaroorat pade toh seedha owner se baat.',
     estTitle: 'Upload karne se pehle pakka bill dekho',
-    nightNote: `${NIGHT_FEE_WINDOW} night rider: +₹${NIGHT_RIDER_FEE} (Pickup ₹0 · Hub ${CHALA_HUB_HOURS})`,
+    nightNote: `${NIGHT_FEE_WINDOW} night rider: +₹${NIGHT_RIDER_FEE}`,
   },
 }[lang];
 

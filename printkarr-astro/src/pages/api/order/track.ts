@@ -144,6 +144,12 @@ export const GET: APIRoute = async ({ request, cookies, url }) => {
     return new Response(JSON.stringify({ error: 'Order not found' }), { status: 404, headers });
   }
 
+  // Only reveal document name, exact street drop pin, and rider phone to order owner or staff
+  const operator = await resolveOperatorAuth(request, cookies, url, runtime);
+  const sessionId = cookies.get('pk_session')?.value;
+  const sessionUser = !operator && sessionId ? await getSessionUser(sessionId, runtime as any, isLocalDevOrigin(url)) : null;
+  const canSeePrivate = Boolean(operator || (sessionUser && sessionUser.id === order.customer_id));
+
 const ZONE_COORDS: Record<string, { lat: number; lng: number; label: string }> = {
   pickup: { lat: 20.3872, lng: 72.8885, label: 'Chala Hub Self-Pickup' },
   chala: { lat: 20.3886, lng: 72.8938, label: 'Chala, Vapi' },
@@ -182,14 +188,26 @@ function resolveZoneCoords(zone?: string | null): { lat: number; lng: number; la
     } catch {}
   }
 
-  const finalDest = dest || resolveZoneCoords((order as any).delivery_zone);
+  const approxDest = resolveZoneCoords((order as any).delivery_zone);
+  const finalDest = canSeePrivate ? (dest || approxDest) : approxDest;
+  const publicRider = rider
+    ? {
+        lat: rider.lat,
+        lng: rider.lng,
+        heading: rider.heading,
+        speedKmh: rider.speedKmh,
+        riderName: canSeePrivate ? rider.riderName : String(rider.riderName || 'Rider').split(/\s+/)[0],
+        ...(canSeePrivate ? { riderPhone: rider.riderPhone } : {}),
+        updatedAt: rider.updatedAt,
+      }
+    : null;
 
   return new Response(
     JSON.stringify({
       ok: true,
       orderId: order.id,
       status: order.status,
-      document: (order as any).document || (order as any).document_name || 'PrintKarr Order',
+      document: canSeePrivate ? ((order as any).document || (order as any).document_name || 'PrintKarr Order') : 'PrintKarr Order',
       pages: Number(order.pages || 1),
       copies: Number(order.copies || 1),
       colorMode: (order as any).print_type || (order as any).color_mode || 'bw',
@@ -199,8 +217,8 @@ function resolveZoneCoords(zone?: string | null): { lat: number; lng: number; la
       createdAt: order.created_at,
       hub: { lat: CHALA_HUB.lat, lng: CHALA_HUB.lng, label: 'PrintKarr Chala Desk, Vapi' },
       dest: finalDest,
-      rider,
-      trail: rider?.trail || [],
+      rider: publicRider,
+      trail: canSeePrivate ? (rider?.trail || []) : [],
     }),
     { status: 200, headers }
   );

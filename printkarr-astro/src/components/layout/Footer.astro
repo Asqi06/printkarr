@@ -2,6 +2,7 @@
 import Brand from '../ui/Brand.astro';
 import {
   COPY,
+  isLocalizedPagePath,
   LANG_META,
   localizePath,
   stripLangPrefix,
@@ -16,6 +17,7 @@ interface Props {
 const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].footer;
 const { basePath } = stripLangPrefix(Astro.url.pathname);
+const isTranslatedPage = isLocalizedPagePath(basePath);
 const year = new Date().getFullYear();
 ---
 
@@ -29,7 +31,7 @@ const year = new Date().getFullYear();
           {t.taglineStart} <span class="text-[#F26444]">{t.taglineEnd}</span>
         </p>
         <p class="max-w-md text-sm leading-relaxed text-[#A8ADB5]">
-          Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191. Every uploaded file is deleted right after printing.
+          PrintKarr (Prop. Anirudh A Verma) · Doorstep delivery across Vapi &amp; Daman, Gujarat. Every uploaded file is deleted right after printing.
         </p>
       </div>
 
@@ -89,28 +91,30 @@ const year = new Date().getFullYear();
       </nav>
 
       <div>
-        <h2 class="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-[#A8ADB5]">Language &amp; Policies</h2>
-        <div class="inline-flex flex-wrap items-center rounded-full border border-white/15 bg-white/5 p-1 gap-1 mb-5" role="group" aria-label="Language switcher">
-          {SUPPORTED_LANGS.map((code) => {
-            const active = code === lang;
-            const meta = LANG_META[code];
-            return (
-              <a
-                href={localizePath(basePath, code)}
-                hreflang={code !== 'hinglish' ? meta.hreflang : undefined}
-                lang={meta.htmlLang}
-                data-lang-switch={code}
-                aria-current={active ? 'true' : undefined}
-                class:list={[
-                  'inline-flex min-h-[32px] items-center rounded-full px-3 text-xs font-semibold no-underline transition-colors',
-                  active ? 'bg-[#D93F1F] text-white' : 'text-[#A8ADB5] hover:text-white',
-                ]}
-              >
-                {meta.label}
-              </a>
-            );
-          })}
-        </div>
+        <h2 class="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-[#A8ADB5]">{isTranslatedPage ? 'Language & Policies' : 'Policies'}</h2>
+        {isTranslatedPage && (
+          <div class="inline-flex flex-wrap items-center rounded-full border border-white/15 bg-white/5 p-1 gap-1 mb-5" role="group" aria-label="Language switcher">
+            {SUPPORTED_LANGS.map((code) => {
+              const active = code === lang;
+              const meta = LANG_META[code];
+              return (
+                <a
+                  href={localizePath(basePath, code)}
+                  hreflang={code !== 'hinglish' ? meta.hreflang : undefined}
+                  lang={meta.htmlLang}
+                  data-lang-switch={code}
+                  aria-current={active ? 'true' : undefined}
+                  class:list={[
+                    'inline-flex min-h-[32px] items-center rounded-full px-3 text-xs font-semibold no-underline transition-colors',
+                    active ? 'bg-[#D93F1F] text-white' : 'text-[#A8ADB5] hover:text-white',
+                  ]}
+                >
+                  {meta.label}
+                </a>
+              );
+            })}
+          </div>
+        )}
 
         <ul class="space-y-2 text-sm">
           <li><a href={localizePath('/about', lang)} class="text-[#F7F6F2]/80 hover:text-white no-underline">{t.aboutLink}</a></li>
@@ -132,9 +136,9 @@ const year = new Date().getFullYear();
         <strong class="text-[#F7F6F2] font-semibold">{t.seoLineTitle}</strong> {t.seoLineBody}
       </p>
       <div class="flex flex-col gap-3 text-xs text-[#A8ADB5] sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-xs text-[#A8ADB5] m-0">&copy; {year} PrintKarr, Chala, Vapi, Gujarat 396191. GST invoices ready.</p>
+        <p class="text-xs text-[#A8ADB5] m-0">&copy; {year} PrintKarr (Prop. Anirudh A Verma) · Vapi, Gujarat 396191. GST invoices ready.</p>
         <div class="flex flex-wrap items-center gap-5">
-          <span class="pk-mono text-[11px] text-[#A8ADB5]">Online 24x7 · Pickup 10 AM to 10 PM · Night +₹30 (11:30 PM to 6 AM)</span>
+          <span class="pk-mono text-[11px] text-[#A8ADB5]">Online 24x7 · Doorstep delivery only · Night +₹30 (11:30 PM to 6 AM)</span>
           <a href="#main" class="font-semibold text-[#F7F6F2] no-underline hover:text-[#F26444]">{t.top}</a>
         </div>
       </div>

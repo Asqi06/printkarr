@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildOrderFileUrl,
   createOrderFileToken,
+  sendCustomerOrderConfirmationEmail,
   sendNewOrderEmail,
   sendNewOrderEmailFromDb,
   verifyOrderFileToken,
@@ -206,5 +207,30 @@ describe('sendNewOrderEmailFromDb', () => {
     expect(body.subject).toContain('Token A-14 (Chala Express Copy)');
     expect(body.text).toContain('Urgent Print (₹10)');
     expect(body.text).toContain('https://printkarr.in/api/order/file/PK-QR001?');
+  });
+});
+
+describe('sendCustomerOrderConfirmationEmail', () => {
+  it('skips guest placeholder addresses and sends receipt to real customer emails', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: 'email_cust_1' }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const env = { RESEND_API_KEY: 're_test_123', PUBLIC_SITE_URL: 'https://printkarr.in' };
+
+    expect(await sendCustomerOrderConfirmationEmail(env, 'usr-g-123@guest.printkarr.in', { orderId: 'PK-1', total: 50 })).toBe(false);
+    expect(await sendCustomerOrderConfirmationEmail(env, '', { orderId: 'PK-1', total: 50 })).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const ok = await sendCustomerOrderConfirmationEmail(env, 'customer@example.com', {
+      orderId: 'PK-CONFIRM1',
+      customerName: 'Riya',
+      document: 'thesis.pdf',
+      total: 120,
+      paymentMethod: 'razorpay',
+    });
+    expect(ok).toBe(true);
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body.to).toEqual(['customer@example.com']);
+    expect(body.subject).toContain('PK-CONFIRM1');
+    expect(body.text).toContain('https://printkarr.in/track?order=PK-CONFIRM1');
   });
 });

@@ -6,7 +6,7 @@ import { calculateGstBreakdown, formatINR, SELLER_INFO } from '../../lib/complia
 import { getGoogleReviewsSnapshot } from '../../lib/google-reviews';
 import { getUserFromRequest } from '../../lib/auth/session';
 import { buildReferralShareMessage, ensureUserReferralCode } from '../../lib/referrals';
-import type { DbEnv } from '../../lib/db';
+import type { DbEnv, Order } from '../../lib/db';
 
 export const prerender = false;
 
@@ -22,21 +22,46 @@ if (sessionUser?.role === 'customer' && env?.DB) {
 }
 const shareUrl = referralCode ? `${siteUrl}/r/${encodeURIComponent(referralCode)}` : `${siteUrl}/refer-and-earn`;
 
-const orderId = Astro.url.searchParams.get('order')?.trim() || 'PK-CONFIRMED';
-const splitOrderId = Astro.url.searchParams.get('splitOrder')?.trim() || '';
-const totalParam = Number(Astro.url.searchParams.get('total') || '148');
-const safeTotal = Number.isFinite(totalParam) && totalParam > 0 ? totalParam : 148;
+const orderId = Astro.url.searchParams.get('order')?.trim() || '';
 const stateCode = Astro.url.searchParams.get('state') || SELLER_INFO.stateCode;
-const buyerGstin = Astro.url.searchParams.get('gstin')?.trim().toUpperCase() || '';
-const gst = calculateGstBreakdown(safeTotal, stateCode);
+
+let orderRow: (Order & { gstin?: string | null }) | null = null;
+let splitOrderId = '';
+let verifiedTotal = 0;
+
+if (orderId && env?.DB) {
+  orderRow = await env.DB.prepare('SELECT * FROM orders WHERE UPPER(id) = UPPER(?) AND is_deleted = 0 LIMIT 1')
+    .bind(orderId)
+    .first<Order & { gstin?: string | null }>()
+    .catch(() => null);
+  if (orderRow) {
+    verifiedTotal = Number(orderRow.total || 0);
+    if (orderRow.purchase_id) {
+      const siblings = await env.DB.prepare('SELECT id, total FROM orders WHERE purchase_id = ? ORDER BY created_at ASC')
+        .bind(orderRow.purchase_id)
+        .all<{ id: string; total: number }>()
+        .catch(() => ({ results: [] }));
+      const sibRows = siblings.results || [];
+      if (sibRows.length > 0) {
+        verifiedTotal = sibRows.reduce((s, o) => s + Number(o.total || 0), 0);
+        const other = sibRows.find((o) => o.id !== orderRow!.id);
+        if (other) splitOrderId = other.id;
+      }
+    }
+  }
+}
+
+const isPaid = Boolean(orderRow && orderRow.payment_status === 'paid');
+const buyerGstin = String(orderRow?.gstin || '').trim().toUpperCase();
+const gst = isPaid && verifiedTotal > 0 ? calculateGstBreakdown(verifiedTotal, stateCode) : null;
 
 const shareMessage = encodeURIComponent(buildReferralShareMessage(shareUrl));
 const whatsappUrl = `https://wa.me/?text=${shareMessage}`;
 ---
 
 <MarketingLayout
-  title="Order Confirmed"
-  description="Your PrintKarr order is confirmed. View your order ID and GST tax invoice breakdown."
+  title={isPaid ? 'Order Confirmed' : 'Order Status'}
+  description="View your PrintKarr order status and verified GST tax summary."
   noIndex={true}
   noFollow={true}
 >
@@ -47,69 +72,86 @@ const whatsappUrl = `https://wa.me/?text=${shareMessage}`;
         <div class="flex items-center gap-3 mb-5">
           <span class="flex h-11 w-11 items-center justify-center rounded-[10px] bg-ink text-paper shrink-0" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
+              {isPaid ? <polyline points="20 6 9 17 4 12"/> : <><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.5"/></>}
             </svg>
           </span>
           <div>
-            <span class="text-xs font-medium text-ink-muted block mb-1">Order confirmed</span>
-            <h1 class="pk-display text-[1.75rem] sm:text-[2.1rem] text-ink">We are queueing your print.</h1>
+            <span class="text-xs font-medium text-ink-muted block mb-1">{isPaid ? 'Order confirmed' : orderRow ? 'Awaiting payment confirmation' : 'Order lookup'}</span>
+            <h1 class="pk-display text-[1.75rem] sm:text-[2.1rem] text-ink">{isPaid ? 'We are queueing your print.' : orderRow ? 'Payment is not confirmed yet.' : 'Order not found.'}</h1>
           </div>
         </div>
 
-        <div class="rounded-[10px] bg-tray border border-line p-4 mb-6 space-y-2.5">
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <span class="text-xs text-ink-muted block">{splitOrderId ? 'Split Document 1 (Colour Set)' : 'Confirmation ID'}</span>
-              <strong class="pk-num text-lg text-ink">{orderId}</strong>
-            </div>
-            <a href={`/track?order=${encodeURIComponent(orderId)}`} class="btn-secondary px-4 py-2 text-xs">
-              Track status
-            </a>
-          </div>
-          {splitOrderId && (
-            <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-line">
+        {orderRow ? (
+          <div class="rounded-[10px] bg-tray border border-line p-4 mb-6 space-y-2.5">
+            <div class="flex items-center justify-between gap-3">
               <div>
-                <span class="text-xs text-ink-muted block">Split Document 2 (B&amp;W Set)</span>
-                <strong class="pk-num text-lg text-ink">{splitOrderId}</strong>
+                <span class="text-xs text-ink-muted block">{splitOrderId ? 'Split Document 1 (Colour Set)' : 'Confirmation ID'}</span>
+                <strong class="pk-num text-lg text-ink">{orderRow.id}</strong>
               </div>
-              <a href={`/track?order=${encodeURIComponent(splitOrderId)}`} class="btn-secondary px-4 py-2 text-xs">
-                Track B&amp;W
+              <a href={`/track?order=${encodeURIComponent(orderRow.id)}`} class="btn-secondary px-4 py-2 text-xs">
+                Track status
               </a>
             </div>
-          )}
-        </div>
-
-        <div class="rounded-[10px] bg-paper border border-line p-5 mb-6 text-sm" id="gst-invoice">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <strong class="text-ink">GST tax summary</strong>
-            <span class="pk-num text-xs text-ink-muted">HSN {gst.hsnCode} · {gst.gstRatePercent}% GST incl.</span>
-          </div>
-          <p class="text-xs text-ink-muted mb-3">
-            Seller: {SELLER_INFO.legalName}, {SELLER_INFO.address} · Country of Origin: {SELLER_INFO.countryOfOrigin}
-            {buyerGstin && <span class="block mt-1 pk-num text-ink">Buyer GSTIN: {buyerGstin}</span>}
-          </p>
-          <div class="space-y-1.5 text-xs sm:text-sm text-ink-2">
-            <div class="flex justify-between"><span>Taxable value</span><span class="pk-num">{formatINR(gst.taxableValue, true)}</span></div>
-            {gst.isIntraState ? (
-              <>
-                <div class="flex justify-between"><span>CGST (9%)</span><span class="pk-num">{formatINR(gst.cgst, true)}</span></div>
-                <div class="flex justify-between"><span>SGST (9%)</span><span class="pk-num">{formatINR(gst.sgst, true)}</span></div>
-              </>
-            ) : (
-              <div class="flex justify-between"><span>IGST (18%)</span><span class="pk-num">{formatINR(gst.igst, true)}</span></div>
+            {splitOrderId && (
+              <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-line">
+                <div>
+                  <span class="text-xs text-ink-muted block">Split Document 2 (B&amp;W Set)</span>
+                  <strong class="pk-num text-lg text-ink">{splitOrderId}</strong>
+                </div>
+                <a href={`/track?order=${encodeURIComponent(splitOrderId)}`} class="btn-secondary px-4 py-2 text-xs">
+                  Track B&amp;W
+                </a>
+              </div>
             )}
-            <hr class="pk-perforation my-2.5" />
-            <div class="flex justify-between font-semibold text-ink text-base">
-              <span>Total paid (incl. taxes)</span>
-              <span class="pk-num">{formatINR(gst.grossTotal, true)}</span>
+          </div>
+        ) : (
+          <p class="text-sm text-ink-2 mb-6">
+            We could not verify this order ID. Check your order confirmation link or track your order using your 10-digit mobile number.
+          </p>
+        )}
+
+        {gst ? (
+          <div class="rounded-[10px] bg-paper border border-line p-5 mb-6 text-sm" id="gst-invoice">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <strong class="text-ink">GST tax summary</strong>
+              <span class="pk-num text-xs text-ink-muted">HSN {gst.hsnCode} · {gst.gstRatePercent}% GST incl.</span>
+            </div>
+            <p class="text-xs text-ink-muted mb-3">
+              Seller: {SELLER_INFO.legalName}, {SELLER_INFO.address} · Country of Origin: {SELLER_INFO.countryOfOrigin}
+              {buyerGstin && <span class="block mt-1 pk-num text-ink">Buyer GSTIN: {buyerGstin}</span>}
+            </p>
+            <div class="space-y-1.5 text-xs sm:text-sm text-ink-2">
+              <div class="flex justify-between"><span>Taxable value</span><span class="pk-num">{formatINR(gst.taxableValue, true)}</span></div>
+              {gst.isIntraState ? (
+                <>
+                  <div class="flex justify-between"><span>CGST (9%)</span><span class="pk-num">{formatINR(gst.cgst, true)}</span></div>
+                  <div class="flex justify-between"><span>SGST (9%)</span><span class="pk-num">{formatINR(gst.sgst, true)}</span></div>
+                </>
+              ) : (
+                <div class="flex justify-between"><span>IGST (18%)</span><span class="pk-num">{formatINR(gst.igst, true)}</span></div>
+              )}
+              <hr class="pk-perforation my-2.5" />
+              <div class="flex justify-between font-semibold text-ink text-base">
+                <span>Total paid (incl. taxes)</span>
+                <span class="pk-num">{formatINR(gst.grossTotal, true)}</span>
+              </div>
             </div>
           </div>
-        </div>
+        ) : orderRow ? (
+          <div class="rounded-[10px] bg-paper border border-line p-4 mb-6 text-sm text-ink-2">
+            If money was debited from your UPI/card, please wait 1–2 minutes and refresh this page, or call/WhatsApp{' '}
+            <a href="tel:+919016703180" class="font-semibold text-ink underline">+91 90167 03180</a> with order ID <strong>{orderRow.id}</strong>.
+          </div>
+        ) : null}
 
         <div class="flex flex-col sm:flex-row gap-3 mb-6">
-          <button type="button" onclick="window.print()" class="btn-primary flex-1 py-3 text-sm">
-            Download / print GST invoice
-          </button>
+          {gst ? (
+            <button type="button" onclick="window.print()" class="btn-primary flex-1 py-3 text-sm">
+              Download / print GST invoice
+            </button>
+          ) : (
+            <a href="/track" class="btn-primary flex-1 py-3 text-sm">Track my order</a>
+          )}
           <a href="/order" class="btn-secondary flex-1 py-3 text-sm">Print another file</a>
         </div>
 

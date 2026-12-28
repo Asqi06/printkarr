@@ -643,7 +643,7 @@ export function getDefaultPromoUpdates(): PromoUpdateItem[] {
     {
       id: 'promo-free-delivery',
       badge: 'Vapi & Daman',
-      text: 'FREE delivery on ₹149+ · Chala pickup ₹0',
+      text: 'FREE doorstep delivery on ₹149+ in Vapi & Daman',
       cta: 'Order now',
       href: '/order',
       tone: 'accent',

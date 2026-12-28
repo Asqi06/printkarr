@@ -33,7 +33,7 @@ KEY BUSINESS FACTS (Always cite these exact numbers):
 - Brochures & Catalogues: We print custom Tri-Fold, Bi-Fold, Z-Fold brochures & catalogues — exact quote must be asked via Call (+91 90167 03180) or WhatsApp (https://wa.me/919016703180). Note: PrintKarr does NOT print PVC / staff ID cards.
 - PrintKarr Wallet: Customers can top up wallet balance anytime automatically via Razorpay (UPI, GPay, PhonePe, Cards) from /customer/wallet and pay seamlessly at checkout.
 - Binding Options: Corner staple (+₹5/copy), Spiral binding (+₹30/copy), Wiro binding (+₹45/copy), Hardcover thesis binding (+₹120/copy).
-- Central Pickup Hub: Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191. Free self-pickup is available (₹0 delivery fee, ₹0 late-night fee).
+- Delivery Only: Walk-in / Chala Hub self-pickup and takeaway are currently CLOSED. PrintKarr offers doorstep delivery only across Vapi & Daman.
 - Localities Covered:
   * Vapi: GIDC (Phase 1, 2, 3, 4), Gunjan, Chala, Chanod Colony, Morarji Circle, Koparli Road, Salvav, Dungra, Charwada.
   * Daman: Nani Daman (396210), Moti Daman (396220), Devka Beach, Kadaiya, Somnath.
@@ -43,7 +43,7 @@ KEY BUSINESS FACTS (Always cite these exact numbers):
 - How to Order:
   1. Visit https://printkarr.in/order and upload PDF, JPG, or PNG.
   2. Select print options (B&W or colour, single/double sided, binding, copies).
-  3. Enter delivery address in Vapi or Daman (or select free Chala pickup).
+  3. Enter your delivery address in Vapi or Daman (walk-in hub pickup is currently closed).
   4. Pay online via UPI (GPay, PhonePe, Paytm), Cards, NetBanking, or PrintKarr Wallet (prepaid online only; Cash on Delivery is not available).
 - Human Support & WhatsApp: Phone & WhatsApp: +91 90167 03180 (Direct link: https://wa.me/919016703180). Email: team@printkarr.in.
 - Order Tracking: Check status anytime at https://printkarr.in/track with your Order ID.
@@ -114,8 +114,8 @@ We have **zero minimum order**, so whether you need just 1 admit card or a 200-p
 • **Delivery Areas**:
   - Vapi GIDC (Phases 1 to 4), Gunjan, Chala, Chanod Colony, Morarji Circle, Koparli Road, Salvav, and Dungra.
   - Nani Daman (396210), Moti Daman (396220), Devka Beach, Kadaiya, and Somnath.
-• **Delivery Charge**: Base **₹20** (for up to 2 km from Chala hub) + **₹6 per km** thereafter.
-• **Free Self-Pickup**: If you prefer, you can select Free Self-Pickup at checkout to collect directly from our Chala hub with **₹0 delivery fee**!
+• **Delivery Charge**: Base **₹20** (for up to 2 km) + **₹6 per km** thereafter, FREE above ₹149.
+• **Note**: Walk-in / Chala Hub self-pickup is currently closed — we offer **doorstep delivery only**.
 
 Would you like to place an order or check delivery to a specific address?`;
   }
@@ -126,17 +126,16 @@ Would you like to place an order or check delivery to a specific address?`;
 
 • **Daytime Delivery**: Starts at **₹20** (up to 2 km from Chala hub) + **₹6/km** beyond, with **zero surge fee**.
 • **Late-Night Fee**: A flat **₹30.00** night-rider fee applies only for deliveries between **11:30 PM and 6:00 AM IST**.
-• **Savings Tip**: Choosing **Free Self-Pickup** at our Chala hub waives all delivery and late-night fees (₹0)!
+• **FREE Delivery**: Orders above **₹149** get free doorstep delivery!
 
 You can upload your files anytime at [printkarr.in/order](/order).`;
   }
 
   // Pickup location
   if (q.includes('pickup') || q.includes('pick up') || q.includes('location') || q.includes('address') || q.includes('hub') || q.includes('kahan') || q.includes('shop')) {
-    return `Our central pickup hub is located at:
-📍 **Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191**
+    return `Walk-in **Chala Hub self-pickup / takeaway is currently closed**. PrintKarr operates as a **doorstep delivery service only** across Vapi & Daman.
 
-If you select **Self-Pickup** at checkout, you pay **₹0 delivery fee and ₹0 late-night fee**. We'll notify you on WhatsApp/SMS the moment your order is printed and packed ready for collection!`;
+Doorstep delivery starts at **₹20** (and is **FREE above ₹149**). Upload your file at [printkarr.in/order](/order) or contact us on [WhatsApp (+91 90167 03180)](https://wa.me/919016703180).`;
   }
 
   // Brochures / ID Card inquiry
@@ -192,7 +191,7 @@ Ready to print? [Upload your document here](/order) or message us on [WhatsApp (
 
 1. Visit [printkarr.in/order](/order) and upload your PDF, JPG, or Word doc.
 2. Select whether you want B&W or Colour, single or double-sided, binding, and copies.
-3. Enter your address in Vapi or Daman (or choose free Chala pickup).
+3. Enter your delivery address in Vapi or Daman (walk-in hub pickup is currently closed).
 4. Pay securely online via UPI (GPay, PhonePe, Paytm), Card, NetBanking, or PrintKarr Wallet (prepaid only, no Cash on Delivery).
 
 Your order will be printed and delivered in 15-45 minutes (24x7, midnight or morning)! Let me know if you need help with anything specific.`;
@@ -205,7 +204,7 @@ Your order will be printed and delivered in 15-45 minutes (24x7, midnight or mor
 • **WhatsApp**: [Chat with us on WhatsApp (+91 90167 03180)](https://wa.me/919016703180)
 • **Phone Call**: [+91 90167 03180](tel:+919016703180)
 • **Email**: team@printkarr.in
-• **Store Location**: Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191.
+• **Service**: Doorstep delivery across Vapi & Daman (walk-in pickup is currently closed).
 
 We're always happy to assist you!`;
   }

@@ -10,8 +10,10 @@ import {
   FREE_DELIVERY_THRESHOLD,
 } from '../../../lib/pricing';
 import { fromPaise, toPaise } from '../../../lib/compliance';
-import { createAddress, createOrder, getPricing, getWallet, updateWalletBalance, createWalletTransaction, type DbEnv } from '../../../lib/db';
-import { createRazorpayOrder, getRazorpayCreds } from '../../../lib/razorpay';
+import { createAddress, createOrder, getPricing, getWallet, updateOrder, updateWalletBalance, createWalletTransaction, type DbEnv } from '../../../lib/db';
+import { createRazorpayOrder, getRazorpayCreds, verifyRazorpayOrderPayment } from '../../../lib/razorpay';
+import { notifyOrderCreated } from '../../../lib/mobile';
+import { sendCustomerOrderConfirmationEmail } from '../../../lib/email';
 
 export const prerender = false;
 
@@ -208,6 +210,65 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const action = String(body.action || 'quote');
+
+  if (action === 'verify') {
+    const orderId = String(body.orderId || '').trim().slice(0, 40);
+    const rzOrderId = String(body.razorpay_order_id || '').trim().slice(0, 80);
+    const rzPaymentId = String(body.razorpay_payment_id || '').trim().slice(0, 80);
+    const rzSignature = String(body.razorpay_signature || '').trim().slice(0, 160);
+    if (!orderId || !rzOrderId || !rzPaymentId || !rzSignature || !runtime?.DB) {
+      return json({ error: 'Incomplete payment verification data.' }, 400);
+    }
+    const row = await runtime.DB.prepare(
+      `SELECT o.id, o.customer_id, o.total, o.status, o.payment_status, o.document, o.pages,
+              COALESCE(a.name, u.name, 'Customer') AS customer_name, u.email AS customer_email
+       FROM orders o
+       LEFT JOIN addresses a ON a.id = o.address_id
+       LEFT JOIN users u ON u.id = o.customer_id
+       WHERE o.id = ? LIMIT 1`
+    ).bind(orderId).first<any>();
+    if (!row) return json({ error: 'Order record not found.' }, 404);
+
+    const successUrl = `/order/success?order=${encodeURIComponent(orderId)}`;
+    if (row.payment_status === 'paid' && !['CREATED', 'PAYMENT_PENDING'].includes(String(row.status || ''))) {
+      return json({ ok: true, alreadyVerified: true, redirectUrl: successUrl });
+    }
+
+    const payCheck = await verifyRazorpayOrderPayment(runtime, {
+      razorpayOrderId: rzOrderId,
+      razorpayPaymentId: rzPaymentId,
+      razorpaySignature: rzSignature,
+      expectedReceipt: orderId,
+      minAmountPaise: Math.max(100, toPaise(Number(row.total || 0))),
+    });
+    if (!payCheck.ok) {
+      if (['CREATED', 'PAYMENT_PENDING'].includes(String(row.status || ''))) {
+        await updateOrder(runtime, orderId, { status: 'PAYMENT_FAILED', payment_status: 'failed' });
+      }
+      return json({ error: payCheck.error }, payCheck.status);
+    }
+
+    await updateOrder(runtime, orderId, { status: 'CONFIRMED', payment_status: 'paid', payment_method: 'razorpay' });
+    await Promise.allSettled([
+      notifyOrderCreated(runtime, {
+        orderId,
+        customerName: String(row.customer_name || 'Customer'),
+        document: String(row.document || 'PrintKarr Order'),
+        pages: Number(row.pages || 1),
+        total: Number(row.total || 0),
+        paymentMethod: 'razorpay',
+      }),
+      sendCustomerOrderConfirmationEmail(runtime, row.customer_email, {
+        orderId,
+        customerName: row.customer_name,
+        document: row.document,
+        total: Number(row.total || 0),
+        paymentMethod: 'razorpay',
+      }),
+    ]);
+    return json({ ok: true, redirectUrl: successUrl });
+  }
+
   const rawFiles: IncomingFileItem[] = Array.isArray(body.files) ? body.files.slice(0, 20) : [];
   const products: IncomingProductItem[] = Array.isArray(body.products) ? body.products.slice(0, 30) : [];
 
@@ -265,7 +326,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   // Coupon lookup (supports built-in PRINT10 / FIRST50 + live D1 coupons)
   let couponRecord: { type: 'percent' | 'fixed'; value: number; min_order: number } | null = null;
-  const rawCoupon = String(body.coupon || '').trim().toUpperCase();
+  const rawCoupon = String(body.coupon || body.couponCode || '').trim().toUpperCase();
   if (rawCoupon) {
     if (runtime?.DB) {
       try {
@@ -280,7 +341,7 @@ export const POST: APIRoute = async ({ request }) => {
       } catch {}
     }
     if (!couponRecord && rawCoupon === 'FIRST10') {
-      couponRecord = { type: 'percent', value: 10, min_order: 50, max_discount: 40 };
+      couponRecord = { type: 'percent', value: 10, min_order: 50, max_discount: 30 };
     }
     if (!couponRecord && rawCoupon === 'APP10') {
       couponRecord = { type: 'percent', value: 10, min_order: 50, max_discount: 30 };
@@ -317,7 +378,10 @@ export const POST: APIRoute = async ({ request }) => {
     const street = String(body.address?.street || '').trim();
     const pin = String(body.address?.pin || '396191').replace(/\D/g, '').slice(0, 6);
     const landmark = String(body.address?.landmark || '').trim();
-    const deliveryMode = body.deliveryMode === 'pickup' ? 'pickup' : 'address';
+    const deliveryMode = 'address' as const;
+    if (body.deliveryMode === 'pickup') {
+      return json({ error: 'Chala Hub self-pickup is currently unavailable. Please choose doorstep delivery.' }, 400);
+    }
 
     if (!customerName || !/^[6-9]\d{9}$/.test(customerPhone)) {
       return json({ error: 'Enter your name and a valid 10-digit mobile number.' }, 400);
@@ -425,9 +489,13 @@ export const POST: APIRoute = async ({ request }) => {
           print_stop_requested: false,
         });
 
-        if (quote.walletUsed > 0 && sessionUser) {
+        // Debit wallet atomically ONLY for wallet-covered checkout (or after Razorpay succeeds below)
+        if (quote.walletUsed > 0 && sessionUser && quote.payableTotal <= 0) {
+          const debited = await updateWalletBalance(runtime, sessionUser.id, -quote.walletUsed);
+          if (!debited) {
+            return json({ error: 'Insufficient wallet balance during deduction. Please retry.' }, 400);
+          }
           const newBal = Math.max(0, fromPaise(toPaise(walletBalance) - toPaise(quote.walletUsed)));
-          await updateWalletBalance(runtime, sessionUser.id, newBal);
           await createWalletTransaction(runtime, {
             customer_id: sessionUser.id,
             type: 'payment',
@@ -444,16 +512,33 @@ export const POST: APIRoute = async ({ request }) => {
 
     // If fully covered by wallet
     if (quote.payableTotal <= 0) {
+      await Promise.allSettled([
+        notifyOrderCreated(runtime, {
+          orderId,
+          customerName,
+          document: summaryLabel.slice(0, 140) || 'PrintKarr Order',
+          pages: Math.max(1, quote.totalPrintedSides || quote.verifiedProducts.length),
+          total: quote.itemsSubtotal,
+          paymentMethod: 'wallet',
+        }),
+        sendCustomerOrderConfirmationEmail(runtime, sessionUser?.email, {
+          orderId,
+          customerName,
+          document: summaryLabel.slice(0, 140) || 'PrintKarr Order',
+          total: quote.itemsSubtotal,
+          paymentMethod: 'wallet',
+        }),
+      ]);
       return json({
         ok: true,
         orderId,
         paidByWallet: true,
         paymentMethod: 'wallet',
-        redirectUrl: `/track?order=${encodeURIComponent(orderId)}&confirmed=1`,
+        redirectUrl: `/order/success?order=${encodeURIComponent(orderId)}`,
       });
     }
 
-    // Razorpay UPI/Card order creation
+    // Razorpay UPI/Card order creation — use customer's email for confirmation if available
     const creds = getRazorpayCreds(runtime);
     if (creds.ready) {
       const rz = await createRazorpayOrder(runtime, {
@@ -462,6 +547,21 @@ export const POST: APIRoute = async ({ request }) => {
         notes: { orderId, customerPhone },
       });
       if (rz.ok) {
+        if (quote.walletUsed > 0 && sessionUser && runtime?.DB) {
+          const debited = await updateWalletBalance(runtime, sessionUser.id, -quote.walletUsed);
+          if (!debited) {
+            return json({ error: 'Wallet balance changed. Please retry checkout.' }, 409);
+          }
+          const newBal = Math.max(0, fromPaise(toPaise(walletBalance) - toPaise(quote.walletUsed)));
+          await createWalletTransaction(runtime, {
+            customer_id: sessionUser.id,
+            type: 'payment',
+            amount: -quote.walletUsed,
+            balance_after: newBal,
+            order_id: orderId,
+            description: `Partial wallet payment for cart order ${orderId}`,
+          });
+        }
         return json({
           ok: true,
           orderId,

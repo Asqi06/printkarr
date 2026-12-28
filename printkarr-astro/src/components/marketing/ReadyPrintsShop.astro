@@ -235,7 +235,7 @@ const serializedProducts = JSON.stringify(
 <!-- Floating Non-Blocking Rich Mini-Cart Bar (stays clear of bottom dock & always above cookies) -->
 <div
   id="pk-web-cart-bar"
-  class="hidden fixed left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-[460px] bottom-[72px] lg:bottom-5"
+  class="hidden fixed left-1/2 -translate-x-1/2 z-[55] w-[calc(100%-24px)] max-w-[460px] bottom-[72px] lg:bottom-5"
   style="padding-bottom: env(safe-area-inset-bottom, 0px);"
   aria-live="polite"
 >
@@ -352,7 +352,7 @@ const serializedProducts = JSON.stringify(
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-[#12141D]">Promo code</span>
           <a
-            href="#rate-pass"
+            href="/#rate-pass"
             id="pk-get-pass-link"
             class="rounded-full border border-[#D93F1F]/35 bg-[#FFF0EC] px-3 py-1 text-[11px] font-bold text-[#9E2B14] no-underline hover:bg-[#D93F1F] hover:text-white transition-colors"
           >
@@ -375,13 +375,8 @@ const serializedProducts = JSON.stringify(
 
       <!-- Delivery Mode & Express Customer Details Form -->
       <form id="pk-web-checkout-form" class="space-y-3" novalidate>
-        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Delivery mode">
-          <button type="button" data-cart-mode="address" aria-pressed="true" class="min-h-[42px] rounded-xl border-[1.5px] border-[#12141D] bg-[#12141D] text-xs font-bold text-white">
-            Doorstep delivery
-          </button>
-          <button type="button" data-cart-mode="pickup" aria-pressed="false" class="min-h-[42px] rounded-xl border-[1.5px] border-[#D8DCE6] bg-[#FAF8F3] text-xs font-bold text-[#12141D]">
-            Chala pickup · ₹0
-          </button>
+        <div class="rounded-xl border border-[#D8DCE6] bg-[#FAF8F3] px-3 py-2 text-xs font-semibold text-[#12141D]">
+          Doorstep delivery only · Vapi &amp; Daman
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -525,8 +520,8 @@ const serializedProducts = JSON.stringify(
       if ((couponCode === 'FIRST10' || couponCode === 'APP10') && subtotal >= 50) {
         discount = Math.min(30, Math.round(subtotal * 0.1));
       }
-      const isPickup = deliveryMode === 'pickup' || area.id === 'pickup';
-      const freeUnlocked = isPickup || subtotal >= FREE_THRESHOLD;
+      const isPickup = false;
+      const freeUnlocked = subtotal >= FREE_THRESHOLD;
       const deliveryFee = isPickup ? 0 : freeUnlocked ? 0 : Number(area.fee || 20);
       const nightFee = !isPickup && isLateNightIST() ? 30 : 0;
       const total = Math.max(0, subtotal - discount + deliveryFee + nightFee);
@@ -636,7 +631,7 @@ const serializedProducts = JSON.stringify(
 
       // 4. Cart Dialog contents
       const cartEta = document.getElementById('pk-cart-eta-sub');
-      if (cartEta) cartEta.textContent = sum.isPickup ? 'Self-pickup at Chala Hub · ₹0' : `Delivery in ${area.eta} · ${area.label}`;
+      if (cartEta) cartEta.textContent = `Delivery in ${area.eta} · ${area.label}`;
 
       const savBan = document.getElementById('pk-cart-savings-banner');
       const savAmt = document.getElementById('pk-cart-savings-amt');
@@ -952,12 +947,12 @@ const serializedProducts = JSON.stringify(
             idempotencyKey: `web_${Date.now()}_${sum.count}_${sum.total}`,
             paymentMethod: payMode,
             couponCode: couponCode || undefined,
-            deliveryMode,
+            deliveryMode: 'address',
             localityKey: area.id,
             km: area.km,
             files: [],
             products: sum.items.map((x) => ({ id: x.product.id, qty: x.qty, language: x.lang })),
-            address: { name, phone, street: deliveryMode === 'pickup' ? 'Chala Hub Pickup' : street, pin },
+            address: { name, phone, street, pin },
           }),
         });
         const data = await res.json();
@@ -978,7 +973,7 @@ const serializedProducts = JSON.stringify(
             prefill: { name, contact: phone },
             theme: { color: '#2440E6' },
             handler: async (rzpResp) => {
-              await fetch('/api/order/create', {
+              const verifyRes = await fetch('/api/cart/checkout', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -989,9 +984,18 @@ const serializedProducts = JSON.stringify(
                   razorpay_signature: rzpResp.razorpay_signature,
                 }),
               }).catch(() => null);
+              const verifyData = verifyRes ? await verifyRes.json().catch(() => null) : null;
+              if (!verifyRes?.ok || !verifyData?.ok) {
+                if (errEl) {
+                  errEl.textContent = verifyData?.error || `Payment received for ${data.orderId}, but confirmation is still syncing. Refresh or WhatsApp +91 90167 03180 with ID ${data.orderId}.`;
+                  errEl.classList.remove('hidden');
+                }
+                if (submitBtn) { submitBtn.disabled = false; renderUI(); }
+                return;
+              }
               cart = {};
               saveCart();
-              window.location.href = `/track?orderId=${encodeURIComponent(data.orderId)}`;
+              window.location.href = verifyData.redirectUrl || `/order/success?order=${encodeURIComponent(data.orderId)}`;
             },
           });
           rzp.open();
@@ -1001,7 +1005,7 @@ const serializedProducts = JSON.stringify(
 
         cart = {};
         saveCart();
-        window.location.href = `/track?orderId=${encodeURIComponent(data.orderId)}`;
+        window.location.href = data.redirectUrl || `/order/success?order=${encodeURIComponent(data.orderId)}`;
       } catch (err) {
         if (errEl) {
           errEl.textContent = err?.message || 'Checkout failed. Please retry.';

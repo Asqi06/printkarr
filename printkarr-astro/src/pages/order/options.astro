@@ -48,7 +48,7 @@ if (sessionUser && runtime.DB) {
 
 <MarketingLayout
   title="Choose Print Options | PrintKarr"
-  description="Configure B&W (₹3/side) or colour (₹6/side), paper GSM, binding, and dynamic distance delivery from Sarjan Residency, Chala, Vapi."
+  description="Configure B&W (₹3/side) or colour (₹6/side), paper GSM, binding, and doorstep delivery across Vapi & Daman."
   canonical="/order/options"
   noIndex={true}
   noFollow={true}
@@ -396,15 +396,15 @@ if (sessionUser && runtime.DB) {
               </div>
             </div>
 
-            <!-- Delivery / Pickup Details Card -->
+            <!-- Delivery Details Card -->
             <div class="pk-card p-6 space-y-4">
               <div class="flex items-center justify-between">
-                <h2 class="text-lg font-medium tracking-[-0.02em] text-ink">2. Delivery or pickup</h2>
-                <span class="text-xs text-ink-muted">Pickup Hub: Chala (10 AM – 10 PM)</span>
+                <h2 class="text-lg font-medium tracking-[-0.02em] text-ink">2. Doorstep delivery</h2>
+                <span class="text-xs text-ink-muted">Delivery only · Vapi &amp; Daman</span>
               </div>
 
               <!-- Delivery Mode Selection -->
-              <div class="pk-seg w-full grid grid-cols-3" data-pk-seg>
+              <div class="pk-seg w-full grid grid-cols-2" data-pk-seg>
                 <label class="pk-seg-item cursor-pointer">
                   <input type="radio" name="delivery_mode" value="address" checked class="sr-only peer" />
                   <span class="block text-center py-2.5 px-2.5 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
@@ -417,25 +417,10 @@ if (sessionUser && runtime.DB) {
                     Express (+₹25)
                   </span>
                 </label>
-                <label class="pk-seg-item cursor-pointer">
-                  <input type="radio" name="delivery_mode" value="pickup" class="sr-only peer" />
-                  <span class="block text-center py-2.5 px-2.5 rounded-[8px] border border-transparent text-xs font-semibold text-ink-2 peer-checked:bg-ink peer-checked:text-paper transition-colors">
-                    Chala Pickup (₹0)
-                  </span>
-                </label>
               </div>
 
-              <!-- Pickup Hub Details Banner (shown when pickup selected) -->
-              <div id="pickup-info-card" class="hidden p-4 rounded-[10px] bg-tray border border-line text-xs text-ink space-y-1">
-                <p class="font-semibold flex items-center gap-1.5">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-                  </svg>
-                  Free Self-Pickup Hub:
-                </p>
-                <p class="font-medium text-ink">Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191</p>
-                <p class="text-ink-muted">Zero delivery charges &amp; zero late-night fee. Your document will be securely packed and ready at the desk.</p>
-              </div>
+              <!-- Self-pickup disabled notice (keeps pickupInfo element harmlessly hidden for JS) -->
+              <div id="pickup-info-card" class="hidden"></div>
 
               <!-- Contact Name and Phone -->
               <div class="grid sm:grid-cols-2 gap-3.5">
@@ -463,7 +448,7 @@ if (sessionUser && runtime.DB) {
                     </button>
                   </div>
                   <select id="opt-locality" name="locality" class="pk-input text-sm">
-                    <optgroup label="Vapi Localities (from Sarjan Residency, Chala)">
+                    <optgroup label="Vapi Localities">
                       <option value="chala" selected>Chala / Saga Casa / Sarjan Residency (~1.0 km)</option>
                       <option value="gunjan">Gunjan / Koparli Road / Galaxy High St (~2.8 km)</option>
                       <option value="rofel">ROFEL Campus / Namdha / College Hostels (~2.2 km)</option>
@@ -1096,7 +1081,7 @@ if (sessionUser && runtime.DB) {
         pageRangeMsg.className = sel.valid ? 'text-[11px] text-ink mt-1' : 'text-[11px] text-error mt-1';
       }
 
-      const isPickup = mode === 'pickup';
+      const isPickup = false;
       addrWrap?.classList.toggle('hidden', isPickup);
       pickupInfo?.classList.toggle('hidden', !isPickup);
       if (addrInput) addrInput.required = !isPickup;

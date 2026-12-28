@@ -13,7 +13,7 @@ const zoneKeys = ['chala', 'rofel', 'gunjan', 'station', 'gidc_ph1_2', 'chanod',
 const zones = zoneKeys.map((key) => ({
   name: LOCALITIES[key].shortName,
   eta: LOCALITIES[key].eta,
-  fee: key === 'chala' ? `₹${getLocalityFee(key)} (Pickup ₹0)` : `₹${getLocalityFee(key)}`,
+  fee: `₹${getLocalityFee(key)}`,
 }));
 ---
 
@@ -25,22 +25,14 @@ const zones = zoneKeys.map((key) => ({
           {t.coverageTitle}
         </h2>
         <p class="text-sm leading-relaxed text-[#4F5359]">
-          Printed fresh at <strong class="text-[#111315]">Sarjan Residency, near Saga Casa, Chala, Vapi (396191)</strong>. Delivery starts at ₹20 (+₹6/km), free above ₹{FREE_DELIVERY_THRESHOLD}, or ₹0 pickup ({CHALA_HUB_HOURS}).
+          Doorstep delivery across <strong class="text-[#111315]">Vapi &amp; Daman</strong>. Delivery starts at ₹20 (+₹6/km), free above ₹{FREE_DELIVERY_THRESHOLD}. (Walk-in hub pickup is currently closed.)
         </p>
         <p class="text-xs text-[#6B7077]">
-          {NIGHT_FEE_WINDOW} night doorstep orders carry a +₹{NIGHT_RIDER_FEE} night-rider fee (₹0 for pickup).
+          {NIGHT_FEE_WINDOW} night doorstep orders carry a +₹{NIGHT_RIDER_FEE} night-rider fee.
         </p>
         <div class="pt-2 flex flex-wrap gap-2.5">
           <a href={localizePath('/order', lang)} class="pk-press-btn pk-press-btn--coral text-xs min-h-[44px] px-5">
             Upload PDF &amp; see price
-          </a>
-          <a
-            href="https://maps.google.com/?q=Sarjan+Residency+Chala+Vapi+396191"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="pk-press-btn pk-press-btn--paper text-xs min-h-[44px] px-4"
-          >
-            Chala Desk Maps
           </a>
         </div>
       </div>

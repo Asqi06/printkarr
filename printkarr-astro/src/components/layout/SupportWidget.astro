@@ -38,14 +38,14 @@ const uiCopy: Record<
     humanHelp: 'Prefer WhatsApp?',
     chatWhatsapp: 'WhatsApp',
     welcomeTitle: 'Ask PrintBot anything before you order.',
-    welcomeBody: 'Check B&W or colour rates, mixed PDF page splitting, binding options, Chala ₹0 pickup, or Vapi & Daman delivery timing.',
+    welcomeBody: 'Check B&W or colour rates, mixed PDF page splitting, binding options, or Vapi & Daman doorstep delivery timing.',
     placeholder: 'Ask about rates, binding, or delivery…',
     clearChat: 'Clear',
     typingText: 'PrintBot is checking…',
     chips: [
       { label: 'Rates & discounts', question: 'What are your xerox and printing rates?' },
       { label: 'Delivery areas', question: 'Where do you deliver and what are delivery charges?' },
-      { label: 'Free pickup hub', question: 'Where is the Chala pickup hub for free pickup?' },
+      { label: 'Binding options', question: 'What binding and paper options do you offer?' },
       { label: 'How to order', question: 'How do I place an order online?' },
     ],
   },
@@ -57,14 +57,14 @@ const uiCopy: Record<
     humanHelp: 'સીધી મદદ જોઈએ છે?',
     chatWhatsapp: 'WhatsApp',
     welcomeTitle: 'ઓર્ડર પહેલા PrintBot ને કંઈ પણ પૂછો.',
-    welcomeBody: 'B&W/કલર ભાવ, મિક્સ્ડ PDF સ્પ્લિટ, બાઇન્ડિંગ, ચાલા ₹0 પિકઅપ અથવા વાપી-દમણ ડિલિવરી વિશે પૂછો.',
-    placeholder: 'ભાવ, ડિલિવરી કે પિકઅપ વિશે પૂછો…',
+    welcomeBody: 'B&W/કલર ભાવ, મિક્સ્ડ PDF સ્પ્લિટ, બાઇન્ડિંગ અથવા વાપી-દમણ ડિલિવરી વિશે પૂછો.',
+    placeholder: 'ભાવ, ડિલિવરી કે બાઇન્ડિંગ વિશે પૂછો…',
     clearChat: 'સાફ કરો',
     typingText: 'PrintBot ચેક કરી રહ્યું છે…',
     chips: [
       { label: 'ભાવ અને ડિસ્કાઉન્ટ', question: 'What are your xerox and printing rates?' },
       { label: 'ડિલિવરી વિસ્તારો', question: 'Where do you deliver and what are delivery charges?' },
-      { label: 'ફ્રી પિકઅપ હબ', question: 'Where is the Chala pickup hub for free pickup?' },
+      { label: 'બાઇન્ડિંગ વિકલ્પો', question: 'What binding and paper options do you offer?' },
       { label: 'ઓર્ડર કેવી રીતે કરવો', question: 'How do I place an order online?' },
     ],
   },
@@ -76,14 +76,14 @@ const uiCopy: Record<
     humanHelp: 'Direct baat karni hai?',
     chatWhatsapp: 'WhatsApp',
     welcomeTitle: 'Order se pehle PrintBot se kuch bhi poochein.',
-    welcomeBody: 'B&W/colour rates, mixed PDF page split, binding, Chala ₹0 pickup ya Vapi/Daman delivery timing check karein.',
+    welcomeBody: 'B&W/colour rates, mixed PDF page split, binding ya Vapi/Daman doorstep delivery timing check karein.',
     placeholder: 'Rates, binding ya delivery poochein…',
     clearChat: 'Clear',
     typingText: 'PrintBot check kar raha hai…',
     chips: [
       { label: 'Rates & discount', question: 'What are your xerox and printing rates?' },
       { label: 'Delivery areas', question: 'Where do you deliver and what are delivery charges?' },
-      { label: 'Free pickup hub', question: 'Where is the Chala pickup hub for free pickup?' },
+      { label: 'Binding options', question: 'What binding and paper options do you offer?' },
       { label: 'Order kaise karein', question: 'How do I place an order online?' },
     ],
   },
@@ -96,14 +96,14 @@ const t = uiCopy[lang];
   id="pk-support-widget"
   data-is-home={isHome ? '1' : '0'}
   aria-label="PrintBot help desk"
-  class="fixed bottom-[76px] right-3 lg:bottom-5 lg:right-5 z-40 font-sans flex flex-col items-end pointer-events-none transition-all duration-200"
+  class="fixed bottom-[76px] right-3 lg:bottom-5 lg:right-5 font-sans flex flex-col items-end pointer-events-none transition-all duration-200"
 >
   <!-- Compact Help Launcher (Icon-only on small mobile so it never blocks inputs or Hero CTAs) -->
   <button
     id="pk-chat-open-btn"
     type="button"
     data-track="Open PrintBot"
-    class="pointer-events-auto group inline-flex h-11 w-11 sm:w-auto sm:px-4 items-center justify-center gap-2 rounded-full border border-[#2C3036] bg-[#111315] text-[#F7F6F2] shadow-[0_8px_20px_-6px_rgba(17,19,21,0.38)] transition-all duration-200 hover:bg-[#D93F1F] hover:text-white hover:border-[#D93F1F] active:scale-95 cursor-pointer"
+    class="pointer-events-auto relative z-40 group inline-flex h-11 w-11 sm:w-auto sm:px-4 items-center justify-center gap-2 rounded-full border border-[#2C3036] bg-[#111315] text-[#F7F6F2] shadow-[0_8px_20px_-6px_rgba(17,19,21,0.38)] transition-all duration-200 hover:bg-[#D93F1F] hover:text-white hover:border-[#D93F1F] active:scale-95 cursor-pointer"
     aria-expanded="false"
     aria-controls="pk-chat-drawer"
     aria-label={t.openLabel}
@@ -126,7 +126,7 @@ const t = uiCopy[lang];
   <!-- Chat Drawer -->
   <div
     id="pk-chat-drawer"
-    class="pointer-events-auto hidden fixed bottom-4 right-4 lg:bottom-5 lg:right-5 w-[calc(100vw-32px)] sm:w-[390px] h-[520px] max-h-[82dvh] flex-col rounded-[20px] bg-sheet border border-line-strong shadow-[0_24px_60px_-14px_rgba(17,19,21,0.34)] overflow-hidden z-[60]"
+    class="pointer-events-auto hidden fixed bottom-4 inset-x-3 sm:inset-x-auto sm:right-5 lg:bottom-5 sm:w-[390px] h-[520px] max-h-[82dvh] flex-col rounded-[20px] bg-sheet border border-line-strong shadow-[0_24px_60px_-14px_rgba(17,19,21,0.34)] overflow-hidden z-[70]"
     role="dialog"
     aria-modal="true"
     aria-label={t.title}
