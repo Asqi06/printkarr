@@ -233,12 +233,12 @@ function langSwitchHref(target: Lang): string {
 )}
 
 <dialog id="pk-menu" class="pk-menu-dialog pk-cinematic-light" aria-labelledby="pk-menu-title">
-  <div class="pk-menu-inner">
-    <div class="flex items-center justify-between gap-4" data-menu-item style="--menu-delay: 20ms;">
+  <div class="pk-menu-header">
+    <div class="mx-auto flex w-full max-w-[78rem] items-center justify-between gap-4" data-menu-item style="--menu-delay: 20ms;">
       <Brand href={homeHref} size="md" />
       <button
         type="button"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#111315] text-white transition-transform hover:scale-105 hover:rotate-90 active:scale-95 duration-200 cursor-pointer"
+        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#111315] text-white transition-transform hover:scale-105 hover:rotate-90 active:scale-95 duration-200 cursor-pointer"
         aria-label="Close menu"
         data-menu-close
       >
@@ -248,67 +248,71 @@ function langSwitchHref(target: Lang): string {
         </svg>
       </button>
     </div>
+  </div>
 
-    <h2 id="pk-menu-title" class="sr-only">Site menu</h2>
+  <div class="pk-menu-inner">
+    <div class="mx-auto w-full max-w-[78rem]">
+      <h2 id="pk-menu-title" class="sr-only">Site menu</h2>
 
-    {isTranslatedPage && (
-      <div class="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label={t.languageLabel} data-menu-item style="--menu-delay: 50ms;">
-        {SUPPORTED_LANGS.map((code) => {
-          const active = code === lang;
-          const meta = LANG_META[code];
-          return (
-            <a
-              href={langSwitchHref(code)}
-              hreflang={code !== 'hinglish' ? meta.hreflang : undefined}
-              lang={meta.htmlLang}
-              data-lang-switch={code}
-              aria-current={active ? 'true' : undefined}
-              class:list={[
-                'inline-flex min-h-[38px] items-center rounded-full border px-4 text-xs font-semibold no-underline transition-colors',
-                active
-                  ? 'border-[#111315] bg-[#111315] text-white'
-                  : 'border-[#E3E1DA] bg-white text-[#111315] hover:border-[#111315]',
-              ]}
-            >
-              {meta.label}
-            </a>
-          );
-        })}
-      </div>
-    )}
+      {isTranslatedPage && (
+        <div class="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={t.languageLabel} data-menu-item style="--menu-delay: 50ms;">
+          {SUPPORTED_LANGS.map((code) => {
+            const active = code === lang;
+            const meta = LANG_META[code];
+            return (
+              <a
+                href={langSwitchHref(code)}
+                hreflang={code !== 'hinglish' ? meta.hreflang : undefined}
+                lang={meta.htmlLang}
+                data-lang-switch={code}
+                aria-current={active ? 'true' : undefined}
+                class:list={[
+                  'inline-flex min-h-[38px] items-center rounded-full border px-4 text-xs font-semibold no-underline transition-colors',
+                  active
+                    ? 'border-[#111315] bg-[#111315] text-white'
+                    : 'border-[#E3E1DA] bg-white text-[#111315] hover:border-[#111315]',
+                ]}
+              >
+                {meta.label}
+              </a>
+            );
+          })}
+        </div>
+      )}
 
-    <nav class="mt-5 grid grid-cols-1 md:grid-cols-2 md:gap-x-10 overflow-y-auto" aria-label="Full site">
-      {menuLinks.map((link, i) => (
-        <a
-          href={link.href}
-          data-menu-item
-          style={`--menu-delay: ${Math.min(340, 65 + i * 18)}ms;`}
-          class="group flex items-center justify-between gap-4 border-b border-[#E3E1DA] py-3 sm:py-3.5 no-underline hover:text-[#D93F1F] transition-colors"
-          aria-current={isActive(link.base) ? 'page' : undefined}
-        >
-          <span class="text-lg sm:text-2xl font-bold tracking-[-0.03em] text-[#111315] group-hover:text-[#D93F1F] group-hover:translate-x-1.5 transition-all duration-200" style="font-family: var(--font-family-heading);">
-            {link.label}
-          </span>
-          <span class="pk-mono shrink-0 text-xs font-bold text-[#6B7077] group-hover:text-[#D93F1F] transition-colors">
-            {String(i + 1).padStart(2, '0')}
-          </span>
-        </a>
-      ))}
-    </nav>
+      <nav class="mt-3 grid grid-cols-1 md:grid-cols-2 md:gap-x-10 min-w-0" aria-label="Full site">
+        {menuLinks.map((link, i) => (
+          <a
+            href={link.href}
+            data-menu-item
+            style={`--menu-delay: ${Math.min(340, 65 + i * 18)}ms;`}
+            class="group flex min-w-0 items-center justify-between gap-4 border-b border-[#E3E1DA] py-3 sm:py-3.5 no-underline hover:text-[#D93F1F] transition-colors"
+            aria-current={isActive(link.base) ? 'page' : undefined}
+          >
+            <span class="min-w-0 text-base sm:text-xl md:text-2xl font-bold leading-snug tracking-[-0.03em] text-[#111315] group-hover:text-[#D93F1F] group-hover:translate-x-1.5 transition-all duration-200" style="font-family: var(--font-family-heading);">
+              {link.label}
+            </span>
+            <span class="pk-mono shrink-0 text-xs font-bold text-[#6B7077] group-hover:text-[#D93F1F] transition-colors">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+          </a>
+        ))}
+      </nav>
 
-    <div class="mt-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between" data-menu-item style="--menu-delay: 260ms;">
-      <div class="flex flex-wrap gap-3">
-        <a href={orderHref} class="pk-cta-shimmer pk-press-btn pk-press-btn--coral px-6 text-sm" data-menu-close>
-          Upload PDF &amp; see price
-        </a>
-        <a href={accountHref} class="pk-press-btn pk-press-btn--paper px-6 text-sm" data-menu-close>
-          {isCustomerSession ? t.account : t.login}
-        </a>
-      </div>
-      <div class="text-xs leading-relaxed text-[#4F5359]">
-        <p class="font-semibold text-[#111315]">PrintKarr · Prop. Anirudh A Verma</p>
-        <p><a href="tel:+919016703180" class="pk-mono font-bold text-[#111315] no-underline">+91 90167 03180</a></p>
-        <p>Doorstep delivery across Vapi &amp; Daman</p>
+      <div class="mt-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between" data-menu-item style="--menu-delay: 260ms;">
+        <div class="flex flex-wrap gap-3">
+          <a href={orderHref} class="pk-cta-shimmer pk-press-btn pk-press-btn--coral px-6 text-sm" data-menu-close>
+            Upload PDF &amp; see price
+          </a>
+          <a href={accountHref} class="pk-press-btn pk-press-btn--paper px-6 text-sm" data-menu-close>
+            {isCustomerSession ? t.account : t.login}
+          </a>
+        </div>
+        <div class="text-xs leading-relaxed text-[#4F5359]">
+          <p class="font-semibold text-[#111315]">PrintKarr · Prop. Anirudh A Verma</p>
+          <p><a href="tel:+919016703180" class="pk-mono font-bold text-[#111315] no-underline">+91 90167 03180</a></p>
+          <p>Doorstep delivery across Vapi &amp; Daman</p>
+        </div>
       </div>
     </div>
   </div>
@@ -327,6 +331,8 @@ function langSwitchHref(target: Lang): string {
       if (typeof dialog.showModal === 'function' && !dialog.open) {
         dialog.removeAttribute('data-closing');
         dialog.classList.remove('is-menu-entered');
+        const inner = dialog.querySelector('.pk-menu-inner');
+        if (inner) inner.scrollTop = 0;
         dialog.showModal();
         document.documentElement.classList.add('pk-no-scroll');
         requestAnimationFrame(function () {

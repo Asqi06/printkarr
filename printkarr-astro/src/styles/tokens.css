@@ -1012,11 +1012,14 @@
 }
 
 /* Menu drawer dialog — silky curtain open/close with top-layer transitions */
-.pk-menu-dialog {
+.pk-menu-dialog,
+.pk-menu-dialog.pk-cinematic-light {
   width: 100%;
   max-width: none;
+  height: 100vh;
   height: 100dvh;
-  max-height: none;
+  max-height: 100vh;
+  max-height: 100dvh;
   margin: 0;
   padding: 0;
   border: 0;
@@ -1025,8 +1028,12 @@
   overscroll-behavior: contain;
   position: fixed;
   inset: 0;
-  overflow-y: auto;
-  overflow-x: clip;
+  overflow: hidden;
+}
+
+.pk-menu-dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 
 .pk-menu-dialog::backdrop {
@@ -1112,17 +1119,35 @@
   }
 }
 
+.pk-menu-header {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 0.875rem;
+  border-bottom: 1px solid rgba(227, 225, 218, 0.75);
+}
+
 .pk-menu-inner {
+  flex: 1 1 auto;
+  min-height: 0;
   position: relative;
   z-index: 2;
-  max-width: 78rem;
-  margin-inline: auto;
-  padding: 1.5rem 1.25rem 3rem;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: clip;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem 1.25rem calc(2.75rem + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 640px) {
+  .pk-menu-header {
+    padding: calc(1.5rem + env(safe-area-inset-top)) 2rem 1rem;
+  }
+
   .pk-menu-inner {
-    padding: 2rem 2rem 3rem;
+    padding: 1.25rem 2rem calc(3rem + env(safe-area-inset-bottom));
   }
 }
 
