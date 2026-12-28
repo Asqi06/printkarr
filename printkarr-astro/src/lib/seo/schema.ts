@@ -108,7 +108,7 @@ export function buildDefaultOfferCatalog() {
         url: `${SITE_URL}/printing-in-vapi`,
         itemOffered: {
           '@type': 'Service',
-          name: 'Doorstep Delivery (₹20 base up to 2 km + ₹6/km, FREE above ₹149; +₹30 night 11:30 PM–6 AM; ₹0 Chala pickup 10 AM–10 PM)',
+          name: 'Doorstep Delivery (₹20 base up to 2 km + ₹6/km, FREE above ₹149; +₹30 night 11:30 PM–6 AM)',
         },
       },
       {

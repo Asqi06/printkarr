@@ -143,6 +143,6 @@ describe('SEO title & local service metadata invariants', () => {
     );
     expect(deliveryOffer?.itemOffered?.name).toContain('₹20 base');
     expect(deliveryOffer?.itemOffered?.name).toContain('₹149');
-    expect(deliveryOffer?.itemOffered?.name).toContain('10 AM–10 PM');
+    expect(deliveryOffer?.itemOffered?.name).not.toContain('pickup');
   });
 });

@@ -5,7 +5,6 @@ import PenguinMascot from '../ui/PenguinMascot.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { COPY, LANG_META, localizePath, type Lang } from '../../lib/i18n';
 import {
-  CHALA_HUB_HOURS,
   FREE_DELIVERY_THRESHOLD,
   LOCALITIES,
   NIGHT_FEE_WINDOW,
@@ -45,34 +44,18 @@ const areaKeys = [
   'daman_moti',
 ] as const;
 
-const areas = [
-  {
-    id: 'chala',
-    label: LOCALITIES.chala.shortName,
-    eta: LOCALITIES.chala.eta,
-    fee: getLocalityFee('chala'),
-    km: LOCALITIES.chala.approxKm,
-  },
-  {
-    id: 'pickup',
-    label: 'Chala Hub Pickup',
-    eta: CHALA_HUB_HOURS,
-    fee: 0,
-    km: 0,
-  },
-  ...areaKeys.slice(1).map((key) => ({
-    id: key,
-    label: LOCALITIES[key].shortName,
-    eta: LOCALITIES[key].eta,
-    fee: getLocalityFee(key),
-    km: LOCALITIES[key].approxKm,
-  })),
-];
+const areas = areaKeys.map((key) => ({
+  id: key,
+  label: LOCALITIES[key].shortName,
+  eta: LOCALITIES[key].eta,
+  fee: getLocalityFee(key),
+  km: LOCALITIES[key].approxKm,
+}));
 
 const zones = areaKeys.map((key) => ({
   name: LOCALITIES[key].shortName,
   eta: LOCALITIES[key].eta,
-  fee: key === 'chala' ? `₹${getLocalityFee(key)} (Pickup ₹0)` : `₹${getLocalityFee(key)}`,
+  fee: `₹${getLocalityFee(key)}`,
 }));
 
 const rateRows = [
@@ -102,11 +85,11 @@ const heroCopy = {
     ctaPrimary: 'Upload PDF & see price',
     ctaSecondary: 'WhatsApp PDF',
     estimatorTitle: 'Check your exact PDF printout & xerox bill.',
-    estimatorSub: `Automatic bulk tiers for students & Vapi GIDC offices. Free doorstep delivery above ₹${FREE_DELIVERY_THRESHOLD}, or ₹0 Chala hub pickup.`,
+    estimatorSub: `Automatic bulk tiers for students & Vapi GIDC offices. Free doorstep delivery above ₹${FREE_DELIVERY_THRESHOLD}.`,
     craftTitle: 'PDF prints, spiral binding & bulk rates.',
     craftSub: 'A real operator at our Chala, Vapi desk checks margins, mixed colour pages, and binding before ink hits paper.',
     deliveryTitle: 'Fast printout delivery across Vapi, GIDC & Daman.',
-    deliverySub: `Dispatched straight from Sarjan Residency, Chala (396191). Free delivery above ₹${FREE_DELIVERY_THRESHOLD}, or pick up at ₹0 (${CHALA_HUB_HOURS}).`,
+    deliverySub: `Dispatched straight from Chala, Vapi (396191). Doorstep delivery only — FREE above ₹${FREE_DELIVERY_THRESHOLD}.`,
   },
   gu: {
     h1Line1: 'વાપી અને દમણમાં ઓનલાઈન પ્રિન્ટ.',
@@ -116,11 +99,11 @@ const heroCopy = {
     ctaPrimary: 'PDF અપલોડ & ભાવ જુઓ',
     ctaSecondary: 'WhatsApp પર મોકલો',
     estimatorTitle: 'અપલોડ કરતા પહેલા પાક્કું પ્રિન્ટ બિલ જુઓ.',
-    estimatorSub: `બલ્ક ડિસ્કાઉન્ટ ઓટોમેટિક લાગુ પડે છે. ₹${FREE_DELIVERY_THRESHOLD}+ પર ફ્રી ડિલિવરી અથવા ₹0 હબ પિકઅપ.`,
+    estimatorSub: `બલ્ક ડિસ્કાઉન્ટ ઓટોમેટિક લાગુ પડે છે. ₹${FREE_DELIVERY_THRESHOLD}+ પર ફ્રી ઘરે ડિલિવરી.`,
     craftTitle: 'PDF પ્રિન્ટ, સ્પાયરલ બાઈન્ડિંગ અને બલ્ક ભાવ.',
     craftSub: 'ચાલા ડેસ્ક પર ઓપરેટર જાતે માર્જિન, કલર પેજ અને બાઈન્ડિંગ ચેક કરીને પ્રિન્ટ કરે છે.',
     deliveryTitle: 'વાપી, GIDC અને દમણમાં ઝડપી પ્રિન્ટ ડિલિવરી.',
-    deliverySub: `સરજન રેસીડેન્સી, ચાલાથી સીધી ડિલિવરી. ₹${FREE_DELIVERY_THRESHOLD}+ પર ફ્રી ડિલિવરી અથવા ₹0 પિકઅપ.`,
+    deliverySub: `ચાલા, વાપીથી સીધી ડિલિવરી. ફક્ત ઘરે ડિલિવરી — ₹${FREE_DELIVERY_THRESHOLD}+ પર ફ્રી.`,
   },
   hinglish: {
     h1Line1: 'Vapi & Daman mein online print.',
@@ -130,11 +113,11 @@ const heroCopy = {
     ctaPrimary: 'Upload PDF & see price',
     ctaSecondary: 'WhatsApp PDF',
     estimatorTitle: 'Upload karne se pehle pakka bill dekho.',
-    estimatorSub: `Bulk discount apne aap lagta hai. ₹${FREE_DELIVERY_THRESHOLD}+ par free delivery, ya ₹0 Chala hub pickup.`,
+    estimatorSub: `Bulk discount apne aap lagta hai. ₹${FREE_DELIVERY_THRESHOLD}+ par free doorstep delivery.`,
     craftTitle: 'PDF print, spiral binding & seedhe rates.',
     craftSub: 'Chala desk par real operator margins, mixed colour pages aur binding check karke print karta hai.',
     deliveryTitle: 'Vapi, GIDC aur Daman mein fast print delivery.',
-    deliverySub: `Sarjan Residency, Chala se seedha dispatch. ₹${FREE_DELIVERY_THRESHOLD}+ par free delivery ya ₹0 self-pickup.`,
+    deliverySub: `Chala, Vapi se seedha dispatch. Sirf doorstep delivery — ₹${FREE_DELIVERY_THRESHOLD}+ par free.`,
   },
 }[lang];
 
@@ -253,7 +236,7 @@ const formatDate = (iso: string) => {
                 >
                   {areas.map((a) => (
                     <option value={a.id} data-eta={a.eta} data-fee={a.fee} data-km={a.km} data-label={a.label}>
-                      {a.label} ({a.fee === 0 ? '₹0 pickup' : `₹${a.fee}`})
+                      {a.label} (₹{a.fee})
                     </option>
                   ))}
                 </select>
@@ -268,7 +251,7 @@ const formatDate = (iso: string) => {
             </div>
 
             <div id="pk-night-pill" class="hidden rounded-[12px] bg-[#FFF0EC] border border-[#D93F1F]/25 px-3.5 py-2 text-xs font-semibold text-[#9E2B14]">
-              {NIGHT_FEE_WINDOW} night rider: +₹{NIGHT_RIDER_FEE} (Chala Hub Pickup ₹0)
+              {NIGHT_FEE_WINDOW} night rider: +₹{NIGHT_RIDER_FEE} (doorstep delivery only)
             </div>
           </div>
 
@@ -291,7 +274,7 @@ const formatDate = (iso: string) => {
                 <span class="text-white/30" aria-hidden="true">/</span>
                 <span class="pk-mono text-xs font-bold text-white whitespace-nowrap">FREE DELIVERY ABOVE ₹{FREE_DELIVERY_THRESHOLD}</span>
                 <span class="text-white/30" aria-hidden="true">/</span>
-                <span class="pk-mono text-xs font-bold text-[#F26444] whitespace-nowrap">CHALA HUB PICKUP ₹0</span>
+                <span class="pk-mono text-xs font-bold text-[#F26444] whitespace-nowrap">DOORSTEP DELIVERY ONLY</span>
                 <span class="text-white/30" aria-hidden="true">/</span>
                 <span class="pk-mono text-xs font-bold text-white whitespace-nowrap">500+ BULK AT ₹1.50/SIDE</span>
                 <span class="text-white/30" aria-hidden="true">/</span>
@@ -385,7 +368,7 @@ const formatDate = (iso: string) => {
                 Delivered crisp to your gate, file auto-deleted right after.
               </h3>
               <p class="text-sm sm:text-base text-[#4F5359] max-w-[54ch]">
-                Local rider dispatches from Sarjan Residency, Chala across Vapi, GIDC and Daman. Free delivery above ₹{FREE_DELIVERY_THRESHOLD}, or ₹0 self-pickup.
+                Local rider dispatches from Chala, Vapi across Vapi, GIDC and Daman. Doorstep delivery only — FREE above ₹{FREE_DELIVERY_THRESHOLD}.
               </p>
             </div>
             <div class="md:col-span-4 flex md:justify-end">
@@ -722,19 +705,31 @@ const formatDate = (iso: string) => {
 
         {googleSnap.reviews && googleSnap.reviews.length > 0 ? (
           <div class="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory pk-swipe-rail pb-2 -mx-4 px-4 md:mx-0 md:px-0">
-            {googleSnap.reviews.slice(0, 6).map((rev) => (
-              <article data-reveal-item class="shrink-0 w-[82vw] max-w-[320px] md:w-auto md:max-w-none snap-start rounded-[20px] border border-[#E3E1DA] bg-white p-5 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5">
-                <p class="text-sm sm:text-[0.95rem] leading-relaxed text-[#111315] line-clamp-3">
-                  “{rev.text || 'Crisp printouts and fast delivery in Vapi.'}”
-                </p>
-                <div class="pt-3.5 border-t border-[#E3E1DA] flex items-center justify-between text-xs">
-                  <strong class="font-bold text-[#111315] truncate">{cleanAuthorName(rev.author)}</strong>
-                  <span class="pk-mono text-[#4F5359] shrink-0">
-                    {rev.rating || 5}.0 ★ · {rev.relativeTime || formatDate(rev.publishTime)}
-                  </span>
-                </div>
-              </article>
-            ))}
+            {googleSnap.reviews.slice(0, 6).map((rev) => {
+              const text = String(rev.text || 'Crisp printouts and fast delivery in Vapi.');
+              const isLong = text.length > 180;
+              return (
+                <article data-reveal-item class="shrink-0 w-[82vw] max-w-[320px] md:w-auto md:max-w-none snap-start rounded-[20px] border border-[#E3E1DA] bg-white p-5 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5">
+                  {isLong ? (
+                    <div class="text-sm sm:text-[0.95rem] leading-relaxed text-[#111315]">
+                      <p>“{text.slice(0, 180).trimEnd()}…”</p>
+                      <details class="mt-2">
+                        <summary class="text-xs font-semibold text-[#D93F1F] cursor-pointer">Read full review</summary>
+                        <p class="mt-2 text-sm sm:text-[0.95rem] leading-relaxed text-[#111315]">“{text}”</p>
+                      </details>
+                    </div>
+                  ) : (
+                    <p class="text-sm sm:text-[0.95rem] leading-relaxed text-[#111315]">“{text}”</p>
+                  )}
+                  <div class="pt-3.5 border-t border-[#E3E1DA] flex items-center justify-between gap-2 text-xs">
+                    <strong class="font-bold text-[#111315] truncate">{cleanAuthorName(rev.authorName)}</strong>
+                    <span class="pk-mono text-[#4F5359] shrink-0">
+                      {rev.rating || 5}.0 ★ · {rev.relativeTime || formatDate(rev.publishTime)}
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         ) : (
           <p class="text-sm text-[#4F5359]">
@@ -990,9 +985,7 @@ const formatDate = (iso: string) => {
       try { localStorage.setItem('pk_web_area_v1', JSON.stringify(detail)); } catch {}
       window.dispatchEvent(new CustomEvent('pk:area-change', { detail: detail }));
       if (userChangedArea) {
-        var msg = detail.fee === 0
-          ? 'Chala hub pickup ₹0 hai! Seedha Chala aao, garam-garam print ready milega!'
-          : 'Done! ' + detail.label + ' mein ' + detail.eta + ' mein print pahuncha dunga, kaha chalke jaaoge!';
+        var msg = 'Done! ' + detail.label + ' mein ' + detail.eta + ' mein print pahuncha dunga, kaha chalke jaaoge!';
         window.dispatchEvent(new CustomEvent('pk:penguin-say', { detail: { text: msg, badge: detail.eta, stage: 'hero' } }));
       }
       updateCalc();
@@ -1001,7 +994,9 @@ const formatDate = (iso: string) => {
     if (areaSelect) {
       try {
         var saved = JSON.parse(localStorage.getItem('pk_web_area_v1') || 'null');
-        if (saved && saved.id) areaSelect.value = saved.id;
+        if (saved && saved.id && saved.id !== 'pickup' && areaSelect.querySelector('option[value="' + saved.id + '"]')) {
+          areaSelect.value = saved.id;
+        }
       } catch {}
       areaSelect.addEventListener('change', function () {
         userChangedArea = true;

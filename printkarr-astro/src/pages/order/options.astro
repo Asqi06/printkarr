@@ -1182,15 +1182,10 @@ if (sessionUser && runtime.DB) {
       document.getElementById('sum-bulk').textContent = '-' + inr(bulkSaved);
 
       const delLabel = document.getElementById('sum-delivery-label');
-      if (isPickup) {
-        delLabel.textContent = 'Pickup (Chala Hub · 10 AM–10 PM)';
-        document.getElementById('sum-delivery').textContent = 'FREE';
-      } else {
-        delLabel.textContent = freeDeliveryApplied
-          ? `Delivery (${deliveryKm} km · FREE above ₹${freeDeliveryThreshold})`
-          : `Delivery (${deliveryKm} km)`;
-        document.getElementById('sum-delivery').textContent = freeDeliveryApplied ? 'FREE' : inr(deliveryTotal);
-      }
+      delLabel.textContent = freeDeliveryApplied
+        ? `Delivery (${deliveryKm} km · FREE above ₹${freeDeliveryThreshold})`
+        : `Delivery (${deliveryKm} km)`;
+      document.getElementById('sum-delivery').textContent = freeDeliveryApplied ? 'FREE' : inr(deliveryTotal);
 
       const lateNightRow = document.getElementById('sum-late-night-row');
       const lateNightBadge = document.getElementById('late-night-badge');
