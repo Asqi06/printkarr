@@ -331,9 +331,9 @@ function langSwitchHref(target: Lang): string {
       if (typeof dialog.showModal === 'function' && !dialog.open) {
         dialog.removeAttribute('data-closing');
         dialog.classList.remove('is-menu-entered');
+        dialog.showModal();
         const inner = dialog.querySelector('.pk-menu-inner');
         if (inner) inner.scrollTop = 0;
-        dialog.showModal();
         document.documentElement.classList.add('pk-no-scroll');
         requestAnimationFrame(function () {
           requestAnimationFrame(function () {
