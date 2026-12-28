@@ -96,30 +96,26 @@ const t = uiCopy[lang];
   id="pk-support-widget"
   data-is-home={isHome ? '1' : '0'}
   aria-label="PrintBot help desk"
-  class="fixed bottom-[76px] right-3 lg:bottom-5 lg:right-5 font-sans flex flex-col items-end pointer-events-none transition-all duration-200"
+  class="fixed bottom-[76px] right-3 lg:bottom-5 lg:right-5 z-[60] font-sans flex flex-col items-end pointer-events-none transition-all duration-200"
 >
-  <!-- Compact Help Launcher (Icon-only on small mobile so it never blocks inputs or Hero CTAs) -->
+  <!-- Compact Help Launcher with Penguin Mascot Face -->
   <button
     id="pk-chat-open-btn"
     type="button"
     data-track="Open PrintBot"
-    class="pointer-events-auto relative z-40 group inline-flex h-11 w-11 sm:w-auto sm:px-4 items-center justify-center gap-2 rounded-full border border-[#2C3036] bg-[#111315] text-[#F7F6F2] shadow-[0_8px_20px_-6px_rgba(17,19,21,0.38)] transition-all duration-200 hover:bg-[#D93F1F] hover:text-white hover:border-[#D93F1F] active:scale-95 cursor-pointer"
+    class="pointer-events-auto relative group inline-flex h-12 w-12 sm:w-auto sm:pl-1.5 sm:pr-4 items-center justify-center gap-2 rounded-full border border-[#2C3036] bg-[#111315] text-[#F7F6F2] shadow-[0_8px_22px_-6px_rgba(17,19,21,0.42)] transition-all duration-200 hover:bg-[#D93F1F] hover:text-white hover:border-[#D93F1F] active:scale-95 cursor-pointer"
     aria-expanded="false"
     aria-controls="pk-chat-drawer"
     aria-label={t.openLabel}
   >
-    <svg
-      class="h-4 w-4 shrink-0 text-current"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2.1"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-    </svg>
+    <img
+      src="/images/mascot/penguin-face.jpg"
+      alt=""
+      width="36"
+      height="36"
+      decoding="async"
+      class="h-9 w-9 rounded-full object-cover bg-[#F7F6F2] ring-1 ring-white/20 shrink-0"
+    />
     <span class="hidden sm:inline text-xs font-semibold tracking-[-0.01em]">{t.launcherLabel}</span>
   </button>
 
@@ -134,9 +130,14 @@ const t = uiCopy[lang];
     <!-- Header -->
     <div class="flex items-center justify-between px-4 py-3.5 bg-paper border-b border-line shrink-0">
       <div class="flex items-center gap-2.5">
-        <span class="flex h-8 w-8 items-center justify-center rounded-[8px] bg-ink text-paper text-[11px] font-semibold tracking-tight shrink-0" aria-hidden="true">
-          PB
-        </span>
+        <img
+          src="/images/mascot/penguin-face.jpg"
+          alt=""
+          width="36"
+          height="36"
+          decoding="async"
+          class="h-9 w-9 rounded-full object-cover bg-[#F7F6F2] border border-line shrink-0"
+        />
         <div>
           <h2 class="text-sm font-semibold text-ink leading-tight">{t.title}</h2>
           <p class="text-[11px] text-ink-muted leading-tight mt-0.5">{t.sub}</p>
@@ -172,7 +173,14 @@ const t = uiCopy[lang];
     <!-- Messages Container -->
     <div id="pk-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-[13px] leading-relaxed">
       <div class="flex items-start gap-2.5">
-        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-ink text-paper text-[10px] font-semibold" aria-hidden="true">PB</span>
+        <img
+          src="/images/mascot/penguin-face.jpg"
+          alt=""
+          width="28"
+          height="28"
+          decoding="async"
+          class="h-7 w-7 rounded-full object-cover bg-[#F7F6F2] border border-line shrink-0"
+        />
         <div class="rounded-[10px] rounded-tl-none bg-paper border border-line p-3 text-ink max-w-[85%]">
           <p class="font-medium text-ink mb-1">{t.welcomeTitle}</p>
           <p class="text-ink-2">{t.welcomeBody}</p>
@@ -344,7 +352,7 @@ const t = uiCopy[lang];
       const bubble = document.createElement('div');
       bubble.className = 'flex items-start gap-2.5';
       bubble.innerHTML = `
-        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-ink text-paper text-[10px] font-semibold" aria-hidden="true">PB</span>
+        <img src="/images/mascot/penguin-face.jpg" alt="" width="28" height="28" decoding="async" class="h-7 w-7 shrink-0 rounded-full object-cover bg-[#F7F6F2] border border-line" />
         <div class="rounded-[10px] rounded-tl-none bg-paper border border-line p-3 text-ink max-w-[85%] text-xs sm:text-[13px] leading-relaxed">
           ${formatMessage(text)}
         </div>
@@ -406,7 +414,7 @@ const t = uiCopy[lang];
         widgetRoot.classList.remove('opacity-0', 'translate-y-4');
         return;
       }
-      if (cartBarOpen) {
+      if (cartBarOpen && window.innerWidth < 1024) {
         widgetRoot.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
         openBtn?.classList.remove('pointer-events-auto');
         return;
