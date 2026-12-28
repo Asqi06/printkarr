@@ -699,7 +699,7 @@ const serializedProducts = JSON.stringify(
         bDiscRow.classList.toggle('hidden', sum.discount <= 0);
         bDisc.textContent = `-₹${sum.discount}`;
       }
-      if (bDelivLabel) bDelivLabel.textContent = sum.isPickup ? 'Chala Hub Self-Pickup' : `Delivery (${area.label})`;
+      if (bDelivLabel) bDelivLabel.textContent = `Delivery (${area.label})`;
       if (bDeliv) {
         bDeliv.textContent = sum.deliveryFee === 0 ? 'FREE' : `₹${sum.deliveryFee}`;
         bDeliv.style.color = sum.deliveryFee === 0 ? '#0B7A44' : '#12141D';

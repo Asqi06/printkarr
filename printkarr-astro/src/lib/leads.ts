@@ -89,7 +89,7 @@ export function buildNurtureEmail(
     welcome: {
       subject: `Your PrintKarr Rate Card + Code ${coupon} (10% OFF)`,
       headline: `Namaste ${firstName}, your PrintKarr Pass is active`,
-      intro: `Thanks for requesting our Vapi & Daman print rate card for ${focus}. Use code ${coupon} at checkout for 10% OFF (and get FREE doorstep delivery above ₹149, or ₹0 Chala Hub self-pickup).`,
+      intro: `Thanks for requesting our Vapi & Daman print rate card for ${focus}. Use code ${coupon} at checkout for 10% OFF (and get FREE doorstep delivery above ₹149).`,
       bullets: [
         'A4 B&W starts at ₹3/side and drops automatically to ₹2.50 (50+ sides) and ₹1.50 (500+ sides)',
         'Mixed PDF? Pick exact colour pages — pay B&W rate for the rest',
