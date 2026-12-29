@@ -53,18 +53,20 @@ describe('SEO title & local service metadata invariants', () => {
     expect(prod.offers.priceCurrency).toBe('INR');
   });
 
-  it('omits AggregateRating from LocalBusiness and sets real Chala hub pickup hours (10:00–22:00)', () => {
+  it('omits AggregateRating from LocalBusiness and aligns 24x7 online hours', () => {
     const biz = buildLocalBusinessNode() as Record<string, any>;
     expect('aggregateRating' in biz).toBe(false);
-    expect(biz.openingHoursSpecification[0].opens).toBe('10:00');
-    expect(biz.openingHoursSpecification[0].closes).toBe('22:00');
+    expect(biz.openingHoursSpecification[0].opens).toBe('00:00');
+    expect(biz.openingHoursSpecification[0].closes).toBe('23:59');
   });
 
-  it('keeps hreflang strictly ISO 639-1 + ISO 3166-1 and excludes noindex utility routes', () => {
+  it('keeps hreflang strictly ISO 639-1 + ISO 3166-1 and excludes noindex /gu and utility routes', () => {
     const homeAlts = getHreflangAlternates('/', 'https://printkarr.in');
-    expect(homeAlts.map((a) => a.hreflang)).toEqual(['en-IN', 'gu-IN', 'x-default']);
+    expect(homeAlts.map((a) => a.hreflang)).toEqual(['en-IN', 'x-default']);
     expect(getHreflangAlternates('/order', 'https://printkarr.in')).toEqual([]);
     expect(getHreflangAlternates('/track', 'https://printkarr.in')).toEqual([]);
+    const sitemapSrc = readFileSync(resolve(process.cwd(), 'src/pages/sitemap.xml.js'), 'utf8');
+    expect(sitemapSrc).not.toContain('hreflang="gu-IN"');
   });
 
   it('protects private paths across AI crawlers in robots.txt and avoids blocking /order noindex', () => {
@@ -90,6 +92,13 @@ describe('SEO title & local service metadata invariants', () => {
     expect(llms).toContain('Doorstep Delivery');
     expect(llms).toContain('walk-in pickup closed');
     expect(llms).not.toContain('Same-Day Delivery');
+    const localSrc = readFileSync(resolve(process.cwd(), 'src/lib/seo/local-services.ts'), 'utf8');
+    expect(localSrc).not.toMatch(/₹0\s+(?:Chala\s+|hub\s+|self-)?pickup/i);
+    expect(localSrc).not.toMatch(/Same-Day\s+Delivery/i);
+    const localView = readFileSync(resolve(process.cwd(), 'src/components/pages/LocalServiceView.astro'), 'utf8');
+    expect(localView).not.toContain('buildProductOfferNode');
+    const nationalView = readFileSync(resolve(process.cwd(), 'src/components/pages/NationalServiceView.astro'), 'utf8');
+    expect(nationalView).not.toContain('buildProductOfferNode');
     expect(llms).toContain('/pricing.md');
     expect(llms).toContain('/photo-printing-vapi');
     expect(llms).toContain('/custom-stickers-vapi');

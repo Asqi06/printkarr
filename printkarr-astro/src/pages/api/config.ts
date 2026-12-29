@@ -129,9 +129,9 @@ export const GET: APIRoute = async ({ request }) => {
           {
             id: 'free-delivery',
             title: `Free delivery above ₹${freeDeliveryThreshold}`,
-            body: 'Upload files and ready prints in one cart. Chala Hub pickup is always ₹0.',
-            ctaLabel: 'Browse Shop',
-            ctaHref: '/shop',
+            body: 'Upload files and ready prints in one cart. Doorstep delivery only.',
+            ctaLabel: 'Browse Packs',
+            ctaHref: '/packs',
             active: true,
           },
         ]

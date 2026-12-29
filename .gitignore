@@ -33,3 +33,6 @@ packages/*/dist/
 *.apk
 *.aab
 rzp-key.csv
+orders-downloads/
+PK-*.pdf
+Anirudh_Verma_Modern_ATS_Resume_2026.pdf

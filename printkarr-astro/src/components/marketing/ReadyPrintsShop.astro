@@ -222,7 +222,7 @@ const serializedProducts = JSON.stringify(
     </div>
 
     <div id="pk-shop-empty" class="hidden mt-6 pk-press-card p-6 text-center max-w-md mx-auto">
-      <p class="text-base font-extrabold text-[#12141D]">No matching ready print found</p>
+      <p class="text-base font-extrabold text-[#111315]">No matching ready print found</p>
       <p class="mt-1 text-xs text-[#555B6B]">Reset filters or upload your own PDF/photo. We print anything on demand.</p>
       <div class="mt-4 flex flex-wrap justify-center gap-2">
         <button type="button" id="pk-shop-reset" class="pk-press-btn pk-press-btn--paper text-xs">Reset filters</button>
@@ -265,18 +265,18 @@ const serializedProducts = JSON.stringify(
     <div class="flex items-start justify-between gap-3">
       <div>
         <span class="pk-stamp-tag">What You Get</span>
-        <h2 id="pk-specs-title" class="mt-1.5 text-xl font-extrabold text-[#12141D]">Product Specs</h2>
+        <h2 id="pk-specs-title" class="mt-1.5 text-xl font-extrabold text-[#111315]">Product Specs</h2>
       </div>
       <form method="dialog">
-        <button type="submit" aria-label="Close specifications" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8DCE6] bg-[#FAF8F3] text-[#12141D] font-bold">
+        <button type="submit" aria-label="Close specifications" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E3E1DA] bg-[#FAF8F3] text-[#111315] font-bold">
           ✕
         </button>
       </form>
     </div>
-    <div id="pk-specs-body" class="space-y-3 text-sm text-[#12141D]"></div>
-    <div class="pt-3 border-t border-[#D8DCE6] flex items-center justify-between gap-3">
+    <div id="pk-specs-body" class="space-y-3 text-sm text-[#111315]"></div>
+    <div class="pt-3 border-t border-[#E3E1DA] flex items-center justify-between gap-3">
       <div>
-        <span id="pk-specs-price" class="pk-num text-2xl font-extrabold text-[#12141D]">₹0</span>
+        <span id="pk-specs-price" class="pk-num text-2xl font-extrabold text-[#111315]">₹0</span>
         <span id="pk-specs-mrp" class="pk-num ml-1.5 text-xs text-[#6B7280] line-through"></span>
       </div>
       <button type="button" id="pk-specs-add-btn" class="pk-press-btn pk-press-btn--cobalt text-sm px-5">
@@ -289,13 +289,13 @@ const serializedProducts = JSON.stringify(
 <!-- Native <dialog> Quick-Commerce AOV Cart & Live Checkout Sheet (Prepaid Razorpay UPI/Card) -->
 <dialog id="pk-web-cart-dialog" class="pk-sheet-dialog" closedby="any" aria-labelledby="pk-cart-dialog-title">
   <div class="flex flex-col max-h-[90dvh]">
-    <div class="flex items-center justify-between gap-3 border-b border-[#D8DCE6] px-5 py-4 bg-white sticky top-0 z-10">
+    <div class="flex items-center justify-between gap-3 border-b border-[#E3E1DA] px-5 py-4 bg-white sticky top-0 z-10">
       <div>
-        <h2 id="pk-cart-dialog-title" class="text-lg font-extrabold text-[#12141D]">Your PrintKarr Cart</h2>
+        <h2 id="pk-cart-dialog-title" class="text-lg font-extrabold text-[#111315]">Your PrintKarr Cart</h2>
         <p id="pk-cart-eta-sub" class="text-xs font-semibold text-[#0B7A44]">Delivery in 15–25 mins · Chala, Vapi</p>
       </div>
       <form method="dialog">
-        <button type="submit" aria-label="Close cart" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8DCE6] bg-[#FAF8F3] text-[#12141D] font-bold">
+        <button type="submit" aria-label="Close cart" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E3E1DA] bg-[#FAF8F3] text-[#111315] font-bold">
           ✕
         </button>
       </form>
@@ -308,9 +308,9 @@ const serializedProducts = JSON.stringify(
         <span id="pk-cart-savings-amt" class="pk-num">₹0 saved</span>
       </div>
 
-      <div class="rounded-xl border border-[#D8DCE6] bg-[#FAF8F3] p-3">
+      <div class="rounded-xl border border-[#E3E1DA] bg-[#FAF8F3] p-3">
         <div class="flex items-center justify-between text-xs font-bold">
-          <span id="pk-cart-deliv-msg" class="text-[#12141D]">Add ₹149 for FREE delivery</span>
+          <span id="pk-cart-deliv-msg" class="text-[#111315]">Add ₹149 for FREE delivery</span>
           <span id="pk-cart-deliv-badge" class="pk-mono text-[#D93F1F]">0%</span>
         </div>
         <div class="mt-2 h-2 rounded-full bg-white overflow-hidden border border-[#D4D0C7]">
@@ -322,18 +322,18 @@ const serializedProducts = JSON.stringify(
       <div id="pk-cart-items-list" class="space-y-2.5"></div>
 
       {/* Quick-Commerce "Before you checkout" 1-Tap Add-on Rail (Never Preselected) */}
-      <div class="rounded-2xl border border-[#D8DCE6] bg-[#FAF8F3] p-3">
+      <div class="rounded-2xl border border-[#E3E1DA] bg-[#FAF8F3] p-3">
         <div class="flex items-center justify-between mb-2">
-          <strong class="text-xs font-extrabold text-[#12141D]">Before you checkout</strong>
+          <strong class="text-xs font-extrabold text-[#111315]">Before you checkout</strong>
           <span class="text-[11px] text-[#555B6B]">Ships in same delivery</span>
         </div>
         <div class="flex gap-2 overflow-x-auto pb-1">
           {addonsRail.map((item) => (
-            <div class="w-[126px] shrink-0 rounded-xl border border-[#D8DCE6] bg-white p-2 flex flex-col justify-between gap-1.5">
+            <div class="w-[126px] shrink-0 rounded-xl border border-[#E3E1DA] bg-white p-2 flex flex-col justify-between gap-1.5">
               <img src={item.image} alt={item.shortName} width="110" height="72" loading="lazy" class="h-16 w-full rounded-lg object-cover bg-[#FAF8F3]" />
-              <span class="text-[11px] font-bold leading-tight text-[#12141D] line-clamp-2">{item.shortName}</span>
+              <span class="text-[11px] font-bold leading-tight text-[#111315] line-clamp-2">{item.shortName}</span>
               <div class="flex items-center justify-between gap-1 pt-1">
-                <span class="pk-num text-xs font-extrabold text-[#12141D]">₹{item.price}</span>
+                <span class="pk-num text-xs font-extrabold text-[#111315]">₹{item.price}</span>
                 <button
                   type="button"
                   data-add-product={item.id}
@@ -348,9 +348,9 @@ const serializedProducts = JSON.stringify(
       </div>
 
       <!-- Promo Code Box (Enter unlocked pass code) -->
-      <div class="rounded-xl border border-[#D8DCE6] bg-white p-3 space-y-2">
+      <div class="rounded-xl border border-[#E3E1DA] bg-white p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-[#12141D]">Promo code</span>
+          <span class="text-xs font-extrabold text-[#111315]">Promo code</span>
           <a
             href="/#rate-pass"
             id="pk-get-pass-link"
@@ -364,9 +364,9 @@ const serializedProducts = JSON.stringify(
             id="pk-cart-coupon"
             type="text"
             placeholder="Enter promo code"
-            class="flex-1 min-h-[40px] rounded-xl border border-[#D8DCE6] px-3 text-xs font-bold uppercase text-[#12141D]"
+            class="flex-1 min-h-[40px] rounded-xl border border-[#E3E1DA] px-3 text-xs font-bold uppercase text-[#111315]"
           />
-          <button type="button" id="pk-cart-coupon-apply" class="min-h-[40px] rounded-xl bg-[#12141D] px-4 text-xs font-bold text-white">
+          <button type="button" id="pk-cart-coupon-apply" class="min-h-[40px] rounded-xl bg-[#111315] px-4 text-xs font-bold text-white">
             Apply
           </button>
         </div>
@@ -375,38 +375,38 @@ const serializedProducts = JSON.stringify(
 
       <!-- Delivery Mode & Express Customer Details Form -->
       <form id="pk-web-checkout-form" class="space-y-3" novalidate>
-        <div class="rounded-xl border border-[#D8DCE6] bg-[#FAF8F3] px-3 py-2 text-xs font-semibold text-[#12141D]">
+        <div class="rounded-xl border border-[#E3E1DA] bg-[#FAF8F3] px-3 py-2 text-xs font-semibold text-[#111315]">
           Doorstep delivery only · Vapi &amp; Daman
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label for="pk-co-name" class="block text-xs font-bold text-[#12141D] mb-1">Full Name</label>
-            <input id="pk-co-name" name="name" type="text" required autocomplete="name" placeholder="Your name" class="pk-validate-input w-full min-h-[44px] rounded-xl border border-[#D8DCE6] px-3 text-sm text-[#12141D]" />
+            <label for="pk-co-name" class="block text-xs font-bold text-[#111315] mb-1">Full Name</label>
+            <input id="pk-co-name" name="name" type="text" required autocomplete="name" placeholder="Your name" class="pk-validate-input w-full min-h-[44px] rounded-xl border border-[#E3E1DA] px-3 text-sm text-[#111315]" />
             <div class="pk-field-error">Enter your name.</div>
           </div>
           <div>
-            <label for="pk-co-phone" class="block text-xs font-bold text-[#12141D] mb-1">WhatsApp / Mobile</label>
-            <input id="pk-co-phone" name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required autocomplete="tel" placeholder="9876543210" class="pk-validate-input pk-num w-full min-h-[44px] rounded-xl border border-[#D8DCE6] px-3 text-sm text-[#12141D]" />
+            <label for="pk-co-phone" class="block text-xs font-bold text-[#111315] mb-1">WhatsApp / Mobile</label>
+            <input id="pk-co-phone" name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required autocomplete="tel" placeholder="9876543210" class="pk-validate-input pk-num w-full min-h-[44px] rounded-xl border border-[#E3E1DA] px-3 text-sm text-[#111315]" />
             <div class="pk-field-error">Enter 10-digit mobile number.</div>
           </div>
         </div>
 
         <div id="pk-co-address-wrap" class="space-y-2.5">
           <div>
-            <label for="pk-co-street" class="block text-xs font-bold text-[#12141D] mb-1">Flat / Hostel / Street Address</label>
-            <input id="pk-co-street" name="street" type="text" autocomplete="street-address" required placeholder="Flat no., society or hostel, Chala, Vapi" class="pk-validate-input w-full min-h-[44px] rounded-xl border border-[#D8DCE6] px-3 text-sm text-[#12141D]" />
+            <label for="pk-co-street" class="block text-xs font-bold text-[#111315] mb-1">Flat / Hostel / Street Address</label>
+            <input id="pk-co-street" name="street" type="text" autocomplete="street-address" required placeholder="Flat no., society or hostel, Chala, Vapi" class="pk-validate-input w-full min-h-[44px] rounded-xl border border-[#E3E1DA] px-3 text-sm text-[#111315]" />
             <div class="pk-field-error">Enter your delivery address.</div>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label for="pk-co-pin" class="block text-xs font-bold text-[#12141D] mb-1">PIN Code</label>
-              <input id="pk-co-pin" name="pin" type="text" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" value="396191" required autocomplete="postal-code" class="pk-validate-input pk-num w-full min-h-[44px] rounded-xl border border-[#D8DCE6] px-3 text-sm text-[#12141D]" />
+              <label for="pk-co-pin" class="block text-xs font-bold text-[#111315] mb-1">PIN Code</label>
+              <input id="pk-co-pin" name="pin" type="text" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" value="396191" required autocomplete="postal-code" class="pk-validate-input pk-num w-full min-h-[44px] rounded-xl border border-[#E3E1DA] px-3 text-sm text-[#111315]" />
               <div class="pk-field-error">6-digit PIN code.</div>
             </div>
             <div>
-              <label for="pk-co-paymode" class="block text-xs font-bold text-[#12141D] mb-1">Payment Mode</label>
-              <select id="pk-co-paymode" class="w-full min-h-[44px] rounded-xl border border-[#D8DCE6] bg-white px-2.5 text-xs font-bold text-[#12141D]">
+              <label for="pk-co-paymode" class="block text-xs font-bold text-[#111315] mb-1">Payment Mode</label>
+              <select id="pk-co-paymode" class="w-full min-h-[44px] rounded-xl border border-[#E3E1DA] bg-white px-2.5 text-xs font-bold text-[#111315]">
                 <option value="razorpay" selected>Pay Online (UPI / Card / NetBanking)</option>
               </select>
             </div>
@@ -414,10 +414,10 @@ const serializedProducts = JSON.stringify(
         </div>
 
         <!-- Itemized Bill Summary -->
-        <div class="rounded-xl border border-[#D8DCE6] bg-[#FAF8F3] p-3 space-y-1.5 text-xs">
+        <div class="rounded-xl border border-[#E3E1DA] bg-[#FAF8F3] p-3 space-y-1.5 text-xs">
           <div class="flex justify-between text-[#555B6B]">
             <span>Items subtotal</span>
-            <span id="pk-bill-sub" class="pk-num font-bold text-[#12141D]">₹0</span>
+            <span id="pk-bill-sub" class="pk-num font-bold text-[#111315]">₹0</span>
           </div>
           <div id="pk-bill-disc-row" class="hidden flex justify-between text-[#0B7A44] font-bold">
             <span>Promo discount</span>
@@ -425,14 +425,14 @@ const serializedProducts = JSON.stringify(
           </div>
           <div class="flex justify-between text-[#555B6B]">
             <span id="pk-bill-deliv-label">Delivery fee</span>
-            <span id="pk-bill-deliv" class="pk-num font-bold text-[#12141D]">₹20</span>
+            <span id="pk-bill-deliv" class="pk-num font-bold text-[#111315]">₹20</span>
           </div>
-          <div id="pk-bill-night-row" class="hidden flex justify-between text-[#2440E6] font-bold">
+          <div id="pk-bill-night-row" class="hidden flex justify-between text-[#D93F1F] font-bold">
             <span>Late-night charge (11:30 PM–6 AM)</span>
             <span class="pk-num">+₹30</span>
           </div>
           <hr class="pk-perf-line my-1.5" />
-          <div class="flex justify-between text-base font-extrabold text-[#12141D]">
+          <div class="flex justify-between text-base font-extrabold text-[#111315]">
             <span>Total to pay</span>
             <span id="pk-bill-total" class="pk-num">₹0</span>
           </div>
@@ -442,7 +442,7 @@ const serializedProducts = JSON.stringify(
 
         <div class="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] font-semibold text-emerald-800 flex items-center justify-between gap-2">
           <span>Prepaid online checkout via UPI, Cards or NetBanking</span>
-          <a href={orderHref} class="text-[#2440E6] underline whitespace-nowrap">Also upload PDF →</a>
+          <a href={orderHref} class="text-[#D93F1F] underline whitespace-nowrap">Also upload PDF →</a>
         </div>
 
         <button type="submit" id="pk-co-submit" class="pk-press-btn pk-press-btn--cobalt w-full text-sm">
@@ -461,7 +461,7 @@ const serializedProducts = JSON.stringify(
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#555B6B]">
           <span>Torn or misprint? Free replacement</span>
-          <span>Need help? <a href="tel:+919016703180" class="font-bold text-[#12141D] underline">+91 90167 03180</a></span>
+          <span>Need help? <a href="tel:+919016703180" class="font-bold text-[#111315] underline">+91 90167 03180</a></span>
         </div>
       </form>
     </div>
@@ -671,17 +671,17 @@ const serializedProducts = JSON.stringify(
               const tierHtml = nextTier
                 ? `<button type="button" data-set-qty="${p.id}" data-qty="${nextTier.minQty}" class="mt-1.5 rounded-lg border border-dashed border-[#0B7A44]/50 bg-[#E8F6EE] px-2 py-1 text-[10px] font-extrabold text-[#0B7A44] pk-num">Bundle deal: ${nextTier.label} → tap to switch</button>`
                 : '';
-              return `<div class="rounded-xl border border-[#D8DCE6] bg-white p-3">
+              return `<div class="rounded-xl border border-[#E3E1DA] bg-white p-3">
                 <div class="flex items-center justify-between gap-2.5">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <img src="${p.image}" alt="" width="44" height="44" class="h-11 w-11 rounded-lg object-cover bg-[#FAF8F3] shrink-0" />
                     <div class="min-w-0">
-                      <p class="text-xs font-extrabold text-[#12141D] truncate">${p.name}</p>
+                      <p class="text-xs font-extrabold text-[#111315] truncate">${p.name}</p>
                       <p class="pk-num text-[11px] text-[#555B6B]">${lang} · ₹${unit} each</p>
                     </div>
                   </div>
                   <div class="text-right shrink-0">
-                    <span class="pk-num block text-sm font-extrabold text-[#12141D]">₹${unit * qty}</span>
+                    <span class="pk-num block text-sm font-extrabold text-[#111315]">₹${unit * qty}</span>
                     <div class="mt-1 inline-flex items-center rounded-[8px] bg-[#111315] text-[#FAF9F6] text-xs font-bold">
                       <button type="button" data-dec-product="${p.id}" class="w-6 h-7 inline-flex items-center justify-center">−</button>
                       <span class="pk-num px-1.5">${qty}</span>
@@ -712,7 +712,7 @@ const serializedProducts = JSON.stringify(
       if (bDelivLabel) bDelivLabel.textContent = `Delivery (${area.label})`;
       if (bDeliv) {
         bDeliv.textContent = sum.deliveryFee === 0 ? 'FREE' : `₹${sum.deliveryFee}`;
-        bDeliv.style.color = sum.deliveryFee === 0 ? '#0B7A44' : '#12141D';
+        bDeliv.style.color = sum.deliveryFee === 0 ? '#0B7A44' : '#111315';
       }
       if (bNightRow) bNightRow.classList.toggle('hidden', sum.nightFee <= 0);
       if (bTotal) bTotal.textContent = `₹${sum.total}`;
@@ -828,10 +828,10 @@ const serializedProducts = JSON.stringify(
       if (mrp) mrp.textContent = p.mrp > p.price ? `₹${p.mrp}` : '';
       if (body) {
         const previews = (p.previewPages || [])
-          .map((pg, i) => `<div class="rounded-xl border border-[#D8DCE6] bg-[#FAF8F3] p-3"><strong class="block text-xs text-[#2440E6]">Preview ${i + 1}: ${pg.title}</strong><span class="block text-[11px] text-[#555B6B]">${pg.subtitle}</span><ul class="mt-1.5 list-disc pl-4 text-xs text-[#12141D] space-y-0.5">${(pg.sampleLines || []).map((l) => `<li>${l}</li>`).join('')}</ul></div>`)
+          .map((pg, i) => `<div class="rounded-xl border border-[#E3E1DA] bg-[#FAF8F3] p-3"><strong class="block text-xs text-[#D93F1F]">Preview ${i + 1}: ${pg.title}</strong><span class="block text-[11px] text-[#555B6B]">${pg.subtitle}</span><ul class="mt-1.5 list-disc pl-4 text-xs text-[#111315] space-y-0.5">${(pg.sampleLines || []).map((l) => `<li>${l}</li>`).join('')}</ul></div>`)
           .join('');
         body.innerHTML = `<p class="text-xs leading-relaxed text-[#555B6B]">${p.description}</p>
-          <dl class="grid grid-cols-[110px_1fr] gap-y-1.5 gap-x-2 rounded-xl border border-[#D8DCE6] bg-[#FAF8F3] p-3 text-xs">
+          <dl class="grid grid-cols-[110px_1fr] gap-y-1.5 gap-x-2 rounded-xl border border-[#E3E1DA] bg-[#FAF8F3] p-3 text-xs">
             <dt class="font-bold text-[#555B6B]">Pages</dt><dd class="font-bold">${p.pages}</dd>
             <dt class="font-bold text-[#555B6B]">Paper</dt><dd class="font-bold">${p.paper}</dd>
             <dt class="font-bold text-[#555B6B]">Binding</dt><dd class="font-bold">${p.binding}</dd>
@@ -881,8 +881,8 @@ const serializedProducts = JSON.stringify(
           const on = b === btn;
           b.setAttribute('aria-pressed', String(on));
           b.className = on
-            ? 'min-h-[42px] rounded-xl border-[1.5px] border-[#12141D] bg-[#12141D] text-xs font-bold text-white'
-            : 'min-h-[42px] rounded-xl border-[1.5px] border-[#D8DCE6] bg-[#FAF8F3] text-xs font-bold text-[#12141D]';
+            ? 'min-h-[42px] rounded-xl border-[1.5px] border-[#111315] bg-[#111315] text-xs font-bold text-white'
+            : 'min-h-[42px] rounded-xl border-[1.5px] border-[#E3E1DA] bg-[#FAF8F3] text-xs font-bold text-[#111315]';
         });
         document.getElementById('pk-co-address-wrap')?.classList.toggle('hidden', deliveryMode === 'pickup');
         renderUI();
@@ -996,7 +996,7 @@ const serializedProducts = JSON.stringify(
             description: `Order ${data.orderId}`,
             order_id: data.razorpay.orderId,
             prefill: { name, contact: phone },
-            theme: { color: '#2440E6' },
+            theme: { color: '#D93F1F' },
             handler: async (rzpResp) => {
               const verifyRes = await fetch('/api/cart/checkout', {
                 method: 'POST',

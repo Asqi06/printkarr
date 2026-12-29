@@ -160,21 +160,21 @@ export function buildNurtureEmail(
 
   const html = `
 <div style="font-family:Figtree,Arial,sans-serif;max-width:600px;margin:0 auto;background:#FAF8F3;padding:20px;">
-  <div style="background:#12141D;color:#FFFFFF;padding:20px 22px;border-radius:14px 14px 0 0;">
+  <div style="background:#111315;color:#FFFFFF;padding:20px 22px;border-radius:14px 14px 0 0;">
     <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#FFE14D;">PrintKarr · Chala, Vapi &amp; Daman</div>
     <h1 style="margin:6px 0 0;font-size:21px;line-height:1.25;color:#FFFFFF;">${escapeHtml(tpl.headline)}</h1>
   </div>
   <div style="background:#FFFFFF;border:1px solid #D9DCE5;border-top:none;border-radius:0 0 14px 14px;padding:22px;">
     <p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#374151;">${escapeHtml(tpl.intro)}</p>
-    <div style="background:#FFFBEA;border:1.5px dashed #12141D;border-radius:10px;padding:12px 14px;margin-bottom:16px;">
+    <div style="background:#FFFBEA;border:1.5px dashed #111315;border-radius:10px;padding:12px 14px;margin-bottom:16px;">
       <span style="font-size:12px;color:#555B6B;display:block;">Your Active Discount Code</span>
-      <strong style="font-size:20px;color:#12141D;letter-spacing:0.06em;">${escapeHtml(coupon)}</strong>
+      <strong style="font-size:20px;color:#111315;letter-spacing:0.06em;">${escapeHtml(coupon)}</strong>
       <span style="font-size:12px;color:#0B7A44;font-weight:700;margin-left:8px;">10% OFF · Free delivery above ₹149</span>
     </div>
     <ul style="padding-left:18px;margin:0 0 20px;font-size:14px;">${bulletHtml}</ul>
     <div style="margin-bottom:18px;">
-      <a href="${escapeHtml(tpl.ctaHref)}" style="display:inline-block;background:#2440E6;color:#FFFFFF;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px;font-size:14px;margin-right:8px;margin-bottom:8px;">${escapeHtml(tpl.ctaText)} →</a>
-      <a href="https://wa.me/919016703180?text=${encodeURIComponent(`Hi PrintKarr, I got code ${coupon} and need help with printing.`)}" style="display:inline-block;background:#FFE14D;color:#12141D;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:10px;font-size:14px;margin-bottom:8px;">WhatsApp Desk</a>
+      <a href="${escapeHtml(tpl.ctaHref)}" style="display:inline-block;background:#D93F1F;color:#FFFFFF;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px;font-size:14px;margin-right:8px;margin-bottom:8px;">${escapeHtml(tpl.ctaText)} →</a>
+      <a href="https://wa.me/919016703180?text=${encodeURIComponent(`Hi PrintKarr, I got code ${coupon} and need help with printing.`)}" style="display:inline-block;background:#FFE14D;color:#111315;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:10px;font-size:14px;margin-bottom:8px;">WhatsApp Desk</a>
     </div>
     <p style="margin:0;font-size:12px;color:#6B7280;border-top:1px dashed #D9DCE5;padding-top:12px;">
       PrintKarr Desk · Sarjan Residency, Chala, Vapi 396191 · Call +91 90167 03180.<br/>

@@ -87,7 +87,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
     faqs: [
       {
         q: 'Can I print and spiral bind my A4 project report late at night in Vapi?',
-        a: 'Yes. PrintKarr prints and binds A4 documents 24x7, delivering across Vapi (including ROFEL, Chala, Gunjan, GIDC, Chanod) and Daman in 15–45 minutes, or ₹0 Chala pickup.',
+        a: 'Yes. PrintKarr prints and binds A4 documents 24x7, delivering to your doorstep across Vapi (including ROFEL, Chala, Gunjan, GIDC, Chanod) and Daman in 15–45 minutes (FREE above ₹149).',
       },
       {
         q: 'Can I mix B&W text pages and colour diagram pages inside one bound A4 PDF?',
@@ -122,7 +122,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
     specs: [
       { label: 'B&W & colour A4', value: '₹1.50–₹3 · ₹3.20–₹6', sub: 'Automatic bulk discounts from 50+ sides' },
       { label: 'Binding & photos', value: 'Spiral ₹30 · Glossy ₹17', sub: 'Wiro ₹45 · Hardcover ₹120 · 75/100 GSM' },
-      { label: 'Vapi delivery', value: '15–45 mins (24x7)', sub: 'From ₹20 doorstep or ₹0 Chala hub pickup' },
+      { label: 'Vapi delivery', value: '15–45 mins (24x7)', sub: 'Doorstep delivery from ₹20 · FREE above ₹149' },
     ],
     optionsTitle: 'Printing services available across Vapi & Vapi GIDC',
     options: [
@@ -146,7 +146,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
     faqs: [
       {
         q: 'Which areas of Vapi do you cover for printout delivery?',
-        a: 'We deliver 24x7 within 15–45 minutes across Chala, Gunjan, Vapi GIDC (Phases 1–4), Char Rasta, Imran Nagar, Vapi Railway Station, ROFEL Campus, Chanod, Dungra, and Salvav — plus ₹0 pickup at Sarjan Residency, Chala.',
+        a: 'We deliver 24x7 within 15–45 minutes across Chala, Gunjan, Vapi GIDC (Phases 1–4), Char Rasta, Imran Nagar, Vapi Railway Station, ROFEL Campus, Chanod, Dungra, and Salvav (doorstep delivery only, FREE above ₹149).',
       },
       {
         q: 'Do you handle bulk commercial or factory printing for Vapi GIDC offices?',
@@ -169,11 +169,11 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
   'photo-printing-vapi': {
     slug: 'photo-printing-vapi',
     metaTitle: 'Photo & Passport Size Print in Vapi (₹17+) | PrintKarr',
-    metaDesc: 'Order glossy photo prints (₹17/pg), passport photo sheets (₹79), and Polaroid packs in Vapi & Daman with Same-Day delivery (₹15 Vapi / ₹25 Daman) or ₹0 pickup.',
+    metaDesc: 'Order glossy photo prints (₹17/pg), passport photo sheets (₹79), and Polaroid packs in Vapi & Daman. Doorstep delivery from ₹20 (FREE above ₹149).',
     breadcrumb: 'Photo & passport prints',
-    eyebrow: 'Glossy 260 GSM · Vapi & Daman · Same-Day Delivery (₹15)',
+    eyebrow: 'Glossy 260 GSM · Vapi & Daman · Doorstep Delivery',
     h1: 'Passport size photos & glossy photo printing in Vapi and Daman.',
-    subtitle: 'Skip studio queues. Upload your phone photo or ready A4 sheet for crisp full-colour Glossy Photo Paper prints (₹17/sheet), passport photo sets, or Polaroid packs with Same-Day delivery (₹15 Vapi / ₹25 Daman) or ₹0 Chala pickup.',
+    subtitle: 'Skip studio queues. Upload your phone photo or ready A4 sheet for crisp full-colour Glossy Photo Paper prints (₹17/sheet), passport photo sets, or Polaroid packs with doorstep delivery across Vapi & Daman (FREE above ₹149).',
     primaryCtaLabel: 'Upload photo & order',
     primaryCtaHref: '/order',
     secondaryCtaLabel: 'See all print rates',
@@ -181,19 +181,19 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
     specs: [
       { label: 'Glossy A4 photo', value: '₹17 / sheet', sub: 'Rich full-colour · Single-sided glossy' },
       { label: 'Passport photo set', value: '₹79 (8–16 pcs)', sub: 'Upload photo on WhatsApp or /order' },
-      { label: 'Same-day delivery', value: '₹15 Vapi · ₹25 Daman', sub: 'Or 15–45 min fast dispatch · ₹0 pickup' },
+      { label: 'Doorstep delivery', value: 'From ₹20 · FREE ₹149+', sub: '15–45 min Vapi · +₹30 night (11:30 PM–6 AM)' },
     ],
     optionsTitle: 'Photo & passport printing options in Vapi & Daman',
     options: [
       {
         title: 'Glossy A4 photo sheets (₹17/sheet)',
         meta: 'Upload directly on /order · Select Glossy Photo Paper',
-        desc: 'Print vivid A4 photographs, collage sheets, event memories, or crisp cover sheets on glossy photo paper with Same-Day delivery.',
+        desc: 'Print vivid A4 photographs, collage sheets, event memories, or crisp cover sheets on glossy photo paper with doorstep delivery.',
       },
       {
         title: 'Passport & visa size photos (₹79 for 8–16 pcs)',
         meta: 'Exams, forms, PAN/Aadhaar & college IDs',
-        desc: 'Send a clear front-facing photo on WhatsApp (+91 90167 03180) or upload an arranged A4 sheet on /order — printed on glossy stock and delivered same day.',
+        desc: 'Send a clear front-facing photo on WhatsApp (+91 90167 03180) or upload an arranged A4 sheet on /order — printed on glossy stock and delivered to your door.',
       },
       {
         title: 'Polaroid & 4×6 photo packs (₹149 for 16 pcs)',
@@ -205,7 +205,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
     faqs: [
       {
         q: 'How fast can I get passport size photos delivered in Vapi or Daman?',
-        a: 'Choose Same-Day Delivery (₹15 flat in Vapi, ₹25 in Daman) or urgent 15–45 minute distance delivery from our Sarjan Residency, Chala hub.',
+        a: 'Doorstep delivery runs 24x7 from ₹20 base (+₹6/km, FREE above ₹149; +₹30 night rider 11:30 PM–6 AM) with 15–45 min dispatch in Vapi.',
       },
       {
         q: 'What paper is used for photo and passport prints?',
@@ -213,7 +213,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
       },
       {
         q: 'Can I order just 1 glossy photo sheet without a minimum quantity?',
-        a: 'Yes. Upload 1 image or PDF on /order, choose Glossy Photo Paper (₹17/sheet), and pick Same-Day delivery (₹15 Vapi) or ₹0 Chala hub pickup.',
+        a: 'Yes. Upload 1 image or PDF on /order, choose Glossy Photo Paper (₹17/sheet), and get doorstep delivery (FREE above ₹149).',
       },
     ],
     productOffer: {
@@ -227,20 +227,20 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
   },
   'custom-stickers-vapi': {
     slug: 'custom-stickers-vapi',
-    metaTitle: 'Custom Stickers Same-Day in Vapi (₹69/Sheet) | PrintKarr',
-    metaDesc: 'Print custom A4 glossy sticker sheets & product labels (₹69/sheet) in Vapi & Daman with Same-Day delivery (₹15 Vapi / ₹25 Daman). Upload design or WhatsApp.',
+    metaTitle: 'Custom Stickers in Vapi (₹69/Sheet) | PrintKarr',
+    metaDesc: 'Print custom A4 glossy sticker sheets & product labels (₹69/sheet) in Vapi & Daman with doorstep delivery from ₹20 (FREE above ₹149). Upload or WhatsApp.',
     breadcrumb: 'Custom stickers & labels',
-    eyebrow: 'Same-Day Stickers · Vapi GIDC, Chala & Daman · ₹69/Sheet',
-    h1: 'Same-day custom sticker sheets & product labels in Vapi.',
-    subtitle: 'Need product labels for your brand, bakery boxes, GIDC samples, or custom laptop stickers today? Upload your A4 sticker sheet PDF/PNG on /order at ₹69/sheet with Same-Day delivery (₹15 Vapi / ₹25 Daman).',
+    eyebrow: 'Custom Stickers · Vapi GIDC, Chala & Daman · ₹69/Sheet',
+    h1: 'Custom sticker sheets & product labels in Vapi.',
+    subtitle: 'Need product labels for your brand, bakery boxes, GIDC samples, or custom laptop stickers today? Upload your A4 sticker sheet PDF/PNG on /order at ₹69/sheet with doorstep delivery (FREE above ₹149).',
     primaryCtaLabel: 'Upload sticker sheet',
     primaryCtaHref: '/order',
     secondaryCtaLabel: 'WhatsApp bulk sticker quote',
-    secondaryCtaHref: 'https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20custom%20stickers%20printed%20same-day%20in%20Vapi',
+    secondaryCtaHref: 'https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20custom%20stickers%20printed%20in%20Vapi',
     specs: [
       { label: 'A4 Glossy Sticker', value: '₹69 / sheet', sub: 'Self-adhesive full-colour inkjet stock' },
       { label: '5-sheet brand pack', value: '₹299 (save ₹46)', sub: 'Ideal for jars, boxes & packaging' },
-      { label: 'Same-day delivery', value: '₹15 Vapi · ₹25 Daman', sub: 'Ready today · Zero 3-day shop wait' },
+      { label: 'Doorstep delivery', value: 'From ₹20 · FREE ₹149+', sub: 'Ready fast · Zero 3-day shop wait' },
     ],
     optionsTitle: 'Sticker & label printing options',
     options: [
@@ -264,7 +264,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
     faqs: [
       {
         q: 'Can I really get custom stickers delivered the same day in Vapi?',
-        a: 'Yes. Upload your A4 sticker layout on /order, choose A4 Glossy Sticker Sheet (₹69/sheet), and select Same-Day Delivery (₹15 flat in Vapi, ₹25 in Daman).',
+        a: 'Yes. Upload your A4 sticker layout on /order, choose A4 Glossy Sticker Sheet (₹69/sheet), and get doorstep delivery (₹20 base up to 2 km + ₹6/km, FREE above ₹149).',
       },
       {
         q: 'How many small stickers fit on one A4 sheet?',
@@ -287,11 +287,11 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
   'certificate-card-printing-vapi': {
     slug: 'certificate-card-printing-vapi',
     metaTitle: 'Certificate, Card & Calendar Print Vapi | PrintKarr',
-    metaDesc: '250 GSM matte certificates & invitations (₹25/sheet), A4 lamination (+₹30), flyers & custom table calendars in Vapi & Daman. Same-Day delivery from ₹15.',
+    metaDesc: '250 GSM matte certificates & invitations (₹25/sheet), A4 lamination (+₹30), flyers & custom table calendars in Vapi & Daman. Doorstep delivery (FREE ₹149+).',
     breadcrumb: 'Certificates, cards & calendars',
-    eyebrow: '250 GSM Cardstock · Lamination (+₹30) · Same-Day Delivery',
+    eyebrow: '250 GSM Cardstock · Lamination (+₹30) · Doorstep Delivery',
     h1: 'Certificate, invitation card & table calendar printing in Vapi.',
-    subtitle: 'Print crisp 250 GSM matte certificates, event invitations, café menus, and personalised table calendars without waiting days at a print press. Order online at ₹25/sheet with optional A4 lamination (+₹30) and Same-Day delivery (₹15 Vapi).',
+    subtitle: 'Print crisp 250 GSM matte certificates, event invitations, café menus, and personalised table calendars without waiting days at a print press. Order online at ₹25/sheet with optional A4 lamination (+₹30) and doorstep delivery (FREE above ₹149).',
     primaryCtaLabel: 'Upload design & order',
     primaryCtaHref: '/order',
     secondaryCtaLabel: 'WhatsApp bulk / calendar quote',
@@ -299,7 +299,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
     specs: [
       { label: '250 GSM Cardstock', value: '₹25 / sheet', sub: 'Certificates, invitations & menu cards' },
       { label: 'A4 Lamination', value: '+₹30 / copy', sub: 'Waterproof gloss seal for certificates' },
-      { label: 'Same-day delivery', value: '₹15 Vapi · ₹25 Daman', sub: 'Or ₹0 self-pickup at Chala hub' },
+      { label: 'Doorstep delivery', value: 'From ₹20 · FREE ₹149+', sub: 'Vapi & Daman · Walk-in pickup closed' },
     ],
     optionsTitle: 'Thick cardstock & custom print options',
     options: [
@@ -311,7 +311,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
       {
         title: 'Invitation cards, café menus & flyers (₹25/sheet)',
         meta: 'Small-batch events, birthdays, pujas & local shops',
-        desc: 'Print 5 to 200 crisp full-colour invitation cards or menu sheets on heavy matte cardstock with Same-Day delivery across Vapi & Daman.',
+        desc: 'Print 5 to 200 crisp full-colour invitation cards or menu sheets on heavy matte cardstock with doorstep delivery across Vapi & Daman.',
       },
       {
         title: 'Custom table calendars & bulk brochures (₹249+)',
@@ -323,7 +323,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
     faqs: [
       {
         q: 'Can I order laminated certificates online in Vapi?',
-        a: 'Yes. Upload your certificate PDF on /order, pick 250 GSM Matte Cardstock (₹25/sheet) and A4 Lamination (+₹30/copy), and get Same-Day delivery for ₹15 in Vapi.',
+        a: 'Yes. Upload your certificate PDF on /order, pick 250 GSM Matte Cardstock (₹25/sheet) and A4 Lamination (+₹30/copy), and get doorstep delivery (FREE above ₹149).',
       },
       {
         q: 'Do you print small batches of 10–30 invitation cards?',

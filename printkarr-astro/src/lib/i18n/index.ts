@@ -103,10 +103,9 @@ export function getHreflangAlternates(basePath: string, siteUrl: string): Array<
   if (!LOCALIZED_BASE_PATHS.has(basePath) || NON_INDEXABLE_BASE_PATHS.has(basePath)) return [];
   const root = siteUrl.replace(/\/$/, '');
   const enHref = `${root}${basePath === '/' ? '/' : basePath}`;
-  const guHref = `${root}${basePath === '/' ? '/gu' : `/gu${basePath}`}`;
+  // /gu is temporarily noindex, follow until full Gujarati translation completes (avoid half-English hreflang suppression)
   return [
     { hreflang: 'en-IN', href: enHref },
-    { hreflang: 'gu-IN', href: guHref },
     { hreflang: 'x-default', href: enHref },
   ];
 }

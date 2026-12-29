@@ -11,7 +11,6 @@ import {
   BUSINESS_NAP,
   SITE_URL,
   buildOrganizationNode,
-  buildProductOfferNode,
 } from '../../lib/seo/schema';
 
 interface Props {
@@ -59,19 +58,6 @@ const graph: Record<string, unknown>[] = [
       acceptedAnswer: { '@type': 'Answer', text: item.a },
     })),
   },
-  ...(service.productOffer
-    ? [
-        buildProductOfferNode({
-          name: service.productOffer.name,
-          description: service.metaDesc,
-          sku: service.productOffer.sku,
-          url: selfUrl,
-          lowPrice: service.productOffer.lowPrice,
-          highPrice: service.productOffer.highPrice,
-          offerCount: service.productOffer.offerCount,
-        }),
-      ]
-    : []),
 ];
 
 const structuredData = {

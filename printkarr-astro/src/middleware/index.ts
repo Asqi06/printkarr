@@ -110,6 +110,11 @@ const securityHeaders = defineMiddleware(async (context, next) => {
 
   const response = await next();
 
+  const contentType = response.headers.get('Content-Type');
+  if (contentType && /^text\/html\b/i.test(contentType) && !/charset=/i.test(contentType)) {
+    response.headers.set('Content-Type', 'text/html; charset=utf-8');
+  }
+
   // Attach CORS headers on every /api/* response for Capacitor Android APK
   if (pathname.startsWith('/api/') && allowedOrigin) {
     response.headers.set('Access-Control-Allow-Origin', allowedOrigin);
@@ -153,7 +158,7 @@ const securityHeaders = defineMiddleware(async (context, next) => {
   if (NO_INDEX_PATHS.some(p => pathname.startsWith(p))) {
     const canFollow = pathname === '/order' || pathname === '/gu/order' || pathname === '/track' || pathname === '/gu/track';
     response.headers.set('X-Robots-Tag', canFollow ? 'noindex, follow, noarchive' : 'noindex, nofollow, noarchive');
-  } else if (pathname === '/hinglish' || pathname.startsWith('/hinglish/')) {
+  } else if (pathname === '/hinglish' || pathname.startsWith('/hinglish/') || pathname === '/gu' || pathname.startsWith('/gu/')) {
     response.headers.set('X-Robots-Tag', 'noindex, follow');
   }
 

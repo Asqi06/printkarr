@@ -105,7 +105,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
     faqs: [
       {
         q: 'Does PrintKarr ship business print orders across all of India?',
-        a: 'Yes. While local Vapi and Daman orders get Same-Day (₹15/₹25) or 15–45 minute delivery, commercial orders for brochures, stickers, visiting cards, bill books, and bulk manuals ship pan-India from our Vapi GIDC hub via tracked air or surface courier.',
+        a: 'Yes. While local Vapi and Daman orders get doorstep delivery (₹20 base + ₹6/km, FREE above ₹149) in 15–45 minutes, commercial orders for brochures, stickers, visiting cards, bill books, and bulk manuals ship pan-India from our Vapi GIDC hub via tracked air or surface courier.',
       },
       {
         q: 'Can companies get a GST tax invoice for bulk business printing?',
@@ -319,7 +319,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
     faqs: [
       {
         q: 'Where can I get PDF printouts online with delivery in India?',
-        a: 'Upload your PDF on printkarr.in/order to calculate your exact per-side rate immediately. Local Vapi & Daman orders deliver same day (₹15/₹25) or in 15–45 minutes; outstation bulk document & book orders across India dispatch via tracked courier after WhatsApp/order confirmation.',
+        a: 'Upload your PDF on printkarr.in/order to calculate your exact per-side rate immediately. Local Vapi & Daman orders get 15–45 minute doorstep delivery (FREE above ₹149); outstation bulk document & book orders across India dispatch via tracked courier after WhatsApp/order confirmation.',
       },
       {
         q: 'What is the per-page cost of B&W and colour xerox in bulk?',

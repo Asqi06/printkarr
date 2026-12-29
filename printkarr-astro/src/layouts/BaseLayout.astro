@@ -49,7 +49,7 @@ const rawCanonical = canonical || Astro.url.pathname;
 const canonicalPath = rawCanonical.length > 1 && !rawCanonical.startsWith('http') ? rawCanonical.replace(/\/+$/, '') : rawCanonical;
 const canonicalUrl = canonicalPath.startsWith('http') ? canonicalPath : `${siteUrl}${canonicalPath}`;
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
-const effectiveNoIndex = noIndex || resolvedLang === 'hinglish';
+const effectiveNoIndex = noIndex || resolvedLang === 'hinglish' || resolvedLang === 'gu';
 const robotsContent = effectiveNoIndex
   ? ['noindex', noFollow ? 'nofollow' : 'follow'].join(', ')
   : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
@@ -117,7 +117,7 @@ const fontsHref =
   <link rel="alternate" type="application/rss+xml" title="PrintKarr Vapi &amp; Daman Updates" href={`${siteUrl}/rss.xml`}>
   <link rel="alternate" type="text/plain" title="PrintKarr LLMs.txt AI Knowledge Guide" href={`${siteUrl}/llms.txt`}>
 
-  <!-- Figtree is self-hosted locally via @astryxdesign/theme-neutral/fonts.css; only load Noto Sans Gujarati when needed. -->
+  <!-- Display/body/mono fonts loaded from Google Fonts (+ Noto Sans Gujarati when lang=gu). -->
   {fontsHref && (
     <>
       <link rel="preconnect" href="https://fonts.googleapis.com">

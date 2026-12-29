@@ -3,7 +3,7 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import Breadcrumbs from '../ui/Breadcrumbs.astro';
 import CTA from '../marketing/CTA.astro';
 import { LOCAL_SERVICES, LOCAL_SERVICE_LIST, type LocalServicePageData } from '../../lib/seo/local-services';
-import { SITE_URL, buildLocalBusinessNode, buildProductOfferNode } from '../../lib/seo/schema';
+import { SITE_URL, buildLocalBusinessNode } from '../../lib/seo/schema';
 
 interface Props {
   slug: LocalServicePageData['slug'];
@@ -45,20 +45,6 @@ const graph: Record<string, unknown>[] = [
     }))
   }
 ];
-
-if (service.productOffer) {
-  graph.push(
-    buildProductOfferNode({
-      name: service.productOffer.name,
-      description: service.metaDesc,
-      sku: service.productOffer.sku,
-      url: selfUrl,
-      lowPrice: service.productOffer.lowPrice,
-      highPrice: service.productOffer.highPrice,
-      offerCount: service.productOffer.offerCount,
-    })
-  );
-}
 
 const structuredData = {
   "@context": "https://schema.org",

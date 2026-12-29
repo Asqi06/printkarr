@@ -49,24 +49,14 @@ const PACK_PRODUCT_ROUTES = CATALOG_PRODUCTS.map((p) => ({
 export async function GET() {
   const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://printkarr.in').replace(/\/$/, '');
 
-  const localizedEntries = BASE_ROUTES.flatMap((r) => {
-    const enPath = r.path;
-    const guPath = r.path === '/' ? '/gu' : `/gu${r.path}`;
-
-    const alternates = `    <xhtml:link rel="alternate" hreflang="en-IN" href="${siteUrl}${enPath}" />
-    <xhtml:link rel="alternate" hreflang="gu-IN" href="${siteUrl}${guPath}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}${enPath}" />`;
-
-    return [enPath, guPath].map(
-      (locPath) => `  <url>
-    <loc>${siteUrl}${locPath}</loc>
-${alternates}
+  const localizedEntries = BASE_ROUTES.map(
+    (r) => `  <url>
+    <loc>${siteUrl}${r.path}</loc>
     <lastmod>${SITEMAP_LASTMOD}</lastmod>
     <changefreq>${r.changefreq}</changefreq>
     <priority>${r.priority}</priority>
   </url>`
-    );
-  });
+  );
 
   const singleLocaleEntries = [...LOCAL_SERVICE_ROUTES, ...PACK_PRODUCT_ROUTES, ...LEGAL_ROUTES].map(
     (r) => `  <url>
