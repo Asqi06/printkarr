@@ -31,17 +31,17 @@ const uiCopy: Record<
   }
 > = {
   en: {
-    openLabel: 'Open PrintBot help desk',
-    launcherLabel: 'PrintBot',
-    title: 'PrintBot',
-    sub: 'Rates, delivery & print help',
+    openLabel: 'Open Pingu AI assistant',
+    launcherLabel: 'Pingu',
+    title: 'Pingu',
+    sub: 'PrintKarr mascot · Rates & print help',
     humanHelp: 'Prefer WhatsApp?',
     chatWhatsapp: 'WhatsApp',
-    welcomeTitle: 'Ask PrintBot anything before you order.',
+    welcomeTitle: 'Ask Pingu anything before you order.',
     welcomeBody: 'Check B&W or colour rates, mixed PDF page splitting, binding options, or Vapi & Daman doorstep delivery timing.',
-    placeholder: 'Ask about rates, binding, or delivery…',
+    placeholder: 'Ask Pingu about rates, binding, or delivery…',
     clearChat: 'Clear',
-    typingText: 'PrintBot is checking…',
+    typingText: 'Pingu is checking…',
     chips: [
       { label: 'Rates & discounts', question: 'What are your xerox and printing rates?' },
       { label: 'Delivery areas', question: 'Where do you deliver and what are delivery charges?' },
@@ -50,17 +50,17 @@ const uiCopy: Record<
     ],
   },
   gu: {
-    openLabel: 'PrintBot મદદ ખોલો',
-    launcherLabel: 'PrintBot',
-    title: 'PrintBot',
-    sub: 'ભાવ, ડિલિવરી અને પ્રિન્ટ મદદ',
+    openLabel: 'Pingu મદદ ખોલો',
+    launcherLabel: 'Pingu',
+    title: 'Pingu',
+    sub: 'PrintKarr માસ્કોટ · ભાવ અને પ્રિન્ટ મદદ',
     humanHelp: 'સીધી મદદ જોઈએ છે?',
     chatWhatsapp: 'WhatsApp',
-    welcomeTitle: 'ઓર્ડર પહેલા PrintBot ને કંઈ પણ પૂછો.',
+    welcomeTitle: 'ઓર્ડર પહેલા Pingu ને કંઈ પણ પૂછો.',
     welcomeBody: 'B&W/કલર ભાવ, મિક્સ્ડ PDF સ્પ્લિટ, બાઇન્ડિંગ અથવા વાપી-દમણ ડિલિવરી વિશે પૂછો.',
-    placeholder: 'ભાવ, ડિલિવરી કે બાઇન્ડિંગ વિશે પૂછો…',
+    placeholder: 'Pingu ને ભાવ કે ડિલિવરી વિશે પૂછો…',
     clearChat: 'સાફ કરો',
-    typingText: 'PrintBot ચેક કરી રહ્યું છે…',
+    typingText: 'Pingu ચેક કરી રહ્યું છે…',
     chips: [
       { label: 'ભાવ અને ડિસ્કાઉન્ટ', question: 'What are your xerox and printing rates?' },
       { label: 'ડિલિવરી વિસ્તારો', question: 'Where do you deliver and what are delivery charges?' },
@@ -69,17 +69,17 @@ const uiCopy: Record<
     ],
   },
   hinglish: {
-    openLabel: 'PrintBot help kholein',
-    launcherLabel: 'PrintBot',
-    title: 'PrintBot',
-    sub: 'Rates, delivery aur print help',
+    openLabel: 'Pingu AI assistant kholein',
+    launcherLabel: 'Pingu',
+    title: 'Pingu',
+    sub: 'PrintKarr mascot · Rates & print help',
     humanHelp: 'Direct baat karni hai?',
     chatWhatsapp: 'WhatsApp',
-    welcomeTitle: 'Order se pehle PrintBot se kuch bhi poochein.',
+    welcomeTitle: 'Order se pehle Pingu se kuch bhi poochein.',
     welcomeBody: 'B&W/colour rates, mixed PDF page split, binding ya Vapi/Daman doorstep delivery timing check karein.',
-    placeholder: 'Rates, binding ya delivery poochein…',
+    placeholder: 'Pingu se rates, binding ya delivery poochein…',
     clearChat: 'Clear',
-    typingText: 'PrintBot check kar raha hai…',
+    typingText: 'Pingu check kar raha hai…',
     chips: [
       { label: 'Rates & discount', question: 'What are your xerox and printing rates?' },
       { label: 'Delivery areas', question: 'Where do you deliver and what are delivery charges?' },
@@ -95,15 +95,15 @@ const t = uiCopy[lang];
 <aside
   id="pk-support-widget"
   data-is-home={isHome ? '1' : '0'}
-  aria-label="PrintBot help desk"
+  aria-label="Pingu AI assistant"
   class="fixed bottom-[76px] right-3 lg:bottom-5 lg:right-5 z-[60] font-sans flex flex-col items-end pointer-events-none transition-all duration-200"
 >
-  <!-- Compact Help Launcher with Penguin Mascot Face -->
+  <!-- Compact Help Launcher with Pingu Mascot Face -->
   <button
     id="pk-chat-open-btn"
     type="button"
-    data-track="Open PrintBot"
-    class="pointer-events-auto relative group inline-flex h-12 w-12 sm:w-auto sm:pl-1.5 sm:pr-4 items-center justify-center gap-2 rounded-full border border-[#2C3036] bg-[#111315] text-[#F7F6F2] shadow-[0_8px_22px_-6px_rgba(17,19,21,0.42)] transition-all duration-200 hover:bg-[#D93F1F] hover:text-white hover:border-[#D93F1F] active:scale-95 cursor-pointer"
+    data-track="Open Pingu"
+    class="pointer-events-auto relative group inline-flex h-12 w-12 sm:w-auto sm:pl-1.5 sm:pr-4 items-center justify-center gap-2 rounded-full border border-[#2C3036] bg-[#111315] text-[#F7F6F2] shadow-[0_8px_22px_-6px_rgba(17,19,21,0.42)] transition-all duration-200 hover:bg-[#C93819] hover:text-white hover:border-[#C93819] active:scale-95 cursor-pointer"
     aria-expanded="false"
     aria-controls="pk-chat-drawer"
     aria-label={t.openLabel}
@@ -147,7 +147,7 @@ const t = uiCopy[lang];
         id="pk-chat-close-btn"
         type="button"
         class="flex h-9 w-9 items-center justify-center rounded-[8px] text-ink-muted hover:text-ink hover:bg-tray transition-colors cursor-pointer"
-        aria-label="Close PrintBot"
+        aria-label="Close Pingu"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -163,7 +163,7 @@ const t = uiCopy[lang];
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        data-track="PrintBot Header WhatsApp"
+        data-track="Pingu Header WhatsApp"
         class="inline-flex min-h-[32px] items-center gap-1.5 border border-ink/20 bg-sheet px-3 py-1 rounded-full text-xs font-medium text-ink no-underline hover:border-ink hover:bg-ink hover:text-paper transition-colors"
       >
         {t.chatWhatsapp} · +91 90167 03180
@@ -193,7 +193,7 @@ const t = uiCopy[lang];
             type="button"
             class="pk-chip min-h-[34px] px-3 py-1.5 rounded-[8px] bg-paper hover:bg-tray border border-line-strong text-xs text-ink font-medium transition-colors cursor-pointer"
             data-question={c.question}
-            data-track={`PrintBot chip: ${c.label}`}
+            data-track={`Pingu chip: ${c.label}`}
           >
             {c.label}
           </button>
@@ -232,7 +232,7 @@ const t = uiCopy[lang];
         </button>
       </div>
       <div class="flex items-center justify-between pt-1.5 px-1 text-[11px] text-ink-muted">
-        <span>Instant answers, no sign-in needed</span>
+        <span id="pk-chat-status">1 question every 20 seconds</span>
         <button type="button" id="pk-chat-clear-btn" class="hover:text-ink underline cursor-pointer">{t.clearChat}</button>
       </div>
     </form>
@@ -250,9 +250,40 @@ const t = uiCopy[lang];
     const messagesContainer = document.getElementById('pk-chat-messages');
     const typingIndicator = document.getElementById('pk-chat-typing');
     const clearBtn = document.getElementById('pk-chat-clear-btn');
+    const statusLabel = document.getElementById('pk-chat-status');
     const chips = document.querySelectorAll('.pk-chip');
 
+    const COOLDOWN_MS = 20000;
+    let cooldownUntil = 0;
+    let cooldownTimer = null;
     let history = [];
+
+    function updateCooldownUI() {
+      const remainingMs = cooldownUntil - Date.now();
+      const remainingSec = Math.ceil(remainingMs / 1000);
+      if (remainingSec > 0) {
+        if (sendBtn) sendBtn.disabled = true;
+        chips.forEach((c) => { c.disabled = true; c.classList.add('opacity-50'); });
+        if (statusLabel) statusLabel.textContent = `Pingu is ready in ${remainingSec}s`;
+      } else {
+        cooldownUntil = 0;
+        if (cooldownTimer) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+        }
+        if (sendBtn) sendBtn.disabled = false;
+        chips.forEach((c) => { c.disabled = false; c.classList.remove('opacity-50'); });
+        if (statusLabel) statusLabel.textContent = '1 question every 20 seconds';
+      }
+    }
+
+    function startCooldown(seconds) {
+      const sec = Math.max(1, Number(seconds || 20));
+      cooldownUntil = Date.now() + sec * 1000;
+      if (cooldownTimer) clearInterval(cooldownTimer);
+      updateCooldownUI();
+      cooldownTimer = setInterval(updateCooldownUI, 1000);
+    }
 
     function formatMessage(text) {
       if (!text) return '';
@@ -299,7 +330,7 @@ const t = uiCopy[lang];
         setTimeout(() => input?.focus(), 80);
         scrollToBottom();
         if (window.pkTrack) {
-          window.pkTrack('chat_open', { label: 'PrintBot Opened', stage: 2 });
+          window.pkTrack('chat_open', { label: 'Pingu Opened', stage: 2 });
         }
       } else {
         drawer.classList.add('hidden');
@@ -364,11 +395,16 @@ const t = uiCopy[lang];
     async function sendQuery(queryText) {
       const query = queryText.trim();
       if (!query) return;
+      if (cooldownUntil > Date.now()) {
+        updateCooldownUI();
+        return;
+      }
 
       appendUserMessage(query);
       if (input) input.value = '';
       if (sendBtn) sendBtn.disabled = true;
       if (typingIndicator) typingIndicator.classList.remove('hidden');
+      startCooldown(COOLDOWN_MS / 1000);
       scrollToBottom();
 
       if (window.pkTrack) {
@@ -386,16 +422,21 @@ const t = uiCopy[lang];
         });
 
         const data = await res.json();
+        if (res.status === 429 && data?.retryAfterSec) {
+          startCooldown(data.retryAfterSec);
+        }
         const reply = data?.reply || 'Could not load an answer right now. Call or WhatsApp +91 90167 03180.';
         appendAssistantMessage(reply);
-        history.push({ role: 'user', content: query });
-        history.push({ role: 'assistant', content: reply });
-        if (history.length > 8) history = history.slice(-8);
+        if (res.ok) {
+          history.push({ role: 'user', content: query });
+          history.push({ role: 'assistant', content: reply });
+          if (history.length > 8) history = history.slice(-8);
+        }
       } catch {
         appendAssistantMessage('Network error. Call or WhatsApp +91 90167 03180 for quick help.');
       } finally {
         if (typingIndicator) typingIndicator.classList.add('hidden');
-        if (sendBtn) sendBtn.disabled = false;
+        updateCooldownUI();
         scrollToBottom();
       }
     }

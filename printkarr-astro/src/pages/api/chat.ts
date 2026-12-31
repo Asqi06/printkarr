@@ -11,11 +11,17 @@ export const prerender = false;
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 
-function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
+function json(data: unknown, status = 200, extraHeaders?: Record<string, string>) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...JSON_HEADERS, ...(extraHeaders || {}) },
+  });
 }
 
-const SYSTEM_PROMPT = `You are "PrintBot", the helpful AI desk assistant for PrintKarr (https://printkarr.in), a 24x7 online xerox, PDF printing, binding, and ready print pack delivery service in Vapi & Daman (Prop. Anirudh A Verma, Chala, Vapi, Gujarat 396191).
+const CHAT_COOLDOWN_MS = 20_000;
+const CHAT_COOLDOWN_SEC = Math.ceil(CHAT_COOLDOWN_MS / 1000);
+
+const SYSTEM_PROMPT = `You are "Pingu", the friendly penguin mascot and AI desk assistant for PrintKarr (https://printkarr.in), a 24x7 online xerox, PDF printing, binding, and ready print pack delivery service in Vapi & Daman (Prop. Anirudh A Verma, Chala, Vapi, Gujarat 396191).
 
 VERIFIED BUSINESS FACTS (Always cite these exact numbers, never invent new rates):
 - Base A4 Rates (75 GSM included free): Laser B&W ₹3.00/side, HD Colour ₹6.00/side.
@@ -228,11 +234,29 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ error: 'Message is required' }, 400);
     }
 
-    // Rate limit per client IP (20 requests / 10 mins)
+    // Strict per-IP cooldown: 1 AI request every 20 seconds
     const clientIp =
       request.headers.get('cf-connecting-ip') ||
       request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       'unknown';
+    const allowedByCooldown = await rateLimit(
+      `chat-cooldown:${clientIp}`,
+      { max: 1, windowMs: CHAT_COOLDOWN_MS },
+      { RATE_LIMIT: runtime?.RATE_LIMIT }
+    );
+    if (!allowedByCooldown) {
+      return json(
+        {
+          reply: `Pingu takes 1 question every ${CHAT_COOLDOWN_SEC} seconds. Please wait a few seconds and try again, or WhatsApp [+91 90167 03180](https://wa.me/919016703180) for instant help.`,
+          provider: 'rate-limit',
+          retryAfterSec: CHAT_COOLDOWN_SEC,
+        },
+        429,
+        { 'Retry-After': String(CHAT_COOLDOWN_SEC) }
+      );
+    }
+
+    // Secondary burst cap per client IP (20 requests / 10 mins)
     const allowedByRate = await rateLimit(
       `chat:${clientIp}`,
       { max: 20, windowMs: 10 * 60 * 1000 },
@@ -245,7 +269,8 @@ export const POST: APIRoute = async ({ request }) => {
             "You've sent a lot of messages in a short time. Please wait a few minutes or chat with us directly on [WhatsApp (+91 90167 03180)](https://wa.me/919016703180).",
           provider: 'rate-limit',
         },
-        429
+        429,
+        { 'Retry-After': '60' }
       );
     }
 
