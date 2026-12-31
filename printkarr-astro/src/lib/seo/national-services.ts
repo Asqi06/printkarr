@@ -63,7 +63,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
     directAnswer:
       'PrintKarr accepts Pan-India B2B / business printing inquiries only (brochures, custom labels, visiting cards, bill books, and bulk corporate runs). Speak directly with the owner (+91 90167 03180) to confirm pricing, GST invoicing, and courier dispatch.',
     subtitle:
-      'Built for D2C brands, factories, coaching institutes, clinics, cafés, and SMEs across Maharashtra, Gujarat, Delhi NCR, Bengaluru, Hyderabad, Chennai, and all serviceable Indian PIN codes — without middleman markups.',
+      'Built for D2C brands, factories, coaching institutes, clinics, cafés, and SMEs across Maharashtra, Gujarat, Delhi NCR, Bengaluru, Hyderabad, Chennai, and all serviceable Indian PIN codes, without middleman markups.',
     primaryCtaLabel: 'Upload print-ready PDF',
     primaryCtaHref: '/order',
     whatsappText:
@@ -135,7 +135,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
     directAnswer:
       'PrintKarr prints custom bi-fold and tri-fold business brochures, multi-page company catalogues, and promotional pamphlets on 130 GSM to 300 GSM gloss or matte art paper with GST invoicing and tracked Pan-India courier delivery from Vapi, Gujarat.',
     subtitle:
-      'From 50 short-run digital presentation brochures for a trade expo to 5,000+ offset pamphlets for a regional launch — get sharp colour accuracy, clean creasing, and factory-direct Gujarat print rates.',
+      'From 50 short-run digital presentation brochures for a trade expo to 5,000+ offset pamphlets for a regional launch: get sharp colour accuracy, clean creasing, and factory-direct Gujarat print rates.',
     primaryCtaLabel: 'Upload brochure PDF',
     primaryCtaHref: '/order',
     whatsappText:
@@ -230,7 +230,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
       {
         badge: 'Food, Bakery & Cosmetics',
         title: 'Jar, bottle & tamper-seal packaging labels',
-        desc: 'Print batch labels, ingredient panels, FSSAI stickers, and brand seals in crisp high-resolution colour — test with 1 A4 sheet before scaling to waterproof vinyl.',
+        desc: 'Print batch labels, ingredient panels, FSSAI stickers, and brand seals in crisp high-resolution colour. Test with 1 A4 sheet before scaling to waterproof vinyl.',
       },
       {
         badge: 'Retail, Events & QR Payments',
@@ -307,7 +307,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
       {
         badge: 'Smart Mixed PDF Split',
         title: 'Never overpay for B&W text pages in a colour PDF',
-        desc: 'If your 120-page book has only 12 colour diagrams, select those 12 pages as colour and print the remaining 108 pages in B&W — automatically combined into one bound copy.',
+        desc: 'If your 120-page book has only 12 colour diagrams, select those 12 pages as colour and print the remaining 108 pages in B&W, automatically combined into one bound copy.',
       },
       {
         badge: 'Corporate & Legal Teams',

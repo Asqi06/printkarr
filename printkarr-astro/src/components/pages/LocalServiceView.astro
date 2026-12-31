@@ -46,6 +46,30 @@ const graph: Record<string, unknown>[] = [
   }
 ];
 
+const slugImages: Record<LocalServicePageData['slug'], { src: string; alt: string }> = {
+  'spiral-binding-vapi': {
+    src: '/images/redesign/binding-comparison.webp',
+    alt: 'Black spiral coil notebook, silver metal wiro booklet, and hardcover thesis book on alabaster desk',
+  },
+  'printing-services-vapi': {
+    src: '/images/redesign/hero-print-studio.webp',
+    alt: 'Freshly printed A4 business documents, spiral bound report, and sealed kraft envelope',
+  },
+  'photo-printing-vapi': {
+    src: '/images/redesign/glossy-photos.webp',
+    alt: 'Glossy A4 photo print beside trimmed small glossy photo prints and brushed metal ruler',
+  },
+  'custom-stickers-vapi': {
+    src: '/images/redesign/stickers-brochures.webp',
+    alt: 'Kiss cut glossy sticker sheets with peeled corner beside thick 250 GSM cards and folded brochure',
+  },
+  'certificate-card-printing-vapi': {
+    src: '/images/redesign/stickers-brochures.webp',
+    alt: 'Thick 250 GSM bordered matte cardstock sheets beside kiss cut stickers and satin folded brochure',
+  },
+};
+const heroVisual = slugImages[slug];
+
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": graph,
@@ -59,9 +83,9 @@ const structuredData = {
   lang="en"
   structuredData={structuredData}
 >
-  <section class="pt-10 pb-12 lg:pt-14 lg:pb-16">
+  <section class="bg-[#F7F6F2] pt-10 pb-14 lg:pt-14 lg:pb-20 border-b border-[#E3E1DA]">
     <div class="container">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-6xl mx-auto">
         <Breadcrumbs
           items={[
             { label: 'Home', href: '/' },
@@ -70,105 +94,102 @@ const structuredData = {
           ]}
         />
 
-        <header class="mb-10 pk-enter">
-          <p class="text-xs font-medium text-ink-muted">{service.eyebrow}</p>
-          <h1 class="pk-display mt-3 text-[clamp(2.2rem,5vw,3.9rem)] text-ink">
-            {service.h1}
-          </h1>
-          <p class="mt-4 mb-7 text-sm sm:text-base leading-relaxed text-ink-2">
-            {service.subtitle}
-          </p>
-          <div class="flex flex-wrap gap-3">
-            <a href={service.primaryCtaHref} class="btn-accent px-6 py-3 text-base">
-              {service.primaryCtaLabel}
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6"/>
-              </svg>
-            </a>
-            <a href={service.secondaryCtaHref} class="btn-secondary px-5 py-3 text-sm">
-              {service.secondaryCtaLabel}
-            </a>
-            <a
-              href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20a%20printing%20quote%20in%20Vapi"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-secondary px-5 py-3 text-sm"
-            >
-              WhatsApp bulk quote
-            </a>
-          </div>
-        </header>
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-center mb-12">
+          <header class="lg:col-span-6 space-y-5">
+            <h1 class="heading-1 pk-hero-ink-gradient max-w-[680px]">
+              {service.h1}
+            </h1>
+            <p class="body-3 max-w-[54ch] text-[#4F5359]">
+              {service.subtitle}
+            </p>
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <a href={service.primaryCtaHref} class="button-md inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#C93819] px-6 py-3 text-white no-underline transition-colors duration-300 hover:bg-[#A82D13]">
+                {service.primaryCtaLabel}
+              </a>
+              <a href={service.secondaryCtaHref} class="button-sm inline-flex min-h-[44px] items-center text-[#111315] underline underline-offset-4 hover:text-[#C93819]">
+                {service.secondaryCtaLabel}
+              </a>
+            </div>
+            <p class="caption-2 text-[#4F5359]">
+              Files deleted right after printing. Free reprint within 48 hours on defects. Doorstep delivery only.
+            </p>
+          </header>
 
-        <div class="grid sm:grid-cols-3 gap-4 mb-10 pk-enter pk-enter-d1">
+          <div class="lg:col-span-6">
+            <div class="rounded-2xl border border-[#E3E1DA] bg-white p-2">
+              <img
+                src={heroVisual.src}
+                alt={heroVisual.alt}
+                width="1152"
+                height="864"
+                loading="eager"
+                fetchpriority="high"
+                class="w-full h-auto aspect-[4/3] object-cover rounded-lg block"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4 mb-12">
           {service.specs.map((sp) => (
-            <div class="pk-card p-5">
-              <span class="text-xs font-medium text-ink-muted block mb-2">{sp.label}</span>
-              <strong class="pk-num text-lg font-medium text-ink block">{sp.value}</strong>
-              <p class="text-xs text-ink-muted mt-1">{sp.sub}</p>
+            <div class="rounded-2xl border border-[#E3E1DA] bg-white p-6">
+              <span class="caption-3 text-[#4F5359] block mb-2">{sp.label}</span>
+              <strong class="pk-mono heading-5 text-[#111315] block">{sp.value}</strong>
+              <p class="caption-5 text-[#4F5359] mt-1">{sp.sub}</p>
             </div>
           ))}
         </div>
 
-        <section class="mb-10 pk-reveal" aria-labelledby="options-title">
-          <h2 id="options-title" class="text-2xl font-medium tracking-[-0.03em] text-ink mb-5">
+        <section class="mb-12" aria-labelledby="options-title">
+          <h2 id="options-title" class="heading-3 text-[#111315] mb-6">
             {service.optionsTitle}
           </h2>
-          <div class="grid md:grid-cols-3 gap-4" data-pk-stagger>
+          <div class="grid md:grid-cols-3 gap-4">
             {service.options.map((opt) => (
-              <article class="pk-card pk-card-interactive p-6 flex flex-col justify-between">
+              <article class="rounded-2xl border border-[#E3E1DA] bg-white p-6 flex flex-col justify-between">
                 <div>
-                  <p class="text-xs font-medium text-ink-muted mb-2">{opt.meta}</p>
-                  <h3 class="text-base font-semibold text-ink mb-2">{opt.title}</h3>
-                  <p class="text-sm text-ink-2 leading-relaxed">{opt.desc}</p>
+                  <p class="caption-3 text-[#C93819] mb-2">{opt.meta}</p>
+                  <h3 class="title-2 text-[#111315] mb-2">{opt.title}</h3>
+                  <p class="body-6 text-[#4F5359]">{opt.desc}</p>
                 </div>
               </article>
             ))}
           </div>
         </section>
 
-        <div class="pk-card-tray p-6 sm:p-7 mb-10 pk-reveal">
-          <h2 class="text-lg font-medium tracking-[-0.02em] text-ink mb-2">
-            Doorstep delivery across Vapi &amp; Daman
+        <div class="rounded-2xl border border-[#E3E1DA] bg-white p-6 sm:p-8 mb-12">
+          <h2 class="heading-5 text-[#111315] mb-2">
+            Doorstep delivery across Vapi and Daman
           </h2>
-          <p class="text-sm text-ink-2 leading-relaxed mb-4">
-            Serving Chala (396145), Gunjan, Vapi GIDC Phases 1–4 (396195), Vapi Station (396191), Chanod, ROFEL Campus, Nani Daman (396210), Moti Daman (396220), and Sarigam. Doorstep delivery only (FREE above ₹149).
+          <p class="body-6 text-[#4F5359] mb-4">
+            Serving Chala (396191), Gunjan, Vapi GIDC Phases 1 to 4 (396195), Vapi Station (396191), Chanod, ROFEL Campus, Nani Daman (396210), Moti Daman (396220), and Sarigam. Doorstep delivery only (free above ₹149).
           </p>
-          <div class="flex flex-wrap gap-2 text-xs" data-pk-stagger>
-            <a href="/printing-in-vapi" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Printing in Vapi</a>
-            <a href="/printing-in-daman" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Printing in Daman</a>
-            <a href="/printing-prices" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Print rates (₹1.50–₹6)</a>
-            <a href="/admit-card-printing" class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">Admit card printing</a>
+          <div class="flex flex-wrap gap-2 caption-3">
+            <a href="/printing-in-vapi" class="rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 py-2 text-[#111315] no-underline hover:border-[#111315]">Printing in Vapi</a>
+            <a href="/printing-in-daman" class="rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 py-2 text-[#111315] no-underline hover:border-[#111315]">Printing in Daman</a>
+            <a href="/printing-prices" class="rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 py-2 text-[#111315] no-underline hover:border-[#111315]">Print rates (₹1.50 to ₹6)</a>
+            <a href="/admit-card-printing" class="rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 py-2 text-[#111315] no-underline hover:border-[#111315]">Admit card printing</a>
             {otherServices.map((o) => (
-              <a href={`/${o.slug}`} class="rounded-[6px] border border-line-strong bg-sheet px-3 py-1.5 font-medium text-ink hover:border-ink transition-colors">
+              <a href={`/${o.slug}`} class="rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 py-2 text-[#111315] no-underline hover:border-[#111315]">
                 {o.breadcrumb}
               </a>
             ))}
-            <a href="/business-printing-india" class="rounded-[6px] border border-accent/40 bg-sheet px-3 py-1.5 font-medium text-accent hover:border-accent transition-colors">
-              Pan-India business &amp; courier printing →
+            <a href="/business-printing-india" class="rounded-lg border border-[#C93819]/40 bg-[#FFF1ED] px-3 py-2 text-[#C93819] no-underline hover:border-[#C93819]">
+              Business printing across India
             </a>
           </div>
         </div>
 
-        <section class="pk-reveal" aria-labelledby="service-faq-title">
-          <h2 id="service-faq-title" class="text-2xl font-medium tracking-[-0.03em] text-ink mb-5">{service.faqTitle}</h2>
-          <div class="pk-accordion">
+        <section aria-labelledby="service-faq-title">
+          <h2 id="service-faq-title" class="heading-3 text-[#111315] mb-6">{service.faqTitle}</h2>
+          <div class="border-t border-[#E3E1DA]">
             {service.faqs.map((item, idx) => (
-              <details open={idx === 0}>
-                <summary>
-                  <span class="flex-1 text-[0.95rem] font-medium text-ink">{item.q}</span>
-                  <span
-                    class="faq-plus flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors duration-200"
-                    aria-hidden="true"
-                  >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                      <line x1="12" y1="5" x2="12" y2="19" />
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
-                  </span>
+              <details open={idx === 0} class="group border-b border-[#E3E1DA] py-4">
+                <summary class="flex items-center justify-between gap-4 list-none body-1 text-[#111315] cursor-pointer">
+                  <span>{item.q}</span>
+                  <span class="pk-faq-plus flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E3E1DA] text-[#111315]" aria-hidden="true">+</span>
                 </summary>
-                <div class="px-1 pb-5 pr-10 text-sm text-ink-2 leading-relaxed">
-                  <p>{item.a}</p>
-                </div>
+                <p class="mt-3 pr-10 body-6 text-[#4F5359]">{item.a}</p>
               </details>
             ))}
           </div>

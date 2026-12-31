@@ -54,14 +54,14 @@ export interface CatalogProduct {
 }
 
 export const CATEGORIES: ReadonlyArray<CatalogCategory> = [
-  { id: 'pooja', name: 'Pooja books', href: '/packs?cat=pooja', image: '/images/catalog/pooja.webp' },
+  { id: 'pooja', name: 'Pooja books', href: '/packs?cat=pooja', image: '/images/studio/pack_pooja.webp' },
   { id: 'kids', name: 'Kids sheets', href: '/packs?cat=kids', image: '/images/catalog/kids.webp' },
-  { id: 'study', name: 'Study packs', href: '/packs?cat=study', image: '/images/catalog/study.webp' },
-  { id: 'forms', name: 'Forms & CV', href: '/packs?cat=forms', image: '/images/catalog/forms.webp' },
-  { id: 'photos', name: 'Photo prints', href: '/order?preset=photo', image: '/images/catalog/photos.webp', isUploadShortcut: true },
-  { id: 'binding', name: 'Spiral bind', href: '/order?preset=binding', image: '/images/catalog/binding.webp', isUploadShortcut: true },
-  { id: 'stickers', name: 'Name labels', href: '/order?preset=sticker', image: '/images/catalog/stickers.webp', isUploadShortcut: true },
-  { id: 'addons', name: 'Exam kits', href: '/packs?cat=addons', image: '/images/catalog/addons.webp' },
+  { id: 'study', name: 'Study packs', href: '/packs?cat=study', image: '/images/studio/pack_exam.webp' },
+  { id: 'forms', name: 'Forms & CV', href: '/packs?cat=forms', image: '/images/redesign/hero-print-studio.webp' },
+  { id: 'photos', name: 'Photo prints', href: '/order?preset=photo', image: '/images/redesign/glossy-photos.webp', isUploadShortcut: true },
+  { id: 'binding', name: 'Spiral bind', href: '/order?preset=binding', image: '/images/redesign/binding-comparison.webp', isUploadShortcut: true },
+  { id: 'stickers', name: 'Name labels', href: '/order?preset=sticker', image: '/images/redesign/stickers-brochures.webp', isUploadShortcut: true },
+  { id: 'addons', name: 'Exam kits', href: '/packs?cat=addons', image: '/images/redesign/privacy-packaging.webp' },
 ];
 
 /**

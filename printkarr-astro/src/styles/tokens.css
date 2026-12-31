@@ -1173,36 +1173,36 @@
   --pk-outline: #6B7077;
   --pk-line: #E3E1DA;
 
-  /* Single Brand Accent: Penguin Goggle Vermilion Coral */
-  --pk-accent: #D93F1F;
-  --pk-accent-hover: #BA3216;
+  /* Single Brand Accent: Vermilion Coral (#C93819 passes WCAG AA 5.2:1 with white text) */
+  --pk-accent: #C93819;
+  --pk-accent-hover: #A82D13;
   --pk-accent-ink: #FFFFFF;
-  --pk-accent-soft: #FFF0EC;
+  --pk-accent-soft: #FFF1ED;
 
   /* Mapped legacy variable names so every page updates cleanly */
-  --pk-studio-yellow: #D93F1F;
-  --pk-studio-yellow-hover: #BA3216;
+  --pk-studio-yellow: #C93819;
+  --pk-studio-yellow-hover: #A82D13;
   --pk-studio-yellow-ink: #FFFFFF;
-  --pk-studio-yellow-container: #FFF0EC;
-  --pk-studio-cream: #FFF0EC;
-  --pk-studio-gold: #D93F1F;
-  --pk-studio-teal: #116A5B;
-  --pk-studio-teal-soft: #E6F4F1;
+  --pk-studio-yellow-container: #FFF1ED;
+  --pk-studio-cream: #FFF1ED;
+  --pk-studio-gold: #C93819;
+  --pk-studio-teal: #0E6245;
+  --pk-studio-teal-soft: #E8F5EF;
 
   --pk-warm-paper: #F7F6F2;
   --pk-press-ink: #111315;
-  --pk-press-cobalt: #D93F1F;
-  --pk-press-cobalt-deep: #BA3216;
-  --pk-press-cobalt-soft: #FFF0EC;
-  --pk-press-yellow: #D93F1F;
-  --pk-press-yellow-soft: #FFF0EC;
-  --pk-press-green: #116A5B;
-  --pk-press-green-soft: #E6F4F1;
-  --pk-press-red: #C62828;
-  --pk-press-red-soft: #FDECEC;
+  --pk-press-cobalt: #C93819;
+  --pk-press-cobalt-deep: #A82D13;
+  --pk-press-cobalt-soft: #FFF1ED;
+  --pk-press-yellow: #C93819;
+  --pk-press-yellow-soft: #FFF1ED;
+  --pk-press-green: #0E6245;
+  --pk-press-green-soft: #E8F5EF;
+  --pk-press-red: #B42318;
+  --pk-press-red-soft: #FEF3F2;
   --pk-press-line: #E3E1DA;
 
-  /* Override global Astryx/Tailwind surface tokens site-wide */
+  /* Override global neutral surface tokens site-wide */
   --color-background-body: #F7F6F2;
   --color-background-surface: #FFFFFF;
   --color-background-muted: #EFECE6;
@@ -1211,28 +1211,28 @@
   --color-border-emphasized: #C9C5BC;
   --color-text-primary: #111315;
   --color-text-secondary: #4F5359;
-  --color-icon-secondary: #6B7077;
+  --color-icon-secondary: #636870;
   --color-on-light: #111315;
   --color-on-dark: #F7F6F2;
   --color-accent: #111315;
   --color-on-accent: #FFFFFF;
-  --color-info: #D93F1F;
-  --color-text-info: #D93F1F;
+  --color-info: #C93819;
+  --color-text-info: #C93819;
   --color-on-info: #FFFFFF;
-  --color-background-blue: #FFF0EC;
-  --color-text-success: #116A5B;
-  --color-background-green: #E6F4F1;
-  --color-text-error: #C62828;
-  --color-background-red: #FDECEC;
+  --color-background-blue: #FFF1ED;
+  --color-text-success: #0E6245;
+  --color-background-green: #E8F5EF;
+  --color-text-error: #B42318;
+  --color-background-red: #FEF3F2;
 
-  /* Typography */
-  --font-family-heading: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-  --font-family-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-family-code: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Typography (elayadesign/landing-page-design: single primary typeface Manrope + Geist Mono for tabular data) */
+  --font-family-heading: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-family-body: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-family-code: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --shadow-low: 0 1px 2px rgba(17, 19, 21, 0.04);
-  --shadow-med: 0 10px 28px -12px rgba(17, 19, 21, 0.1), 0 1px 3px rgba(17, 19, 21, 0.04);
-  --shadow-high: 0 22px 48px -18px rgba(17, 19, 21, 0.16), 0 2px 6px rgba(17, 19, 21, 0.05);
+  --shadow-med: 0 8px 24px -12px rgba(17, 19, 21, 0.12), 0 1px 2px rgba(17, 19, 21, 0.04);
+  --shadow-high: 0 20px 44px -18px rgba(17, 19, 21, 0.16), 0 2px 6px rgba(17, 19, 21, 0.05);
 }
 
 .pk-home-canvas {
@@ -1259,182 +1259,97 @@
   -webkit-mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 84%, transparent 100%);
 }
 
-/* GPU-composited satin sheen shimmer for main conversion CTA buttons */
+/* Elayadesign base motion curve & zero background shimmer loops */
 .pk-cta-shimmer,
 .shimmer-btn,
 .pk-press-btn--coral {
   position: relative;
-  overflow: hidden;
-  isolation: isolate;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .pk-cta-shimmer::after,
-  .shimmer-btn::after,
-  .pk-press-btn--coral::after {
-    content: "";
-    position: absolute;
-    top: -15%;
-    bottom: -15%;
-    left: -65%;
-    width: 48%;
-    transform: translate3d(0, 0, 0) skewX(-22deg);
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.36) 50%,
-      rgba(255, 255, 255, 0) 100%
-    );
-    pointer-events: none;
-    will-change: transform;
-    animation: pk-cta-sheen 3.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  }
-
-  .pk-cta-shimmer:hover::after,
-  .shimmer-btn:hover::after,
-  .pk-press-btn--coral:hover::after {
-    animation-duration: 1.5s;
-  }
+/* Interactive cursor hygiene (R-39) */
+a[href],
+button:not(:disabled),
+summary,
+select,
+label[for],
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
 }
 
-@keyframes pk-cta-sheen {
-  0%, 42% {
-    transform: translate3d(0, 0, 0) skewX(-22deg);
-  }
-  100% {
-    transform: translate3d(420%, 0, 0) skewX(-22deg);
-  }
+button:disabled,
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
 }
 
-/* Interactive Penguin Speech Bubble */
-.pk-speech-bubble {
-  position: relative;
-  background: #FFFFFF;
+/* Named text styles snapped to Tailwind default scale (elayadesign/landing-page-design B1) */
+@layer components {
+  .heading-1 { font-family: var(--font-family-heading); font-size: 3rem; line-height: 1; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
+  @media (min-width: 768px) { .heading-1 { font-size: 3.75rem; line-height: 1; } }
+  .heading-2 { font-family: var(--font-family-heading); font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
+  @media (min-width: 768px) { .heading-2 { font-size: 3rem; line-height: 1; } }
+  .heading-3 { font-family: var(--font-family-heading); font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+  @media (min-width: 768px) { .heading-3 { font-size: 2.25rem; line-height: 2.5rem; } }
+  .heading-4 { font-family: var(--font-family-heading); font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+  .heading-5 { font-family: var(--font-family-heading); font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+  .heading-6 { font-family: var(--font-family-heading); font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+  .title-1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
+  .title-2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; }
+  .title-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+  .title-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+  .title-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+  .body-1 { font-size: 1rem; line-height: 1.5rem; font-weight: 600; text-wrap: pretty; }
+  .body-2 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; text-wrap: pretty; }
+  .body-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 400; text-wrap: pretty; }
+  .body-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; text-wrap: pretty; }
+  .body-5 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; text-wrap: pretty; }
+  .body-6 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; text-wrap: pretty; }
+  .button-lg { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+  .button-md { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+  .button-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+  .button-xsm { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+  .caption-1 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+  .caption-2 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+  .caption-3 { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+  .caption-4 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+  .caption-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
+}
+
+/* Light-theme hero heading gradient (only permitted gradient in elayadesign B5) */
+.pk-hero-ink-gradient {
+  background-image: linear-gradient(90deg, #000000 0%, #555555 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* B11 Word-by-word tagline reveal */
+.pk-tagline-word {
   color: #111315;
-  border: 1.5px solid #111315;
-  border-radius: 20px;
-  box-shadow: 0 14px 34px -14px rgba(17, 19, 21, 0.2);
+  opacity: 0.28;
+  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pk-tagline-word.is-lit {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-tagline-word {
+    opacity: 1 !important;
+    transition: none;
+  }
 }
 
-.pk-speech-bubble::after {
-  content: "";
-  position: absolute;
-  bottom: -9px;
-  left: 38px;
-  width: 16px;
-  height: 16px;
-  background: #FFFFFF;
-  border-right: 1.5px solid #111315;
-  border-bottom: 1.5px solid #111315;
-  transform: rotate(45deg);
-}
-
-/* 5-second auto-rotate progress bar inside Pingu's bubble */
-.pk-penguin-timer-track {
-  height: 2.5px;
-  width: 100%;
-  border-radius: 9999px;
-  background: #EFECE6;
-  overflow: hidden;
-}
-
-.pk-penguin-timer-fill {
-  height: 100%;
-  width: 100%;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #D93F1F 0%, #F59E0B 100%);
-  transform-origin: left center;
-  transform: scaleX(0);
-  will-change: transform;
-}
-
-/* ==========================================================================
-   Cinematic 4-Color High-Noise Atmospheric Gradients
-   Harmonized 4-color blend: Coral Vermilion (#E84C2B) + Warm Amber (#F59E0B)
-   + Deep Rose Crimson (#C81E52) + Goggle Cobalt (#2563EB) with crisp SVG film grain
-   ========================================================================== */
+/* Flat Architectural Surfaces (zero background gradients, zero SVG film-grain noise) */
 .pk-cinematic-dark--footer,
-.pk-cinematic-dark--cta,
-.pk-cinematic-light {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.pk-cinematic-dark--footer > *,
-.pk-cinematic-dark--cta > *,
-.pk-cinematic-light > * {
-  position: relative;
-  z-index: 2;
-}
-
-/* Footer: refined 4-color gradient emerging strictly from the bottom-right corner */
-.pk-cinematic-dark--footer {
-  background-color: #111315;
-  background-image:
-    radial-gradient(ellipse 34% 46% at 100% 100%, rgba(251, 191, 36, 0.48) 0%, rgba(245, 158, 11, 0.30) 38%, transparent 74%),
-    radial-gradient(ellipse 50% 60% at 96% 98%, rgba(232, 76, 43, 0.44) 0%, rgba(232, 76, 43, 0.18) 46%, transparent 76%),
-    radial-gradient(ellipse 62% 70% at 88% 100%, rgba(200, 30, 82, 0.30) 0%, rgba(200, 30, 82, 0.10) 52%, transparent 78%),
-    radial-gradient(ellipse 72% 64% at 74% 104%, rgba(37, 99, 235, 0.24) 0%, rgba(37, 99, 235, 0.06) 48%, transparent 74%);
-}
-
-/* Dark CTA & Bulk Boxes: refined 4-color cinematic glow rising from bottom-right corner */
 .pk-cinematic-dark--cta {
   background-color: #111315;
-  background-image:
-    radial-gradient(ellipse 44% 58% at 100% 100%, rgba(251, 191, 36, 0.50) 0%, rgba(245, 158, 11, 0.28) 40%, transparent 74%),
-    radial-gradient(ellipse 62% 72% at 96% 100%, rgba(232, 76, 43, 0.44) 0%, rgba(232, 76, 43, 0.17) 48%, transparent 76%),
-    radial-gradient(ellipse 76% 80% at 86% 102%, rgba(200, 30, 82, 0.30) 0%, rgba(200, 30, 82, 0.09) 54%, transparent 78%),
-    radial-gradient(ellipse 82% 72% at 70% 106%, rgba(37, 99, 235, 0.24) 0%, rgba(37, 99, 235, 0.05) 50%, transparent 74%);
+  color: #F7F6F2;
 }
 
-/* Protective top-left contrast scrim so dark copy stays razor sharp while bottom-right blooms */
-.pk-cinematic-dark--footer::before,
-.pk-cinematic-dark--cta::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(ellipse 72% 72% at 12% 16%, rgba(17, 19, 21, 0.78) 0%, rgba(17, 19, 21, 0.26) 62%, transparent 100%);
-}
-
-/* Heavy high-contrast 35mm film-grain noise texture across dark cinematic surfaces */
-.pk-cinematic-dark--footer::after,
-.pk-cinematic-dark--cta::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.58;
-  mix-blend-mode: overlay;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.8' intercept='-0.9'/%3E%3CfeFuncG type='linear' slope='2.8' intercept='-0.9'/%3E%3CfeFuncB type='linear' slope='2.8' intercept='-0.9'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-
-/* Light Highlight Cards, Menu & Closing CTA: soft 4-color bottom-right corner bloom + tactile grain */
 .pk-cinematic-light {
   background-color: #FFFFFF;
-  background-image:
-    radial-gradient(ellipse 44% 56% at 100% 100%, rgba(245, 158, 11, 0.24) 0%, rgba(245, 158, 11, 0.10) 44%, transparent 76%),
-    radial-gradient(ellipse 60% 70% at 96% 100%, rgba(232, 76, 43, 0.18) 0%, rgba(232, 76, 43, 0.06) 50%, transparent 78%),
-    radial-gradient(ellipse 72% 76% at 86% 102%, rgba(200, 30, 82, 0.12) 0%, transparent 74%),
-    radial-gradient(ellipse 78% 66% at 70% 106%, rgba(37, 99, 235, 0.11) 0%, transparent 70%);
-}
-
-.pk-cinematic-light::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.30;
-  mix-blend-mode: multiply;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.2' intercept='-0.55'/%3E%3CfeFuncG type='linear' slope='2.2' intercept='-0.55'/%3E%3CfeFuncB type='linear' slope='2.2' intercept='-0.55'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 150px 150px;
+  color: #111315;
 }
 
 /* ==========================================================================

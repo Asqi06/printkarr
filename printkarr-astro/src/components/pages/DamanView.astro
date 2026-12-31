@@ -6,9 +6,9 @@ import GoogleReviews from '../marketing/GoogleReviews.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
 import { INNER_COPY } from '../../lib/i18n/pages';
-import { SITE_URL, buildLocalBusinessNode, buildProductOfferNode } from '../../lib/seo/schema';
+import { SITE_URL, buildLocalBusinessNode } from '../../lib/seo/schema';
 import { getGoogleReviewsSnapshot } from '../../lib/google-reviews';
-import { CHALA_HUB_HOURS, FREE_DELIVERY_THRESHOLD, getLocalityFee, LOCALITIES, NIGHT_FEE_WINDOW, NIGHT_RIDER_FEE } from '../../lib/pricing';
+import { FREE_DELIVERY_THRESHOLD, getLocalityFee, LOCALITIES, NIGHT_FEE_WINDOW, NIGHT_RIDER_FEE } from '../../lib/pricing';
 
 interface Props {
   lang?: Lang;
@@ -51,15 +51,6 @@ const structuredData = {
         "acceptedAnswer": { "@type": "Answer", "text": s.body }
       }))
     },
-    buildProductOfferNode({
-      name: "24x7 Xerox & A4 Document Printing in Daman",
-      description: p.metaDesc,
-      sku: "PK-DAMAN-PRINT",
-      url: selfUrl,
-      lowPrice: "1.50",
-      highPrice: "6.00",
-      offerCount: "3",
-    }),
   ]
 };
 
@@ -94,7 +85,7 @@ const damanZones = damanKeys.map((key) => {
 const tableHdr =
   lang === 'gu'
     ? {
-        caption: `ચાલા, વાપી હબથી દમણ ડિલિવરી (પિકઅપ: ${CHALA_HUB_HOURS} · નાઈટ રાઈડર ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · ₹${FREE_DELIVERY_THRESHOLD}+ ફ્રી)`,
+        caption: `ચાલા, વાપી હબથી દમણ ડિલિવરી (ફક્ત ઘરે ડિલિવરી · નાઈટ રાઈડર ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · ₹${FREE_DELIVERY_THRESHOLD}+ ફ્રી)`,
         area: 'વિસ્તાર',
         pin: 'પિન',
         km: 'અંતર',
@@ -102,7 +93,7 @@ const tableHdr =
         eta: 'સમય',
       }
     : {
-        caption: `Daman delivery zones from Vapi Chala Hub (Pickup: ${CHALA_HUB_HOURS} · Night ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · FREE above ₹${FREE_DELIVERY_THRESHOLD})`,
+        caption: `Daman delivery zones from Vapi Chala desk (Doorstep delivery only · Night ${NIGHT_FEE_WINDOW}: +₹${NIGHT_RIDER_FEE} · FREE above ₹${FREE_DELIVERY_THRESHOLD})`,
         area: 'Locality',
         pin: 'PIN',
         km: 'Distance',

@@ -55,7 +55,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
     breadcrumb: 'Spiral & thesis binding',
     eyebrow: 'ROFEL · GIDC Degree · Vapi & Daman · Open 24x7',
     h1: '24x7 A4 printing, spiral binding, and thesis binding in Vapi.',
-    subtitle: 'Upload your college project, lab manual, or study PDF anytime—even at midnight before submission—and get crisp A4 printing with spiral, wiro, or hardcover binding in 15–45 mins.',
+    subtitle: 'Upload your college project, lab manual, or study PDF anytime, even at midnight before submission, and get crisp A4 printing with spiral, wiro, or hardcover binding in 15 to 45 mins.',
     primaryCtaLabel: 'Upload PDF & bind now',
     primaryCtaHref: '/order',
     secondaryCtaLabel: 'See all print rates',
@@ -114,7 +114,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
     breadcrumb: 'GIDC & commercial printing Vapi',
     eyebrow: 'Vapi GIDC Phases 1–4 · VIA · Sarigam · GST Tax Invoices',
     h1: 'Commercial, office & GIDC bulk printing services in Vapi.',
-    subtitle: 'Dedicated printing desk for Vapi GIDC factories, offices, clinics, and coaching centres — bulk SOP manuals, training booklets, custom stickers, brochures, and GST bills delivered in 28–45 mins.',
+    subtitle: 'Dedicated printing desk for Vapi GIDC factories, offices, clinics, and coaching centres: bulk SOP manuals, training booklets, custom stickers, brochures, and GST bills delivered in 28 to 45 mins.',
     primaryCtaLabel: 'Upload PDF & order',
     primaryCtaHref: '/order',
     secondaryCtaLabel: 'See all print rates',
@@ -129,7 +129,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
       {
         title: 'Document & printout delivery (B&W + Colour)',
         meta: 'Zero minimum · Admit cards, resumes, forms & notes',
-        desc: 'Upload PDF, JPG, or PNG anytime and pay only for the exact pages you select — including mixed colour + B&W splitting inside one PDF.',
+        desc: 'Upload PDF, JPG, or PNG anytime and pay only for the exact pages you select, including mixed colour + B&W splitting inside one PDF.',
       },
       {
         title: 'Vapi GIDC commercial, office & GST bulk printing',
@@ -193,7 +193,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
       {
         title: 'Passport & visa size photos (₹79 for 8–16 pcs)',
         meta: 'Exams, forms, PAN/Aadhaar & college IDs',
-        desc: 'Send a clear front-facing photo on WhatsApp (+91 90167 03180) or upload an arranged A4 sheet on /order — printed on glossy stock and delivered to your door.',
+        desc: 'Send a clear front-facing photo on WhatsApp (+91 90167 03180) or upload an arranged A4 sheet on /order. Printed on glossy stock and delivered to your door.',
       },
       {
         title: 'Polaroid & 4×6 photo packs (₹149 for 16 pcs)',
@@ -252,7 +252,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
       {
         title: 'Small-business & Vapi GIDC product labels',
         meta: 'Home bakers, spice jars, chemical samples & QR stickers',
-        desc: 'Order small batches (1 to 50 sheets) without high offset minimums — ideal for QR payment stickers, batch labels, and packaging seals.',
+        desc: 'Order small batches (1 to 50 sheets) without high offset minimums. Ideal for QR payment stickers, batch labels, and packaging seals.',
       },
       {
         title: 'DTF & waterproof outdoor sticker quotes',

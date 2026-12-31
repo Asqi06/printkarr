@@ -80,8 +80,8 @@ function langSwitchHref(target: Lang): string {
 }
 ---
 
-<header class="sticky top-0 z-40 border-b border-[#E3E1DA] bg-[#F7F6F2]/95 backdrop-blur-md" data-header>
-  <div class="container">
+<header class="sticky top-0 z-40 px-3 pt-2 sm:pt-3 pointer-events-none" data-header>
+  <div class="pointer-events-auto mx-auto w-full max-w-6xl rounded-2xl border border-[#E3E1DA] bg-[#F7F6F2]/90 backdrop-blur-md px-4 sm:px-6 shadow-[0_2px_12px_-6px_rgba(17,19,21,0.08)]">
     {isApp ? (
       <div class="flex h-[68px] items-center justify-between gap-4">
         <div class="flex items-center gap-5">
@@ -165,14 +165,14 @@ function langSwitchHref(target: Lang): string {
 
           <a
             href={orderHref}
-            class="pk-cta-shimmer inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#D93F1F] px-5 text-sm font-semibold text-white whitespace-nowrap no-underline transition-colors hover:bg-[#BA3216] active:scale-[0.98]"
+            class="button-sm inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#C93819] px-4 py-2 text-white whitespace-nowrap no-underline transition-colors duration-300 hover:bg-[#A82D13] active:scale-[0.98]"
           >
             {lang === 'gu' ? 'હમણાં પ્રિન્ટ કરો' : 'Print now'}
           </a>
 
           <button
             type="button"
-            class="inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border border-[#E3E1DA] bg-white text-[#111315] transition-colors hover:border-[#111315]"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E3E1DA] bg-white text-[#111315] transition-colors duration-300 hover:border-[#111315]"
             aria-label="Open full menu"
             aria-haspopup="dialog"
             data-menu-open
@@ -230,14 +230,14 @@ function langSwitchHref(target: Lang): string {
 
     <a
       href={orderHref}
-      class="inline-flex min-h-[42px] items-center justify-center whitespace-nowrap rounded-full bg-[#D93F1F] px-4 text-xs font-semibold text-white no-underline hover:bg-[#BA3216] active:scale-95 transition-transform"
+      class="button-xsm inline-flex min-h-[42px] items-center justify-center whitespace-nowrap rounded-lg bg-[#C93819] px-4 py-2 text-white no-underline hover:bg-[#A82D13] active:scale-95 transition-transform"
     >
       {lang === 'gu' ? 'પ્રિન્ટ કરો' : 'Print now'}
     </a>
   </nav>
 )}
 
-<dialog id="pk-menu" class="pk-menu-dialog pk-cinematic-light" aria-labelledby="pk-menu-title">
+<dialog id="pk-menu" class="pk-menu-dialog bg-[#F7F6F2]/95 backdrop-blur-md" aria-labelledby="pk-menu-title">
   <div class="pk-menu-header">
     <div class="mx-auto flex w-full max-w-[78rem] items-center justify-between gap-4" data-menu-item style="--menu-delay: 20ms;">
       <Brand href={homeHref} size="md" />
@@ -290,33 +290,33 @@ function langSwitchHref(target: Lang): string {
           <a
             href={link.href}
             data-menu-item
-            style={`--menu-delay: ${Math.min(340, 65 + i * 18)}ms;`}
-            class="group flex min-w-0 items-center justify-between gap-4 border-b border-[#E3E1DA] py-3 sm:py-3.5 no-underline hover:text-[#D93F1F] transition-colors"
+            style={`--menu-delay: ${Math.min(400, 60 + i * 24)}ms;`}
+            class="group flex min-w-0 items-center justify-between gap-4 border-b border-[#E3E1DA] py-3 sm:py-3.5 no-underline hover:text-[#C93819] transition-colors duration-300"
             aria-current={isActive(link.base) ? 'page' : undefined}
           >
-            <span class="min-w-0 text-base sm:text-xl md:text-2xl font-bold leading-snug tracking-[-0.03em] text-[#111315] group-hover:text-[#D93F1F] group-hover:translate-x-1.5 transition-all duration-200" style="font-family: var(--font-family-heading);">
+            <span class="min-w-0 title-1 sm:heading-6 text-[#111315] group-hover:text-[#C93819] transition-colors duration-300">
               {link.label}
             </span>
-            <span class="pk-mono shrink-0 text-xs font-bold text-[#6B7077] group-hover:text-[#D93F1F] transition-colors">
+            <span class="pk-mono caption-4 shrink-0 text-[#636870] group-hover:text-[#C93819] transition-colors duration-300">
               {String(i + 1).padStart(2, '0')}
             </span>
           </a>
         ))}
       </nav>
 
-      <div class="mt-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between" data-menu-item style="--menu-delay: 260ms;">
+      <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between" data-menu-item style="--menu-delay: 260ms;">
         <div class="flex flex-wrap gap-3">
-          <a href={orderHref} class="pk-cta-shimmer pk-press-btn pk-press-btn--coral px-6 text-sm" data-menu-close>
-            Upload PDF &amp; see price
+          <a href={orderHref} class="button-sm inline-flex min-h-[44px] items-center rounded-lg bg-[#C93819] px-5 py-2 text-white no-underline hover:bg-[#A82D13] transition-colors duration-300" data-menu-close>
+            Upload PDF and check price
           </a>
-          <a href={accountHref} class="pk-press-btn pk-press-btn--paper px-6 text-sm" data-menu-close>
+          <a href={accountHref} class="button-sm inline-flex min-h-[44px] items-center rounded-lg border border-[#E3E1DA] bg-white px-5 py-2 text-[#111315] no-underline hover:border-[#111315] transition-colors duration-300" data-menu-close>
             {isCustomerSession ? t.account : t.login}
           </a>
         </div>
-        <div class="text-xs leading-relaxed text-[#4F5359]">
-          <p class="font-semibold text-[#111315]">PrintKarr · Prop. Anirudh A Verma</p>
-          <p><a href="tel:+919016703180" class="pk-mono font-bold text-[#111315] no-underline">+91 90167 03180</a></p>
-          <p>Doorstep delivery across Vapi &amp; Daman</p>
+        <div class="caption-5 text-[#4F5359]">
+          <p class="font-semibold text-[#111315]">PrintKarr, Prop. Anirudh A Verma</p>
+          <p><a href="tel:+919016703180" class="pk-mono font-semibold text-[#111315] no-underline">+91 90167 03180</a></p>
+          <p>Doorstep delivery across Vapi and Daman</p>
         </div>
       </div>
     </div>

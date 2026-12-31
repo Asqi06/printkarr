@@ -88,33 +88,35 @@ const crumbs = [
 
         <!-- Business & GIDC Bulk Hero -->
         <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
-          <header class="lg:col-span-6 flex flex-col gap-4">
-            <h1 class="text-[clamp(2.2rem,4.5vw,3.7rem)] font-extrabold leading-[1.02] tracking-[-0.04em] text-[#111315]" style="font-family: var(--font-family-heading);">
+          <header class="lg:col-span-6 flex flex-col gap-5">
+            <h1 class="heading-1 pk-hero-ink-gradient max-w-[680px]">
               {service.h1}
             </h1>
-            <p class="max-w-[50ch] text-base leading-relaxed text-[#4F5359]">
+            <p class="body-3 max-w-[50ch] text-[#4F5359]">
               {service.subtitle}
             </p>
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a href={waHref} target="_blank" rel="noopener noreferrer" class="pk-cta-shimmer pk-press-btn pk-press-btn--coral px-6 text-sm sm:text-base">
-                Request Bulk Quote on WhatsApp
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <a href={waHref} target="_blank" rel="noopener noreferrer" class="button-md inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#C93819] px-6 py-3 text-white no-underline hover:bg-[#A82D13] transition-colors duration-300">
+                Request bulk quote on WhatsApp
               </a>
-              <a href="tel:+919016703180" class="pk-press-btn pk-press-btn--paper px-5 text-sm">
-                Call Owner (+91 90167 03180)
+              <a href="tel:+919016703180" class="button-sm inline-flex min-h-[44px] items-center text-[#111315] underline underline-offset-4 hover:text-[#C93819]">
+                Call +91 90167 03180
               </a>
             </div>
           </header>
 
-          <div class="lg:col-span-6 flex justify-center lg:justify-end">
-            <img
-              src="/images/mascot/penguin-delivery.jpg"
-              alt="PrintKarr penguin mascot delivering bulk business print orders"
-              width="1152"
-              height="864"
-              loading="eager"
-              fetchpriority="high"
-              class="pk-mascot-figure w-full max-w-[440px] h-auto aspect-[4/3] object-contain"
-            />
+          <div class="lg:col-span-6">
+            <div class="rounded-2xl border border-[#E3E1DA] bg-white p-2">
+              <img
+                src="/images/redesign/stickers-brochures.webp"
+                alt="Custom sticker sheets, 250 GSM cardstock sheets, and folded satin art paper brochure for business printing"
+                width="1152"
+                height="864"
+                loading="eager"
+                fetchpriority="high"
+                class="w-full h-auto aspect-[4/3] object-cover rounded-lg block"
+              />
+            </div>
           </div>
         </div>
 
@@ -142,15 +144,15 @@ const crumbs = [
             </div>
           </div>
 
-          <div class="lg:col-span-5 pk-cinematic-dark--cta rounded-[20px] text-[#F7F6F2] p-6 sm:p-7 flex flex-col gap-3">
-            <h2 class="text-xl font-bold text-white" style="font-family: var(--font-family-heading);">
-              Why Vapi GIDC &amp; Indian Teams Order Here
+          <div class="lg:col-span-5 rounded-2xl border border-[#111315] bg-[#111315] text-[#F7F6F2] p-6 sm:p-8 flex flex-col gap-3">
+            <h2 class="heading-5 text-white">
+              Why Vapi GIDC and Indian teams order here
             </h2>
-            <ul class="space-y-2.5 text-sm text-[#B8BCC2] list-none p-0 m-0">
-              <li>Proper GST tax invoices ready for Input Tax Credit</li>
-              <li>75 GSM, 100 GSM, glossy brochures and SOP manuals</li>
-              <li>Same-day dispatch in Vapi GIDC and tracked Pan-India courier</li>
-              <li>Direct owner phone: <a href="tel:+919016703180" class="pk-mono text-[#F26444] font-bold no-underline">+91 90167 03180</a></li>
+            <ul class="space-y-2 body-6 text-[#D0D4DA] list-none p-0 m-0">
+              <li>GST tax invoices ready for Input Tax Credit</li>
+              <li>75 GSM, 100 GSM, glossy brochures, and SOP manuals</li>
+              <li>Local Vapi GIDC dispatch and tracked courier across India</li>
+              <li>Direct owner line: <a href="tel:+919016703180" class="pk-mono text-[#F5927B] font-semibold no-underline">+91 90167 03180</a></li>
             </ul>
           </div>
         </div>

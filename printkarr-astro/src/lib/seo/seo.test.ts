@@ -99,6 +99,10 @@ describe('SEO title & local service metadata invariants', () => {
     expect(localView).not.toContain('buildProductOfferNode');
     const nationalView = readFileSync(resolve(process.cwd(), 'src/components/pages/NationalServiceView.astro'), 'utf8');
     expect(nationalView).not.toContain('buildProductOfferNode');
+    for (const rel of ['src/components/pages/VapiView.astro', 'src/components/pages/DamanView.astro', 'src/components/pages/PricesView.astro']) {
+      expect(readFileSync(resolve(process.cwd(), rel), 'utf8')).not.toContain('buildProductOfferNode');
+    }
+    expect(readFileSync(resolve(process.cwd(), 'src/components/marketing/ClosingCta.astro'), 'utf8')).not.toContain('Hub Pickup');
     expect(llms).toContain('/pricing.md');
     expect(llms).toContain('/photo-printing-vapi');
     expect(llms).toContain('/custom-stickers-vapi');

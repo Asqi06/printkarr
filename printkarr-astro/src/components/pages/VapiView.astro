@@ -6,9 +6,9 @@ import GoogleReviews from '../marketing/GoogleReviews.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
 import { INNER_COPY } from '../../lib/i18n/pages';
-import { SITE_URL, buildLocalBusinessNode, buildProductOfferNode } from '../../lib/seo/schema';
+import { SITE_URL, buildLocalBusinessNode } from '../../lib/seo/schema';
 import { getGoogleReviewsSnapshot } from '../../lib/google-reviews';
-import { CHALA_HUB_HOURS, FREE_DELIVERY_THRESHOLD, getLocalityFee, LOCALITIES, NIGHT_FEE_WINDOW, NIGHT_RIDER_FEE } from '../../lib/pricing';
+import { FREE_DELIVERY_THRESHOLD, getLocalityFee, LOCALITIES, NIGHT_FEE_WINDOW, NIGHT_RIDER_FEE } from '../../lib/pricing';
 
 interface Props {
   lang?: Lang;
@@ -52,15 +52,6 @@ const structuredData = {
         "acceptedAnswer": { "@type": "Answer", "text": s.body }
       }))
     },
-    buildProductOfferNode({
-      name: "24x7 Xerox & A4 Document Printing in Vapi",
-      description: p.metaDesc,
-      sku: "PK-VAPI-PRINT",
-      url: selfUrl,
-      lowPrice: "1.50",
-      highPrice: "6.00",
-      offerCount: "3",
-    }),
   ]
 };
 

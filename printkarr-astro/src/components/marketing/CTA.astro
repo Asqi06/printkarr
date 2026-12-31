@@ -9,20 +9,16 @@ const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].home;
 ---
 
-<section class="py-12 sm:py-16 lg:py-24" aria-labelledby="cta-title">
+<section class="py-16 lg:py-24" aria-labelledby="cta-title">
   <div class="container">
-    <div class="pk-cinematic-dark--cta rounded-[24px] text-[#F7F6F2] px-6 py-10 sm:px-14 sm:py-16">
+    <div class="rounded-2xl border border-[#111315] bg-[#111315] text-[#F7F6F2] p-8 sm:p-12 lg:p-16">
       <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
         <div class="lg:col-span-7 space-y-4">
-          <h2
-            id="cta-title"
-            class="text-3xl sm:text-5xl font-extrabold leading-[1.03] tracking-[-0.04em] text-white"
-            style="font-family: var(--font-family-heading);"
-          >
+          <h2 id="cta-title" class="heading-2 text-white">
             {t.closingTitle}
           </h2>
 
-          <p class="max-w-xl text-sm sm:text-base leading-relaxed text-[#D0D4DA]">
+          <p class="body-3 max-w-xl text-[#D0D4DA]">
             {t.closingSubtitle}
           </p>
         </div>
@@ -30,14 +26,14 @@ const t = COPY[lang].home;
         <div class="lg:col-span-5 flex flex-col gap-3 lg:items-end">
           <a
             href={localizePath('/order', lang)}
-            class="pk-cta-shimmer pk-press-btn pk-press-btn--coral w-full sm:w-auto px-7 min-h-[52px] text-sm sm:text-base"
+            class="button-md inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-xl bg-[#C93819] px-6 py-3 text-white no-underline transition-colors duration-300 hover:bg-[#A82D13] active:scale-[0.98]"
           >
             {t.closingPrimaryCta}
           </a>
-          <div class="flex flex-wrap gap-2.5 w-full sm:w-auto">
+          <div class="flex flex-wrap gap-3 w-full sm:w-auto">
             <a
               href={localizePath('/printing-prices', lang)}
-              class="inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center rounded-full border border-white/20 px-5 text-xs font-semibold text-white no-underline hover:border-white transition-colors"
+              class="button-sm inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center rounded-xl border border-white/25 px-4 py-2 text-white no-underline transition-colors duration-300 hover:border-white"
             >
               {t.closingSecondaryCta}
             </a>
@@ -45,9 +41,9 @@ const t = COPY[lang].home;
               href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20need%20a%20printing%20quote%20in%20Vapi%20%2F%20Daman"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center rounded-full border border-white/20 px-5 text-xs font-semibold text-white no-underline hover:border-[#F26444] transition-colors"
+              class="button-sm inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center rounded-xl border border-white/25 px-4 py-2 text-white no-underline transition-colors duration-300 hover:border-white"
             >
-              WhatsApp Desk
+              WhatsApp desk
             </a>
           </div>
         </div>

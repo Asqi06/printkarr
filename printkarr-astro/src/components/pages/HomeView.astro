@@ -1,7 +1,6 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import ReadyPrintsShop from '../marketing/ReadyPrintsShop.astro';
-import PenguinMascot from '../ui/PenguinMascot.astro';
 import { env as cfEnv } from 'cloudflare:workers';
 import { COPY, LANG_META, localizePath, type Lang } from '../../lib/i18n';
 import {
@@ -30,7 +29,7 @@ const bulkHref = '/business-printing-india';
 const pricesHref = localizePath('/printing-prices', lang);
 const packsHref = '/packs';
 const waHref = `https://wa.me/919016703180?text=${encodeURIComponent(
-  'Hi PrintKarr, I want to send my PDF on WhatsApp for printing in Vapi / Daman.'
+  'Hi PrintKarr, I want to send my PDF on WhatsApp for printing in Vapi or Daman.'
 )}`;
 
 const areaKeys = [
@@ -59,65 +58,92 @@ const zones = areaKeys.map((key) => ({
 }));
 
 const rateRows = [
-  { num: '01', name: 'B&W A4 Prints (75 GSM)', detail: 'Drops to ₹2.50 at 50+ and ₹1.50 at 500+', price: '₹3/side', href: orderHref },
-  { num: '02', name: 'Colour Laser Prints', detail: 'Crisp charts, decks, flyers and forms', price: '₹6/side', href: orderHref },
-  { num: '03', name: 'Spiral & Wiro Binding', detail: 'Clear front cover + matte back sheet', price: '₹30 / ₹45', href: '/order?preset=binding' },
-  { num: '04', name: 'A4 Gloss Lamination', detail: 'Thick waterproof thermal seal', price: '₹30/sheet', href: packsHref },
-  { num: '05', name: 'Custom Sticker Sheets', detail: 'A4 matte or gloss die-cut labels', price: '₹69/A4', href: '/order?preset=sticker' },
-  { num: '06', name: '250 GSM Certificates', detail: 'Rigid matte card stock for awards & menus', price: '₹25/sheet', href: '/order?preset=cardstock' },
-  { num: '07', name: 'Pooja & Kids Activity Packs', detail: 'Ready to ship without uploading a PDF', price: '₹29+', href: packsHref },
-  { num: '08', name: 'GIDC Bulk Desk (500+ sides)', detail: 'GST invoices & factory delivery across Vapi', price: '₹1.50/side', href: bulkHref },
+  { num: '01', name: 'B&W A4 prints (75 GSM)', detail: 'Drops to ₹2.50 at 50+ and ₹1.50 at 500+ sides', price: '₹3/side', href: orderHref },
+  { num: '02', name: 'Colour laser prints', detail: 'Charts, decks, flyers, and mixed PDF colour pages', price: '₹6/side', href: orderHref },
+  { num: '03', name: 'Spiral and wiro binding', detail: 'Frosted front cover with sturdy matte back card', price: '₹30 / ₹45', href: '/spiral-binding-vapi' },
+  { num: '04', name: 'Hardcover thesis binding', detail: 'Rigid bound project books for college submissions', price: '₹120', href: '/spiral-binding-vapi' },
+  { num: '05', name: 'A4 gloss lamination', detail: 'Waterproof thermal seal for admit cards and certificates', price: '₹30/sheet', href: '/certificate-card-printing-vapi' },
+  { num: '06', name: 'Custom sticker sheets', detail: 'A4 self adhesive glossy sheets with zero minimum', price: '₹69/sheet', href: '/custom-stickers-vapi' },
+  { num: '07', name: '250 GSM certificates and cards', detail: 'Thick matte cardstock for awards, invites, and menus', price: '₹25/sheet', href: '/certificate-card-printing-vapi' },
+  { num: '08', name: 'GIDC bulk desk (500+ sides)', detail: 'Factory SOP manuals, GST tax bills, and brochures', price: '₹1.50/side', href: bulkHref },
+];
+
+const showcaseCards = [
+  {
+    title: 'Binding options',
+    desc: 'Black spiral coil (₹30), double loop metal wiro (₹45), and rigid hardcover thesis binding (₹120) built for clean flat reading.',
+    href: '/spiral-binding-vapi',
+    linkLabel: 'See binding options',
+    img: '/images/redesign/binding-comparison.webp',
+    alt: 'Black spiral coil notebook, silver metal wiro booklet, and charcoal hardcover thesis book side by side on warm alabaster desk',
+  },
+  {
+    title: 'Stickers, cards, and brochures',
+    desc: 'Order even one A4 glossy sticker sheet (₹69) or 250 GSM card (₹25), or ask our desk for folded business brochures with GST billing.',
+    href: '/custom-stickers-vapi',
+    linkLabel: 'See stickers and cards',
+    img: '/images/redesign/stickers-brochures.webp',
+    alt: 'Matte kiss cut sticker sheets with peeled corner, thick bordered cardstock sheets, and folded satin art paper brochure',
+  },
+  {
+    title: 'Glossy and passport photos',
+    desc: 'Vivid single sided glossy photo sheets (₹17/sheet) and passport photo sets (₹79) trimmed clean for exams, visas, and albums.',
+    href: '/photo-printing-vapi',
+    linkLabel: 'See photo printing',
+    img: '/images/redesign/glossy-photos.webp',
+    alt: 'Glossy A4 coastal architectural print beside trimmed small glossy photo prints and brushed metal ruler',
+  },
 ];
 
 const interests = [
-  { id: 'student', label: 'College / Exams' },
-  { id: 'home_pooja', label: 'Pooja & Kids Packs' },
-  { id: 'business_bulk', label: 'Office / GIDC Bulk' },
-  { id: 'stickers_brochures', label: 'Stickers & Brochures' },
+  { id: 'student', label: 'College and exams' },
+  { id: 'home_pooja', label: 'Pooja and kids packs' },
+  { id: 'business_bulk', label: 'Office and GIDC bulk' },
+  { id: 'stickers_brochures', label: 'Stickers and brochures' },
 ];
 
 const heroCopy = {
   en: {
-    h1Line1: 'Online Printout in Vapi & Daman.',
-    h1Line2Start: 'Delivered in ',
-    h1Line2Accent: '20 mins.',
-    sub: `Skip the local xerox queue. Upload any PDF, admit card, or study notes, check your exact bill upfront, and get crisp 75 or 100 GSM prints from our Chala desk.`,
-    ctaPrimary: 'Upload PDF & see price',
-    ctaSecondary: 'WhatsApp PDF',
-    estimatorTitle: 'Check your exact PDF printout & xerox bill.',
-    estimatorSub: `Automatic bulk tiers for students & Vapi GIDC offices. Free doorstep delivery above ₹${FREE_DELIVERY_THRESHOLD}.`,
-    craftTitle: 'PDF prints, spiral binding & bulk rates.',
-    craftSub: 'A real operator at our Chala, Vapi desk checks margins, mixed colour pages, and binding before ink hits paper.',
-    deliveryTitle: 'Fast printout delivery across Vapi, GIDC & Daman.',
-    deliverySub: `Dispatched straight from Chala, Vapi (396191). Doorstep delivery only — FREE above ₹${FREE_DELIVERY_THRESHOLD}.`,
+    h1Line1: 'Online printouts in Vapi and Daman',
+    h1Line2: 'Delivered crisp in 20 minutes',
+    sub: 'Upload PDF, JPG, or PNG files up to 20 MB. Check your exact bill before you pay, split B&W and colour inside one PDF, and receive sealed doorstep delivery from our Chala desk.',
+    ctaPrimary: 'Upload PDF and check price',
+    ctaSecondary: 'Send PDF on WhatsApp',
+    estimatorTitle: 'Check your exact printout bill before login',
+    estimatorSub: `Automatic bulk slabs for students and Vapi GIDC offices. Free doorstep delivery above ₹${FREE_DELIVERY_THRESHOLD}.`,
+    taglineWords: 'Every page printed fresh in Chala, checked before dispatch, and deleted the moment your order finishes.'.split(' '),
+    craftTitle: 'Accepted files, paper stock, and transparent rates',
+    craftSub: 'Upload PDF, JPG, or PNG up to 20 MB. One real operator checks margins, scale, and colour pages before ink touches paper.',
+    deliveryTitle: 'Doorstep delivery across Vapi, GIDC, and Daman',
+    deliverySub: `Dispatched straight from Sarjan Residency, Chala, Vapi 396191. Walk in pickup is closed. Free delivery above ₹${FREE_DELIVERY_THRESHOLD}.`,
   },
   gu: {
-    h1Line1: 'વાપી અને દમણમાં ઓનલાઈન પ્રિન્ટ.',
-    h1Line2Start: 'ઘરે પહોંચે ',
-    h1Line2Accent: '20 મિનિટમાં.',
-    sub: `ઝેરોક્ષની લાઈન છોડો. PDF, એડમિટ કાર્ડ કે નોટ્સ અપલોડ કરો, પહેલેથી પાક્કું બિલ જુઓ અને ચાલા ડેસ્ક પરથી સાફ 75 કે 100 GSM પ્રિન્ટ મેળવો.`,
-    ctaPrimary: 'PDF અપલોડ & ભાવ જુઓ',
-    ctaSecondary: 'WhatsApp પર મોકલો',
-    estimatorTitle: 'અપલોડ કરતા પહેલા પાક્કું પ્રિન્ટ બિલ જુઓ.',
-    estimatorSub: `બલ્ક ડિસ્કાઉન્ટ ઓટોમેટિક લાગુ પડે છે. ₹${FREE_DELIVERY_THRESHOLD}+ પર ફ્રી ઘરે ડિલિવરી.`,
-    craftTitle: 'PDF પ્રિન્ટ, સ્પાયરલ બાઈન્ડિંગ અને બલ્ક ભાવ.',
-    craftSub: 'ચાલા ડેસ્ક પર ઓપરેટર જાતે માર્જિન, કલર પેજ અને બાઈન્ડિંગ ચેક કરીને પ્રિન્ટ કરે છે.',
-    deliveryTitle: 'વાપી, GIDC અને દમણમાં ઝડપી પ્રિન્ટ ડિલિવરી.',
-    deliverySub: `ચાલા, વાપીથી સીધી ડિલિવરી. ફક્ત ઘરે ડિલિવરી — ₹${FREE_DELIVERY_THRESHOLD}+ પર ફ્રી.`,
+    h1Line1: 'વાપી અને દમણમાં ઓનલાઈન પ્રિન્ટ',
+    h1Line2: '20 મિનિટમાં ઘરે પહોંચે',
+    sub: '20 MB સુધીની PDF, JPG કે PNG અપલોડ કરો. પેમેન્ટ પહેલા પાક્કું બિલ જુઓ અને ચાલા ડેસ્કથી સુરક્ષિત સીલ કરેલા કવરમાં ડિલિવરી મેળવો.',
+    ctaPrimary: 'PDF અપલોડ કરો અને ભાવ જુઓ',
+    ctaSecondary: 'WhatsApp પર PDF મોકલો',
+    estimatorTitle: 'લોગિન વગર પાક્કું પ્રિન્ટ બિલ તપાસો',
+    estimatorSub: `બલ્ક ડિસ્કાઉન્ટ આપોઆપ લાગુ પડે છે. ₹${FREE_DELIVERY_THRESHOLD}+ પર ઘરે ડિલિવરી ફ્રી.`,
+    taglineWords: 'દરેક પેજ ચાલામાં તાજું પ્રિન્ટ થાય છે, ચેક કરીને પેક થાય છે અને પ્રિન્ટ પછી ફાઈલ ડિલીટ થાય છે.'.split(' '),
+    craftTitle: 'સ્વીકાર્ય ફાઈલ, પેપર અને સ્પષ્ટ ભાવપત્રક',
+    craftSub: '20 MB સુધીની PDF, JPG કે PNG અપલોડ કરો. ઓપરેટર માર્જિન અને કલર પેજ જાતે ચેક કરે છે.',
+    deliveryTitle: 'વાપી, GIDC અને દમણમાં ઘરે ડિલિવરી',
+    deliverySub: `ચાલા, વાપી 396191 થી સીધી ડિલિવરી. વોક ઇન પિકઅપ બંધ છે. ₹${FREE_DELIVERY_THRESHOLD}+ પર ફ્રી.`,
   },
   hinglish: {
-    h1Line1: 'Vapi & Daman mein online print.',
-    h1Line2Start: 'Ghar pahunche ',
-    h1Line2Accent: '20 mins mein.',
-    sub: `Xerox shop ki line chhodo. Koi bhi PDF, admit card ya notes upload karo, pakka bill dekho aur Chala desk se crisp 75 ya 100 GSM prints pao.`,
-    ctaPrimary: 'Upload PDF & see price',
-    ctaSecondary: 'WhatsApp PDF',
-    estimatorTitle: 'Upload karne se pehle pakka bill dekho.',
+    h1Line1: 'Vapi aur Daman mein online print',
+    h1Line2: '20 minute mein ghar pahunche',
+    sub: '20 MB tak PDF, JPG ya PNG upload karo. Pay karne se pehle pakka bill dekho aur Chala desk se sealed envelope mein delivery pao.',
+    ctaPrimary: 'Upload PDF and check price',
+    ctaSecondary: 'WhatsApp par PDF bhejo',
+    estimatorTitle: 'Login ke bina pakka bill check karo',
     estimatorSub: `Bulk discount apne aap lagta hai. ₹${FREE_DELIVERY_THRESHOLD}+ par free doorstep delivery.`,
-    craftTitle: 'PDF print, spiral binding & seedhe rates.',
-    craftSub: 'Chala desk par real operator margins, mixed colour pages aur binding check karke print karta hai.',
-    deliveryTitle: 'Vapi, GIDC aur Daman mein fast print delivery.',
-    deliverySub: `Chala, Vapi se seedha dispatch. Sirf doorstep delivery — ₹${FREE_DELIVERY_THRESHOLD}+ par free.`,
+    taglineWords: 'Har page Chala mein fresh print hota hai, check hoke pack hota hai aur print ke baad file delete ho jati hai.'.split(' '),
+    craftTitle: 'File types, paper stock, aur seedhe rates',
+    craftSub: 'PDF, JPG ya PNG upload karo. Real operator margin aur colour pages check karke print karta hai.',
+    deliveryTitle: 'Vapi, GIDC aur Daman mein doorstep delivery',
+    deliverySub: `Sarjan Residency, Chala, Vapi 396191 se dispatch. Walk in pickup band hai. ₹${FREE_DELIVERY_THRESHOLD}+ par free.`,
   },
 }[lang];
 
@@ -131,7 +157,7 @@ const structuredData = {
       url: SITE_URL,
       name: 'PrintKarr',
       description: t.metaDescription,
-      inLanguage: ['en-IN', 'gu-IN', 'hi-Latn-IN'],
+      inLanguage: ['en-IN', 'hi-Latn-IN'],
       publisher: { '@id': `${SITE_URL}/#organization` },
     },
     buildLocalBusinessNode({
@@ -177,40 +203,28 @@ const formatDate = (iso: string) => {
   structuredData={structuredData}
 >
   <div data-pk-home class="bg-[#F7F6F2] text-[#111315]">
-    <div class="pk-scroll-hairline" data-pk-scroll-hairline aria-hidden="true"></div>
-
-    <!-- 1. HERO: Asymmetric High-Whitespace Split + Interactive Talking Penguin Mascot -->
+    <!-- 1. HERO: Editorial Split + One Primary CTA + Real Studio Print Photography -->
     <section
       data-hero-section
-      class="relative pt-5 pb-10 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-20 lg:min-h-[calc(100dvh-108px)] flex items-center"
+      class="pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-16 lg:pb-20"
       aria-labelledby="home-hero-title"
     >
       <div class="container">
-        <div class="grid gap-7 lg:grid-cols-12 lg:gap-12 items-center">
-          <!-- Left 6 Cols: Oversized Typography + Direct Conversion Actions -->
-          <div class="lg:col-span-6 space-y-5 sm:space-y-6">
-            <h1
-              id="home-hero-title"
-              data-hero-enter
-              class="text-[clamp(2.15rem,4.7vw,4.35rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#111315]"
-              style="font-family: var(--font-family-heading);"
-            >
+        <div class="grid gap-8 lg:grid-cols-12 lg:gap-12 items-center">
+          <div class="lg:col-span-6 space-y-6">
+            <h1 id="home-hero-title" class="heading-1 pk-hero-ink-gradient max-w-[680px]">
               {heroCopy.h1Line1}<br />
-              {heroCopy.h1Line2Start}<span class="text-[#D93F1F] whitespace-nowrap">{heroCopy.h1Line2Accent}</span>
+              {heroCopy.h1Line2}
             </h1>
 
-            <p data-hero-enter class="max-w-[44ch] text-base sm:text-lg leading-relaxed text-[#4F5359]">
+            <p class="body-3 max-w-[680px] text-[#4F5359]">
               {heroCopy.sub}
             </p>
 
-            <!-- Primary CTA Pair (Shimmer Coral Primary + WhatsApp fallback) -->
-            <div data-hero-enter class="flex flex-wrap items-center gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-4 pt-1">
               <a
                 href={orderHref}
-                data-pk-magnetic
-                data-hero-primary-cta
-                data-analytics-label="Hero Upload PDF Primary"
-                class="pk-cta-shimmer pk-press-btn pk-press-btn--coral px-7 min-h-[54px] text-base"
+                class="button-md inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#C93819] px-6 py-3 text-white no-underline transition-colors duration-300 hover:bg-[#A82D13] active:scale-[0.98]"
               >
                 {heroCopy.ctaPrimary}
               </a>
@@ -219,20 +233,20 @@ const formatDate = (iso: string) => {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="pk-press-btn pk-press-btn--paper px-6 min-h-[54px] text-sm sm:text-base"
+                class="button-sm inline-flex min-h-[44px] items-center text-[#111315] underline underline-offset-4 hover:text-[#C93819] transition-colors duration-300"
               >
                 {heroCopy.ctaSecondary}
               </a>
             </div>
 
-            <!-- Compact Live Locality Strip (syncs with Penguin + Estimator + Cart) -->
-            <div data-hero-enter class="pt-4 border-t border-[#E3E1DA] flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm">
-              <div class="flex items-center gap-2.5">
-                <label for="pk-area-select" class="text-xs font-semibold text-[#4F5359]">Deliver to:</label>
+            <!-- Locality ETA + Verified Google Rating Proof Line -->
+            <div class="pt-4 border-t border-[#E3E1DA] flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div class="flex items-center gap-2">
+                <label for="pk-area-select" class="caption-3 text-[#4F5359]">Deliver to</label>
                 <select
                   id="pk-area-select"
                   data-pk-area-select
-                  class="rounded-[12px] border border-[#E3E1DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#111315] focus:border-[#111315]"
+                  class="caption-1 min-h-[40px] rounded-lg border border-[#E3E1DA] bg-white px-3 text-[#111315] focus:border-[#111315]"
                 >
                   {areas.map((a) => (
                     <option value={a.id} data-eta={a.eta} data-fee={a.fee} data-km={a.km} data-label={a.label}>
@@ -240,170 +254,80 @@ const formatDate = (iso: string) => {
                     </option>
                   ))}
                 </select>
-                <span id="pk-hero-eta" class="pk-mono text-xs font-bold text-[#111315]">{LOCALITIES.chala.eta}</span>
+                <span id="pk-hero-eta" class="pk-mono caption-3 text-[#111315]">{LOCALITIES.chala.eta}</span>
               </div>
 
               {googleSnap.rating != null && googleSnap.userRatingCount > 0 && (
-                <a href="#google-reviews" class="text-xs font-semibold text-[#4F5359] hover:text-[#111315] underline underline-offset-4">
-                  {googleSnap.rating.toFixed(1)} Google ({googleSnap.userRatingCount} reviews)
+                <a href="#google-reviews" class="caption-1 text-[#4F5359] hover:text-[#111315] underline underline-offset-4">
+                  {googleSnap.rating.toFixed(1)} on Google ({googleSnap.userRatingCount} reviews)
                 </a>
               )}
             </div>
 
-            <div id="pk-night-pill" class="hidden rounded-[12px] bg-[#FFF0EC] border border-[#D93F1F]/25 px-3.5 py-2 text-xs font-semibold text-[#9E2B14]">
-              {NIGHT_FEE_WINDOW} night rider: +₹{NIGHT_RIDER_FEE} (doorstep delivery only)
+            <div id="pk-night-pill" class="hidden rounded-xl border border-[#C93819]/30 bg-[#FFF1ED] px-4 py-2 caption-3 text-[#9E2B14]">
+              {NIGHT_FEE_WINDOW} night rider slot adds ₹{NIGHT_RIDER_FEE} (doorstep delivery only).
             </div>
           </div>
 
-          <!-- Right 6 Cols: Interactive Talking Penguin Brand Ambassador -->
-          <div class="lg:col-span-6 flex justify-center lg:justify-end">
-            <PenguinMascot variant="hero" lang={lang} />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- GSAP Velocity-Aware Guarantee Strip (Accessible Pause/Play Control) -->
-    <div class="border-y border-[#E3E1DA] bg-[#111315] text-[#F7F6F2] py-3 overflow-hidden" aria-label="Studio guarantees">
-      <div class="container flex items-center gap-4">
-        <div class="flex-1 overflow-hidden">
-          <div data-gsap-ticker-track class="flex w-max items-center gap-8 will-change-transform">
-            {[0, 1].map(() => (
-              <div class="flex items-center gap-8 shrink-0">
-                <span class="pk-mono text-xs font-bold text-[#F26444] whitespace-nowrap">75 &amp; 100 GSM LASER PRINTS</span>
-                <span class="text-white/30" aria-hidden="true">/</span>
-                <span class="pk-mono text-xs font-bold text-white whitespace-nowrap">FREE DELIVERY ABOVE ₹{FREE_DELIVERY_THRESHOLD}</span>
-                <span class="text-white/30" aria-hidden="true">/</span>
-                <span class="pk-mono text-xs font-bold text-[#F26444] whitespace-nowrap">DOORSTEP DELIVERY ONLY</span>
-                <span class="text-white/30" aria-hidden="true">/</span>
-                <span class="pk-mono text-xs font-bold text-white whitespace-nowrap">500+ BULK AT ₹1.50/SIDE</span>
-                <span class="text-white/30" aria-hidden="true">/</span>
-                <span class="pk-mono text-xs font-bold text-[#F26444] whitespace-nowrap">FILES AUTO-DELETED AFTER PRINT</span>
-                <span class="text-white/30" aria-hidden="true">/</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <button
-          type="button"
-          data-gsap-ticker-pause
-          aria-label="Pause guarantee ticker"
-          class="shrink-0 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/20 transition-colors"
-        >
-          Pause
-        </button>
-      </div>
-    </div>
-
-    <!-- Dynamic Interactive 20-Minute Print Journey Component -->
-    <section class="py-12 sm:py-16 lg:py-20 border-b border-[#E3E1DA] bg-[#F7F6F2]" aria-labelledby="journey-heading">
-      <div class="container">
-        <div class="rounded-[24px] border border-[#E3E1DA] bg-white p-5 sm:p-10">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6">
-            <div>
-              <h2
-                id="journey-heading"
-                class="text-2xl sm:text-4xl font-extrabold leading-[1.04] tracking-[-0.04em] text-[#111315]"
-                style="font-family: var(--font-family-heading);"
-              >
-                From phone PDF to your doorstep in 20 minutes.
-              </h2>
-            </div>
-            <div class="flex items-center gap-2 overflow-x-auto pk-swipe-rail pb-0.5" role="tablist" aria-label="20 minute print stages">
-              <button type="button" role="tab" aria-selected="true" data-journey-btn class="shrink-0 min-h-[38px] rounded-full border px-3.5 text-xs font-bold transition-colors">
-                01 Upload PDF
-              </button>
-              <button type="button" role="tab" aria-selected="false" data-journey-btn class="shrink-0 min-h-[38px] rounded-full border px-3.5 text-xs font-bold transition-colors">
-                02 Operator Check
-              </button>
-              <button type="button" role="tab" aria-selected="false" data-journey-btn class="shrink-0 min-h-[38px] rounded-full border px-3.5 text-xs font-bold transition-colors">
-                03 Doorstep Drop
-              </button>
-            </div>
-          </div>
-
-          <!-- GSAP Animated Progress Bar -->
-          <div class="h-1.5 w-full rounded-full bg-[#EFECE6] overflow-hidden mb-7">
-            <div data-journey-progress class="h-full w-full bg-[#D93F1F] origin-left rounded-full" style="transform: scaleX(0.333);"></div>
-          </div>
-
-          <div data-journey-panel class="grid gap-6 md:grid-cols-12 md:items-center">
-            <div class="md:col-span-8 space-y-2">
-              <p class="pk-mono text-xs font-bold text-[#D93F1F]">STEP 01 · TAKES 20 SECONDS</p>
-              <h3 class="text-xl sm:text-2xl font-bold text-[#111315]" style="font-family: var(--font-family-heading);">
-                Upload PDF or photos, see the exact bill instantly.
-              </h3>
-              <p class="text-sm sm:text-base text-[#4F5359] max-w-[54ch]">
-                No login required. Choose B&amp;W, Colour, or smart Mixed split, pick 75 or 100 GSM paper, and add Spiral or Wiro binding before paying a single rupee.
-              </p>
-            </div>
-            <div class="md:col-span-4 flex md:justify-end">
-              <a href={orderHref} class="pk-cta-shimmer pk-press-btn pk-press-btn--coral px-6 text-sm">
-                Upload PDF &amp; see price
-              </a>
-            </div>
-          </div>
-
-          <div data-journey-panel class="hidden grid gap-6 md:grid-cols-12 md:items-center">
-            <div class="md:col-span-8 space-y-2">
-              <p class="pk-mono text-xs font-bold text-[#D93F1F]">STEP 02 · CHALA PRINT DESK</p>
-              <h3 class="text-xl sm:text-2xl font-bold text-[#111315]" style="font-family: var(--font-family-heading);">
-                Real operator verifies margins, alignment &amp; colour pages.
-              </h3>
-              <p class="text-sm sm:text-base text-[#4F5359] max-w-[54ch]">
-                Unlike blind automated dark stores, a real operator checks page orientation, spiral punch clearance, and 100% actual scale on admit cards before printing.
-              </p>
-            </div>
-            <div class="md:col-span-4 flex md:justify-end">
-              <a href="#live-estimator" class="pk-press-btn pk-press-btn--ink px-6 text-sm">
-                Try live estimator
-              </a>
-            </div>
-          </div>
-
-          <div data-journey-panel class="hidden grid gap-6 md:grid-cols-12 md:items-center">
-            <div class="md:col-span-8 space-y-2">
-              <p class="pk-mono text-xs font-bold text-[#D93F1F]">STEP 03 · 15 TO 45 MIN DELIVERY</p>
-              <h3 class="text-xl sm:text-2xl font-bold text-[#111315]" style="font-family: var(--font-family-heading);">
-                Delivered crisp to your gate, file auto-deleted right after.
-              </h3>
-              <p class="text-sm sm:text-base text-[#4F5359] max-w-[54ch]">
-                Local rider dispatches from Chala, Vapi across Vapi, GIDC and Daman. Doorstep delivery only — FREE above ₹{FREE_DELIVERY_THRESHOLD}.
-              </p>
-            </div>
-            <div class="md:col-span-4 flex md:justify-end">
-              <a href="#local-coverage" class="pk-press-btn pk-press-btn--paper px-6 text-sm">
-                Check delivery areas
-              </a>
+          <div class="lg:col-span-6">
+            <div class="rounded-2xl border border-[#E3E1DA] bg-white p-2">
+              <img
+                src="/images/redesign/hero-print-studio.webp"
+                alt="Freshly laser printed A4 documents with coral chart, black spiral bound report, laminated sheet, and sealed kraft delivery envelope"
+                width="1152"
+                height="864"
+                loading="eager"
+                fetchpriority="high"
+                class="w-full h-auto aspect-[4/3] object-cover rounded-lg block"
+              />
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. LIVE BILL ESTIMATOR: Crisp White Full-Width Workspace -->
-    <section id="live-estimator" class="bg-white border-y border-[#E3E1DA] py-12 sm:py-16 lg:py-24" aria-labelledby="estimator-heading">
+    <!-- 2. STATIC TRUST & PRIVACY BAR (Competitor synthesis: Blinkit + Printo + Vistaprint) -->
+    <section class="bg-[#111315] text-[#F7F6F2] py-6" aria-label="Core print and privacy guarantees">
       <div class="container">
-        <div class="max-w-2xl mb-8 sm:mb-12" data-reveal-item>
-          <h2
-            id="estimator-heading"
-            class="text-[clamp(1.75rem,4vw,3.4rem)] font-extrabold leading-[1.04] tracking-[-0.04em] text-[#111315]"
-            style="font-family: var(--font-family-heading);"
-          >
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div>
+            <p class="title-4 text-white">Files deleted after print</p>
+            <p class="caption-5 text-[#C2C6CE] mt-1">PDFs removed from our server right after completion.</p>
+          </div>
+          <div>
+            <p class="title-4 text-white">48 hour free reprint</p>
+            <p class="caption-5 text-[#C2C6CE] mt-1">Torn, smudged, or misprinted copies replaced free.</p>
+          </div>
+          <div>
+            <p class="title-4 text-white">Opaque sealed packing</p>
+            <p class="caption-5 text-[#C2C6CE] mt-1">Kraft privacy envelope with crisp corner protection.</p>
+          </div>
+          <div>
+            <p class="title-4 text-white">No minimum order</p>
+            <p class="caption-5 text-[#C2C6CE] mt-1">Print a 1 page admit card or 500+ office manuals.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ANONYMOUS LIVE BILL ESTIMATOR (Printster pattern: verify exact cost before login) -->
+    <section id="live-estimator" class="bg-white py-16 lg:py-24 border-b border-[#E3E1DA]" aria-labelledby="estimator-heading">
+      <div class="container">
+        <div class="max-w-2xl mb-10" data-reveal-item>
+          <h2 id="estimator-heading" class="heading-2 text-[#111315]">
             {heroCopy.estimatorTitle}
           </h2>
-          <p class="mt-2.5 text-sm sm:text-base text-[#4F5359] leading-relaxed">
+          <p class="body-3 mt-3 text-[#4F5359]">
             {heroCopy.estimatorSub}
           </p>
         </div>
 
         <div class="grid gap-8 lg:grid-cols-12 lg:items-center" data-reveal-item>
-          <!-- Controls (Left 7 Cols) -->
           <div class="lg:col-span-7 space-y-8">
             <div class="space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <label for="pk-calc-pages" class="text-sm font-semibold text-[#111315]">Total printed sides</label>
-                <span id="pk-calc-pages-val" class="pk-mono text-sm font-bold text-[#D93F1F]">25 sides</span>
+                <label for="pk-calc-pages" class="title-4 text-[#111315]">Total printed sides</label>
+                <span id="pk-calc-pages-val" class="pk-mono caption-3 text-[#C93819]">25 sides</span>
               </div>
               <input
                 id="pk-calc-pages"
@@ -411,14 +335,14 @@ const formatDate = (iso: string) => {
                 min="1"
                 max="500"
                 value="25"
-                class="w-full accent-[#D93F1F] h-2 cursor-pointer"
+                class="w-full accent-[#C93819] h-2"
               />
               <div class="flex flex-wrap gap-2 pt-1">
                 {[10, 25, 50, 100, 200, 500].map((n) => (
                   <button
                     type="button"
                     data-calc-preset={n}
-                    class="pk-mono min-h-[38px] rounded-[12px] border border-[#E3E1DA] bg-[#F7F6F2] px-3.5 text-xs font-bold text-[#111315] hover:border-[#111315] transition-colors"
+                    class="pk-mono caption-3 min-h-[40px] rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 text-[#111315] hover:border-[#111315] transition-colors duration-300"
                   >
                     {n}
                   </button>
@@ -427,31 +351,31 @@ const formatDate = (iso: string) => {
             </div>
 
             <div class="grid gap-6 sm:grid-cols-2">
-              <div class="space-y-2.5">
-                <span class="block text-sm font-semibold text-[#111315]">Ink mode</span>
+              <div class="space-y-2">
+                <span class="block title-4 text-[#111315]">Ink mode</span>
                 <div class="grid grid-cols-3 gap-2" role="group" aria-label="Calculator ink mode">
-                  <button type="button" data-calc-mode="bw" aria-pressed="true" class="min-h-[44px] rounded-[12px] border border-[#111315] bg-[#111315] text-xs font-semibold text-white transition-colors">
+                  <button type="button" data-calc-mode="bw" aria-pressed="true" class="min-h-[44px] rounded-lg border border-[#111315] bg-[#111315] button-xsm text-white transition-colors duration-300">
                     B&amp;W
                   </button>
-                  <button type="button" data-calc-mode="color" aria-pressed="false" class="min-h-[44px] rounded-[12px] border border-[#E3E1DA] bg-white text-xs font-semibold text-[#111315] hover:border-[#111315] transition-colors">
+                  <button type="button" data-calc-mode="color" aria-pressed="false" class="min-h-[44px] rounded-lg border border-[#E3E1DA] bg-white button-xsm text-[#111315] hover:border-[#111315] transition-colors duration-300">
                     Colour
                   </button>
-                  <button type="button" data-calc-mode="mixed" aria-pressed="false" class="min-h-[44px] rounded-[12px] border border-[#E3E1DA] bg-white text-xs font-semibold text-[#111315] hover:border-[#111315] transition-colors">
+                  <button type="button" data-calc-mode="mixed" aria-pressed="false" class="min-h-[44px] rounded-lg border border-[#E3E1DA] bg-white button-xsm text-[#111315] hover:border-[#111315] transition-colors duration-300">
                     Mixed
                   </button>
                 </div>
               </div>
 
-              <div class="space-y-2.5">
-                <span class="block text-sm font-semibold text-[#111315]">Binding</span>
+              <div class="space-y-2">
+                <span class="block title-4 text-[#111315]">Binding</span>
                 <div class="grid grid-cols-3 gap-2" role="group" aria-label="Calculator binding">
-                  <button type="button" data-calc-bind="none" aria-pressed="true" class="min-h-[44px] rounded-[12px] border border-[#D93F1F] bg-[#D93F1F] text-xs font-semibold text-white transition-colors">
+                  <button type="button" data-calc-bind="none" aria-pressed="true" class="min-h-[44px] rounded-lg border border-[#C93819] bg-[#C93819] button-xsm text-white transition-colors duration-300">
                     Loose ₹0
                   </button>
-                  <button type="button" data-calc-bind="spiral" aria-pressed="false" class="min-h-[44px] rounded-[12px] border border-[#E3E1DA] bg-white text-xs font-semibold text-[#111315] hover:border-[#111315] transition-colors">
+                  <button type="button" data-calc-bind="spiral" aria-pressed="false" class="min-h-[44px] rounded-lg border border-[#E3E1DA] bg-white button-xsm text-[#111315] hover:border-[#111315] transition-colors duration-300">
                     Spiral ₹30
                   </button>
-                  <button type="button" data-calc-bind="wiro" aria-pressed="false" class="min-h-[44px] rounded-[12px] border border-[#E3E1DA] bg-white text-xs font-semibold text-[#111315] hover:border-[#111315] transition-colors">
+                  <button type="button" data-calc-bind="wiro" aria-pressed="false" class="min-h-[44px] rounded-lg border border-[#E3E1DA] bg-white button-xsm text-[#111315] hover:border-[#111315] transition-colors duration-300">
                     Wiro ₹45
                   </button>
                 </div>
@@ -459,28 +383,30 @@ const formatDate = (iso: string) => {
             </div>
           </div>
 
-          <!-- Live Receipt Summary (Right 5 Cols · Cinematic sunlit 4-color grain) -->
-          <div class="lg:col-span-5 pk-cinematic-light rounded-[20px] border border-[#E3E1DA] p-6 sm:p-9 space-y-5">
-            <div id="pk-calc-nudge" class="rounded-[12px] bg-white/95 border border-[#E3E1DA] px-4 py-2.5 text-xs font-semibold text-[#111315]">
+          <div class="lg:col-span-5 rounded-2xl border border-[#E3E1DA] bg-[#F7F6F2] p-6 sm:p-8 space-y-6">
+            <div id="pk-calc-nudge" class="rounded-lg border border-[#E3E1DA] bg-white px-4 py-2 caption-3 text-[#111315]">
               Add 25 more sides to drop B&amp;W rate to ₹2.50/side
             </div>
 
             <div>
-              <span class="block text-xs font-semibold text-[#4F5359]">Estimated print total</span>
-              <strong id="pk-calc-total" class="pk-mono block text-5xl sm:text-6xl font-bold tracking-[-0.04em] text-[#111315] mt-1">
+              <span class="block caption-1 text-[#4F5359]">Estimated print total</span>
+              <strong id="pk-calc-total" class="pk-mono block text-5xl sm:text-6xl font-semibold tracking-[-0.03em] text-[#111315] mt-2">
                 ₹75
               </strong>
-              <span id="pk-calc-rate-note" class="block text-sm text-[#4F5359] mt-2">
-                ₹3/side B&amp;W · Delivery ₹20 (FREE ≥ ₹{FREE_DELIVERY_THRESHOLD})
+              <span id="pk-calc-rate-note" class="block body-6 text-[#4F5359] mt-2">
+                ₹3/side B&amp;W · Delivery ₹20 (free at ₹{FREE_DELIVERY_THRESHOLD}+)
               </span>
             </div>
 
-            <div class="pt-2 flex flex-wrap items-center gap-3">
-              <a href={orderHref} class="pk-cta-shimmer pk-press-btn pk-press-btn--coral w-full sm:w-auto px-7">
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <a
+                href={orderHref}
+                class="button-md inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-xl bg-[#C93819] px-6 py-3 text-white no-underline transition-colors duration-300 hover:bg-[#A82D13]"
+              >
                 {heroCopy.ctaPrimary}
               </a>
-              <a href={pricesHref} class="text-sm font-semibold text-[#111315] underline underline-offset-4 hover:text-[#D93F1F]">
-                Full slab table
+              <a href={pricesHref} class="button-sm text-[#111315] underline underline-offset-4 hover:text-[#C93819]">
+                Full rate table
               </a>
             </div>
           </div>
@@ -488,53 +414,99 @@ const formatDate = (iso: string) => {
       </div>
     </section>
 
-    <!-- 3. ASYMMETRIC PRINT CRAFT & UPFRONT RATE DIRECTORY (Zero bento slop) -->
-    <section class="py-12 sm:py-16 lg:py-24" aria-labelledby="craft-heading">
+    <!-- 4. MANDATORY B11 TAGLINE REVEAL SECTION (Word-by-word scroll illumination) -->
+    <section class="bg-[#F7F6F2] py-16 sm:py-24 border-b border-[#E3E1DA]" aria-label="Our print promise">
+      <div class="container">
+        <p class="heading-3 sm:heading-2 max-w-[680px]" data-pk-tagline-reveal>
+          {heroCopy.taglineWords.map((word) => (
+            <><span class="pk-tagline-word">{word}</span>{' '}</>
+          ))}
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. WHAT WE PRINT: PHOTO SHOWCASE (Printster + Printo clarity) -->
+    <section class="bg-white py-16 lg:py-24 border-b border-[#E3E1DA]" aria-labelledby="showcase-heading">
+      <div class="container">
+        <div class="max-w-2xl mb-10" data-reveal-item>
+          <h2 id="showcase-heading" class="heading-2 text-[#111315]">
+            Built for everyday prints, binding, and business collateral
+          </h2>
+          <p class="body-3 mt-3 text-[#4F5359]">
+            Real paper weights and clean finishes printed from our Chala desk across Vapi, Daman, and GIDC offices.
+          </p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-3">
+          {showcaseCards.map((card) => (
+            <article class="flex flex-col rounded-2xl border border-[#E3E1DA] bg-[#F7F6F2] p-2" data-reveal-item>
+              <img
+                src={card.img}
+                alt={card.alt}
+                width="1152"
+                height="864"
+                loading="lazy"
+                class="w-full h-auto aspect-[4/3] object-cover rounded-lg block bg-white"
+              />
+              <div class="flex flex-1 flex-col justify-between p-4 space-y-4">
+                <div class="space-y-2">
+                  <h3 class="heading-6 text-[#111315]">{card.title}</h3>
+                  <p class="body-6 text-[#4F5359]">{card.desc}</p>
+                </div>
+                <a href={card.href} class="button-sm inline-flex items-center text-[#C93819] underline underline-offset-4 hover:text-[#111315]">
+                  {card.linkLabel}
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ACCEPTED FILES & TRANSPARENT RATE DIRECTORY (01 to 08) -->
+    <section class="bg-[#F7F6F2] py-16 lg:py-24 border-b border-[#E3E1DA]" aria-labelledby="craft-heading">
       <div class="container">
         <div class="grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-start">
-          <!-- Left 5 Cols: Editorial Headline + Real Desk Photo -->
-          <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-24" data-reveal-item>
-            <h2
-              id="craft-heading"
-              class="text-[clamp(1.75rem,4vw,3.4rem)] font-extrabold leading-[1.04] tracking-[-0.04em] text-[#111315]"
-              style="font-family: var(--font-family-heading);"
-            >
+          <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24" data-reveal-item>
+            <h2 id="craft-heading" class="heading-2 text-[#111315]">
               {heroCopy.craftTitle}
             </h2>
-            <p class="text-sm sm:text-base text-[#4F5359] leading-relaxed max-w-[38ch]">
+            <p class="body-3 max-w-[38ch] text-[#4F5359]">
               {heroCopy.craftSub}
             </p>
-            <div class="overflow-hidden rounded-[20px] border border-[#E3E1DA] bg-white">
+            <div class="rounded-2xl border border-[#E3E1DA] bg-white p-2">
               <img
-                src="/images/studio/print_desk_hero.webp"
-                alt="Freshly printed laser documents, spiral bound report, and kraft delivery envelope at PrintKarr Chala desk"
-                width="1200"
-                height="670"
+                src="/images/redesign/privacy-packaging.webp"
+                alt="Opaque sealed kraft privacy envelope and protective clear sleeve holding crisp printed A4 sheets"
+                width="1152"
+                height="864"
                 loading="lazy"
-                class="w-full aspect-[16/10] sm:aspect-[16/11] object-cover block"
+                class="w-full h-auto aspect-[4/3] object-cover rounded-lg block"
               />
             </div>
+            <p class="caption-2 text-[#4F5359]">
+              Accepted files: PDF, JPG, PNG up to 20 MB. Passwords or mixed page ranges supported.
+            </p>
           </div>
 
-          <!-- Right 7 Cols: Open Numbered Rate Directory (01–08) -->
           <div class="lg:col-span-7">
-            <div class="divide-y divide-[#E3E1DA] border-y border-[#E3E1DA]">
+            <div class="border-t border-[#E3E1DA]">
               {rateRows.map((row) => (
                 <a
                   href={row.href}
                   data-reveal-item
-                  class="group flex items-baseline justify-between gap-3 py-3.5 sm:py-5 no-underline transition-colors hover:bg-white/70 px-3 -mx-3 rounded-[12px]"
+                  class="group flex items-baseline justify-between gap-4 border-b border-[#E3E1DA] py-4 sm:py-5 no-underline transition-colors duration-300 hover:bg-white px-3 -mx-3 rounded-lg"
                 >
                   <div class="flex items-baseline gap-4 min-w-0">
-                    <span class="pk-mono text-xs font-bold text-[#D93F1F] shrink-0">{row.num}</span>
+                    <span class="pk-mono caption-3 text-[#C93819] shrink-0">{row.num}</span>
                     <div class="min-w-0">
-                      <span class="block text-base sm:text-lg font-bold text-[#111315] group-hover:text-[#D93F1F] transition-colors">
+                      <span class="block title-2 text-[#111315] group-hover:text-[#C93819] transition-colors duration-300">
                         {row.name}
                       </span>
-                      <span class="block text-xs sm:text-sm text-[#4F5359] mt-0.5">{row.detail}</span>
+                      <span class="block body-6 text-[#4F5359] mt-0.5">{row.detail}</span>
                     </div>
                   </div>
-                  <span class="pk-mono text-sm sm:text-base font-bold text-[#111315] shrink-0">
+                  <span class="pk-mono title-3 text-[#111315] shrink-0">
                     {row.price}
                   </span>
                 </a>
@@ -545,76 +517,67 @@ const formatDate = (iso: string) => {
       </div>
     </section>
 
-    <!-- 4. READY PRE-PRINTED LOCAL PACKS (Full working catalog, filters, specs & checkout dialogs) -->
+    <!-- 7. READY LOCAL PACKS (Full working catalog, filters, specs, cart, Razorpay) -->
     <ReadyPrintsShop lang={lang} />
 
-    <!-- 5. DELIVERY & GIDC BULK SPLIT FEATURING STRIDING PENGUIN MASCOT -->
-    <section id="local-coverage" class="py-12 sm:py-16 lg:py-24 border-b border-[#E3E1DA]" aria-labelledby="coverage-heading">
+    <!-- 8. DELIVERY COVERAGE & GIDC BULK DESK -->
+    <section id="local-coverage" class="bg-white py-16 lg:py-24 border-b border-[#E3E1DA]" aria-labelledby="coverage-heading">
       <div class="container">
-        <div class="grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-center">
-          <!-- Left 5 Cols: Interactive Striding Delivery Penguin Mascot -->
-          <div class="lg:col-span-5 flex flex-col items-center" data-reveal-item>
-            <PenguinMascot variant="delivery" lang={lang} />
-
-            <!-- GIDC Bulk Direct Callout (Cinematic 4-color grain) -->
-            <div class="mt-6 sm:mt-8 w-full pk-cinematic-dark--cta rounded-[20px] text-[#F7F6F2] p-6 sm:p-7 space-y-3">
-              <h3 class="text-xl font-bold tracking-[-0.03em] text-white" style="font-family: var(--font-family-heading);">
-                Vapi GIDC &amp; Office Bulk Desk
+        <div class="grid gap-10 lg:grid-cols-12 lg:gap-12 lg:items-start">
+          <div class="lg:col-span-5" data-reveal-item>
+            <div class="rounded-2xl border border-[#111315] bg-[#111315] text-[#F7F6F2] p-6 sm:p-8 space-y-4">
+              <h3 class="heading-5 text-white">
+                Vapi GIDC and business bulk desk
               </h3>
-              <p class="text-sm text-[#D0D4DA] leading-relaxed">
-                500+ sides drop to ₹1.50/side with proper GST invoices for SOP manuals, product brochures, labels and monthly factory billing.
+              <p class="body-6 text-[#D0D4DA]">
+                Orders of 500+ sides drop automatically to ₹1.50/side for B&W and ₹3.20/side for colour, with GST tax invoices for Input Tax Credit. Brochure, label, and visiting card quotes ship across India.
               </p>
-              <div class="pt-2 flex flex-wrap gap-2.5">
-                <a href={bulkHref} class="pk-cta-shimmer pk-press-btn pk-press-btn--coral text-xs sm:text-sm min-h-[44px] px-5">
-                  Open GIDC Bulk Desk
+              <div class="pt-2 flex flex-wrap gap-3">
+                <a href={bulkHref} class="button-sm inline-flex min-h-[44px] items-center rounded-xl bg-[#C93819] px-5 py-2 text-white no-underline hover:bg-[#A82D13] transition-colors duration-300">
+                  Open bulk desk
                 </a>
-                <a href="tel:+919016703180" class="inline-flex min-h-[44px] items-center rounded-full border border-white/25 px-4 pk-mono text-xs font-bold text-white no-underline hover:border-white">
+                <a href="tel:+919016703180" class="inline-flex min-h-[44px] items-center rounded-xl border border-white/25 px-4 pk-mono caption-3 text-white no-underline hover:border-white transition-colors duration-300">
                   +91 90167 03180
                 </a>
               </div>
             </div>
           </div>
 
-          <!-- Right 7 Cols: Vapi, Chala, GIDC & Daman Locality Grid -->
-          <div class="lg:col-span-7 space-y-5 sm:space-y-6">
+          <div class="lg:col-span-7 space-y-6">
             <div data-reveal-item>
-              <h2
-                id="coverage-heading"
-                class="text-[clamp(1.75rem,4vw,3.4rem)] font-extrabold leading-[1.04] tracking-[-0.04em] text-[#111315]"
-                style="font-family: var(--font-family-heading);"
-              >
+              <h2 id="coverage-heading" class="heading-2 text-[#111315]">
                 {heroCopy.deliveryTitle}
               </h2>
-              <p class="mt-2.5 text-sm sm:text-base text-[#4F5359] leading-relaxed max-w-[50ch]">
+              <p class="body-3 mt-3 max-w-[56ch] text-[#4F5359]">
                 {heroCopy.deliverySub}
               </p>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5 sm:gap-3.5" data-reveal-item>
+            <div class="grid grid-cols-2 gap-3" data-reveal-item>
               {zones.map((z) => (
-                <div class="rounded-[18px] sm:rounded-[20px] border border-[#E3E1DA] bg-white p-3.5 sm:p-5">
-                  <strong class="block text-xs sm:text-sm font-bold text-[#111315]">{z.name}</strong>
-                  <div class="mt-1.5 sm:mt-2 flex flex-wrap items-center justify-between gap-1 pk-mono text-[11px] sm:text-xs">
-                    <span class="font-bold text-[#D93F1F]">{z.eta}</span>
+                <div class="rounded-xl border border-[#E3E1DA] bg-[#F7F6F2] p-4">
+                  <strong class="block title-4 text-[#111315]">{z.name}</strong>
+                  <div class="mt-2 flex flex-wrap items-center justify-between gap-2 pk-mono caption-5">
+                    <span class="font-semibold text-[#C93819]">{z.eta}</span>
                     <span class="text-[#4F5359]">{z.fee}</span>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div class="flex flex-wrap items-center gap-5 pt-2 text-sm font-semibold" data-reveal-item>
+            <div class="flex flex-wrap items-center gap-6 pt-1 button-sm" data-reveal-item>
               <a
-                href="https://maps.google.com/?q=Sarjan+Residency+Chala+Vapi+396191"
+                href="https://maps.google.com/?cid=17968441840201713949"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-[#D93F1F] underline underline-offset-4"
+                class="text-[#C93819] underline underline-offset-4"
               >
-                Chala Hub Google Maps
+                Chala hub on Google Maps
               </a>
-              <a href={localizePath('/printing-in-vapi', lang)} class="text-[#111315] underline underline-offset-4 hover:text-[#D93F1F]">
+              <a href={localizePath('/printing-in-vapi', lang)} class="text-[#111315] underline underline-offset-4 hover:text-[#C93819]">
                 {t.vapiLink}
               </a>
-              <a href={localizePath('/printing-in-daman', lang)} class="text-[#111315] underline underline-offset-4 hover:text-[#D93F1F]">
+              <a href={localizePath('/printing-in-daman', lang)} class="text-[#111315] underline underline-offset-4 hover:text-[#C93819]">
                 {t.damanLink}
               </a>
             </div>
@@ -623,53 +586,49 @@ const formatDate = (iso: string) => {
       </div>
     </section>
 
-    <!-- 6. HONEST COMPARISON LEDGER (Pure White Surface) -->
-    <section id="compare" class="bg-white py-12 sm:py-16 lg:py-24 border-b border-[#E3E1DA]" aria-labelledby="compare-heading">
+    <!-- 9. HONEST COMPARISON LEDGER -->
+    <section id="compare" class="bg-[#F7F6F2] py-16 lg:py-24 border-b border-[#E3E1DA]" aria-labelledby="compare-heading">
       <div class="container">
-        <div class="max-w-2xl mb-7 sm:mb-10" data-reveal-item>
-          <h2
-            id="compare-heading"
-            class="text-[clamp(1.75rem,3.6vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.04em] text-[#111315]"
-            style="font-family: var(--font-family-heading);"
-          >
-            Why Vapi &amp; Daman locals switch from grocery apps and xerox queues.
+        <div class="max-w-2xl mb-8" data-reveal-item>
+          <h2 id="compare-heading" class="heading-2 text-[#111315]">
+            PrintKarr compared with grocery print apps and local shops
           </h2>
         </div>
 
-        <div class="overflow-x-auto pk-swipe-rail" data-reveal-item>
-          <table class="w-full text-left border-collapse text-sm min-w-[580px]">
+        <div class="overflow-x-auto rounded-2xl border border-[#E3E1DA] bg-white p-4 sm:p-6" data-reveal-item>
+          <table class="w-full text-left border-collapse body-6 min-w-[580px]">
             <thead>
-              <tr class="border-b-2 border-[#111315]">
-                <th class="py-4 pr-4 text-xs font-semibold uppercase tracking-[0.06em] text-[#4F5359]">What matters</th>
-                <th class="py-4 px-4 text-sm font-bold text-[#D93F1F]">PrintKarr Chala Desk</th>
-                <th class="py-4 px-4 text-sm font-semibold text-[#4F5359]">Quick-Delivery Apps</th>
-                <th class="py-4 pl-4 text-sm font-semibold text-[#4F5359]">Walk-in Xerox Shops</th>
+              <tr class="border-b border-[#111315]">
+                <th class="py-3 pr-4 title-4 text-[#4F5359]">What matters</th>
+                <th class="py-3 px-4 title-4 text-[#C93819]">PrintKarr Chala desk</th>
+                <th class="py-3 px-4 title-4 text-[#4F5359]">Quick delivery apps</th>
+                <th class="py-3 pl-4 title-4 text-[#4F5359]">Walk in xerox shops</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-[#E3E1DA]">
-              <tr>
-                <td class="py-4 pr-4 font-semibold text-[#111315]">B&amp;W / Bulk rate</td>
-                <td class="py-4 px-4 font-bold text-[#111315]">₹3/side, drops to ₹1.50 (500+)</td>
-                <td class="py-4 px-4 text-[#4F5359]">₹5 to ₹10/page + handling fee</td>
-                <td class="py-4 pl-4 text-[#4F5359]">₹2 to ₹5 + travel and queue wait</td>
+            <tbody>
+              <tr class="border-b border-[#E3E1DA]">
+                <td class="py-4 pr-4 body-4 text-[#111315]">B&amp;W and bulk rate</td>
+                <td class="py-4 px-4 body-4 text-[#111315]">₹3/side, drops to ₹1.50 (500+)</td>
+                <td class="py-4 px-4 text-[#4F5359]">₹5 to ₹10/page plus fees</td>
+                <td class="py-4 pl-4 text-[#4F5359]">₹2 to ₹5 plus travel and wait</td>
               </tr>
-              <tr>
-                <td class="py-4 pr-4 font-semibold text-[#111315]">Spiral binding &amp; 100 GSM</td>
-                <td class="py-4 px-4 font-bold text-[#111315]">Instant Spiral ₹30, Wiro ₹45, thick paper</td>
+              <tr class="border-b border-[#E3E1DA]">
+                <td class="py-4 pr-4 body-4 text-[#111315]">Binding and heavy paper</td>
+                <td class="py-4 px-4 body-4 text-[#111315]">Spiral ₹30, Wiro ₹45, Hardcover ₹120</td>
                 <td class="py-4 px-4 text-[#4F5359]">Loose 70 GSM sheets only</td>
-                <td class="py-4 pl-4 text-[#4F5359]">Often slow or out of stock</td>
+                <td class="py-4 pl-4 text-[#4F5359]">Slow turnaround or out of stock</td>
               </tr>
-              <tr>
-                <td class="py-4 pr-4 font-semibold text-[#111315]">Mixed B&amp;W + Colour PDF</td>
-                <td class="py-4 px-4 font-bold text-[#111315]">Auto-splits so B&amp;W pages stay ₹3</td>
-                <td class="py-4 px-4 text-[#4F5359]">Charges entire PDF as colour</td>
+              <tr class="border-b border-[#E3E1DA]">
+                <td class="py-4 pr-4 body-4 text-[#111315]">Mixed B&amp;W + colour PDF</td>
+                <td class="py-4 px-4 body-4 text-[#111315]">Splits pages so B&amp;W stays ₹3</td>
+                <td class="py-4 px-4 text-[#4F5359]">Charges full PDF as colour</td>
                 <td class="py-4 pl-4 text-[#4F5359]">Manual page sorting needed</td>
               </tr>
               <tr>
-                <td class="py-4 pr-4 font-semibold text-[#111315]">Document privacy</td>
-                <td class="py-4 px-4 font-bold text-[#111315]">Auto-deleted after print completion</td>
-                <td class="py-4 px-4 text-[#4F5359]">Kept on third-party servers</td>
-                <td class="py-4 pl-4 text-[#4F5359]">Stays on shared shop computer</td>
+                <td class="py-4 pr-4 body-4 text-[#111315]">Document privacy</td>
+                <td class="py-4 px-4 body-4 text-[#111315]">Deleted right after printing</td>
+                <td class="py-4 px-4 text-[#4F5359]">Stored on cloud servers</td>
+                <td class="py-4 pl-4 text-[#4F5359]">Saved on shared shop PC</td>
               </tr>
             </tbody>
           </table>
@@ -677,54 +636,49 @@ const formatDate = (iso: string) => {
       </div>
     </section>
 
-    <!-- 7. VERIFIED GOOGLE REVIEWS (Mobile horizontal swipe rail to eliminate scroll fatigue) -->
-    <section id="google-reviews" class="py-12 sm:py-16 lg:py-24 border-b border-[#E3E1DA]" aria-labelledby="reviews-heading">
+    <!-- 10. VERIFIED GOOGLE REVIEWS -->
+    <section id="google-reviews" class="bg-white py-16 lg:py-24 border-b border-[#E3E1DA]" aria-labelledby="reviews-heading">
       <div class="container">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 sm:mb-10" data-reveal-item>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10" data-reveal-item>
           <div>
-            <h2
-              id="reviews-heading"
-              class="text-[clamp(1.75rem,3.6vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.04em] text-[#111315]"
-              style="font-family: var(--font-family-heading);"
-            >
+            <h2 id="reviews-heading" class="heading-2 text-[#111315]">
               {googleSnap.rating != null && googleSnap.userRatingCount > 0
-                ? `Rated ${googleSnap.rating.toFixed(1)} on Google by ${googleSnap.userRatingCount} locals.`
-                : 'Verified Google reviews from Vapi & Daman.'}
+                ? `Rated ${googleSnap.rating.toFixed(1)} on Google across ${googleSnap.userRatingCount} reviews`
+                : 'Verified Google reviews from Vapi and Daman'}
             </h2>
-            <p class="mt-1.5 text-xs font-semibold text-[#6B7077] md:hidden">Swipe sideways to read reviews</p>
           </div>
-          <div class="flex flex-wrap gap-2.5 shrink-0">
-            <a href={googleSnap.mapsUrl} target="_blank" rel="noopener noreferrer" class="pk-press-btn pk-press-btn--paper text-xs min-h-[40px] px-4">
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <a href={googleSnap.mapsUrl} target="_blank" rel="noopener noreferrer" class="button-sm inline-flex min-h-[44px] items-center rounded-xl border border-[#E3E1DA] bg-[#F7F6F2] px-4 py-2 text-[#111315] no-underline hover:border-[#111315] transition-colors duration-300">
               View on Google Maps
             </a>
-            <a href={googleSnap.reviewUrl} target="_blank" rel="noopener noreferrer" class="pk-press-btn pk-press-btn--ink text-xs min-h-[40px] px-4">
+            <a href={googleSnap.reviewUrl} target="_blank" rel="noopener noreferrer" class="button-sm inline-flex min-h-[44px] items-center rounded-xl bg-[#111315] px-4 py-2 text-white no-underline hover:bg-[#262A30] transition-colors duration-300">
               Leave a review
             </a>
           </div>
         </div>
 
         {googleSnap.reviews && googleSnap.reviews.length > 0 ? (
-          <div class="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory pk-swipe-rail pb-2 -mx-4 px-4 md:mx-0 md:px-0">
+          <div class="flex md:grid md:grid-cols-3 gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory pk-swipe-rail pb-2 -mx-4 px-4 md:mx-0 md:px-0">
             {googleSnap.reviews.slice(0, 6).map((rev) => {
               const text = String(rev.text || 'Crisp printouts and fast delivery in Vapi.');
               const isLong = text.length > 180;
               return (
-                <article data-reveal-item class="shrink-0 w-[82vw] max-w-[320px] md:w-auto md:max-w-none snap-start rounded-[20px] border border-[#E3E1DA] bg-white p-5 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5">
+                <article data-reveal-item class="shrink-0 w-[82vw] max-w-[320px] md:w-auto md:max-w-none snap-start rounded-2xl border border-[#E3E1DA] bg-[#F7F6F2] p-6 flex flex-col justify-between gap-4">
                   {isLong ? (
-                    <div class="text-sm sm:text-[0.95rem] leading-relaxed text-[#111315]">
-                      <p>“{text.slice(0, 180).trimEnd()}…”</p>
+                    <div class="body-6 text-[#111315]">
+                      <p>&ldquo;{text.slice(0, 180).trimEnd()}&hellip;&rdquo;</p>
                       <details class="mt-2">
-                        <summary class="text-xs font-semibold text-[#D93F1F] cursor-pointer">Read full review</summary>
-                        <p class="mt-2 text-sm sm:text-[0.95rem] leading-relaxed text-[#111315]">“{text}”</p>
+                        <summary class="caption-3 text-[#C93819]">Read full review</summary>
+                        <p class="mt-2 body-6 text-[#111315]">&ldquo;{text}&rdquo;</p>
                       </details>
                     </div>
                   ) : (
-                    <p class="text-sm sm:text-[0.95rem] leading-relaxed text-[#111315]">“{text}”</p>
+                    <p class="body-6 text-[#111315]">&ldquo;{text}&rdquo;</p>
                   )}
-                  <div class="pt-3.5 border-t border-[#E3E1DA] flex items-center justify-between gap-2 text-xs">
-                    <strong class="font-bold text-[#111315] truncate">{cleanAuthorName(rev.authorName)}</strong>
+                  <div class="pt-4 border-t border-[#E3E1DA] flex items-center justify-between gap-2 caption-5">
+                    <strong class="font-semibold text-[#111315] truncate">{cleanAuthorName(rev.authorName)}</strong>
                     <span class="pk-mono text-[#4F5359] shrink-0">
-                      {rev.rating || 5}.0 ★ · {rev.relativeTime || formatDate(rev.publishTime)}
+                      {rev.rating || 5}.0/5 · {rev.relativeTime || formatDate(rev.publishTime)}
                     </span>
                   </div>
                 </article>
@@ -732,30 +686,25 @@ const formatDate = (iso: string) => {
             })}
           </div>
         ) : (
-          <p class="text-sm text-[#4F5359]">
-            Ordered from PrintKarr? Check our verified Google Business Profile listing or share your honest review.
+          <p class="body-3 text-[#4F5359]">
+            Check our live Google Business Profile listing or share your honest feedback after your order arrives.
           </p>
         )}
       </div>
     </section>
 
-    <!-- 8. 10% OFF RATE PASS + ANDROID APP + REAL PRODUCT FAQ -->
-    <section id="rate-pass" class="bg-white py-12 sm:py-16 lg:py-24" aria-labelledby="rate-pass-heading">
+    <!-- 11. RATE PASS (FIRST10) + ANDROID APP + REAL PRODUCT FAQ -->
+    <section id="rate-pass" class="bg-[#F7F6F2] py-16 lg:py-24" aria-labelledby="rate-pass-heading">
       <div class="container">
-        <div class="grid gap-10 lg:grid-cols-12 lg:gap-14 lg:items-start">
-          <!-- Left 5 Cols: Rate Pass Form (Cinematic sunlit 4-color grain) + Android App Block -->
-          <div class="lg:col-span-5 space-y-6 sm:space-y-8">
-            <div class="pk-cinematic-light rounded-[20px] border border-[#E3E1DA] p-6 sm:p-8 space-y-5" data-reveal-item>
+        <div class="grid gap-10 lg:grid-cols-12 lg:gap-12 lg:items-start">
+          <div class="lg:col-span-5 space-y-6">
+            <div class="rounded-2xl border border-[#E3E1DA] bg-white p-6 sm:p-8 space-y-6" data-reveal-item>
               <div>
-                <h2
-                  id="rate-pass-heading"
-                  class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-[-0.03em] text-[#111315]"
-                  style="font-family: var(--font-family-heading);"
-                >
-                  Unlock 10% off your first order.
+                <h2 id="rate-pass-heading" class="heading-4 text-[#111315]">
+                  Get 10% off your first order
                 </h2>
-                <p class="mt-2 text-sm text-[#4F5359] leading-relaxed">
-                  Get code <strong class="pk-mono text-[#111315]">FIRST10</strong> plus our full Vapi &amp; Daman bulk slab sheet sent to your email and WhatsApp.
+                <p class="body-6 mt-2 text-[#4F5359]">
+                  Receive code <strong class="pk-mono text-[#111315]">FIRST10</strong> and our Vapi and Daman bulk slab sheet on email and WhatsApp.
                 </p>
               </div>
 
@@ -763,15 +712,15 @@ const formatDate = (iso: string) => {
                 <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
 
                 <div>
-                  <span class="block text-xs font-semibold text-[#111315] mb-2">What do you print most?</span>
-                  <div class="flex flex-wrap gap-1.5" role="group" aria-label="Primary print interest">
+                  <span class="block caption-3 text-[#111315] mb-2">What do you print most?</span>
+                  <div class="flex flex-wrap gap-2" role="group" aria-label="Primary print interest">
                     {interests.map((item, idx) => (
                       <button
                         type="button"
                         data-lead-interest={item.id}
                         aria-pressed={idx === 0 ? 'true' : 'false'}
                         class:list={[
-                          'min-h-[36px] rounded-[12px] border px-3 text-xs font-semibold transition-colors',
+                          'button-xsm min-h-[36px] rounded-lg border px-3 py-2 transition-colors duration-300',
                           idx === 0
                             ? 'border-[#111315] bg-[#111315] text-white'
                             : 'border-[#E3E1DA] bg-white text-[#111315] hover:border-[#111315]',
@@ -783,8 +732,8 @@ const formatDate = (iso: string) => {
                   </div>
                 </div>
 
-                <div class="space-y-1.5">
-                  <label for="pk-lead-name" class="block text-xs font-semibold text-[#111315]">Your name</label>
+                <div class="space-y-1">
+                  <label for="pk-lead-name" class="block caption-3 text-[#111315]">Your name</label>
                   <input
                     id="pk-lead-name"
                     name="name"
@@ -793,12 +742,12 @@ const formatDate = (iso: string) => {
                     minlength="2"
                     autocomplete="name"
                     placeholder="Your Name"
-                    class="w-full min-h-[44px] rounded-[12px] border border-[#E3E1DA] bg-white px-3.5 text-sm text-[#111315] focus:border-[#111315]"
+                    class="w-full min-h-[44px] rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 body-6 text-[#111315] focus:border-[#111315]"
                   />
                 </div>
 
-                <div class="space-y-1.5">
-                  <label for="pk-lead-phone" class="block text-xs font-semibold text-[#111315]">WhatsApp number</label>
+                <div class="space-y-1">
+                  <label for="pk-lead-phone" class="block caption-3 text-[#111315]">WhatsApp number</label>
                   <input
                     id="pk-lead-phone"
                     name="whatsapp"
@@ -808,13 +757,13 @@ const formatDate = (iso: string) => {
                     maxlength="10"
                     required
                     autocomplete="tel"
-                    placeholder="10-digit mobile number"
-                    class="pk-mono w-full min-h-[44px] rounded-[12px] border border-[#E3E1DA] bg-white px-3.5 text-sm text-[#111315] focus:border-[#111315]"
+                    placeholder="10 digit mobile number"
+                    class="pk-mono w-full min-h-[44px] rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 body-6 text-[#111315] focus:border-[#111315]"
                   />
                 </div>
 
-                <div class="space-y-1.5">
-                  <label for="pk-lead-email" class="block text-xs font-semibold text-[#111315]">Email address</label>
+                <div class="space-y-1">
+                  <label for="pk-lead-email" class="block caption-3 text-[#111315]">Email address</label>
                   <input
                     id="pk-lead-email"
                     name="email"
@@ -822,63 +771,57 @@ const formatDate = (iso: string) => {
                     required
                     autocomplete="email"
                     placeholder="email@example.com"
-                    class="w-full min-h-[44px] rounded-[12px] border border-[#E3E1DA] bg-white px-3.5 text-sm text-[#111315] focus:border-[#111315]"
+                    class="w-full min-h-[44px] rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 body-6 text-[#111315] focus:border-[#111315]"
                   />
                 </div>
 
-                <p id="pk-lead-status-err" role="alert" class="hidden rounded-[12px] bg-[#FDECEC] px-3.5 py-2 text-xs font-semibold text-[#C62828]"></p>
+                <p id="pk-lead-status-err" role="alert" class="hidden rounded-lg bg-[#FEF3F2] px-3 py-2 caption-3 text-[#B42318]"></p>
 
-                <button type="submit" id="pk-lead-submit" class="pk-press-btn pk-press-btn--coral w-full text-sm">
+                <button type="submit" id="pk-lead-submit" class="button-sm min-h-[48px] w-full rounded-xl bg-[#C93819] px-4 py-3 text-white hover:bg-[#A82D13] transition-colors duration-300">
                   Send my FIRST10 pass
                 </button>
               </form>
 
-              <div id="pk-lead-success" class="hidden rounded-[16px] border border-[#116A5B] bg-[#E6F4F1] p-5 space-y-3" role="status">
-                <strong class="pk-mono block text-base font-bold text-[#111315]">Unlocked: FIRST10 (10% OFF)</strong>
-                <p class="text-sm text-[#111315]">Your rate card and discount code are ready.</p>
+              <div id="pk-lead-success" class="hidden rounded-xl border border-[#0E6245] bg-[#E8F5EF] p-4 space-y-3" role="status">
+                <strong class="pk-mono block body-1 text-[#111315]">Unlocked: FIRST10 (10% OFF)</strong>
+                <p class="body-6 text-[#111315]">Your rate card and discount code are ready.</p>
                 <div class="flex flex-wrap gap-2">
-                  <button type="button" id="pk-lead-apply-cart" class="pk-press-btn pk-press-btn--coral text-xs min-h-[40px] px-4">
+                  <button type="button" id="pk-lead-apply-cart" class="button-xsm min-h-[40px] rounded-lg bg-[#C93819] px-3 py-2 text-white hover:bg-[#A82D13]">
                     Apply FIRST10 to cart
                   </button>
-                  <a href={orderHref} class="pk-press-btn pk-press-btn--ink text-xs min-h-[40px] px-4">
+                  <a href={orderHref} class="button-xsm inline-flex min-h-[40px] items-center rounded-lg bg-[#111315] px-3 py-2 text-white no-underline">
                     Upload PDF
                   </a>
                 </div>
               </div>
             </div>
 
-            <!-- Android App Quick Strip (#get-app) -->
-            <div id="get-app" class="rounded-[20px] border border-[#E3E1DA] bg-white p-6 flex items-center justify-between gap-4" data-reveal-item>
+            <div id="get-app" class="rounded-2xl border border-[#E3E1DA] bg-white p-6 flex items-center justify-between gap-4" data-reveal-item>
               <div>
-                <h3 class="text-base font-bold text-[#111315]">PrintKarr Android App</h3>
-                <p class="text-xs text-[#4F5359] mt-1">Share PDFs straight from WhatsApp and track riders live.</p>
+                <h3 class="title-3 text-[#111315]">PrintKarr Android app</h3>
+                <p class="caption-2 text-[#4F5359] mt-1">Share PDFs from WhatsApp and track orders live.</p>
               </div>
-              <a href="/downloads/printkarr.apk" download="PrintKarr.apk" class="pk-press-btn pk-press-btn--ink text-xs min-h-[42px] px-4 shrink-0">
+              <a href="/downloads/printkarr.apk" download="PrintKarr.apk" class="button-sm inline-flex min-h-[44px] items-center rounded-xl bg-[#111315] px-4 py-2 text-white no-underline shrink-0 hover:bg-[#262A30] transition-colors duration-300">
                 Download APK
               </a>
             </div>
           </div>
 
-          <!-- Right 7 Cols: Real Product FAQ Accordion -->
           <div id="faq" class="lg:col-span-7" data-reveal-item>
-            <h2
-              id="faq-title"
-              class="text-[clamp(1.9rem,3.6vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.04em] text-[#111315] mb-6"
-              style="font-family: var(--font-family-heading);"
-            >
+            <h2 id="faq-title" class="heading-2 text-[#111315] mb-6">
               {t.faqTitle}
             </h2>
 
-            <div class="divide-y divide-[#E3E1DA] border-y border-[#E3E1DA]">
+            <div class="border-t border-[#E3E1DA]">
               {t.faqs.map((item, idx) => (
-                <details open={idx === 0} class="group py-4">
-                  <summary class="flex items-center justify-between gap-4 list-none text-base font-semibold text-[#111315] cursor-pointer select-none">
+                <details open={idx === 0} class="group border-b border-[#E3E1DA] py-4">
+                  <summary class="flex items-center justify-between gap-4 list-none body-1 text-[#111315] cursor-pointer select-none">
                     <span>{item.q}</span>
                     <span class="pk-faq-plus flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E3E1DA] text-[#111315]" aria-hidden="true">
                       +
                     </span>
                   </summary>
-                  <p class="mt-3 pr-10 text-sm sm:text-base leading-relaxed text-[#4F5359]">
+                  <p class="mt-3 pr-10 body-6 text-[#4F5359]">
                     {item.a}
                   </p>
                 </details>
@@ -953,7 +896,7 @@ const formatDate = (iso: string) => {
           : mode === 'color'
             ? '₹' + slab.color.toFixed(2).replace(/\.00$/, '') + '/side Colour'
             : colorPages + ' col + ' + bwPages + ' B&W';
-        var delivTxt = freeDel ? 'FREE delivery' : 'Delivery ₹' + areaFee + ' (FREE ≥ ₹149)';
+        var delivTxt = freeDel ? 'Free delivery' : 'Delivery ₹' + areaFee + ' (free at ₹149+)';
         var nightTxt = nightFee > 0 ? ' · +₹30 night slot' : '';
         rateNoteEl.textContent = rateTxt + ' · ' + delivTxt + nightTxt;
       }
@@ -961,16 +904,15 @@ const formatDate = (iso: string) => {
         if (slab.nextAt && slab.nextAt - pages <= 40) {
           nudgeEl.textContent = 'Add ' + (slab.nextAt - pages) + ' more sides to drop B&W rate to ₹' + slab.nextBw.toFixed(2) + '/side';
         } else if (!freeDel && 149 - subtotal <= 70) {
-          nudgeEl.textContent = 'Add ₹' + Math.ceil(149 - subtotal) + ' (e.g. Spiral bind or Folder) for FREE delivery';
+          nudgeEl.textContent = 'Add ₹' + Math.ceil(149 - subtotal) + ' (spiral bind or folder) for free delivery';
         } else if (freeDel) {
-          nudgeEl.textContent = 'FREE doorstep delivery unlocked with current bulk slab';
+          nudgeEl.textContent = 'Free doorstep delivery unlocked with current bulk slab';
         } else {
-          nudgeEl.textContent = 'Bulk rates: 50+ ₹2.50 · 100+ ₹2.20 · 200+ ₹1.90 · 500+ ₹1.50/side';
+          nudgeEl.textContent = 'Bulk slabs: 50+ ₹2.50 · 100+ ₹2.20 · 200+ ₹1.90 · 500+ ₹1.50/side';
         }
       }
     }
 
-    var userChangedArea = false;
     function broadcastArea() {
       if (!areaSelect) return;
       var opt = areaSelect.options[areaSelect.selectedIndex];
@@ -984,10 +926,6 @@ const formatDate = (iso: string) => {
       if (heroEta) heroEta.textContent = detail.eta;
       try { localStorage.setItem('pk_web_area_v1', JSON.stringify(detail)); } catch {}
       window.dispatchEvent(new CustomEvent('pk:area-change', { detail: detail }));
-      if (userChangedArea) {
-        var msg = 'Done! ' + detail.label + ' mein ' + detail.eta + ' mein print pahuncha dunga, kaha chalke jaaoge!';
-        window.dispatchEvent(new CustomEvent('pk:penguin-say', { detail: { text: msg, badge: detail.eta, stage: 'hero' } }));
-      }
       updateCalc();
     }
 
@@ -998,10 +936,7 @@ const formatDate = (iso: string) => {
           areaSelect.value = saved.id;
         }
       } catch {}
-      areaSelect.addEventListener('change', function () {
-        userChangedArea = true;
-        broadcastArea();
-      });
+      areaSelect.addEventListener('change', broadcastArea);
     }
 
     if (slider) {
@@ -1019,8 +954,8 @@ const formatDate = (iso: string) => {
             var on = b === btn;
             b.setAttribute('aria-pressed', String(on));
             b.className = on
-              ? 'min-h-[44px] rounded-[12px] border border-[#111315] bg-[#111315] text-xs font-semibold text-white transition-colors'
-              : 'min-h-[44px] rounded-[12px] border border-[#E3E1DA] bg-white text-xs font-semibold text-[#111315] hover:border-[#111315] transition-colors';
+              ? 'min-h-[44px] rounded-lg border border-[#111315] bg-[#111315] button-xsm text-white transition-colors duration-300'
+              : 'min-h-[44px] rounded-lg border border-[#E3E1DA] bg-white button-xsm text-[#111315] hover:border-[#111315] transition-colors duration-300';
           });
           updateCalc();
         });
@@ -1032,8 +967,8 @@ const formatDate = (iso: string) => {
             var on = b === btn;
             b.setAttribute('aria-pressed', String(on));
             b.className = on
-              ? 'min-h-[44px] rounded-[12px] border border-[#D93F1F] bg-[#D93F1F] text-xs font-semibold text-white transition-colors'
-              : 'min-h-[44px] rounded-[12px] border border-[#E3E1DA] bg-white text-xs font-semibold text-[#111315] hover:border-[#111315] transition-colors';
+              ? 'min-h-[44px] rounded-lg border border-[#C93819] bg-[#C93819] button-xsm text-white transition-colors duration-300'
+              : 'min-h-[44px] rounded-lg border border-[#E3E1DA] bg-white button-xsm text-[#111315] hover:border-[#111315] transition-colors duration-300';
           });
           updateCalc();
         });
@@ -1041,7 +976,6 @@ const formatDate = (iso: string) => {
       broadcastArea();
     }
 
-    // Rate Pass Lead Form (/api/leads/capture)
     var leadForm = document.getElementById('pk-lead-pass-form');
     if (leadForm) {
       var selectedInterest = 'student';
@@ -1052,8 +986,8 @@ const formatDate = (iso: string) => {
             var on = b === btn;
             b.setAttribute('aria-pressed', String(on));
             b.className = on
-              ? 'min-h-[36px] rounded-[12px] border border-[#111315] bg-[#111315] px-3 text-xs font-semibold text-white transition-colors'
-              : 'min-h-[36px] rounded-[12px] border border-[#E3E1DA] bg-white px-3 text-xs font-semibold text-[#111315] hover:border-[#111315] transition-colors';
+              ? 'button-xsm min-h-[36px] rounded-lg border border-[#111315] bg-[#111315] px-3 py-2 text-white transition-colors duration-300'
+              : 'button-xsm min-h-[36px] rounded-lg border border-[#E3E1DA] bg-white px-3 py-2 text-[#111315] hover:border-[#111315] transition-colors duration-300';
           });
         });
       });
@@ -1067,7 +1001,7 @@ const formatDate = (iso: string) => {
         if (errBox) errBox.classList.add('hidden');
         if (!leadForm.checkValidity()) {
           if (errBox) {
-            errBox.textContent = 'Enter your name, valid 10-digit WhatsApp number, and email address.';
+            errBox.textContent = 'Enter your name, valid 10 digit WhatsApp number, and email address.';
             errBox.classList.remove('hidden');
           }
           return;
@@ -1098,7 +1032,7 @@ const formatDate = (iso: string) => {
           if (successBox) successBox.classList.remove('hidden');
         } catch (err) {
           if (errBox) {
-            errBox.textContent = (err && err.message) || 'Network error. Please retry.';
+            errBox.textContent = (err && err.message) || 'Network error. Please try again.';
             errBox.classList.remove('hidden');
           }
           if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send my FIRST10 pass'; }

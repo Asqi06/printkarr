@@ -5,7 +5,7 @@ import PricingPreview from '../marketing/PricingPreview.astro';
 import CTA from '../marketing/CTA.astro';
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
 import { INNER_COPY } from '../../lib/i18n/pages';
-import { SITE_URL, buildProductOfferNode } from '../../lib/seo/schema';
+import { SITE_URL, buildLocalBusinessNode } from '../../lib/seo/schema';
 
 interface Props {
   lang?: Lang;
@@ -27,15 +27,7 @@ const structuredData = {
         { "@type": "ListItem", "position": 2, "name": p.breadcrumb, "item": selfUrl }
       ]
     },
-    buildProductOfferNode({
-      name: "A4 Document Printing & Binding (Vapi & Daman)",
-      description: p.metaDesc,
-      sku: "PK-A4-PRINT",
-      url: selfUrl,
-      lowPrice: "1.50",
-      highPrice: "17.00",
-      offerCount: "4",
-    }),
+    buildLocalBusinessNode({ url: SITE_URL }),
     {
       "@type": "FAQPage",
       "mainEntity": p.notes.map((n) => ({
@@ -61,22 +53,25 @@ const structuredData = {
 
       <div class="grid gap-10 lg:grid-cols-12 lg:items-center mb-12">
         <div class="lg:col-span-7 space-y-4">
-          <h1 class="text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[1.0] tracking-[-0.045em] text-[#111315]" style="font-family: var(--font-family-heading);">
+          <h1 class="heading-1 pk-hero-ink-gradient max-w-[680px]">
             {p.h1}
           </h1>
-          <p class="max-w-xl text-base leading-relaxed text-[#4F5359]">
+          <p class="body-3 max-w-xl text-[#4F5359]">
             {p.subtitle}
           </p>
         </div>
-        <div class="lg:col-span-5 flex justify-center lg:justify-end">
-          <img
-            src="/images/mascot/penguin-hero.jpg"
-            alt="PrintKarr penguin mascot carrying fresh printed documents"
-            width="1024"
-            height="1024"
-            loading="eager"
-            class="pk-mascot-figure w-full max-w-[260px] aspect-square object-contain"
-          />
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl border border-[#E3E1DA] bg-white p-2">
+            <img
+              src="/images/redesign/hero-print-studio.webp"
+              alt="Freshly printed A4 laser documents, black spiral bound report, and sealed kraft envelope"
+              width="1152"
+              height="864"
+              loading="eager"
+              fetchpriority="high"
+              class="w-full h-auto aspect-[4/3] object-cover rounded-lg block"
+            />
+          </div>
         </div>
       </div>
 

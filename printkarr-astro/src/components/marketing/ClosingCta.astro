@@ -1,6 +1,6 @@
 ---
 import { COPY, localizePath, type Lang } from '../../lib/i18n';
-import { CHALA_HUB_HOURS, FREE_DELIVERY_THRESHOLD, NIGHT_FEE_WINDOW, NIGHT_RIDER_FEE } from '../../lib/pricing';
+import { FREE_DELIVERY_THRESHOLD, NIGHT_FEE_WINDOW, NIGHT_RIDER_FEE } from '../../lib/pricing';
 
 interface Props {
   lang?: Lang;
@@ -10,60 +10,59 @@ const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].home;
 const shareText = encodeURIComponent(t.shareMessage);
 const shareUrl = `https://printkarr.in${localizePath('/', lang)}`;
-const waOrderUrl = `https://wa.me/919016703180?text=${encodeURIComponent('Hi PrintKarr, I want to print a document in Vapi / Daman.')}`;
+const waOrderUrl = `https://wa.me/919016703180?text=${encodeURIComponent('Hi PrintKarr, I want to print a document in Vapi or Daman.')}`;
 ---
 
-<section class="bg-[#F7F6F2] py-12 sm:py-16 lg:py-24" aria-labelledby="closing-title">
+<section class="bg-[#F7F6F2] py-16 lg:py-24" aria-labelledby="closing-title">
   <div class="container">
-    <div class="pk-cinematic-light rounded-[24px] border border-[#E3E1DA] p-6 sm:p-12 lg:p-14">
+    <div class="rounded-2xl border border-[#E3E1DA] bg-white p-6 sm:p-10 lg:p-12">
       <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
-        <div class="lg:col-span-7 space-y-5">
-          <h2
-            id="closing-title"
-            class="text-3xl sm:text-5xl font-extrabold leading-[1.03] tracking-[-0.04em] text-[#111315]"
-            style="font-family: var(--font-family-heading);"
-          >
+        <div class="lg:col-span-7 space-y-6">
+          <h2 id="closing-title" class="heading-2 text-[#111315]">
             {t.closingTitle}
           </h2>
 
-          <p class="max-w-lg text-sm sm:text-base leading-relaxed text-[#4F5359]">
+          <p class="body-3 max-w-lg text-[#4F5359]">
             {t.closingSubtitle}
           </p>
 
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a href={localizePath('/order', lang)} class="pk-cta-shimmer pk-press-btn pk-press-btn--coral px-7 min-h-[52px]">
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              href={localizePath('/order', lang)}
+              class="button-md inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#C93819] px-6 py-3 text-white no-underline transition-colors duration-300 hover:bg-[#A82D13] active:scale-[0.98]"
+            >
               {t.closingPrimaryCta}
             </a>
             <a
               href={waOrderUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="pk-press-btn pk-press-btn--ink px-6 min-h-[52px] text-sm"
+              class="button-sm inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#E3E1DA] bg-[#F7F6F2] px-4 py-2 text-[#111315] no-underline transition-colors duration-300 hover:border-[#111315]"
             >
               WhatsApp PDF
             </a>
-            <a href="tel:+919016703180" class="pk-mono text-xs font-bold text-[#111315] no-underline hover:text-[#D93F1F] px-2">
+            <a href="tel:+919016703180" class="pk-mono caption-3 text-[#111315] no-underline hover:text-[#C93819] px-2">
               +91 90167 03180
             </a>
           </div>
 
-          <p class="text-xs text-[#4F5359]">
-            Vapi 15 to 40 mins · Daman 25 to 45 mins · Free above ₹{FREE_DELIVERY_THRESHOLD} · Hub Pickup ₹0 ({CHALA_HUB_HOURS}) · Night ({NIGHT_FEE_WINDOW}) +₹{NIGHT_RIDER_FEE}
+          <p class="caption-2 text-[#4F5359]">
+            Vapi 15 to 40 mins · Daman 25 to 45 mins · Free delivery above ₹{FREE_DELIVERY_THRESHOLD} · Doorstep delivery only · Night ({NIGHT_FEE_WINDOW}) +₹{NIGHT_RIDER_FEE}
           </p>
 
-          <div class="pt-5 border-t border-[#E3E1DA] flex flex-wrap items-center gap-3">
-            <span class="text-xs text-[#4F5359]">{t.sharePrompt}</span>
+          <div class="pt-4 border-t border-[#E3E1DA] flex flex-wrap items-center gap-3">
+            <span class="caption-2 text-[#4F5359]">{t.sharePrompt}</span>
             <a
               href={`https://wa.me/?text=${shareText}`}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-[36px] items-center rounded-full bg-[#111315] px-4 text-xs font-semibold text-white no-underline hover:bg-[#262A30]"
+              class="button-xsm inline-flex min-h-[36px] items-center rounded-lg bg-[#111315] px-3 py-2 text-white no-underline transition-colors duration-300 hover:bg-[#262A30]"
             >
               {t.shareWhatsappCta}
             </a>
             <button
               type="button"
-              class="inline-flex min-h-[36px] items-center rounded-full border border-[#E3E1DA] bg-white px-4 text-xs font-semibold text-[#111315] hover:border-[#111315]"
+              class="button-xsm inline-flex min-h-[36px] items-center rounded-lg border border-[#E3E1DA] bg-white px-3 py-2 text-[#111315] transition-colors duration-300 hover:border-[#111315]"
               data-copy-share-url={shareUrl}
               data-copy-default={t.shareCopyCta}
               data-copy-done={t.shareCopiedText}
@@ -76,12 +75,12 @@ const waOrderUrl = `https://wa.me/919016703180?text=${encodeURIComponent('Hi Pri
 
         <div class="lg:col-span-5 flex justify-center">
           <img
-            src="/images/mascot/penguin-delivery.jpg"
-            alt="PrintKarr penguin mascot carrying a fresh parcel of prints"
+            src="/images/redesign/privacy-packaging.webp"
+            alt="Opaque sealed kraft privacy envelope and protective clear sleeve holding freshly printed A4 sheets"
             width="1152"
             height="864"
             loading="lazy"
-            class="w-full max-w-[340px] h-auto aspect-[4/3] object-contain rounded-[20px]"
+            class="w-full h-auto aspect-[4/3] object-cover rounded-lg border border-[#E3E1DA]"
           />
         </div>
       </div>

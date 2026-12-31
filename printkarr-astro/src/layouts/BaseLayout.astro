@@ -60,8 +60,8 @@ const isHome = detected.basePath === '/';
 const isOrderFlow = detected.basePath === '/order' || detected.basePath.startsWith('/order/') || detected.basePath.startsWith('/pay/');
 const fontsHref =
   resolvedLang === 'gu'
-    ? 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap'
-    : 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap';
+    ? 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap'
+    : 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap';
 ---
 
 <!DOCTYPE html>
@@ -117,7 +117,7 @@ const fontsHref =
   <link rel="alternate" type="application/rss+xml" title="PrintKarr Vapi &amp; Daman Updates" href={`${siteUrl}/rss.xml`}>
   <link rel="alternate" type="text/plain" title="PrintKarr LLMs.txt AI Knowledge Guide" href={`${siteUrl}/llms.txt`}>
 
-  <!-- Display/body/mono fonts loaded from Google Fonts (+ Noto Sans Gujarati when lang=gu). -->
+  <!-- Single primary typeface (Manrope) + Geist Mono for tabular prices/IDs (+ Noto Sans Gujarati when lang=gu). -->
   {fontsHref && (
     <>
       <link rel="preconnect" href="https://fonts.googleapis.com">
