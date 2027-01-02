@@ -203,84 +203,85 @@ const formatDate = (iso: string) => {
   structuredData={structuredData}
 >
   <div data-pk-home class="bg-[#F7F6F2] text-[#111315]">
-    <!-- 1. HERO: Editorial Split + One Primary CTA + Real Studio Print Photography -->
+    <!-- 1. HERO: Full-Bleed Studio Print Photography + High-Contrast Editorial Copy -->
     <section
       data-hero-section
-      class="pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-16 lg:pb-20"
+      class="relative w-full overflow-hidden border-b border-[#E3E1DA] bg-[#F7F6F2] -mt-[78px] sm:-mt-[82px] pt-[108px] pb-10 sm:pt-[132px] sm:pb-16 lg:pt-[148px] lg:pb-20 lg:min-h-[680px] flex items-center"
       aria-labelledby="home-hero-title"
     >
-      <div class="container">
-        <div class="grid gap-8 lg:grid-cols-12 lg:gap-12 items-center">
-          <div class="lg:col-span-6 space-y-6">
-            <h1 id="home-hero-title" class="heading-1 pk-hero-ink-gradient max-w-[680px]">
-              {heroCopy.h1Line1}<br />
-              {heroCopy.h1Line2}
-            </h1>
+      <!-- True full-bleed hero image (never lazy, fetchpriority=high for LCP) -->
+      <img
+        src="/images/redesign/hero-print-studio.webp"
+        alt="Freshly laser printed A4 documents with coral chart, black spiral bound report, laminated sheet, and sealed kraft delivery envelope"
+        width="1152"
+        height="864"
+        loading="eager"
+        fetchpriority="high"
+        class="absolute inset-0 w-full h-full object-cover object-[72%_center] sm:object-[68%_center] block pointer-events-none select-none"
+      />
 
-            <p class="body-3 max-w-[680px] text-[#4F5359]">
-              {heroCopy.sub}
-            </p>
+      <!-- Readability scrim keeps text WCAG AA sharp on left while right side shows vivid studio print photo -->
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 pointer-events-none bg-[#F7F6F2]/74 lg:bg-[linear-gradient(90deg,rgba(247,246,242,0.94)_0%,rgba(247,246,242,0.80)_38%,rgba(247,246,242,0.10)_62%,rgba(247,246,242,0)_100%)]"
+      ></div>
 
-            <div class="flex flex-wrap items-center gap-4 pt-1">
-              <a
-                href={orderHref}
-                class="button-md inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#C93819] px-6 py-3 text-white no-underline transition-colors duration-300 hover:bg-[#A82D13] active:scale-[0.98]"
-              >
-                {heroCopy.ctaPrimary}
-              </a>
+      <div class="container relative z-10">
+        <div class="max-w-[600px] space-y-5 sm:space-y-6">
+          <h1 id="home-hero-title" class="text-4xl leading-[1.08] font-semibold tracking-[-0.025em] md:text-6xl md:leading-none md:tracking-[-0.03em] text-[#111315] max-w-[680px]">
+            {heroCopy.h1Line1}<br />
+            {heroCopy.h1Line2}
+          </h1>
 
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="button-sm inline-flex min-h-[44px] items-center text-[#111315] underline underline-offset-4 hover:text-[#C93819] transition-colors duration-300"
-              >
-                {heroCopy.ctaSecondary}
-              </a>
-            </div>
+          <p class="body-3 max-w-[520px] text-[#2B2F36]">
+            {heroCopy.sub}
+          </p>
 
-            <!-- Locality ETA + Verified Google Rating Proof Line -->
-            <div class="pt-4 border-t border-[#E3E1DA] flex flex-wrap items-center gap-x-6 gap-y-3">
-              <div class="flex items-center gap-2">
-                <label for="pk-area-select" class="caption-3 text-[#4F5359]">Deliver to</label>
-                <select
-                  id="pk-area-select"
-                  data-pk-area-select
-                  class="caption-1 min-h-[40px] rounded-lg border border-[#E3E1DA] bg-white px-3 text-[#111315] focus:border-[#111315]"
-                >
-                  {areas.map((a) => (
-                    <option value={a.id} data-eta={a.eta} data-fee={a.fee} data-km={a.km} data-label={a.label}>
-                      {a.label} (₹{a.fee})
-                    </option>
-                  ))}
-                </select>
-                <span id="pk-hero-eta" class="pk-mono caption-3 text-[#111315]">{LOCALITIES.chala.eta}</span>
-              </div>
+          <div class="flex flex-wrap items-center gap-4 pt-1">
+            <a
+              href={orderHref}
+              class="button-md inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#C93819] px-6 py-3 text-white no-underline transition-colors duration-300 hover:bg-[#A82D13] active:scale-[0.98]"
+            >
+              {heroCopy.ctaPrimary}
+            </a>
 
-              {googleSnap.rating != null && googleSnap.userRatingCount > 0 && (
-                <a href="#google-reviews" class="caption-1 text-[#4F5359] hover:text-[#111315] underline underline-offset-4">
-                  {googleSnap.rating.toFixed(1)} on Google ({googleSnap.userRatingCount} reviews)
-                </a>
-              )}
-            </div>
-
-            <div id="pk-night-pill" class="hidden rounded-xl border border-[#C93819]/30 bg-[#FFF1ED] px-4 py-2 caption-3 text-[#9E2B14]">
-              {NIGHT_FEE_WINDOW} night rider slot adds ₹{NIGHT_RIDER_FEE} (doorstep delivery only).
-            </div>
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="button-sm inline-flex min-h-[44px] items-center text-[#111315] underline underline-offset-4 hover:text-[#C93819] transition-colors duration-300"
+            >
+              {heroCopy.ctaSecondary}
+            </a>
           </div>
 
-          <div class="lg:col-span-6">
-            <div class="rounded-2xl border border-[#E3E1DA] bg-white p-2">
-              <img
-                src="/images/redesign/hero-print-studio.webp"
-                alt="Freshly laser printed A4 documents with coral chart, black spiral bound report, laminated sheet, and sealed kraft delivery envelope"
-                width="1152"
-                height="864"
-                loading="eager"
-                fetchpriority="high"
-                class="w-full h-auto aspect-[4/3] object-cover rounded-lg block"
-              />
+          <!-- Locality ETA + Verified Google Rating Proof Line -->
+          <div class="pt-4 border-t border-[#111315]/15 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div class="flex items-center gap-2">
+              <label for="pk-area-select" class="caption-3 text-[#2B2F36]">Deliver to</label>
+              <select
+                id="pk-area-select"
+                data-pk-area-select
+                class="h-10 rounded-lg border border-[#111315]/20 bg-white/95 px-3 py-0 text-sm font-medium leading-10 text-[#111315] focus:border-[#111315]"
+              >
+                {areas.map((a) => (
+                  <option value={a.id} data-eta={a.eta} data-fee={a.fee} data-km={a.km} data-label={a.label}>
+                    {a.label} (₹{a.fee})
+                  </option>
+                ))}
+              </select>
+              <span id="pk-hero-eta" class="pk-mono caption-3 text-[#111315]">{LOCALITIES.chala.eta}</span>
             </div>
+
+            {googleSnap.rating != null && googleSnap.userRatingCount > 0 && (
+              <a href="#google-reviews" class="caption-1 text-[#2B2F36] hover:text-[#111315] underline underline-offset-4">
+                {googleSnap.rating.toFixed(1)} on Google ({googleSnap.userRatingCount} reviews)
+              </a>
+            )}
+          </div>
+
+          <div id="pk-night-pill" class="hidden rounded-xl border border-[#C93819]/30 bg-[#FFF1ED] px-4 py-2 caption-3 text-[#9E2B14]">
+            {NIGHT_FEE_WINDOW} night rider slot adds ₹{NIGHT_RIDER_FEE} (doorstep delivery only).
           </div>
         </div>
       </div>
