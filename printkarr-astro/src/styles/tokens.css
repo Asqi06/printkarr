@@ -1333,10 +1333,215 @@ select:disabled {
 .pk-tagline-word.is-lit {
   opacity: 1;
 }
+/* Hero staggered editorial text entrance (GPU transform + opacity only) */
+@keyframes pk-hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes pk-hero-word-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes pk-cta-sheen {
+  0%, 72% {
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+  }
+}
+@keyframes pk-live-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.45;
+  }
+}
+
+[data-hero-anim] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  animation: pk-hero-rise 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) forwards;
+}
+
+/* Interactive per-word kinetic headline tokens */
+.pk-hero-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  animation: pk-hero-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) calc(40ms + var(--word-i, 0) * 42ms) forwards;
+  transition: color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pk-hero-word:hover {
+    color: #C93819;
+  }
+}
+
+/* Specular shimmer sweep on primary CTAs (GPU transform only) */
+.pk-btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.pk-btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translate3d(-140%, 0, 0) skewX(-20deg);
+  pointer-events: none;
+  z-index: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pk-btn-shimmer:hover::after {
+    transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+  }
+}
+.pk-btn-shimmer--idle::after {
+  animation: pk-cta-sheen 5.2s cubic-bezier(0.22, 1, 0.36, 1) 1.4s infinite;
+}
+.pk-btn-shimmer--dark::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* Minimal cursor-following spotlight card (driven by delegated --mx/--my) */
+.pk-spotlight {
+  position: relative;
+  overflow: hidden;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+.pk-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(201, 56, 25, 0.085),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.pk-spotlight > * {
+  position: relative;
+  z-index: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pk-spotlight:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: rgba(17, 19, 21, 0.35);
+    box-shadow: 0 12px 28px -18px rgba(17, 19, 21, 0.18);
+  }
+  .pk-spotlight:hover::before {
+    opacity: 1;
+  }
+}
+.pk-spotlight--dark::before {
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(201, 56, 25, 0.24),
+    transparent 64%
+  );
+}
+@media (hover: hover) and (pointer: fine) {
+  .pk-spotlight--dark:hover {
+    border-color: rgba(245, 146, 123, 0.5);
+  }
+}
+
+/* Subtle interactive table row highlight + selected area sync */
+.pk-table-row {
+  transition: background-color 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pk-table-row:hover {
+    background-color: rgba(247, 246, 242, 0.9);
+  }
+}
+.pk-table-row.is-active-area {
+  background-color: #FFF4F0;
+}
+.pk-table-row.is-active-area td:first-child {
+  box-shadow: inset 3px 0 0 #C93819;
+  padding-left: 0.65rem;
+}
+
+/* Subtle live dot in navbar area chip */
+.pk-live-dot {
+  animation: pk-live-pulse 2.4s ease-in-out infinite;
+}
+
+/* Pause offscreen CSS animations (optimize-web-animations) */
+main > section.is-offscreen .pk-btn-shimmer--idle::after,
+main > section.is-offscreen .marquee-track,
+.is-offscreen .pk-btn-shimmer--idle::after {
+  animation-play-state: paused !important;
+}
+
+/* Subtle interactive image zoom inside showcase cards */
+.pk-media-frame {
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+.pk-media-frame img {
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pk-spotlight:hover .pk-media-frame img {
+    transform: scale(1.035);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pk-tagline-word {
     opacity: 1 !important;
     transition: none;
+  }
+  [data-hero-anim],
+  .pk-hero-word {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .pk-btn-shimmer::after,
+  .pk-btn-shimmer--idle::after,
+  .pk-live-dot {
+    animation: none !important;
+    display: none;
+  }
+  .pk-spotlight::before {
+    display: none;
   }
 }
 

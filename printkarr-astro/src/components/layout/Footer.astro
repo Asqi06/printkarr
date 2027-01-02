@@ -18,7 +18,7 @@ const lang: Lang = Astro.props.lang || 'en';
 const t = COPY[lang].footer;
 const { basePath } = stripLangPrefix(Astro.url.pathname);
 const isTranslatedPage = isLocalizedPagePath(basePath);
-const year = new Date().getFullYear();
+const year = 2027;
 ---
 
 <footer class="bg-[#111315] text-[#F7F6F2]" role="contentinfo">
@@ -27,10 +27,10 @@ const year = new Date().getFullYear();
       <div class="lg:col-span-7 space-y-4">
         <Brand href={localizePath('/', lang)} size="lg" light={true} />
         <p class="heading-3 max-w-xl text-[#F7F6F2]">
-          {t.taglineStart} <span class="text-[#F5927B]">{t.taglineEnd}</span>
+          PrintKarr: printouts, stickers, brochures and visiting card printing in <span class="text-[#F5927B]">Vapi and Daman.</span>
         </p>
-        <p class="body-6 max-w-md text-[#C2C6CE]">
-          PrintKarr, Prop. Anirudh A Verma. Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191. Uploaded files are deleted right after printing, and any print defect is reprinted free within 48 hours.
+        <p class="body-6 max-w-xl text-[#C2C6CE]">
+          Open for orders 24x7. PrintKarr, Prop. Anirudh A Verma, Sarjan Residency, near Saga Casa, Chala, Vapi, Gujarat 396191 (delivery only). GST invoices available.
         </p>
       </div>
 
@@ -38,54 +38,53 @@ const year = new Date().getFullYear();
         <div class="flex flex-wrap items-center gap-3">
           <a
             href={localizePath('/order', lang)}
-            class="button-md inline-flex min-h-[48px] items-center rounded-xl bg-[#C93819] px-6 py-3 text-white no-underline transition-colors duration-300 hover:bg-[#A82D13]"
+            class="pk-btn-shimmer button-md inline-flex min-h-[48px] items-center rounded-full bg-[#C93819] px-6 py-3 text-white no-underline transition-colors duration-300 hover:bg-[#A82D13]"
           >
-            Upload PDF and check price
+            Upload PDF &amp; See Price
           </a>
           <a
             href="https://wa.me/919016703180?text=Hi%20PrintKarr%2C%20I%20want%20to%20print%20in%20Vapi%20or%20Daman."
             target="_blank"
             rel="noopener noreferrer"
-            class="button-sm inline-flex min-h-[48px] items-center rounded-xl border border-white/25 px-4 py-2 text-[#F7F6F2] no-underline transition-colors duration-300 hover:border-white"
+            class="button-sm inline-flex min-h-[48px] items-center rounded-full border border-white/25 px-5 py-2 text-[#F7F6F2] no-underline transition-colors duration-300 hover:border-white"
           >
-            WhatsApp desk
+            WhatsApp: +91 90167 03180
           </a>
         </div>
 
         <div class="flex flex-wrap items-center gap-4 caption-5 text-[#C2C6CE]">
-          <a href="tel:+919016703180" class="pk-mono font-semibold text-[#F7F6F2] no-underline hover:underline">+91 90167 03180</a>
           <a href="/downloads/printkarr.apk" download="PrintKarr.apk" class="text-[#F7F6F2] underline underline-offset-4 hover:text-[#F5927B]">
-            Download Android APK
+            Download App
           </a>
         </div>
       </div>
     </div>
 
-    <!-- Clean 3-group navigation (content-driven, not 4-col template filler) -->
     <div class="grid gap-10 py-12 sm:grid-cols-3">
       <nav aria-label="Printing services">
-        <h2 class="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-[#A8ADB5]">{t.colPrint}</h2>
+        <h2 class="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-[#A8ADB5]">Services</h2>
         <ul class="space-y-2.5 text-sm">
-          <li><a href={localizePath('/order', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">Upload &amp; Print PDF</a></li>
-          <li><a href="/packs" class="text-[#F7F6F2]/85 hover:text-white no-underline">Ready Local Packs</a></li>
-          <li><a href={localizePath('/printing-prices', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">{COPY[lang].nav.prices}</a></li>
-          <li><a href="/spiral-binding-vapi" class="text-[#F7F6F2]/85 hover:text-white no-underline">Spiral &amp; Thesis Binding</a></li>
-          <li><a href="/business-printing-india" class="text-[#F7F6F2] font-semibold hover:text-[#F26444] no-underline">GIDC &amp; Business Bulk</a></li>
-          <li><a href="/brochure-printing-india" class="text-[#F7F6F2]/85 hover:text-white no-underline">Brochures &amp; Catalogues</a></li>
-          <li><a href="/custom-sticker-printing-india" class="text-[#F7F6F2]/85 hover:text-white no-underline">Custom Stickers &amp; Labels</a></li>
+          <li><a href={localizePath('/order', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">Upload PDF</a></li>
+          <li><a href="/packs" class="text-[#F7F6F2]/85 hover:text-white no-underline">Ready Packs</a></li>
+          <li><a href={localizePath('/printing-prices', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">Prices</a></li>
+          <li><a href="/spiral-binding-vapi" class="text-[#F7F6F2]/85 hover:text-white no-underline">Binding</a></li>
+          <li><a href="/business-printing-india" class="text-[#F7F6F2] font-semibold hover:text-[#F5927B] no-underline">Bulk Orders</a></li>
+          <li><a href="/brochure-printing-india" class="text-[#F7F6F2]/85 hover:text-white no-underline">Brochures</a></li>
+          <li><a href="/custom-sticker-printing-india" class="text-[#F7F6F2]/85 hover:text-white no-underline">Stickers</a></li>
+          <li><a href="/certificate-card-printing-vapi" class="text-[#F7F6F2]/85 hover:text-white no-underline">Visiting Cards</a></li>
         </ul>
       </nav>
 
       <nav aria-label="Areas and tools">
-        <h2 class="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-[#A8ADB5]">{t.colExplore}</h2>
+        <h2 class="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-[#A8ADB5]">Explore</h2>
         <ul class="space-y-2.5 text-sm">
-          <li><a href={localizePath('/printing-in-vapi', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">{t.printingVapi}</a></li>
-          <li><a href={localizePath('/printing-in-daman', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">{t.printingDaman}</a></li>
-          <li><a href={localizePath('/admit-card-printing', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">{t.admitCards}</a></li>
-          <li><a href={localizePath('/track', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">{t.trackOrder}</a></li>
-          <li><a href="/refer-and-earn" class="text-[#F7F6F2]/85 hover:text-white no-underline">{t.referEarn}</a></li>
-          <li><a href={localizePath('/faq', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">{COPY[lang].nav.faq}</a></li>
-          <li><a href={localizePath('/contact', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">{t.contactLink}</a></li>
+          <li><a href={localizePath('/printing-in-vapi', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">Printing in Vapi</a></li>
+          <li><a href={localizePath('/printing-in-daman', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">Printing in Daman</a></li>
+          <li><a href={localizePath('/admit-card-printing', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">Admit Cards</a></li>
+          <li><a href={localizePath('/track', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">Track Order</a></li>
+          <li><a href="/refer-and-earn" class="text-[#F7F6F2]/85 hover:text-white no-underline">Refer &amp; Earn</a></li>
+          <li><a href={localizePath('/faq', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">FAQ</a></li>
+          <li><a href={localizePath('/contact', lang)} class="text-[#F7F6F2]/85 hover:text-white no-underline">Contact</a></li>
         </ul>
       </nav>
 
@@ -105,7 +104,7 @@ const year = new Date().getFullYear();
                   aria-current={active ? 'true' : undefined}
                   class:list={[
                     'inline-flex min-h-[32px] items-center rounded-full px-3 text-xs font-semibold no-underline transition-colors',
-                    active ? 'bg-[#D93F1F] text-white' : 'text-[#A8ADB5] hover:text-white',
+                    active ? 'bg-[#C93819] text-white' : 'text-[#A8ADB5] hover:text-white',
                   ]}
                 >
                   {meta.label}
@@ -116,14 +115,14 @@ const year = new Date().getFullYear();
         )}
 
         <ul class="space-y-2 text-sm">
-          <li><a href={localizePath('/about', lang)} class="text-[#F7F6F2]/80 hover:text-white no-underline">{t.aboutLink}</a></li>
-          <li><a href="/privacy" class="text-[#F7F6F2]/80 hover:text-white no-underline">{t.privacy}</a></li>
-          <li><a href="/terms" class="text-[#F7F6F2]/80 hover:text-white no-underline">{t.terms}</a></li>
-          <li><a href="/refund-policy" class="text-[#F7F6F2]/80 hover:text-white no-underline">{t.refunds}</a></li>
-          <li><a href="/shipping-policy" class="text-[#F7F6F2]/80 hover:text-white no-underline">{t.shipping}</a></li>
+          <li><a href={localizePath('/about', lang)} class="text-[#F7F6F2]/80 hover:text-white no-underline">About</a></li>
+          <li><a href="/privacy" class="text-[#F7F6F2]/80 hover:text-white no-underline">Privacy</a></li>
+          <li><a href="/terms" class="text-[#F7F6F2]/80 hover:text-white no-underline">Terms</a></li>
+          <li><a href="/refund-policy" class="text-[#F7F6F2]/80 hover:text-white no-underline">Refunds</a></li>
+          <li><a href="/shipping-policy" class="text-[#F7F6F2]/80 hover:text-white no-underline">Shipping</a></li>
           <li>
             <button type="button" onclick="window.openCookiePreferences?.()" class="text-sm text-[#F7F6F2]/80 hover:text-white">
-              {t.cookies}
+              Cookies
             </button>
           </li>
         </ul>
@@ -132,13 +131,12 @@ const year = new Date().getFullYear();
 
     <div class="border-t border-white/12 pt-6 space-y-4">
       <p class="text-xs leading-relaxed text-[#A8ADB5] max-w-4xl">
-        <strong class="text-[#F7F6F2] font-semibold">{t.seoLineTitle}</strong> {t.seoLineBody}
+        <strong class="text-[#F7F6F2] font-semibold">Areas we serve:</strong> Chala (396191), Gunjan, Vapi Station, ROFEL, Vapi GIDC (396195), Chanod, Salvav, Nani Daman (396210), Moti Daman (396220)
       </p>
-      <div class="flex flex-col gap-3 text-xs text-[#A8ADB5] sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-xs text-[#A8ADB5] m-0">&copy; {year} PrintKarr (Prop. Anirudh A Verma) · Vapi, Gujarat 396191. GST invoices ready.</p>
+      <div class="flex flex-col gap-3 text-xs text-[#A8ADB5] sm:flex-row sm:items-center sm:justify-between lg:pr-24">
+        <p class="text-xs text-[#A8ADB5] m-0">&copy; {year} PrintKarr</p>
         <div class="flex flex-wrap items-center gap-5">
-          <span class="pk-mono text-[11px] text-[#A8ADB5]">Online 24x7 · Doorstep delivery only · Night +₹30 (11:30 PM to 6 AM)</span>
-          <a href="#main" class="font-semibold text-[#F7F6F2] no-underline hover:text-[#F26444]">{t.top}</a>
+          <a href="#main" class="font-semibold text-[#F7F6F2] no-underline hover:text-[#F5927B]">Top</a>
         </div>
       </div>
     </div>

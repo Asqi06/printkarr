@@ -3,6 +3,13 @@ import { getUserFromRequest } from '../../lib/auth/session';
 import { env as cfEnv } from 'cloudflare:workers';
 import Brand from '../ui/Brand.astro';
 import {
+  LOCALITIES,
+  FREE_DELIVERY_THRESHOLD,
+  NIGHT_FEE_WINDOW,
+  NIGHT_RIDER_FEE,
+  getLocalityFee,
+} from '../../lib/pricing';
+import {
   COPY,
   isLocalizedPagePath,
   LANG_META,
@@ -38,12 +45,43 @@ const trackHref = localizePath('/track', lang);
 const isCustomerSession = sessionUser?.role === 'customer';
 const accountHref = isCustomerSession ? '/customer' : '/login';
 
-const desktopLinks = [
-  { href: orderHref, base: '/order', label: lang === 'gu' ? 'PDF અપલોડ' : 'Upload PDF' },
+const areaKeys = [
+  'chala',
+  'rofel',
+  'gunjan',
+  'station',
+  'gidc_ph1_2',
+  'chanod',
+  'daman_nani',
+  'daman_moti',
+] as const;
+
+const navAreas = areaKeys.map((key) => {
+  const loc = LOCALITIES[key];
+  const shortChip = loc.shortName
+    .replace(', Vapi', '')
+    .replace(' / Namdha', '')
+    .replace(' / Koparli', '')
+    .replace(' / Bazar', '')
+    .replace(' / VIA', '')
+    .replace(' / Dungra', '');
+  return {
+    id: key,
+    label: loc.shortName,
+    chip: shortChip,
+    eta: loc.eta,
+    etaShort: loc.eta.replace(' mins', 'm').replace('–', '–'),
+    fee: getLocalityFee(key),
+    km: loc.approxKm,
+  };
+});
+
+const navLinks = [
+  { href: orderHref, base: '/order', label: lang === 'gu' ? 'PDF અપલોડ' : 'Print PDF' },
+  { href: '/custom-stickers-vapi', base: '/custom-stickers-vapi', label: 'Stickers' },
   { href: packsHref, base: '/packs', label: lang === 'gu' ? 'લોકલ પેક્સ' : 'Ready Packs' },
-  { href: pricesHref, base: '/printing-prices', label: t.prices },
-  { href: bulkHref, base: '/business-printing-india', label: 'GIDC Bulk' },
-  { href: trackHref, base: '/track', label: t.track },
+  { href: pricesHref, base: '/printing-prices', label: 'Prices' },
+  { href: bulkHref, base: '/business-printing-india', label: 'Bulk Orders' },
 ];
 
 const dockLinks = [
@@ -60,6 +98,7 @@ const menuLinks = [
   { href: '/spiral-binding-vapi', base: '/spiral-binding-vapi', label: 'Spiral & Thesis Binding' },
   { href: '/brochure-printing-india', base: '/brochure-printing-india', label: 'Brochures & Catalogues' },
   { href: '/custom-sticker-printing-india', base: '/custom-sticker-printing-india', label: 'Custom Stickers & Labels' },
+  { href: '/certificate-card-printing-vapi', base: '/certificate-card-printing-vapi', label: 'Visiting Cards & Certificates' },
   { href: '/online-bulk-printing-india', base: '/online-bulk-printing-india', label: 'Bulk PDF & Book Printing' },
   { href: localizePath('/printing-in-vapi', lang), base: '/printing-in-vapi', label: COPY[lang].footer.printingVapi },
   { href: localizePath('/printing-in-daman', lang), base: '/printing-in-daman', label: COPY[lang].footer.printingDaman },
@@ -80,11 +119,11 @@ function langSwitchHref(target: Lang): string {
 }
 ---
 
-<header class="sticky top-0 z-40 px-3 pt-2 sm:pt-3 pointer-events-none" data-header>
-  <div class="pointer-events-auto mx-auto w-full max-w-6xl rounded-2xl border border-[#E3E1DA] bg-[#F7F6F2]/90 backdrop-blur-md px-4 sm:px-6 shadow-[0_2px_12px_-6px_rgba(17,19,21,0.08)]">
+<header class="sticky top-0 z-40 px-2.5 sm:px-3 pt-2 pointer-events-none" data-header>
+  <div class="pointer-events-auto relative mx-auto w-full max-w-[84rem] rounded-full border border-[#E3E1DA] bg-white/92 backdrop-blur-md pl-3 pr-1.5 sm:pl-4 sm:pr-2 shadow-[0_6px_24px_-14px_rgba(17,19,21,0.14)]">
     {isApp ? (
-      <div class="flex h-[68px] items-center justify-between gap-4">
-        <div class="flex items-center gap-5">
+      <div class="flex h-[56px] sm:h-[60px] items-center justify-between gap-3">
+        <div class="flex items-center gap-4">
           <Brand href={homeHref} size="md" />
           <a
             href={homeHref}
@@ -94,7 +133,7 @@ function langSwitchHref(target: Lang): string {
           </a>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
           <a
             href="tel:+919016703180"
             class="pk-mono hidden sm:inline-flex text-xs font-bold text-[#4F5359] hover:text-[#111315] no-underline"
@@ -103,12 +142,12 @@ function langSwitchHref(target: Lang): string {
           </a>
           <button
             type="button"
-            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E3E1DA] bg-white text-[#111315] transition-colors hover:border-[#111315] lg:hidden"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E3E1DA] bg-white text-[#111315] transition-colors hover:border-[#111315] lg:hidden"
             aria-label="Open menu"
             aria-haspopup="dialog"
             data-menu-open
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <line x1="4" y1="8" x2="20" y2="8" />
               <line x1="4" y1="16" x2="20" y2="16" />
             </svg>
@@ -116,17 +155,82 @@ function langSwitchHref(target: Lang): string {
         </div>
       </div>
     ) : (
-      <div class="flex h-[68px] items-center justify-between gap-4">
-        <Brand href={homeHref} size="md" class="shrink-0" />
+      <div class="flex h-[56px] sm:h-[60px] items-center justify-between gap-2">
+        <!-- Brand + Compact Live Area/Fee/ETA Chip -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0">
+          <Brand href={homeHref} size="md" class="shrink-0" />
 
-        <!-- Single-line minimal desktop navigation -->
-        <nav aria-label="Primary" class="hidden items-center gap-7 lg:flex">
-          {desktopLinks.map((link) => (
+          <div class="sm:relative min-w-0" data-area-picker>
+            <button
+              type="button"
+              id="pk-nav-area-btn"
+              data-area-trigger
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="pk-area-popover"
+              class="inline-flex h-8 max-w-[180px] sm:max-w-none items-center gap-1.5 rounded-full border border-[#E3E1DA] bg-[#F7F6F2] px-2.5 text-[11px] font-medium text-[#111315] transition-colors duration-200 hover:border-[#111315]/40 cursor-pointer whitespace-nowrap"
+              title="Change delivery area"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-[#C93819] pk-live-dot shrink-0" aria-hidden="true"></span>
+              <span data-area-chip class="truncate font-semibold">Chala</span>
+              <span class="text-[#B6B9BF]" aria-hidden="true">&middot;</span>
+              <span data-area-fee class="pk-mono font-semibold text-[#111315]">₹20</span>
+              <span class="hidden sm:inline text-[#B6B9BF]" aria-hidden="true">&middot;</span>
+              <span data-area-eta class="hidden sm:inline pk-mono text-[#4F5359]">15–25m</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#4F5359] transition-transform duration-200" data-area-chevron aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
+            <!-- Dropdown Area Popover -->
+            <div
+              id="pk-area-popover"
+              role="listbox"
+              aria-label="Select delivery area"
+              class="hidden absolute left-0 right-0 sm:right-auto top-[calc(100%+10px)] z-50 sm:w-[310px] rounded-2xl border border-[#E3E1DA] bg-white p-2 shadow-[0_18px_40px_-14px_rgba(17,19,21,0.22)]"
+            >
+              <div class="flex items-center justify-between px-2.5 pt-1.5 pb-2 border-b border-[#E3E1DA]">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#4F5359]">Delivery area</span>
+                <span class="pk-mono text-[10px] font-semibold text-[#0B7A44]">Free on ₹{FREE_DELIVERY_THRESHOLD}+</span>
+              </div>
+              <div class="mt-1 space-y-0.5 max-h-[300px] overflow-y-auto">
+                {navAreas.map((a) => (
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={a.id === 'chala' ? 'true' : 'false'}
+                    data-area-option={a.id}
+                    data-area-label={a.label}
+                    data-area-chip-val={a.chip}
+                    data-area-eta={a.eta}
+                    data-area-eta-short={a.etaShort}
+                    data-area-fee={a.fee}
+                    data-area-km={a.km}
+                    class="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[#F7F6F2] cursor-pointer"
+                  >
+                    <span class="min-w-0">
+                      <span class="block text-[13px] font-medium text-[#111315] truncate">{a.label}</span>
+                      <span class="pk-mono block text-[11px] text-[#636870]">{a.eta}</span>
+                    </span>
+                    <span class="pk-mono shrink-0 rounded-full bg-[#F7F6F2] px-2 py-0.5 text-[11px] font-semibold text-[#111315]" data-area-opt-fee>₹{a.fee}</span>
+                  </button>
+                ))}
+              </div>
+              <p class="mt-1.5 border-t border-[#E3E1DA] px-2.5 pt-2 pb-1 text-[10px] leading-snug text-[#636870]">
+                Delivery only (no pickup). Night orders ({NIGHT_FEE_WINDOW}) +₹{NIGHT_RIDER_FEE}.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Minimal 5-link primary navigation across lg+ (1024px+), everything else inside full menu -->
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-4 xl:gap-6">
+          {navLinks.map((link) => (
             <a
               href={link.href}
               aria-current={isActive(link.base) ? 'page' : undefined}
               class:list={[
-                'inline-flex min-h-[40px] items-center text-sm font-medium whitespace-nowrap no-underline transition-colors',
+                'inline-flex h-9 items-center text-[13px] font-medium whitespace-nowrap no-underline transition-colors',
                 isActive(link.base)
                   ? 'text-[#111315] font-semibold'
                   : 'text-[#4F5359] hover:text-[#111315]',
@@ -138,46 +242,22 @@ function langSwitchHref(target: Lang): string {
         </nav>
 
         <!-- Right utility cluster -->
-        <div class="flex items-center gap-2.5 shrink-0">
-          {isTranslatedPage && (
-            <nav aria-label={t.languageLabel} class="hidden md:inline-flex items-center rounded-full border border-[#E3E1DA] bg-white p-0.5">
-              {SUPPORTED_LANGS.map((code) => {
-                const active = code === lang;
-                const meta = LANG_META[code];
-                return (
-                  <a
-                    href={langSwitchHref(code)}
-                    hreflang={code !== 'hinglish' ? meta.hreflang : undefined}
-                    lang={meta.htmlLang}
-                    data-lang-switch={code}
-                    aria-current={active ? 'true' : undefined}
-                    class:list={[
-                      'inline-flex min-h-[30px] items-center rounded-full px-2.5 text-xs font-semibold no-underline transition-colors',
-                      active ? 'bg-[#111315] text-white' : 'text-[#4F5359] hover:text-[#111315]',
-                    ]}
-                  >
-                    {meta.shortLabel}
-                  </a>
-                );
-              })}
-            </nav>
-          )}
-
+        <div class="flex items-center gap-1.5 shrink-0">
           <a
             href={orderHref}
-            class="button-sm inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#C93819] px-4 py-2 text-white whitespace-nowrap no-underline transition-colors duration-300 hover:bg-[#A82D13] active:scale-[0.98]"
+            class="pk-btn-shimmer hidden sm:inline-flex h-9 items-center justify-center rounded-full bg-[#C93819] px-4 text-[13px] font-semibold text-white whitespace-nowrap no-underline transition-colors duration-200 hover:bg-[#A82D13] active:scale-[0.97]"
           >
-            {lang === 'gu' ? 'હમણાં પ્રિન્ટ કરો' : 'Print now'}
+            {lang === 'gu' ? 'હમણાં પ્રિન્ટ કરો' : 'Print Now'}
           </a>
 
           <button
             type="button"
-            class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E3E1DA] bg-white text-[#111315] transition-colors duration-300 hover:border-[#111315]"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E3E1DA] bg-[#F7F6F2] text-[#111315] transition-colors duration-200 hover:border-[#111315] cursor-pointer"
             aria-label="Open full menu"
             aria-haspopup="dialog"
             data-menu-open
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <line x1="4" y1="8" x2="20" y2="8" />
               <line x1="4" y1="16" x2="20" y2="16" />
             </svg>
@@ -392,5 +472,107 @@ function langSwitchHref(target: Lang): string {
     dialog.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => document.documentElement.classList.remove('pk-no-scroll'));
     });
+  })();
+
+  // Smart Navbar Area / Fee / ETA Popover (syncs globally via pk_web_area_v1 + pk:area-change)
+  (function () {
+    const picker = document.querySelector('[data-area-picker]');
+    const trigger = document.getElementById('pk-nav-area-btn');
+    const popover = document.getElementById('pk-area-popover');
+    const chipEl = picker?.querySelector('[data-area-chip]');
+    const feeEl = picker?.querySelector('[data-area-fee]');
+    const etaEl = picker?.querySelector('[data-area-eta]');
+    const chevron = picker?.querySelector('[data-area-chevron]');
+    const options = Array.from(document.querySelectorAll('[data-area-option]'));
+
+    function applyAreaUI(detail) {
+      if (!detail || !detail.id) return;
+      const matchedOpt = options.find((o) => o.getAttribute('data-area-option') === detail.id);
+      const chip = detail.chip || matchedOpt?.getAttribute('data-area-chip-val') || String(detail.label || detail.id).split(',')[0];
+      const fee = detail.fee != null ? Number(detail.fee) : Number(matchedOpt?.getAttribute('data-area-fee') || 20);
+      const etaShort = detail.etaShort || matchedOpt?.getAttribute('data-area-eta-short') || String(detail.eta || '15–25m').replace(' mins', 'm');
+
+      if (chipEl) chipEl.textContent = chip;
+      if (feeEl) feeEl.textContent = '₹' + fee;
+      if (etaEl) etaEl.textContent = etaShort;
+      options.forEach((o) => {
+        const active = o.getAttribute('data-area-option') === detail.id;
+        o.setAttribute('aria-selected', String(active));
+        o.classList.toggle('bg-[#FFF4F0]', active);
+        const badge = o.querySelector('[data-area-opt-fee]');
+        if (badge) {
+          badge.classList.toggle('bg-[#C93819]', active);
+          badge.classList.toggle('text-white', active);
+          badge.classList.toggle('bg-[#F7F6F2]', !active);
+          badge.classList.toggle('text-[#111315]', !active);
+        }
+      });
+    }
+
+    function selectArea(opt) {
+      const detail = {
+        id: opt.getAttribute('data-area-option') || 'chala',
+        label: opt.getAttribute('data-area-label') || 'Chala, Vapi',
+        chip: opt.getAttribute('data-area-chip-val') || 'Chala',
+        eta: opt.getAttribute('data-area-eta') || '15–25 mins',
+        etaShort: opt.getAttribute('data-area-eta-short') || '15–25m',
+        fee: Number(opt.getAttribute('data-area-fee') || 20),
+        km: Number(opt.getAttribute('data-area-km') || 1),
+      };
+      try { localStorage.setItem('pk_web_area_v1', JSON.stringify(detail)); } catch {}
+      applyAreaUI(detail);
+      window.dispatchEvent(new CustomEvent('pk:area-change', { detail }));
+    }
+
+    if (picker && trigger && popover) {
+      const closePopover = () => {
+        popover.classList.add('hidden');
+        trigger.setAttribute('aria-expanded', 'false');
+        if (chevron) chevron.style.transform = '';
+      };
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = popover.classList.toggle('hidden') === false;
+        trigger.setAttribute('aria-expanded', String(open));
+        if (chevron) chevron.style.transform = open ? 'rotate(180deg)' : '';
+      });
+
+      options.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          selectArea(opt);
+          closePopover();
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!picker.contains(e.target)) closePopover();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !popover.classList.contains('hidden')) {
+          closePopover();
+          trigger.focus();
+        }
+      });
+
+      // Hydrate saved locality or broadcast Chala default
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('pk_web_area_v1') || 'null'); } catch {}
+      if (saved && saved.id && options.some((o) => o.getAttribute('data-area-option') === saved.id)) {
+        applyAreaUI(saved);
+      } else if (options[0]) {
+        applyAreaUI({
+          id: 'chala',
+          label: options[0].getAttribute('data-area-label'),
+          chip: options[0].getAttribute('data-area-chip-val'),
+          eta: options[0].getAttribute('data-area-eta'),
+          etaShort: options[0].getAttribute('data-area-eta-short'),
+          fee: Number(options[0].getAttribute('data-area-fee') || 20),
+        });
+      }
+
+      window.addEventListener('pk:area-change', (e) => applyAreaUI(e.detail));
+    }
   })();
 </script>

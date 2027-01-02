@@ -13,9 +13,9 @@ const packCount = CATALOG_PRODUCTS.length;
 
 const shopCopy = {
   en: {
-    tag: 'Ready Pre-Printed Store',
-    title: 'No PDF? Order freshly printed local packs',
-    sub: `Printed fresh on 100 GSM and bright white paper at our Chala desk. FREE doorstep delivery above ₹${FREE_DELIVERY_THRESHOLD}.`,
+    tag: 'Ready print packs',
+    title: 'No PDF? Order a ready pack',
+    sub: `Freshly printed and delivered. Free delivery on ₹${FREE_DELIVERY_THRESHOLD}+.`,
   },
   gu: {
     tag: 'રેડી પ્રિન્ટેડ સ્ટોર',
@@ -30,12 +30,12 @@ const shopCopy = {
 }[lang];
 
 const filterTabs = [
-  { id: 'all', label: `All Packs (${packCount})` },
+  { id: 'all', label: 'All' },
   { id: 'pooja', label: 'Pooja Books' },
-  { id: 'kids', label: 'Kids Sheets' },
-  { id: 'study', label: 'Study Packs' },
+  { id: 'kids', label: 'Kids' },
+  { id: 'study', label: 'Study' },
   { id: 'forms', label: 'Forms & Photos' },
-  { id: 'addons', label: 'Exam Kits & Add-ons' },
+  { id: 'addons', label: 'Exam Kits' },
 ];
 
 const addonsRail = getCartSuggestions([], 6);

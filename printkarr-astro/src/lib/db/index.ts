@@ -641,12 +641,21 @@ export async function deleteDraft(env: DbEnv, id: string): Promise<void> {
 export function getDefaultPromoUpdates(): PromoUpdateItem[] {
   return [
     {
+      id: 'promo-refer-earn',
+      badge: 'Refer & Earn',
+      text: 'Invite friends and earn up to ₹60 print credit',
+      cta: 'Invite',
+      href: '/refer-and-earn',
+      tone: 'accent',
+      enabled: true,
+    },
+    {
       id: 'promo-free-delivery',
       badge: 'Vapi & Daman',
-      text: 'FREE doorstep delivery on ₹149+ in Vapi & Daman',
+      text: 'Free delivery on ₹149+ in Vapi and Daman',
       cta: 'Order now',
       href: '/order',
-      tone: 'accent',
+      tone: 'dark',
       enabled: true,
     },
     {
@@ -655,15 +664,6 @@ export function getDefaultPromoUpdates(): PromoUpdateItem[] {
       text: 'B&W ₹3/side · 50+ ₹2.50 · 500+ ₹1.50',
       cta: 'Check rates',
       href: '/printing-prices',
-      tone: 'dark',
-      enabled: true,
-    },
-    {
-      id: 'promo-refer-earn',
-      badge: 'Refer & Earn',
-      text: 'Invite friends & earn up to ₹60 print credit',
-      cta: 'Invite',
-      href: '/refer-and-earn',
       tone: 'mint',
       enabled: true,
     },
