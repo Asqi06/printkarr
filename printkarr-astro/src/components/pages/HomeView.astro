@@ -30,7 +30,16 @@ const waQuoteHref = `https://wa.me/919016703180?text=${encodeURIComponent(
 )}`;
 
 const heroHeadlineWords =
-  'Printouts, Stickers, Brochures & Visiting Cards in Vapi and Daman'.split(' ');
+  '24x7 Printout Delivery in Vapi and Daman'.split(' ');
+
+const whoWePrintFor = [
+  { label: 'School students and parents', line: 'Worksheets, projects, colouring sheets, forms, and admit cards.' },
+  { label: 'College students', line: 'Notes, assignments, practical records, and bound project reports.' },
+  { label: 'PG and hostel residents', line: 'Late-night PDFs, hall tickets, and exam printouts delivered to your gate.' },
+  { label: 'Working professionals', line: 'Resumes, ID forms, office documents, and presentation decks.' },
+  { label: 'Shops and offices', line: 'Stickers, product labels, brochures, visiting cards, and bill books.' },
+  { label: 'GIDC factories', line: 'SOP manuals, training booklets, bulk printouts, and GST invoices.' },
+];
 
 const deliveryRows = [
   { id: 'chala', area: 'Chala, Vapi', time: '15–25 mins', fee: '₹20' },
@@ -105,8 +114,8 @@ const businessCards = [
 
 const priceRows = [
   { service: 'Custom stickers', bestFor: 'Labels, packaging, branding', price: '₹69/sheet', href: '/custom-stickers-vapi' },
-  { service: 'Business brochures', bestFor: 'Catalogues, company profiles', price: 'Get a quote', href: '/brochure-printing-india' },
-  { service: 'Visiting / business cards', bestFor: 'Owners, teams, shops', price: 'Get a quote', href: '/certificate-card-printing-vapi' },
+  { service: 'Business brochures', bestFor: 'Catalogues, company profiles', price: 'Get a quote', href: '/brochure-printing-vapi' },
+  { service: 'Visiting / business cards', bestFor: 'Owners, teams, shops', price: 'Get a quote', href: '/visiting-card-printing-vapi' },
   { service: 'B&W A4 printout (75 GSM)', bestFor: 'Notes, assignments, forms', price: '₹3/side, ₹2.50 on 50+, ₹1.50 on 500+', href: orderHref },
   { service: 'Colour laser printout', bestFor: 'Charts, presentations, flyers', price: '₹6/side, ₹3.20 on 500+', href: orderHref },
   { service: 'Spiral binding', bestFor: 'Projects, notes', price: '₹30', href: '/spiral-binding-vapi' },
@@ -250,9 +259,9 @@ const formatDate = (iso: string) => {
           <p
             data-hero-anim
             style="--hero-delay: 320ms;"
-            class="text-lg sm:text-xl font-medium leading-snug text-[#111315] max-w-[620px] [text-wrap:balance]"
+            class="text-lg sm:text-xl font-medium leading-snug text-[#111315] max-w-[680px] [text-wrap:balance]"
           >
-            Send your file. We print it for your study, office or business.
+            For students, hostels, PGs, professionals and businesses. Documents in 15–45 minutes, day or night. Stickers, brochures and visiting cards delivered the same day.
           </p>
 
           <p
@@ -309,9 +318,69 @@ const formatDate = (iso: string) => {
             )}
           </div>
 
-          <div id="pk-night-pill" class="hidden rounded-full border border-[#C93819]/30 bg-[#FFF1ED] px-4 py-2 caption-3 text-[#9E2B14]">
-            {NIGHT_FEE_WINDOW} night orders cost ₹{NIGHT_RIDER_FEE} extra (delivery only).
+          <div id="pk-night-pill" class="rounded-full border border-[#C93819]/25 bg-[#FFF1ED] px-4 py-1.5 caption-3 text-[#9E2B14]">
+            Night orders: +₹{NIGHT_RIDER_FEE} from 11:30 PM to 6 AM
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1B. TWO EQUAL PATH CARDS: Study & Personal vs Business & Commercial -->
+    <section class="bg-[#F7F6F2] py-12 lg:py-16 border-b border-[#E3E1DA]" aria-label="Choose your print type">
+      <div class="container">
+        <div class="grid gap-5 md:grid-cols-2">
+          <article class="pk-spotlight flex flex-col justify-between rounded-2xl border border-[#E3E1DA] bg-white p-6 sm:p-8 gap-6" data-reveal-item>
+            <div class="space-y-2.5">
+              <h2 class="heading-4 text-[#111315]">Study &amp; Personal</h2>
+              <p class="body-3 text-[#4F5359]">
+                Notes, assignments, projects, admit cards, resumes, photos, binding.
+              </p>
+            </div>
+            <div>
+              <a
+                href={orderHref}
+                class="pk-btn-shimmer button-md inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#C93819] px-6 py-3 text-white no-underline transition-colors duration-300 hover:bg-[#A82D13] active:scale-[0.97]"
+              >
+                Upload PDF
+              </a>
+            </div>
+          </article>
+
+          <article class="pk-spotlight pk-spotlight--dark flex flex-col justify-between rounded-2xl border border-[#111315] bg-[#111315] text-[#F7F6F2] p-6 sm:p-8 gap-6" data-reveal-item>
+            <div class="space-y-2.5">
+              <h2 class="heading-4 text-white">Business &amp; Commercial</h2>
+              <p class="body-3 text-[#D0D4DA]">
+                Stickers, brochures, visiting cards, bill books, GIDC bulk.
+              </p>
+            </div>
+            <div>
+              <a
+                href={waQuoteHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pk-btn-shimmer pk-btn-shimmer--dark button-md inline-flex min-h-[48px] items-center justify-center rounded-full bg-white px-6 py-3 text-[#111315] no-underline transition-colors duration-300 hover:bg-[#F7F6F2] active:scale-[0.97]"
+              >
+                Get Quote on WhatsApp
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1C. WHO WE PRINT FOR -->
+    <section class="bg-white py-14 lg:py-20 border-b border-[#E3E1DA]" aria-labelledby="who-we-print-for-heading">
+      <div class="container">
+        <h2 id="who-we-print-for-heading" class="heading-2 text-[#111315] mb-8" data-reveal-item>
+          Who we print for
+        </h2>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {whoWePrintFor.map((item) => (
+            <div class="pk-spotlight rounded-2xl border border-[#E3E1DA] bg-[#F7F6F2] p-5 space-y-1.5" data-reveal-item>
+              <h3 class="title-2 text-[#111315]">{item.label}</h3>
+              <p class="body-6 text-[#4F5359]">{item.line}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -658,7 +727,7 @@ const formatDate = (iso: string) => {
               </table>
             </div>
             <p class="body-6 text-[#4F5359]">
-              Free delivery on ₹149+. Night orders (11:30 PM to 6 AM) cost ₹30 extra. Delivery only, no walk-in pickup. Timings above are for document printouts; for brochures and cards, ask for the delivery date with your quote.
+              Free delivery on ₹149+. Night orders (11:30 PM to 6 AM) cost ₹30 extra. Delivery only, no walk-in pickup. Same-day delivery in Vapi and Daman.
             </p>
             <div class="flex flex-wrap items-center gap-6 button-sm">
               <a

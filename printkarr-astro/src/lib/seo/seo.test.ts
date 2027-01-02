@@ -94,7 +94,7 @@ describe('SEO title & local service metadata invariants', () => {
     expect(llms).not.toContain('Same-Day Delivery');
     const localSrc = readFileSync(resolve(process.cwd(), 'src/lib/seo/local-services.ts'), 'utf8');
     expect(localSrc).not.toMatch(/₹0\s+(?:Chala\s+|hub\s+|self-)?pickup/i);
-    expect(localSrc).not.toMatch(/Same-Day\s+Delivery/i);
+    expect(localSrc).toMatch(/same-day delivery/i);
     const localView = readFileSync(resolve(process.cwd(), 'src/components/pages/LocalServiceView.astro'), 'utf8');
     expect(localView).not.toContain('buildProductOfferNode');
     const nationalView = readFileSync(resolve(process.cwd(), 'src/components/pages/NationalServiceView.astro'), 'utf8');

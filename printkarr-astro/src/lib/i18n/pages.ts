@@ -170,7 +170,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
   en: {
     prices: {
       metaTitle: 'Xerox & Colour Price per Page Vapi (2026) | PrintKarr',
-      metaDesc: '2026 xerox & colour print price per page in Vapi & Daman: B&W ₹3/side (500+ sides ₹1.50), Colour ₹6 (500+ sides ₹3.20), Spiral ₹30, Glossy ₹17. Free delivery ₹149+.',
+      metaDesc: 'Xerox & colour print rates in Vapi & Daman: B&W ₹3/side (500+ ₹1.50), Colour ₹6 (500+ ₹3.20), Spiral ₹30. Free delivery ₹149+.',
       breadcrumb: 'Printing prices',
       eyebrow: 'Vapi & Daman · Last updated: December 26, 2026',
       h1: 'Xerox & colour print price per page in Vapi (2026).',
@@ -220,9 +220,9 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
     },
     daman: {
       metaTitle: 'Xerox & Print Delivery in Daman from ₹3 | PrintKarr',
-      metaDesc: 'Print PDFs, notes & admit cards in Nani Daman (396210), Moti Daman (396220), Devka & Kachigam. B&W ₹3/side (500+ sides ₹1.50), 25–45 min delivery, FREE ₹149+.',
+      metaDesc: 'Print PDFs & admit cards in Nani & Moti Daman (396210/396220). B&W ₹3/side (500+ ₹1.50), 30–45 min delivery, FREE ₹149+.',
       breadcrumb: 'Printing in Daman',
-      eyebrow: 'Nani & Moti Daman · 396210 & 396220 · 25–45 min delivery',
+      eyebrow: 'Nani & Moti Daman · 396210 & 396220 · 30–45 min delivery',
       h1: 'Xerox & printout delivery in Nani and Moti Daman.',
       subtitle: 'Upload your PDF or photo from anywhere in Daman. Clear distance-based delivery fees from our Chala hub (FREE above ₹149) with B&W ₹3/side (500+ sides ₹1.50) and Colour ₹6/side.',
       primaryCta: 'Upload PDF & order',
@@ -328,7 +328,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
       ],
     },
     about: {
-      metaTitle: 'About PrintKarr | 24x7 Print Shop in Vapi & Daman',
+      metaTitle: 'About PrintKarr | 24x7 Print Delivery in Vapi & Daman',
       metaDesc: 'Started in Chala, Vapi so students, offices, and families get 24x7 15-45 min print delivery at less than market rates, midnight or morning.',
       breadcrumb: 'About',
       eyebrow: 'Our story',
@@ -648,7 +648,7 @@ export const INNER_COPY: Record<Lang, InnerPagesCopy> = {
   hinglish: {
     prices: {
       metaTitle: 'Xerox Price Kya Hai: B&W ₹1.50, Colour ₹3.20 | PrintKarr',
-      metaDesc: 'Vapi & Daman mein B&W (₹1.50–₹3/side) aur colour xerox price per page (₹3.20–₹6/side) dekho. Student ₹2/side, din mein zero surge, 24x7 15-45 mins delivery.',
+      metaDesc: 'Vapi & Daman B&W (₹1.50–₹3) & colour xerox rates (₹3.20–₹6/side). Student ₹2/side, 24x7 15–45 mins delivery.',
       breadcrumb: 'Rate list',
       eyebrow: 'Vapi & Daman · Seedhe rates',
       h1: 'Vapi aur Daman mein print aur xerox ke rates.',

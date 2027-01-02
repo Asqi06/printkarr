@@ -109,12 +109,12 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
   },
   'printing-services-vapi': {
     slug: 'printing-services-vapi',
-    metaTitle: 'Vapi GIDC Office, Bulk & Commercial Printing | PrintKarr',
-    metaDesc: 'Commercial & office printing for Vapi GIDC (Phases 1–4), VIA & Sarigam factories: SOP manuals, bulk PDFs (₹1.50/side), brochures & GST tax bills.',
+    metaTitle: 'Same-Day GIDC & Office Print Vapi | PrintKarr',
+    metaDesc: 'Same-day GIDC & office printing in Vapi: SOP manuals, bulk PDFs (₹1.50/side), brochures & GST bills. 24x7 delivery.',
     breadcrumb: 'GIDC & commercial printing Vapi',
     eyebrow: 'Vapi GIDC Phases 1–4 · VIA · Sarigam · GST Tax Invoices',
     h1: 'Commercial, office & GIDC bulk printing services in Vapi.',
-    subtitle: 'Dedicated printing desk for Vapi GIDC factories, offices, clinics, and coaching centres: bulk SOP manuals, training booklets, custom stickers, brochures, and GST bills delivered in 28 to 45 mins.',
+    subtitle: 'Dedicated printing desk for Vapi GIDC factories, offices, clinics, and coaching centres: 24x7 document printouts in 15–45 mins and same-day delivery of business printing (stickers, brochures, visiting cards, commercial supplies) with GST billing.',
     primaryCtaLabel: 'Upload PDF & order',
     primaryCtaHref: '/order',
     secondaryCtaLabel: 'See all print rates',
@@ -150,7 +150,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
       },
       {
         q: 'Do you handle bulk commercial or factory printing for Vapi GIDC offices?',
-        a: 'Yes. Bulk orders automatically drop to ₹1.50/side (B&W) and ₹3.20/side (colour) at 500+ sides, and you can enter your 15-digit GSTIN during upload for a GST Input Tax Credit invoice.',
+        a: 'Yes. We offer same-day delivery of business printing in Vapi and Daman, bulk rates dropping to ₹1.50/side (B&W) and ₹3.20/side (colour) at 500+ sides, and GST Input Tax Credit invoices.',
       },
       {
         q: 'How can I get a custom quote for brochures or urgent bulk batches?',
@@ -227,12 +227,12 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
   },
   'custom-stickers-vapi': {
     slug: 'custom-stickers-vapi',
-    metaTitle: 'Custom Stickers in Vapi (₹69/Sheet) | PrintKarr',
-    metaDesc: 'Print custom A4 glossy sticker sheets & product labels (₹69/sheet) in Vapi & Daman with doorstep delivery from ₹20 (FREE above ₹149). Upload or WhatsApp.',
+    metaTitle: 'Same-Day Sticker Printing Vapi (₹69/Sheet) | PrintKarr',
+    metaDesc: 'Same-day custom A4 glossy sticker sheets (₹69/sheet) & product labels in Vapi & Daman. Free delivery ₹149+.',
     breadcrumb: 'Custom stickers & labels',
     eyebrow: 'Custom Stickers · Vapi GIDC, Chala & Daman · ₹69/Sheet',
     h1: 'Custom sticker sheets & product labels in Vapi.',
-    subtitle: 'Need product labels for your brand, bakery boxes, GIDC samples, or custom laptop stickers today? Upload your A4 sticker sheet PDF/PNG on /order at ₹69/sheet with doorstep delivery (FREE above ₹149).',
+    subtitle: 'Same-day delivery of custom stickers and product labels in Vapi and Daman. Upload your A4 sticker sheet PDF/PNG on /order at ₹69/sheet (FREE delivery above ₹149).',
     primaryCtaLabel: 'Upload sticker sheet',
     primaryCtaHref: '/order',
     secondaryCtaLabel: 'WhatsApp bulk sticker quote',
@@ -264,7 +264,7 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
     faqs: [
       {
         q: 'Can I really get custom stickers delivered the same day in Vapi?',
-        a: 'Yes. Upload your A4 sticker layout on /order, choose A4 Glossy Sticker Sheet (₹69/sheet), and get doorstep delivery (₹20 base up to 2 km + ₹6/km, FREE above ₹149).',
+        a: 'Yes. We offer same-day delivery for custom A4 glossy sticker sheets (₹69/sheet) in Vapi and Daman (₹20 base up to 2 km + ₹6/km, FREE above ₹149).',
       },
       {
         q: 'How many small stickers fit on one A4 sheet?',
@@ -282,12 +282,12 @@ export const LOCAL_SERVICES: Record<LocalServicePageData['slug'], LocalServicePa
       highPrice: '345.00',
       offerCount: '3',
     },
-    serviceName: 'Same-Day Custom Sticker & Label Printing in Vapi & Daman',
+    serviceName: 'Same-Day Delivery Custom Sticker & Label Printing in Vapi & Daman',
   },
   'certificate-card-printing-vapi': {
     slug: 'certificate-card-printing-vapi',
     metaTitle: 'Certificate, Card & Calendar Print Vapi | PrintKarr',
-    metaDesc: '250 GSM matte certificates & invitations (₹25/sheet), A4 lamination (+₹30), flyers & custom table calendars in Vapi & Daman. Doorstep delivery (FREE ₹149+).',
+    metaDesc: '250 GSM cards & certificates (₹25/sheet), A4 lamination (+₹30) in Vapi & Daman. Free delivery ₹149+.',
     breadcrumb: 'Certificates, cards & calendars',
     eyebrow: '250 GSM Cardstock · Lamination (+₹30) · Doorstep Delivery',
     h1: 'Certificate, invitation card & table calendar printing in Vapi.',

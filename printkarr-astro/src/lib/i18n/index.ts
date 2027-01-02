@@ -332,8 +332,8 @@ export const COPY: Record<Lang, SiteCopy> = {
       top: 'Top',
     },
     home: {
-      metaTitle: 'Printouts, Stickers & Visiting Cards in Vapi | PrintKarr',
-      metaDescription: 'Printouts, custom stickers, business brochures and visiting cards in Vapi & Daman. Upload your file or WhatsApp us. Stickers from ₹69/sheet.',
+      metaTitle: '24x7 Printout Delivery Near You in Vapi & Daman | PrintKarr',
+      metaDescription: 'Notes, assignments, admit cards, stickers or visiting cards, printed and delivered in Vapi & Daman. For students, professionals and businesses.',
       heroEyebrow: '24x7 delivery in 15-45 mins · Even midnight or morning · Vapi & Daman',
       heroTitleLine1: 'Xerox & PDF prints below shop rates.',
       heroTitleLine2: 'Delivered in Vapi & Daman in 15-45 mins.',

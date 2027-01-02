@@ -35,6 +35,8 @@ const LOCAL_SERVICE_ROUTES = [
   { path: '/spiral-binding-vapi', priority: '0.85', changefreq: 'weekly' },
   { path: '/photo-printing-vapi', priority: '0.85', changefreq: 'weekly' },
   { path: '/custom-stickers-vapi', priority: '0.85', changefreq: 'weekly' },
+  { path: '/visiting-card-printing-vapi', priority: '0.85', changefreq: 'weekly' },
+  { path: '/brochure-printing-vapi', priority: '0.85', changefreq: 'weekly' },
   { path: '/certificate-card-printing-vapi', priority: '0.85', changefreq: 'weekly' },
 ];
 

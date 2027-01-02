@@ -56,7 +56,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
   'business-printing-india': {
     slug: 'business-printing-india',
     metaTitle: 'Business Printing Online India (GST, Bulk) | PrintKarr',
-    metaDesc: 'Order business brochures, custom stickers, visiting cards, bill books, envelopes & corporate prints online across India with GST invoice & tracked courier.',
+    metaDesc: 'Business brochures, stickers, visiting cards & bill books across India with GST invoice & tracked courier delivery.',
     breadcrumb: 'Business printing (India)',
     eyebrow: 'Pan-India B2B Dispatch · Printed in Vapi GIDC · GST Tax Invoice',
     h1: 'Business & commercial printing online across India.',
@@ -128,7 +128,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
   'brochure-printing-india': {
     slug: 'brochure-printing-india',
     metaTitle: 'Business Brochure & Pamphlet Printing India | PrintKarr',
-    metaDesc: 'Print custom tri-fold & bi-fold brochures, company catalogues, pamphlets & flyers online in India. 130–300 GSM art paper, GST invoice & tracked courier.',
+    metaDesc: 'Custom tri-fold & bi-fold brochures, catalogues & flyers in India. 130–300 GSM art paper, GST bill & courier delivery.',
     breadcrumb: 'Brochure printing (India)',
     eyebrow: 'Tri-Fold · Bi-Fold · Catalogues · Pamphlets · Pan-India Courier',
     h1: 'Business brochure, catalogue & pamphlet printing across India.',
@@ -251,7 +251,7 @@ export const NATIONAL_SERVICES: Record<NationalServicePageData['slug'], National
       },
       {
         q: 'Do you print waterproof vinyl, metallic, and UV stickers for shipping across India?',
-        a: 'Yes. Alongside same-day A4 glossy sticker sheets (₹69/sheet), we produce waterproof kiss-cut vinyl labels, contour plotter-cut car/brand decals, metallic stickers, and UV transfer sheets with Pan-India tracked courier.',
+        a: 'Yes. Alongside A4 glossy sticker sheets (₹69/sheet), we produce waterproof kiss-cut vinyl labels, contour plotter-cut car/brand decals, metallic stickers, and UV transfer sheets with Pan-India tracked courier delivery.',
       },
       {
         q: 'How are custom sticker sheets packed for Pan-India delivery so they do not bend?',

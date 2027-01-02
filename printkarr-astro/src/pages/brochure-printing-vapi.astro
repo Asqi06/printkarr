@@ -1,0 +1,226 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import { SITE_URL, buildLocalBusinessNode } from '../lib/seo/schema';
+
+const canonical = '/brochure-printing-vapi';
+const selfUrl = `${SITE_URL}${canonical}`;
+const metaTitle = 'Same-Day Brochure Printing Vapi & Daman | PrintKarr';
+const metaDesc = 'Brochure printing in Vapi & Daman for shops, GIDC factories & coaching classes. Same-day delivery. Get a quote on WhatsApp (+91 90167 03180).';
+const waHref = `https://wa.me/919016703180?text=${encodeURIComponent(
+  'Hi PrintKarr, I want to get a quote for brochure printing in Vapi / Daman.'
+)}`;
+
+const serviceDesc =
+  'Brochure printing in Vapi and Daman for local shops, GIDC factories, and coaching classes, with same-day delivery. Send your design and quantity on WhatsApp (+91 90167 03180) to get a quote.';
+
+const faqs = [
+  {
+    q: 'How do I get a brochure printing quote in Vapi?',
+    a: 'Message your brochure file and quantity on WhatsApp to +91 90167 03180. We reply with your quote and confirm same-day delivery in Vapi and Daman.',
+  },
+  {
+    q: 'Do you provide same-day delivery for brochures in Vapi and Daman?',
+    a: 'Yes. Brochure orders inside Vapi and Daman qualify for same-day delivery. Outside Vapi and Daman, orders ship across India via courier delivery.',
+  },
+  {
+    q: 'Who orders brochure printing from PrintKarr in Vapi?',
+    a: 'Local shops, Vapi GIDC factories, coaching classes, and service businesses use PrintKarr for folded brochures, handouts, and catalogues.',
+  },
+  {
+    q: 'Can I request a GST invoice for company or factory brochures?',
+    a: 'Yes. Share your GSTIN details when confirming your quote on WhatsApp (+91 90167 03180) for GST billing.',
+  },
+];
+
+const audiences = [
+  {
+    title: 'Local shops & showrooms',
+    desc: 'Share seasonal offers, product highlights, and store details with walk-in and neighbourhood buyers.',
+  },
+  {
+    title: 'Vapi GIDC factories',
+    desc: 'Prepare company profiles, industrial product sheets, and distributor catalogues with GST billing.',
+  },
+  {
+    title: 'Coaching classes & institutes',
+    desc: 'Distribute admission brochures, batch schedules, and course information across Vapi and Daman.',
+  },
+];
+
+const areasServed = [
+  'Chala (396191)',
+  'Gunjan',
+  'Vapi Station',
+  'ROFEL',
+  'Vapi GIDC (396195)',
+  'Chanod',
+  'Salvav',
+  'Nani Daman (396210)',
+  'Moti Daman (396220)',
+];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Brochure printing in Vapi', item: selfUrl },
+      ],
+    },
+    {
+      '@type': 'Service',
+      name: 'Brochure printing in Vapi and Daman',
+      description: serviceDesc,
+      url: selfUrl,
+      areaServed: [
+        { '@type': 'City', name: 'Vapi' },
+        { '@type': 'City', name: 'Daman' },
+      ],
+      provider: buildLocalBusinessNode({ url: SITE_URL }),
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ],
+};
+---
+
+<MarketingLayout
+  title={metaTitle}
+  description={metaDesc}
+  canonical={canonical}
+  lang="en"
+  structuredData={structuredData}
+>
+  <section class="bg-[#F7F6F2] pt-10 pb-16 lg:pt-14 lg:pb-24 border-b border-[#E3E1DA]">
+    <div class="container">
+      <div class="max-w-5xl mx-auto">
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Brochure printing in Vapi', href: canonical },
+          ]}
+        />
+
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-center mb-14">
+          <header class="lg:col-span-7 space-y-5">
+            <h1 class="heading-1 text-[#111315] [text-wrap:balance]">
+              Brochure printing in Vapi and Daman
+            </h1>
+            <p class="body-3 max-w-[56ch] text-[#4F5359]">
+              {serviceDesc}
+            </p>
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pk-btn-shimmer button-md inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#C93819] px-6 py-3 text-white no-underline transition-colors duration-300 hover:bg-[#A82D13]"
+              >
+                Get a quote
+              </a>
+              <a
+                href="/brochure-printing-india"
+                class="button-sm inline-flex min-h-[44px] items-center text-[#111315] underline underline-offset-4 hover:text-[#C93819]"
+              >
+                Ship across India
+              </a>
+            </div>
+          </header>
+
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-[#E3E1DA] bg-white p-2">
+              <img
+                src="/images/gallery-brochures.webp"
+                alt="Folded business brochures printed in Vapi"
+                width="1152"
+                height="864"
+                loading="eager"
+                fetchpriority="high"
+                class="w-full h-auto aspect-[4/3] object-cover rounded-lg block"
+              />
+            </div>
+          </div>
+        </div>
+
+        <section class="mb-14" aria-labelledby="how-br-title">
+          <h2 id="how-br-title" class="heading-3 text-[#111315] mb-6">
+            How to order on WhatsApp
+          </h2>
+          <ol class="grid gap-4 md:grid-cols-3 list-none p-0 m-0">
+            <li class="rounded-2xl border border-[#E3E1DA] bg-white p-6 space-y-2">
+              <span class="pk-mono title-3 text-[#C93819]">1.</span>
+              <h3 class="title-2 text-[#111315]">Share your brochure</h3>
+              <p class="body-6 text-[#4F5359]">Send your PDF or design and required quantity on WhatsApp to <a href={waHref} target="_blank" rel="noopener noreferrer" class="pk-mono font-semibold text-[#111315] underline underline-offset-2">+91 90167 03180</a>.</p>
+            </li>
+            <li class="rounded-2xl border border-[#E3E1DA] bg-white p-6 space-y-2">
+              <span class="pk-mono title-3 text-[#C93819]">2.</span>
+              <h3 class="title-2 text-[#111315]">Get a quote</h3>
+              <p class="body-6 text-[#4F5359]">Confirm your quote and GST billing details right in WhatsApp chat before printing begins.</p>
+            </li>
+            <li class="rounded-2xl border border-[#E3E1DA] bg-white p-6 space-y-2">
+              <span class="pk-mono title-3 text-[#C93819]">3.</span>
+              <h3 class="title-2 text-[#111315]">Same-day local delivery</h3>
+              <p class="body-6 text-[#4F5359]">Same-day delivery in Vapi and Daman. Delivery only, no walk-in pickup.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="mb-14" aria-labelledby="who-br-title">
+          <h2 id="who-br-title" class="heading-3 text-[#111315] mb-6">
+            Built for Vapi businesses
+          </h2>
+          <div class="grid gap-4 md:grid-cols-3">
+            {audiences.map((item) => (
+              <article class="rounded-2xl border border-[#E3E1DA] bg-white p-6 space-y-2">
+                <h3 class="title-2 text-[#111315]">{item.title}</h3>
+                <p class="body-6 text-[#4F5359]">{item.desc}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-[#E3E1DA] bg-white p-6 sm:p-8 mb-14" aria-labelledby="areas-br-title">
+          <h2 id="areas-br-title" class="heading-5 text-[#111315] mb-2">
+            Areas served
+          </h2>
+          <p class="body-6 text-[#4F5359] mb-4">
+            Same-day delivery in Vapi and Daman across: {areasServed.join(', ')}. Ordering outside Vapi and Daman?{' '}
+            <a href="/brochure-printing-india" class="font-semibold text-[#C93819] underline underline-offset-4">Ship across India</a> via courier delivery.
+          </p>
+          <div class="flex flex-wrap gap-2 caption-3">
+            <a href="/visiting-card-printing-vapi" class="rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 py-2 text-[#111315] no-underline hover:border-[#111315]">Visiting card printing in Vapi</a>
+            <a href="/custom-stickers-vapi" class="rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 py-2 text-[#111315] no-underline hover:border-[#111315]">Custom stickers in Vapi</a>
+            <a href="/printing-services-vapi" class="rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 py-2 text-[#111315] no-underline hover:border-[#111315]">GIDC printing in Vapi</a>
+            <a href="/printing-in-daman" class="rounded-lg border border-[#E3E1DA] bg-[#F7F6F2] px-3 py-2 text-[#111315] no-underline hover:border-[#111315]">Printing in Daman</a>
+          </div>
+        </section>
+
+        <section aria-labelledby="br-faq-title">
+          <h2 id="br-faq-title" class="heading-3 text-[#111315] mb-6">
+            Brochure printing FAQ
+          </h2>
+          <div class="border-t border-[#E3E1DA]">
+            {faqs.map((item, idx) => (
+              <details open={idx === 0} class="group border-b border-[#E3E1DA] py-4">
+                <summary class="flex items-center justify-between gap-4 list-none body-1 text-[#111315] cursor-pointer">
+                  <span>{item.q}</span>
+                  <span class="pk-faq-plus flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E3E1DA] text-[#111315]" aria-hidden="true">+</span>
+                </summary>
+                <p class="mt-3 pr-10 body-6 text-[#4F5359]">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

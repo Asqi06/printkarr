@@ -53,11 +53,12 @@ const structuredData = {
     },
   ],
 };
+const packMetaDesc = `${product.shortName} (₹${product.price}) — ${product.pages}, ${product.paper}. Delivered in Vapi & Daman (FREE ₹${FREE_DELIVERY_THRESHOLD}+).`.slice(0, 152);
 ---
 
 <MarketingLayout
   title={`${product.name} (₹${product.price}) Vapi | PrintKarr`}
-  description={`${product.description} ${product.pages}, ${product.paper}. Doorstep delivery across Vapi & Daman (FREE above ₹${FREE_DELIVERY_THRESHOLD}).`}
+  description={packMetaDesc}
   canonical={canonical}
   lang="en"
   structuredData={structuredData}
